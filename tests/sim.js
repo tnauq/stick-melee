@@ -1732,7 +1732,7 @@ function movePoseTrace(fighter, type, frames = 30) {
 // ---------- 42. Gamepad menu navigation (VERIFIED at ca00040, c93fdb8) ----------
 // Stick / D-pad up-down moves a highlight (class 'sel') over the visible buttons of the title, pause and game-over screens;
 // A (button 0) presses it, B (button 1) resumes from pause. pollPadButtons() runs once per animation frame in the game.
-const MENU_IDS = ['m-start', 'm-setup', 'm-online', 'm-cup', 'm-solo', 'm-learn', 'm-training', 'm-records', 'm-replays', 'm-settings', 'm-credits', 'm-p1', 'm-a1', 'm-players', 'm-p2', 'm-lvl', 'm-a2', 'm-stage', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu', 'o-rematch', 'o-menu', 'c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-reset', 'c-back'];   // spec run 048518d: + the pad-bindable Controls rows (M1-INP-02e)
+const MENU_IDS = ['m-start', 'm-setup', 'm-online', 'm-cup', 'm-solo', 'm-learn', 'm-training', 'm-records', 'm-replays', 'm-settings', 'm-credits', 'm-p1', 'm-a1', 'm-players', 'm-p2', 'm-lvl', 'm-a2', 'm-stage', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-help', 'p-photo', 'p-menu', 'o-rematch', 'o-menu', 'c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-reset', 'c-back'];   // spec run 048518d: + the pad-bindable Controls rows (M1-INP-02e)
 {
   const g = bootPad(); const poll = () => tryVal(() => g.opt('pollPadButtons')()) , sel = () => MENU_IDS.filter(id => g.el(id).classList.contains('sel'));
   const press = (i, n = 1) => { for (let k = 0; k < n; k++) { g.btn(i, true); poll(); g.btn(i, false); poll(); } };
@@ -1750,9 +1750,9 @@ const MENU_IDS = ['m-start', 'm-setup', 'm-online', 'm-cup', 'm-solo', 'm-learn'
   check('Pad menus: A on the highlighted Stage button cycles the stage and stays on the title screen', sel().join(',') === 'm-stage' && st0 !== st1 && g.state() === 'menu', `${sel()} ${st0} -> ${st1} state ${g.state()}`);
   stick(1); const onStart = sel().join(','); press(0);
   check('Pad menus: A on FIGHT! starts the match; no button keeps the highlight while playing', onStart === 'm-start' && g.state() === 'playing' && sel().length === 0, `on ${onStart}, state ${g.state()}, sel [${sel()}]`);
-  tryVal(() => g.opt('countdown = 0')); steps(g, 30); press(9); const ps = sel().join(','); stick(1); const ps1 = sel().join(','); stick(1); const ps2 = sel().join(',');
-  check('Pad menus: Start pauses with p-resume highlighted; down skips the hidden training buttons (p-restart, then p-menu)', ps === 'p-resume' && ps1 === 'p-restart' && ps2 === 'p-menu', `${ps} / ${ps1} / ${ps2}`);
-  stick(-1, 2); const a = p(g, 0), beforeA = g.state(); g.btn(0, true); poll(); const afterA = g.state(); let atk = null;
+  tryVal(() => g.opt('countdown = 0')); steps(g, 30); press(9); const ps = sel().join(','); stick(1); const ps1 = sel().join(','); stick(1); const ps2 = sel().join(','); stick(1, 2); const ps3 = sel().join(',');
+  check('Pad menus: Start pauses with p-resume highlighted; down skips the hidden training buttons (p-restart, then p-help, p-photo, p-menu)', ps === 'p-resume' && ps1 === 'p-restart' && ps2 === 'p-help' && ps3 === 'p-menu', `${ps} / ${ps1} / ${ps2} / ${ps3}`);
+  stick(-1, 4); const a = p(g, 0), beforeA = g.state(); g.btn(0, true); poll(); const afterA = g.state(); let atk = null;
   for (let i = 0; i < 30; i++) { if (i === 12) g.btn(0, false); g.update(); poll(); if (a.attackFrame > 0) atk = a.attackType; }
   check('Pad menus: A on Resume resumes, and that A press (held 12 frames) does not start an attack in game', beforeA === 'paused' && afterA === 'playing' && atk === null, `state ${beforeA} -> ${afterA}, attack ${atk}`);
   {
@@ -1769,7 +1769,7 @@ const MENU_IDS = ['m-start', 'm-setup', 'm-online', 'm-cup', 'm-solo', 'm-learn'
   t.btn(9, true); tp(); t.btn(9, false); tp(); for (let k = 0; k < 2; k++) { t.pad.axes[1] = 1; tp(); t.pad.axes[1] = 0; tp(); }
   const tsel = MENU_IDS.filter(id => t.el(id).classList.contains('sel')).join(',');
   check('Pad menus: in training the pause menu reaches the training buttons (down x2 -> p-cpumode)', tsel === 'p-cpumode', tsel);
-  let err = null, bad = 0; const f = bootPad(), ALL = [...new Set([...MENU_IDS, ...f.opt('[...SCREENS.flatMap(k => screenItems(k, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))), ...SETTING_TABS.flatMap(t => settingItems(t[0])), ...replayItems(), ...cupItems(true), ...cupItems(false), ...onlineItems(true), ...onlineItems(false), ...lobbyItems("open", FIGHTER_KEYS), ...lobbyItems("room", FIGHTER_KEYS), ...letterItems(), ...learnItems(), ...tagItems()]')])];   // M3-UI-03: a pad reaches every screen from the title
+  let err = null, bad = 0; const f = bootPad(), ALL = [...new Set([...MENU_IDS, ...f.opt('[...SCREENS.flatMap(k => screenItems(k, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))), ...SETTING_TABS.flatMap(t => settingItems(t[0])), ...replayItems(), ...cupItems(true), ...cupItems(false), ...onlineItems(true), ...onlineItems(false), ...lobbyItems("open", FIGHTER_KEYS), ...lobbyItems("room", FIGHTER_KEYS), ...letterItems(), ...learnItems(), ...tagItems(), ...crashItems(), ...galleryItems(FIGHTER_KEYS), ...helpItems()]')])];   // M3-UI-03: a pad reaches every screen from the title
   for (let i = 0; i < 4000 && !err; i++) {
     if (i % 3 === 0) { [0, 1, 9, 12, 13].forEach(b => f.btn(b, Math.random() < 0.15)); f.pad.axes[1] = Math.random() < 0.2 ? (Math.random() < 0.5 ? -1 : 1) : 0; }
     try { f.opt('pollPadButtons')(); } catch (e) { err = e.message + ' @' + i; }
@@ -9268,8 +9268,8 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
 // Measured at cd67605: ARM_POSES / ATTACK_ARMS (view/index-02.txt) and GROUND_STANCE / AIR_LEGS (index-02 / index-03) are pure data,
 // never reassigned or written. Goldens = sha1 of JSON of each pair after boot, measured at cd67605.
 {
-  const R = dataMove('src/data/arms.js', ['ARM_POSES', 'ATTACK_ARMS'], '720ae921443f980a', '[ARM_POSES, ATTACK_ARMS]'), pv = /^const POSE_VIEW_LIST = Object\.keys\(ARM_POSES\)/m.test(html);
-  check('M2-ENG-01g: ARM_POSES and ATTACK_ARMS live in src/data/arms.js (`export const ARM_POSES = ` / `export const ATTACK_ARMS = `), index.html imports both on one line under <script type="module"> and declares neither (POSE_VIEW_LIST stays); the data is unchanged (golden 720ae921443f980a); a 600-update CPU match stays finite', dataMoveOk(R) && pv, JSON.stringify(Object.assign({ pv }, R)));
+  const R = dataMove('src/data/arms.js', ['ARM_POSES', 'ATTACK_ARMS'], '720ae921443f980a', '[ARM_POSES, ATTACK_ARMS]');
+  check('M2-ENG-01g: ARM_POSES and ATTACK_ARMS live in src/data/arms.js (`export const ARM_POSES = ` / `export const ATTACK_ARMS = `), index.html imports both on one line under <script type="module"> and declares neither; the data is unchanged (golden 720ae921443f980a); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
 }
 {
   // Spec run ff8895e: M2-MECH-01c adds GROUND_STANCE.crawl = { near: 16, far: -16, drop: 24 } right after `crouch` on purpose; its golden
@@ -9780,8 +9780,8 @@ const CONST_AD = ['WORLD_W', 'WORLD_H', 'BLAST_TOP', 'gravity', 'maxFall', 'fast
 }
 {
   const A = dataMoveL('src/data/arms.js', ['UPPER_ARM', 'FOREARM'], 'aed9c2c7c599349e'), L = dataMoveL('src/data/legs.js', ['THIGH', 'SHIN'], 'ac56d44fae3da3b2');
-  const stay = /^const clampE = /m.test(html) && /^const clampK = /m.test(html) && /^const POSE_VIEW_LIST = /m.test(html);
-  check('M2-ENG-01ae: UPPER_ARM / FOREARM are appended to src/data/arms.js and THIGH / SHIN to src/data/legs.js, each pair imported on a second import line from its module, declared nowhere in index.html (`const clampE`, `const clampK`, POSE_VIEW_LIST stay); the data is unchanged (goldens aed9c2c7c599349e / ac56d44fae3da3b2); a 600-update CPU match stays finite',
+  const stay = /^const clampE = /m.test(html) && /^const clampK = /m.test(html);
+  check('M2-ENG-01ae: UPPER_ARM / FOREARM are appended to src/data/arms.js and THIGH / SHIN to src/data/legs.js, each pair imported on a second import line from its module, declared nowhere in index.html (`const clampE`, `const clampK` stay); the data is unchanged (goldens aed9c2c7c599349e / ac56d44fae3da3b2); a 600-update CPU match stays finite',
     dataMoveOk(A) && dataMoveOk(L) && stay, JSON.stringify({ A, L, stay }));
 }
 {
@@ -10977,7 +10977,7 @@ function hitsOf(f, mv, o = {}) {
     { const k = boot(1280, 720, { noStart: true, realKeys: true }), press = c => { k.key(c); k.key(c, false); }, S = () => k.opt("menuItems().filter(id => $(id).classList.contains('sel'))").join(); press('ArrowDown'); const a = S(); press('ArrowDown'); press('KeyS'); press('ArrowUp'); const b = S(); press('Enter'); const c = k.opt('screen'); press('Escape'); o.keys = [a, b, c, k.opt('screen'), S(), k.state()].join(); const q = boot(1280, 720, { noStart: true, realKeys: true }); q.key('Enter'); o.enter = q.state(); }
     // settings: one tab at a time; every row changes something that survives saving; the twins of the Keys screen agree with it
     g.tapBtn('m-settings'); const tabs = g.opt('SETTING_TABS.map(t => t[0])'), shown = () => tabs.filter(k => !hid('n-list-' + k)).join(); o.tabs = tabs.map(k => { g.tapBtn('n-tab-' + k); return shown() === k; }).every(Boolean);
-    const rows = g.opt('SETTING_TABS.flatMap(t => t[2].map(r => r[0]))'), save = () => JSON.stringify(g.opt('sanitizeSettings')(JSON.parse(JSON.stringify(g.settings)))), noop = ['m-controls', 'n-tracks', 'n-full', 'n-install', 'n-save', 'n-load', 'n-open', 'n-fresh'];
+    const rows = g.opt('SETTING_TABS.flatMap(t => t[2].map(r => r[0]))'), save = () => JSON.stringify(g.opt('sanitizeSettings')(JSON.parse(JSON.stringify(g.settings)))), noop = ['m-controls', 'n-tracks', 'n-full', 'n-install', 'n-save', 'n-load', 'n-open', 'n-fresh', 'n-crash', 'n-privacy'];
     o.dead = rows.filter(id => !noop.includes(id)).filter(id => { const a = save(), t = T(id); g.tapBtn(id); const changed = save() !== a && T(id) !== t; for (let i = 0; i < 12 && save() !== a; i++) g.tapBtn(id); return !changed; }); o.empty = rows.filter(id => !T(id)); o.words = g.opt('SETTING_TABS.every(t => t[2].every(r => r[1].length > 10))');
     g.tapBtn('n-tab-comfort'); const was = T('n-shieldT'); g.tapBtn('n-shieldT'); o.twin = [T('n-shieldT') === T('c-shieldT'), T('n-shieldT') !== was, (T('n-shieldT') === 'Shield: Toggle') === g.settings.shieldToggle].join(); g.tapBtn('m-controls'); const inKeys = [scr(), hid('controls'), hid('settings')].join(); g.tapBtn('c-back'); o.keysBack = [inKeys, scr(), hid('controls')].join();
     { const old = globalThis.confirm; globalThis.confirm = () => true; try { g.tapBtn('n-fresh'); } finally { if (old) globalThis.confirm = old; else delete globalThis.confirm; } o.fresh = save() === JSON.stringify(g.opt('sanitizeSettings')({})) && T('n-shieldT') === 'Shield: Hold'; } g.tapBtn('n-back');
@@ -12404,6 +12404,117 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
   check('M3-A11Y-03a: with uiScale 120 saved, the page sets --ui to 1.2 at load (1 without it); Settings > Picture n-ui right after n-hsize reads "Menu size: 100%" and cycles 120 / 150 / 80 / 100 (uiScale 120, 150, 80, then absent) with --ui 1.2 / 1.5 / 0.8 / 1; sanitizeSettings keeps 80 and 150 and drops 155, 70, 125, "120" and absent; one rule, .overlay { zoom: var(--ui, 1) }, makes every menu follow it; applyUiScale is a function',
     !!R && R.load === '1.2' && R.plain === '1' && R.L === 'Menu size: 100%|120%|150%|80%|100%' && R.V === 'undefined,120,150,80,undefined' && R.U === '1,1.2,1.5,0.8,1' && R.row && R.pad
       && R.san === '80,150,undefined,undefined,undefined,undefined,undefined' && R.css && R.fn === 'function', JSON.stringify(R));
+}
+
+// ---------- 501. ROADMAP M3-ART-03b: a star KO ends as a twinkle in the sky, a screen KO against the glass (owner session 2026-12-24) ----------
+{
+  const R = tryVal(() => { const o = {}, g = boot(1280, 720, { noStart: true }), at = g.opt('skyAt'), K = g.opt('SKY');
+    const S = Array.from({ length: K.star }, (_, t) => at('star', t, 1280, 720, 200)), G = Array.from({ length: K.screen }, (_, t) => at('screen', t, 1280, 720, 1300));
+    o.star = [S.slice(1, K.ping).every((q, i) => q.h < S[i].h), S.slice(26).every(q => q.x > 150 && q.x < 700 && q.y > 0 && q.y < 720 * 0.4), S.findIndex(q => q.star > 0) === K.ping, S[K.ping - 1].h < 0.03, S.slice(K.ping).every(q => q.h === 0), S[K.star - 1].star < 0.06].join();
+    o.glass = [G[K.thud].h > 2.5 * G[2].h, G.slice(1, K.thud + 1).every((q, i) => q.h > G[i].h), G.slice(K.thud, K.thud + K.hold).every(q => q.y < 720 * 0.42 && q.a === 1 && q.x > 640 && q.x < 1280), G[K.screen - 1].a < 0.06, G[K.thud - 1].crack === 0 && G[K.thud].crack === 1].join();
+    const run = (ko, on) => { const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'volt', stage: 'fd' } }); h.setCpu(false); h.opt('(cpuRng.forEach((r, i) => { r.s = 7 + i; }), 0)'); steps(h, 2); h.opt('PRESENT').on = on; const X = h.opt('SFX'), heard = []; for (const k of ['fall', 'glass', 'twinkle']) X[k] = () => heard.push(k);
+      const p = h.players[1]; p.alt = 2; p.hat = 'crown'; h.opt('(matchFrames = 0, 0)'); while (h.opt('koKind')({ y: -9999, id: 1 }) !== ko) h.update(); p.x = 700; p.y = h.opt('blastZone()').top - 1; h.opt('fallOut')(p); h.update(); h.opt('render()');
+      const e = h.effects().find(q => q.doll), d = e && [e.doll.fighter, e.doll.alt, e.doll.hat, e.doll.id].join('/'); let n = 0; while (h.effects().some(q => q.doll) && n < 200) { h.update(); if (n % 9 === 0) h.opt('render()'); n++; } for (; n < 120; n++) h.update();
+      return { d, n: e ? e.dur : 0, heard: heard.filter(k => k !== 'twinkle' || ko === 'star').join(), hash: h.opt('stateHash()') }; };
+    for (const ko of ['star', 'screen']) { const A = run(ko, true), B = run(ko, false); o[ko + 'Run'] = [A.d, A.n === K[ko], A.heard, B.d, A.hash === B.hash].join(' '); }
+    return o; });
+  check('M3-ART-03b: a star KO: the fighter who left shrinks into the upper sky and is a twinkle at the end; a screen KO: he comes back large, hits the glass in the upper half, sticks and fades out; both show his outfit and hat, each sound is heard once, and the match is the same without the picture',
+    !!R && !/false/.test(R.star + R.glass) && R.starRun === 'volt/2/crown/1 true fall,twinkle  true' && R.screenRun === 'volt/2/crown/1 true glass  true', JSON.stringify(R));
+}
+
+// ---------- 502. ROADMAP M3-ART-07b: every hazard of every stage has a sign at least 60 updates before it can touch anybody (owner session 2026-12-24) ----------
+{
+  const R = tryVal(() => { const o = {}, g = boot(1280, 720, { noStart: true }), ST = g.opt('STAGES'), signs = g.opt('signsAt');
+    const lead = (stage, live, span, clock = 1) => { g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage, hazards: true } }); g.setCpu(false); let was = live(0), run = 0, least = 1e9, n = 0;   // the shortest unbroken stretch of signs right before a start
+      for (let mf = 1; mf < span; mf++) { g.opt(`(matchFrames = ${mf}, stepPlatforms(), 0)`); const W = signs(stage, mf, g.platforms(), true), now = live(mf); if (now && !was) { least = Math.min(least, run); n++; } run = W.signs.length ? run + 1 : 0; was = now; } return [n, least].join(':'); };
+    const B = ST.craneyard.ball, W = ST.dreamfields.wind, L = ST.lavatemple.lava, I = ST.isles.isles, C = ST.arena.cycle;
+    o.ball = lead('craneyard', mf => !!(g.opt('matchFrames') === mf ? g.opt('wreckingBall(matchFrames)') : g.opt(`wreckingBall(${mf})`)), B.every * 2);
+    o.wind = lead('dreamfields', mf => mf % W.every >= W.every - W.dur, W.every * 2); o.lava = lead('lavatemple', mf => mf % L.every >= L.start && mf % L.every < L.start + L.rise, L.every * 3);
+    o.isles = lead('isles', mf => mf % (I.stay + I.move) >= I.stay, (I.stay + I.move) * 3); { let f = ''; o.arena = lead('arena', mf => { const now = g.opt(`stageFormAt('arena', ${mf})`), c = f && now !== f; f = now; return !!c; }, (C.base + C.form) * 2); }
+    o.own = [ST.mainframe.leaks.warn >= 60, ST.forest.caps.warn >= 60].join();
+    o.quiet = ['craneyard', 'dreamfields', 'lavatemple', 'isles'].map(k => { g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: k, hazards: false } }); let n = 0; for (let mf = 0; mf < 2600; mf += 7) n += signs(k, mf, g.platforms(), false).signs.length; return n; }).join();
+    { g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'arena' } }); const q = signs('arena', C.base - 10, g.platforms(), false), next = g.opt(`stagePlatforms('arena', ${C.base})`); o.ghosts = q.ghosts.length > 0 && q.ghosts.every(z => next.some(y => y.x === z.x && y.y === z.y && y.w === z.w)); }
+    { const texts = [], h = boot(1280, 720, { noStart: true, texts }); h.settings.flashes = 'reduced'; h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'craneyard', hazards: true } }); h.opt(`(matchFrames = ${B.every - B.dur - 30}, 0)`); texts.length = 0; h.render(); o.drawn = texts.filter(t => t[0] === '!').length; }
+    return o; });
+  check('M3-ART-07b: a sign stands for 90 updates before the wrecking ball swings, the wind blows, the lava rises and the islands leave, and for 180 before the Arena changes (with dashed lines where platforms will appear); the Mainframe and the Secret Forest warn for at least 60 by themselves; without hazards there is none; it is drawn on the flat stage too',
+    !!R && R.ball === '2:90' && R.wind === '2:90' && R.lava === '3:90' && R.isles === '3:90' && /^\d+:180$/.test(R.arena) && R.own === 'true,true' && R.quiet === '0,0,0,0' && R.ghosts && R.drawn === 1, JSON.stringify(R));
+}
+
+// ---------- 503. ROADMAP M3-A11Y-01b, c: dark blood, strong outlines (owner session 2026-12-24) ----------
+{
+  const R = tryVal(() => { const o = {}, g = boot(1280, 720, { noStart: true }), T = id => g.el(id).textContent; g.tapBtn('m-settings');
+    o.blood = [0, 1, 2, 3].map(i => { if (i) g.tapBtn('m-blood'); return T('m-blood') + ' ' + g.settings.blood + ' ' + g.settings.bloodHue; }).join(' | ');
+    o.out = [0, 1, 2].map(i => { if (i) g.tapBtn('n-contrast'); return T('n-contrast') + ' ' + g.settings.contrast; }).join(' | '); const f = g.opt('sanitizeSettings'); o.san = [f({ bloodHue: 'dark', contrast: true }), f({ bloodHue: 'blue', contrast: 1 })].map(q => q.bloodHue + '/' + q.contrast).join();
+    const drops = hue => { const h = boot(1280, 720, { noStart: true }); h.settings.blood = true; if (hue) h.settings.bloodHue = hue; h.startMatch({ countdown: 0, settings: { stage: 'fd' } }); h.opt('spawnBlood')(600, 300, 40, 1, 0, 6); return [...new Set(h.blood().map(b => b.c))].sort(); }; const lum = c => parseInt(c.slice(1, 3), 16) * 0.3 + parseInt(c.slice(3, 5), 16) * 0.59 + parseInt(c.slice(5, 7), 16) * 0.11; const a = drops(), b = drops('dark'); o.dark = [b.length > 2, b.every(c => !a.includes(c) && lum(c) < 40)].join(); return o; });
+  check('M3-A11Y-01b, c: Settings, Blood goes On, Dark, Off, and dark drops are nearly black; Settings, Strong outlines switches a white and a dark line around every fighter on and off; both are kept in the save file and nothing else is',
+    !!R && R.blood === 'Blood: On true undefined | Blood: Dark true dark | Blood: Off false undefined | Blood: On true undefined' && R.out === 'Strong outlines: Off undefined | Strong outlines: On true | Strong outlines: Off undefined' && R.san === 'dark/true,undefined/undefined' && R.dark === 'true,true', JSON.stringify(R));
+}
+
+// ---------- 504. ROADMAP M4-REL-03: crash reports stay on the device, and only when the player wants them (owner session 2026-12-24) ----------
+{
+  const R = tryVal(() => { const o = {};
+    const crash = (want, times = 1) => { const g = boot(1280, 720, { noStart: true }), kept = [], S = g.opt('crashShelf'); S.add = r => { kept.push(r); return Promise.resolve(); }; S.all = () => Promise.resolve(kept); if (want !== undefined) g.settings.crashLog = want; g.startMatch({ countdown: 0, settings: { p1: 'volt', p2: 'zip', stage: 'fd' } }); steps(g, 40);
+      const log = console.error; console.error = () => {}; try { for (let i = 0; i < times; i++) { g.opt("(update = () => { throw new Error('the pencil broke'); }, lastTime = 1, 0)"); g.opt('loop')(100 + i * 40); } } finally { console.error = log; } return { g, kept }; };
+    { const { g, kept } = crash(); o.ask = [g.state(), g.opt('screen'), kept.length, g.settings.crashLog, g.hidden('cr-save'), g.el('cr-save').textContent].join(); g.tapBtn('cr-save'); o.yes = [kept.length, g.settings.crashLog, kept[0].error, kept[0].build, kept[0].where.stage, kept[0].where.fighters, !!g.opt('readReplay')(kept[0].replay, { fighters: g.opt('FIGHTER_KEYS'), stages: g.opt('Object.keys(STAGES)'), modes: g.opt('Object.keys(SOLO_MODES)'), items: g.opt('Object.keys(ITEM_TYPES)'), versus: g.opt('STAGE_KEYS') })].join(); }
+    { const { g, kept } = crash(); g.tapBtn('cr-del'); o.no = [kept.length, g.settings.crashLog, String(g.opt('screen'))].join(); }
+    { const { g, kept } = crash(true); o.on = [kept.length, g.state(), String(g.opt('screen'))].join(); } { const { g, kept } = crash(false); o.off = [kept.length, g.state(), String(g.opt('screen'))].join(); }
+    { const { g, kept } = crash(true, 9); o.again = [kept.length, g.opt('halted')].join(); }
+    const f = g => g.opt('sanitizeSettings'), h = boot(1280, 720, { noStart: true }); o.san = [f(h)({ crashLog: true }).crashLog, f(h)({ crashLog: false }).crashLog, f(h)({}).crashLog, f(h)({ crashLog: 'x' }).crashLog].join(); o.max = h.opt('CRASH_ROWS').length; return o; });
+  check('M4-REL-03: a fault in the loop ends the match, not the game; the first time it asks; a report (error, build, stage, fighters, the match as a replay) is kept only after yes, never after no; the same fault is reported once, and after five in a row the game stands still and says so',
+    !!R && R.ask === 'menu,crash,0,,false,Keep a report' && R.yes === '1,true,the pencil broke,local,fd,volt zip,true' && R.no === '0,false,null' && R.on === '1,menu,null' && R.off === '0,menu,null' && R.again === '1,true' && R.san === 'true,false,,' && R.max === 5, JSON.stringify(R));
+}
+
+// ---------- 505. ROADMAP M4-REL-07, M3-UI-07: the privacy page and PRIVACY.md say the same, no code out of text, the build in the credits (owner session 2026-12-24) ----------
+{
+  const R = tryVal(() => { const o = {}, g = boot(1280, 720, { noStart: true }), P = g.opt('PRIVACY'), read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), md = read('PRIVACY.md'), yml = read('.github/workflows/guard-and-deploy.yml');
+    o.same = P.length >= 5 && P.every(([h, t]) => md.includes('## ' + h + '\n' + t + '\n')); o.ip = /IP address/.test(md) && /Nothing connects before/.test(md); const all = []; const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => (e.isDirectory() ? walk(path.join(d, e.name)) : all.push(path.join(d, e.name)))); walk(path.join(__dirname, '..', 'src')); o.bad = all.filter(f => /\beval\s*\(|new Function\b/.test(fs.readFileSync(f, 'utf8'))).length + (/\beval\s*\(|new Function\b/.test(html) ? 1 : 0);
+    g.tapBtn('m-settings'); g.tapBtn('n-privacy'); o.way = g.opt('screen'); g.tapBtn('pv-back'); o.way += ' ' + g.opt('screen'); const line = (/^export const BUILD = '[^']*'/m.exec(read('src/data/const.js')) || [''])[0], sed = yml.includes("sed -i \"s/^export const BUILD = '[^']*'/export const BUILD = '$(git rev-parse --short HEAD)'/\" _site/src/data/const.js"); o.build = [line, sed, g.el('credits').innerHTML.includes('build local')].join(' '); return o; });
+  check('M4-REL-07, M3-UI-07: Settings, Privacy and PRIVACY.md have the same words and name the internet address that an online match shows; neither the page nor src/ makes code out of text (eval, new Function); the credits name the build, and the deploy writes the commit there',
+    !!R && R.same && R.ip && R.bad === 0 && R.way === 'privacy settings' && R.build === "export const BUILD = 'local' true true", JSON.stringify(R));
+}
+
+// ---------- 506. ROADMAP M3-UI-13: the photo mode of the pause menu (owner session 2026-12-24) ----------
+{
+  const R = tryVal(() => { const o = {}, T = [], g = boot(1280, 720, { noStart: true, texts: T }), cam = () => g.opt('viewCamera()'); g.startMatch({ countdown: 0, settings: { stage: 'fd' } }); steps(g, 20); const h0 = g.opt('stateHash()'), c0 = cam(); g.opt('openPhoto()'); o.live = g.opt('photo.on'); g.opt('togglePause()'); g.tapBtn('p-photo'); o.open = [g.opt('photo.on'), g.hidden('pause'), g.hidden('photo'), g.state()].join(); const c1 = cam(); o.still = Math.abs(c1.s - c0.s) < 0.02 && Math.abs(c1.ox - c0.ox) < 12;
+    g.key('KeyD'); g.key('Equal'); const c2 = cam(); o.moves = c2.ox < c1.ox && c2.s > c1.s; const texts = () => { T.length = 0; g.render(); return T.some(t => /%/.test(t[0])); }; o.hud = [texts()]; g.key('KeyH'); o.hud.push(texts()); o.hud = o.hud.join(); g.key('Escape'); o.back = [g.opt('photo.on'), g.hidden('pause'), g.state()].join(); g.opt('togglePause()'); o.same = g.opt('stateHash()') === h0 && Math.abs(cam().s - c0.s) < 0.02;
+    g.opt('(togglePause(), net.live = true, openPhoto(), 0)'); o.net = g.opt('photo.on'); g.opt('(net.live = false, 0)'); return o; });
+  check('M3-UI-13: Photo in the pause menu frees the camera (keys, pointer, pad) and hides what is written on the picture, H brings it back, Escape leads back to the pause menu; the match and its own camera are as before; not while playing and not online',
+    !!R && R.live === false && R.open === 'true,true,false,paused' && R.still && R.moves && R.hud === 'false,true' && R.back === 'false,false,paused' && R.same && R.net === false, JSON.stringify(R));
+}
+
+// ---------- 507. ROADMAP M4-DOC-02: Help in the pause menu (owner session 2026-12-24) ----------
+{
+  const R = tryVal(() => { const o = { miss: [] }, g = boot(1280, 720, { noStart: true }), K = g.opt('FIGHTER_KEYS'), F = g.opt('FIGHTERS'), M = g.opt('HELP_MOVES').flatMap(q => q[1].map(z => z[0])); o.n = [M.length, new Set(M).size, Object.keys(g.opt('MOVE_NAMES')).filter(m => !M.includes(m)).join()].join();
+    for (const k of K) { g.startMatch({ countdown: 0, settings: { p1: k, p2: 'stick', stage: 'fd' } }); g.opt('togglePause()'); g.tapBtn('p-help'); const t = g.el('hp-moves').innerHTML; M.forEach(m => { const w = F[k].info.moves[m]; if (!w || !t.includes('<b>' + w + '</b>')) o.miss.push(k + ' ' + m); }); g.tapBtn('hp-back'); g.opt('togglePause()'); }
+    g.startMatch({ countdown: 0, settings: { p1: 'volt', p2: 'zip', stage: 'fd' } }); g.opt('togglePause()'); g.tapBtn('p-help'); o.open = [g.hidden('pause'), g.hidden('help'), g.el('hp-who').textContent].join(); o.keys = />J<\/kbd>/.test(g.el('hp-keys').innerHTML) && /Esc/.test(g.el('hp-keys').innerHTML); g.settings.bindings = { '1p': { attack: ['KeyQ'] } }; g.opt('refreshHelp()'); o.bound = />Q<\/kbd>/.test(g.el('hp-moves').innerHTML); g.tapBtn('hp-who'); o.other = g.el('hp-who').textContent; o.rules = /Last Stand/.test(g.el('hp-rules').innerHTML) && /stock/.test(g.el('hp-rules').innerHTML); g.key('Escape'); o.back = [g.hidden('help'), g.hidden('pause'), g.state()].join(); return o; });
+  check('M4-DOC-02: Help in the pause menu lists every move of the fighter under the name his kit gives it, with the buttons as they are bound, the controls, and the rules and the stage of this match; one button shows the moves of the others in the match; Escape or Back leads back to the pause menu',
+    !!R && R.miss.length === 0 && R.n === '17,17,jab2' && R.open === 'true,false,Moves of: Volt' && R.keys && R.bound && R.other === 'Moves of: Zip' && R.rules && R.back === 'true,false,paused', JSON.stringify(R));
+}
+
+// ---------- 508. ROADMAP M3-MODE-08: the fighters, one by one, behind Records (owner session 2026-12-24) ----------
+{
+  const R = tryVal(() => { const o = {}, g = boot(1280, 720, { noStart: true }), K = g.opt('FIGHTER_KEYS'), B = g.opt('BIOS'), P = g.opt('GALLERY_POSES'), T = id => g.el(id).textContent; o.bios = K.filter(k => !B[k] || B[k].length < 90).join(); g.tapBtn('m-records'); g.tapBtn('h-fighters'); o.way = g.opt('screen'); const shut = K.filter(k => !g.opt('isOpen')(k)); o.shut = [shut.length > 5, shut.every(k => { g.tapBtn('ga-f-' + k); return T('ga-name') === '???' && T('ga-desc').length > 5 && T('ga-bio') === '' && g.hidden('ga-pick') && g.hidden('ga-next'); })].join();
+    g.opt('(saveData.openAll = true, 0)'); let bad = ''; const seen = new Set(); for (const k of K) { g.tapBtn('ga-f-' + k); for (let i = 0; i < P.length; i++) { for (let n = 0; n < 9; n++) g.update(); g.render(); const d = g.opt('gal.doll'); if (![d.arm.nS, d.leg.nH, d.x, d.y].every(Number.isFinite)) bad = bad || k + ' ' + P[i]; if (k === 'volt') seen.add([d.arm.nS, d.arm.nE, d.leg.nH, d.leg.nK].map(v => Math.round(v / 8)).join()); g.tapBtn('ga-next'); } }
+    o.bad = bad; o.poses = [P.length, seen.size > 18].join(); g.tapBtn('ga-f-golem'); g.tapBtn('ga-out'); g.tapBtn('ga-pick'); o.pick = [g.opt('screen'), g.settings.p1, g.settings.alt1].join(); return o; });
+  check('M3-MODE-08: Records, Fighters: everybody has a page with who he is, what he is good at, every pose and every move, and the outfits; whoever is not won yet is a shadow with a hint and without a name; Play takes him to the set-up in the outfit that is shown',
+    !!R && R.bios === '' && R.way === 'gallery' && R.shut === 'true,true' && R.bad === '' && R.poses === '28,true' && R.pick === 'setup,golem,1', JSON.stringify(R));
+}
+
+// ---------- 509. ROADMAP M3-MODE-09: the credits can be shot, and an ending has its poses (owner session 2026-12-24) ----------
+{
+  const R = tryVal(() => { const o = {}, g = boot(1280, 720, { noStart: true }), N = g.opt('newShoot'), W = g.opt('shootWords'), S = g.opt('stepShoot'), at = g.opt('wordAt'), a = 16 / 9;
+    const play = (how, aspect) => { const s = N(W(['Stick', 'Brick'], ['Last Stand'])); let worth = 0; while (!s.done && s.t < 9000) { const q = how ? s.words.find(w => !w.hit && at(w, s.t + 1, aspect)) : null, p = q && at(q, s.t + 1, aspect), w = S(s, { dx: 0, dy: 0, aim: p ? [p.x, p.y] : null, fire: how === 'miss' ? true : !!p }, aspect); if (w) worth += w.worth; } return [s.hits === s.words.length, s.hits, s.points === worth, s.t < 9000, s.shots].join(); };
+    o.all = [a, 0.46].map(q => play('hit', q).split(',').slice(0, 1).concat(play('hit', q).split(',').slice(2, 4)).join()).join(' '); o.none = play('', a); const s = N(W(['Stick'], [])); o.inside = s.words.every(w => { for (let t = w.at; t < w.at + 280; t += 20) { const p = at(w, t, a); if (p && (Math.abs(p.x) > a || Math.abs(p.y) > 1)) return false; } return true; });
+    g.tapBtn('m-credits'); g.tapBtn('k-run'); o.open = g.opt('screen'); for (let i = 0; i < 120; i++) g.update(); g.render(); g.opt("(() => { const w = credRun.words[0], q = wordAt(w, credRun.t + 1, cssW / cssH); trigger.aim = [q.x, q.y]; trigger.fire = true; return 0; })()"); g.update(); o.hit = [g.opt('credRun.hits'), g.opt('credRun.points')].join(); g.opt('(credRun.t = 99999, 0)'); g.update(); o.end = [g.opt('credRun.done'), g.opt('saveData.shot'), g.hidden('sh-again')].join(); g.tapBtn('sh-back'); o.back = g.opt('screen');
+    { const h = boot(1280, 720, { noStart: true }); h.opt("(tour = { over: 'won', at: 10, f: 'stick', alt: 0, list: [], score: 5, stocks: 1, diff: 1 }, openScreen('tour'), 0)"); const L = new Set(); for (let i = 0; i < 500; i++) { h.update(); L.add(h.opt('GALLERY_POSES[gal.pose]')); } h.render(); o.poses = [...L].join(); o.door = h.hidden('j-run'); h.tapBtn('j-run'); h.tapBtn('sh-back'); o.home = h.opt('screen'); } return o; });
+  check('M3-MODE-09: every name of the credits can be shot, on a wide screen and on an upright phone, each is worth its points, a shot into the dark hits nothing, and the run ends by itself; it starts from Credits and from the last page of Classic and leads back there; the best result is kept; on that last page the fighter goes through four poses',
+    !!R && R.all === 'true,true,true true,true,true' && /^false,0,true,true,0$/.test(R.none) && R.inside && R.open === 'shoot' && R.hit === '1,3' && R.end === 'true,3,false' && R.back === 'credits' && R.poses === 'win0,taunt,win1,win2' && R.door === false && R.home === 'tour', JSON.stringify(R));
+}
+
+// ---------- 510. ROADMAP M2-ENG-07: the pose and hitbox editor only with ?debug (owner session 2026-12-24; tools/browser-check.js opens it) ----------
+{
+  const R = tryVal(() => { const g = boot(1280, 720, { noStart: true }); g.key('KeyP'); const a = [g.opt('debugTools'), g.opt('editing')].join(); g.startMatch({ countdown: 0 }); g.key('KeyP'); g.opt('startEditor()'); return a + ' ' + [g.opt('editing'), g.state(), /import\('\.\/src\/ui\/editor\.js'\)/.test(html), !/from '\.\/src\/ui\/editor\.js'/.test(html)].join(); });
+  check('M2-ENG-07: without ?debug in the address the key P does nothing, in the menu or in a match, and the editor\'s code is never loaded with the game', R === 'false,false false,playing,true,true', JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

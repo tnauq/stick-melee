@@ -99,6 +99,7 @@ jobs:
           mkdir -p _site
           cp index.html _site/
           [ -d src ] && cp -r src _site/ || true   # M2-ENG-01: the game's ES modules
+          sed -i "s/^export const BUILD = '[^']*'/export const BUILD = '$(git rev-parse --short HEAD)'/" _site/src/data/const.js || true   # M3-UI-07: the credits and a crash report say which build this is
           [ -f README.md ] && cp README.md _site/ || true
           [ -d app ] && cp -r app _site/ || true   # M4-REL-01: manifest and icons
           [ -f sw.js ] && cp sw.js _site/ || true   # M4-REL-01: plays without a network

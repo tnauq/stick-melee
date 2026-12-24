@@ -130,8 +130,10 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 /* Training: the pause menu in three groups (M3-REP-04, M3-UI-04) */
 #pause.train { flex-direction: row; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px 14px; } #pause.train h2 { flex-basis: 100%; text-align: center; } #pause.train #p-menu { order: 1; }
 .p-cols { order: 2; flex-basis: 100%; display: flex; justify-content: center; align-items: flex-start; gap: 18px; margin-top: 12px; } .p-col { display: grid; gap: 8px; } .p-col h3 { margin: 0 0 0 6px; font-size: 16px; font-weight: 800; color: var(--sun); } .overlay .p-col button { margin: 0; min-width: 236px; }
-@media (max-height: 520px) { #pause.train { gap: 6px 10px; padding-top: 10px; } #pause.train h2 { display: none; } .p-cols { gap: 12px; margin-top: 4px; } .p-col { gap: 5px; } .p-col h3 { font-size: 13.5px; } .overlay .p-col button { min-width: 204px; } }
-@media (max-width: 720px) and (min-height: 521px) { #pause.train > button { min-width: 0; padding: 11px 16px; } .p-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 10px; } .p-col:first-child { grid-row: 1 / 3; } .p-col { gap: 7px; } .overlay .p-col button { min-width: 0; font-size: 14.5px; padding: 10px 8px; } }
+@media (max-height: 520px) { #pause.train { gap: 6px 10px; padding-top: 10px; } #pause.train h2 { display: none; } #pause.train > button, #pause.train > .row button { min-width: 112px; } .p-cols { gap: 12px; margin-top: 4px; } .p-col { gap: 5px; } .p-col h3 { font-size: 13.5px; } .overlay .p-col button { min-width: 204px; } }
+@media (max-width: 720px) and (min-height: 521px) { #pause.train > button, #pause.train > .row button { min-width: 0; padding: 11px 16px; } .p-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 10px; } .p-col:first-child { grid-row: 1 / 3; } .p-col { gap: 7px; } .overlay .p-col button { min-width: 0; font-size: 14.5px; padding: 10px 8px; } }
+#photo { position: absolute; left: 0; right: 0; bottom: max(8px, env(safe-area-inset-bottom, 0px)); z-index: 16; text-align: center; pointer-events: none; } #photo.hidden { display: none; } #photo .row { justify-content: center; flex-wrap: wrap; gap: 6px; margin: 0; } #photo button { pointer-events: auto; font-family: inherit; font-size: 15px; font-weight: 700; color: #fff; background: rgba(11, 14, 34, 0.8); border: 0; padding: 10px 16px; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); cursor: pointer; } #photo button.big { background: #e8443f; } #ph-hint { display: inline-block; margin-bottom: 6px; padding: 4px 12px; font-size: 13px; color: #fff; background: rgba(11, 14, 34, 0.66); }
+.live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* M3-A11Y-05: read aloud, not seen */
 #pausebtn { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 15; width: 40px; height: 32px; border-radius: 8px; background: rgba(11, 14, 34, 0.66); color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; user-select: none; }
 #c-list { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }
 #controls { overflow-y: auto; } #controls .row { flex-wrap: wrap; justify-content: center; }
@@ -196,6 +198,15 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 @media (max-width: 720px) and (min-height: 521px) { .x-cols { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 10px; } .x-map { height: calc(60vw + 40px); } }
 @media (max-width: 720px) and (min-height: 521px) { .j-vs { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; max-height: none; gap: 12px; } .j-mid { grid-column: 1 / 3; grid-row: 2; } .j-path { gap: 3px; } .j-path i { height: 34px; } .j-path svg { height: 24px; } .j-mid h3 { font-size: 28px; } .j-mid p { font-size: 16px; } .j-side b { font-size: 16px; } }
 @media (max-width: 720px) and (min-height: 521px) { .v-cols { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 6px; } .v-you canvas { max-width: 170px; } }
+.hp-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 11fr); gap: 0 34px; width: 100%; max-width: 1180px; } .screen .hp-cols h3 { margin: 6px 0 6px; font-size: 19px; color: var(--sun); } #hp-moves { display: grid; grid-template-columns: 1fr 1fr; gap: 0 34px; align-content: start; } #hp-moves section:last-child { grid-column: 1 / -1; } .hp-table { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 5px 16px; font-size: 15.5px; line-height: 1.35; text-align: left; } .hp-table b { font-weight: 700; } .hp-table span { color: #c3c9e6; } .hp-table em { grid-column: 1 / -1; font-style: normal; font-size: 14px; color: #aeb6da; margin: -4px 0 4px; } #help.overlay { background: rgba(9, 11, 30, 0.94); } .hp-cols { flex: 1; min-height: 0; overflow-y: auto; align-content: start; } .hp-table b { white-space: nowrap; }
+@media (max-height: 520px) { .hp-cols { gap: 0 18px; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); } .hp-table { font-size: 12px; gap: 2px 9px; } .hp-table em { font-size: 11.5px; margin: -2px 0 2px; } .screen .hp-cols h3 { font-size: 14px; margin: 3px 0; } #hp-moves { gap: 0 14px; } }
+@media (max-width: 720px) and (min-height: 521px) { .hp-cols { grid-template-columns: 1fr; } .hp-table { font-size: 14px; gap: 4px 12px; } #hp-moves { gap: 0 14px; } #hp-moves .hp-table { gap: 4px 8px; font-size: 13.5px; } }
+#help kbd { font: 700 0.86em var(--face); padding: 1px 6px; background: rgba(255, 255, 255, 0.16); border-bottom: 2px solid rgba(0, 0, 0, 0.4); color: #fff; }
+.ga-cols { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 1fr); gap: 0 26px; width: 100%; max-width: 1180px; flex: 1; min-height: 0; align-items: start; } #ga-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; } .screen #ga-grid button { min-width: 0; margin: 0; padding: 4px 0 0; } #ga-grid canvas { width: 100%; display: block; } .screen #ga-grid button.cur { background: var(--sun); } .ga-show { text-align: center; } #ga-pic { width: min(100%, 56vh); margin: 0 auto; } .screen .ga-show button { min-width: 0; } .ga-text { overflow-y: auto; max-height: 100%; text-align: left; } .screen .ga-text h3 { margin: 0; font-size: 34px; color: #fff; } .ga-text p { margin: 4px 0 10px; font-size: 16.5px; line-height: 1.45; color: #dfe3f7; } #ga-desc { font-weight: 700; color: var(--sun); } #ga-bars { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; font-size: 15px; margin-bottom: 12px; } #ga-bars.hidden, #ga-nums.hidden { display: none; } #ga-bars > i { height: 10px; background: rgba(255, 255, 255, 0.13); } #ga-bars i i { display: block; height: 100%; background: var(--p1); }
+@media (max-height: 520px) { .ga-cols { grid-template-columns: 168px minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 12px; } #ga-grid { gap: 3px; overflow-y: auto; max-height: 100%; } #ga-pic { width: min(100%, 46vh); } .screen .ga-show button { font-size: 12px; padding: 5px 10px; } .screen .ga-show b { font-size: 12.5px; min-width: 0; } .screen .ga-text h3 { font-size: 20px; } .ga-text p { font-size: 12px; margin: 2px 0 5px; line-height: 1.35; } #ga-bars { font-size: 11.5px; gap: 2px 9px; margin-bottom: 5px; } #ga-bars > i { height: 7px; } }
+@media (max-width: 720px) and (min-height: 521px) { .ga-cols { display: flex; flex-direction: column; align-items: stretch; overflow-y: auto; gap: 10px; } .ga-show { order: -1; } #ga-pic { width: 46vw; } #ga-grid { grid-template-columns: repeat(6, 1fr); gap: 5px; } .ga-text { overflow: visible; max-height: none; } .screen .ga-text h3 { font-size: 26px; } .ga-text p { font-size: 15px; } }
+#shoot.overlay { background: none; pointer-events: none; } #shoot button { pointer-events: auto; } #sh-title { text-shadow: 0 1px 4px #0b0e22; } #sh-note { margin-top: auto; font-size: 18px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px #0b0e22, 0 0 8px #0b0e22; } #shoot .s-foot { margin-top: 8px; min-height: 40px; }
+.cr-row { width: 100%; max-width: 640px; padding: 8px 14px; margin: 0 auto 6px; background: rgba(24, 29, 64, 0.86); border-left: 5px solid var(--p2); box-sizing: border-box; } .cr-row.hidden { display: none; } .cr-row b { display: block; font-size: 16px; overflow-wrap: anywhere; } .cr-row span { font-size: 13px; color: #c3c9e6; } #cr-list { width: 100%; } #halt.hidden { display: none; } #halt { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; background: #0b0e22; color: #fff; font: 700 20px/1.4 var(--face); text-align: center; }
 .k-text { width: 100%; max-width: 640px; font-size: 17px; line-height: 1.45; color: #dfe3f7; } .k-text h3 { font-size: 34px; font-weight: 800; margin: 14px 0 18px; color: #fff; } .k-text small { font-size: 16px; color: #c3c9e6; } .k-text p { margin: 0 0 16px; } .k-text p b { display: block; color: var(--sun); font-size: 15px; } .k-text a { color: #7fe0ff; } .k-text .small { font-size: 14px; color: #aeb6da; border-top: 1px solid rgba(255, 255, 255, 0.2); padding-top: 14px; }
 @media (max-width: 860px) and (min-height: 521px) { .h-cols { grid-template-columns: 1fr; } .n-row { grid-template-columns: 1fr; gap: 2px; } .n-row span { padding: 0 6px; font-size: 13px; } .screen .n-row button { width: 100%; font-size: 17px; padding: 10px 18px; } .n-list { gap: 6px; margin-top: 6px; } .screen .n-tabs button { font-size: 13.5px; padding: 7px 11px; } }
 @media (max-width: 720px) and (min-height: 521px) { #z-now { flex: 1 0 100%; order: 9; margin: 0; text-align: center; } .screen #z-grid button { width: 30%; font-size: 14px; } #s-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; max-height: none; } .screen .s-head { flex-wrap: wrap; justify-content: center; } .screen .s-head h2 { flex: 1 1 60%; } .screen .s-head button { flex: 0 1 auto; padding: 7px 12px; } .s-foot { width: 100%; } .screen .s-foot button { min-width: 0; flex: 1; } #r-list { grid-template-columns: 1fr; } .screen #r-list button { padding: 8px 16px; font-size: 16px; } .screen #s-grid button, .screen #q-grid button { width: 78px; } .screen #g-grid button { width: 46%; } #q-modes { grid-template-columns: 1fr 1fr; gap: 6px; } .screen #q-modes button { padding: 8px 14px 9px; justify-content: space-between; } #q-modes b { font-size: 18px; line-height: 1.1; } #q-modes span { font-size: 13px; min-height: 0; } #e-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; } .screen #e-list button { padding: 7px 10px; min-height: 134px; } #e-list b { font-size: 15px; } #e-list span { font-size: 12px; } }
@@ -247,7 +258,8 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
-<canvas id="c"></canvas>
+<canvas id="c" role="img" aria-label="The match"></canvas>
+<div id="live" class="live" role="status" aria-live="polite"></div>
 <div id="msg"></div>
 <div id="pausebtn" class="hidden">II</div>
 <div id="start" class="overlay">
@@ -310,8 +322,11 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   <button id="p-input" class="hidden">Inputs: on</button>
   <button id="p-boxes" class="hidden">Hitboxes: off</button>
   </section></div>
+  <div class="row"><button id="p-help">Help</button><button id="p-photo">Photo</button></div>
   <button id="p-menu">Quit to menu</button>
 </div>
+<div id="help" class="overlay hidden screen"></div>
+<div id="photo" class="hidden"><div id="ph-hint" aria-live="polite"></div><div class="row"><button id="ph-back">Back</button><button id="ph-home">Reset</button><button id="ph-hud">HUD: Off</button><button id="ph-save" class="big">Save picture</button></div></div>
 <div id="over" class="overlay hidden">
   <canvas id="o-pic" width="460" height="460" aria-hidden="true"></canvas>
   <div class="o-main">
@@ -342,6 +357,11 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 <div id="letters" class="overlay hidden screen"></div>
 <div id="learn" class="overlay hidden screen"></div>
 <div id="tags" class="overlay hidden screen"></div>
+<div id="crash" class="overlay hidden screen"></div>
+<div id="gallery" class="overlay hidden screen"></div>
+<div id="halt" class="hidden" role="alert">The game has stopped. Reload the page to go on.</div>
+<div id="shoot" class="overlay hidden screen"><div class="s-head"><button id="sh-back">Back</button><h2 id="sh-title"></h2></div><div id="sh-note" aria-live="polite"></div><div class="row s-foot"><button id="sh-again" class="hidden">Once more</button></div></div>
+<div id="privacy" class="overlay hidden screen"></div>
 <div id="teach" class="hidden"></div>
 <div id="cinema" class="hidden"></div>
 <div id="wipe" aria-hidden="true"></div>
@@ -381,7 +401,7 @@ import { SPORES } from './src/data/moves.js';
 import { PARTNER_DELAY, PARTNER_FAR, PARTNER_NEAR } from './src/data/const.js';
 import { TOUR_KEY } from './src/data/save.js';
 import { DESYNC_N } from './src/data/const.js';
-import { VERSION } from './src/data/const.js';
+import { VERSION, BUILD } from './src/data/const.js';
 import { GROUND_ONLY_ACTIONS } from './src/data/actions.js';
 import { stagePlatforms, stageFormAt } from './src/sim/stage.js';
 import { SAVE_KEYS, SETTINGS_DEFAULTS, SAVE_STATS, PROFILE_MAX } from './src/data/save.js';
@@ -431,7 +451,7 @@ import { ITEM_CATCH_R, ITEM_PICK_R, ITEM_THROW, ITEM_LIFE, ITEM_BLINK, ITEM_MAX,
 import { SLEEP_BASE, SLEEP_PER_PCT, SLEEP_MASH, BURY_BASE, BURY_PER_PCT, FREEZE_BASE, FREEZE_PER_PCT, STUN_BASE, STUN_PER_PCT } from './src/data/const.js';
 import { MELEE_SCALE, KB_SPEED, KB_DECAY, WEIGHT, SDI_DIST, ASDI_DIST, AMSAH_MAX_ANGLE, LAND_CANCEL_SPEED } from './src/data/const.js';
 import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
-import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
+import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, BLOOD_DARK, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
 import { DISCS } from './src/data/discs.js';
 import { SIDE_TRACKS, ROOM_MOODS, NOISES, roomHtml, roomItems, partWords } from './src/ui/jukebox.js';
@@ -488,6 +508,14 @@ import { drawLick, drawCoins, drawBreath } from './src/render/mimic.js';
 import { COPIES } from './src/data/copies.js';
 import { GLOW, glowOf, hotOf, TRAILS } from './src/data/glow.js';
 import { drawSwing, swingFill, drawBits } from './src/render/trail.js';
+import { SKY, skyAt, crackLines } from './src/render/sky.js';
+import { crashHtml, crashItems, crashReport, crashFile, crashWords, crashShelf, CRASH_ROWS } from './src/ui/crash.js';
+import { privacyHtml } from './src/ui/privacy.js';
+import { shootWords, newShoot, stepShoot, shootWordsLine } from './src/modes/shoot.js';
+import { drawShoot } from './src/render/shoot.js';
+import { BIOS, GALLERY_POSES, poseName, galleryHtml, galleryItems, barsHtml } from './src/ui/gallery.js';
+import { helpHtml, helpItems, helpKeys, helpRules, helpMoves } from './src/ui/help.js';
+import { signsAt, SIGN_LEAD } from './src/render/signs.js';
 import { drawUnfold, drawPlane } from './src/render/twins.js';
 import { drawBoss, drawSlug, drawSpike, drawLeaks, drawEntrance, drawEntranceHud, bossPose, entrancePose } from './src/render/boss.js';
 import { tourHtml, tourItems, tourWords, levelWords, endingOf, ENDINGS } from './src/ui/classic.js';
@@ -709,17 +737,10 @@ function spawnParticles(x, y, n, dir = 0, palette = null) {
 // M2-ENG-01ae: UPPER_ARM and FOREARM live in src/data/arms.js
 // M2-ENG-01g: the arm pose data (ARM_POSES, ATTACK_ARMS) lives in src/data/arms.js
 const clampE = e => Math.max(0, Math.min(150, e));
-let poseViewer = -1; // debug: press P to cycle poses on P1 (joints drawn as dots)
-const POSE_VIEW_LIST = Object.keys(ARM_POSES).concat(Object.keys(ATTACK_ARMS).map(k => k + ':strike'));
 
 // Target arm angles for a player this frame: { nS, nE, fS, fE, snap }
 function armTarget(p) {
   const t = poseClock(p);
-  if (p.id === 0 && poseViewer >= 0) {
-    const name = POSE_VIEW_LIST[poseViewer];
-    if (name.endsWith(':strike')) { const A = ATTACK_ARMS[name.split(':')[0]]; const f = A.farStrike || A.far; return { nS: A.strike[0], nE: A.strike[1], fS: f[0], fE: f[1] }; }
-    const P = ARM_POSES[name]; return { nS: P.near[0], nE: P.near[1], fS: P.far[0], fE: P.far[1] };
-  }
   const pose = (P) => ({ nS: P.near[0], nE: P.near[1], fS: P.far[0], fE: P.far[1] });
   const ap = actionPose(p);
   if (ap) return Object.assign({}, ap.arms, { snap: !!(p.action && /grab|throw|pummel|ledgeattack/.test(p.action.type)) });
@@ -795,19 +816,6 @@ function shade(hex, f) {
   return '#' + c((n >> 16) & 255) + c((n >> 8) & 255) + c(n & 255);
 }
 
-function drawArm(shoulderY, S, E, color, joints) {
-  const j = armJoints(S, E);
-  ctx.strokeStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(0, shoulderY);
-  ctx.lineTo(j.ex, shoulderY + j.ey);
-  ctx.lineTo(j.hx, shoulderY + j.hy);
-  ctx.stroke();
-  if (joints) {
-    ctx.fillStyle = '#ff0';
-    for (const [x, y] of [[0, 0], [j.ex, j.ey], [j.hx, j.hy]]) { ctx.beginPath(); ctx.arc(x, shoulderY + y, 2.5, 0, Math.PI * 2); ctx.fill(); }
-  }
-}
 
 // ---------- Articulated legs (hip -> knee -> foot) ----------
 // Angles in degrees, facing-local, y down. H: hip angle, 0 = straight down, + = forward.
@@ -1004,19 +1012,6 @@ function legJoints(H, K) {
   return { kx, ky, fx: kx + SHIN * Math.sin(s), fy: ky + SHIN * Math.cos(s) };
 }
 
-function drawLeg(H, K, color, joints) {
-  const j = legJoints(H, K);
-  ctx.strokeStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(j.kx, j.ky);
-  ctx.lineTo(j.fx, j.fy);
-  ctx.stroke();
-  if (joints) {
-    ctx.fillStyle = '#ff0';
-    for (const [x, y] of [[0, 0], [j.kx, j.ky], [j.fx, j.fy]]) { ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill(); }
-  }
-}
 
 // World positions of both feet (used by tests).
 function feetWorld(p) {
@@ -1230,7 +1225,6 @@ function drawBody(p) {
 
   const arm = p.arm || { nS: 15, nE: 30, fS: -10, fE: 30 };
   const shoulderY = headY + 28;
-  const joints = poseViewer >= 0;
 
   if (p.action && p.action.type === 'respawn') { ctx.save(); ctx.globalAlpha = 0.8; ctx.fillStyle = p.color; ctx.fillRect(p.x - 30, p.y + 40, 60, 6); ctx.restore(); }   // M1-HIT-08: the respawn platform under the feet
   const FL = flairOf(p), white = p.flash > 0 && flashMode() !== 'off', col = white ? '#ffffff' : flairOf(p).star ? ['#ff4f8b', '#ffd23f', '#5dff9a', '#2de2ff'][Math.floor(t / 5) % 4] : bodyColor(p);   // M3-A11Y-02b: no white body with flashes off
@@ -1261,8 +1255,8 @@ function drawBody(p) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round'; const hat = p.hat && !wire && (look !== 'straw' || OWN_HATS[p.hat]) ? p.hat : null;
   if ((alt.body || (lineup && lineup.teams && !solo && matchState !== 'menu')) && !silhouette) { const G = Object.assign({}, F, { sil: matchState === 'menu' ? p.color : sideColor(p), grow: 3.4 }); drawFighter(ctx, G); if (hat) drawHat(ctx, hat, G); }   // M2-COS-01: an alternate outfit keeps the player's colour as an outline; M3-ENG-04: in teams everybody wears the team's
+  if (settings.contrast && !silhouette && !picture && !wire && matchState !== 'menu') for (const [sil, grow] of [[INK, 11], ['#ffffff', 6.5]]) { const G = Object.assign({}, F, { sil, grow }); drawFighter(ctx, G); if (hat) drawHat(ctx, hat, G); }   // M3-A11Y-01c: strong outlines
   figure(ctx, F); if (hat) drawHat(ctx, hat, F);   // M2-COS-02
-  if (joints) { drawLeg(leg.fH, leg.fK, col, joints); drawArm(shoulderY, arm.fS, arm.fE, col, joints); drawLeg(leg.nH, leg.nK, col, joints); drawArm(shoulderY, arm.nS, arm.nE, col, joints); }
   ctx.lineWidth = LW;
   if (p.zap && p.hitstop > 0 && p.hitstun > 0 && Math.floor(p.hitstop / 2) % 2 === 0) {   // M1-ART-02b: electric skeleton flicker (Melee)
     ctx.strokeStyle = '#fffde0'; ctx.lineWidth = 1.5;
@@ -1273,7 +1267,7 @@ function drawBody(p) {
   ctx.restore();
 
   if (star && !silhouette) { ctx.save(); ctx.lineJoin = 'round'; for (let i = 0; i < 6; i++) { const g = t * 0.09 + i * Math.PI / 3, x = p.x + Math.cos(g) * 40, y = p.y - 14 + Math.sin(g) * 50, r = 6 + 2 * Math.sin(t * 0.3 + i); ctx.beginPath(); for (let k = 0; k < 8; k++) { const q = k % 2 ? r * 0.36 : r, u = k * Math.PI / 4 + t * 0.05; ctx.lineTo(x + Math.cos(u) * q, y + Math.sin(u) * q); } ctx.closePath(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = '#fffde0'; ctx.fill(); } ctx.restore(); }   // M2-ITM-13: a ring of stars, so invincibility does not depend on seeing colours
-  if (!silhouette && !picture && p.lead === undefined && ((tagsOn[p.id] && matchState !== 'menu' && p.stocks > 0) || (solo ? (p.id === 0 && players.length > 2) || (teamOf(p) === 0 && p.id > 0) : lineup ? p.stocks > 0 && matchState !== 'menu' : alt.body && !p.action))) drawMarker(p);
+  if (!silhouette && !picture && p.lead === undefined && ((tagsOn[p.id] && matchState !== 'menu' && p.stocks > 0) || (solo ? (p.id === 0 && players.length > 2) || (teamOf(p) === 0 && p.id > 0) : lineup ? p.stocks > 0 && matchState !== 'menu' : alt.body && !p.action)) && !(photo.on && !photo.hud)) drawMarker(p);
   // Shield bubble (world space, not rotated): shrinks and reddens as shield HP drops
   if (p.shielding || p.shieldStun > 0) {
     const hpF = Math.max(0, p.shieldHP / SHIELD_MAX);
@@ -2743,6 +2737,9 @@ function sanitizeSettings(raw) {
   if ([1, 2].includes(raw.players)) out.players = raw.players;
   if ([0, 1, 2].includes(raw.music)) out.music = raw.music;
   if (typeof raw.blood === 'boolean') out.blood = raw.blood;
+  if (typeof raw.crashLog === 'boolean') out.crashLog = raw.crashLog;   // M4-REL-03 (absent = not asked yet)
+  if (raw.bloodHue === 'dark') out.bloodHue = 'dark';   // M3-A11Y-01b
+  if (raw.contrast === true) out.contrast = true;   // M3-A11Y-01c (default absent = off)
   if (typeof raw.sound === 'boolean') out.sound = raw.sound;
   if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;
   if (typeof raw.inputDisplay === 'boolean') out.inputDisplay = raw.inputDisplay;   // M1-HUD-04d
@@ -2837,7 +2834,7 @@ function sanitizeSave(raw) {   // M3-SAVE-01b
   out.vs = {}; for (const f of FIGHTER_KEYS) out.vs[f] = clean(R.vs && typeof R.vs === 'object' ? R.vs[f] : null);   // M3-STAT-03a: vs[winner][loser] = wins (exact names)
   out.solo = cleanRecords(R.solo, FIGHTER_KEYS);   // M3-MODE-04: the best score per solo mode and fighter
   out.stages = {}; for (const k of STAGE_KEYS) out.stages[k] = num(R.stages && typeof R.stages === 'object' ? R.stages[k] : 0);   // M3-STAT-03a: matches per stage
-  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS); out.adv = cleanAdv(R.adv); out.advp = cleanAdv(R.advp); out.learned = cleanLessons(R.learned);   // M3-UNL-01: what is open, everything opened at once, tournaments won
+  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.shot = num(R.shot); out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS); out.adv = cleanAdv(R.adv); out.advp = cleanAdv(R.advp); out.learned = cleanLessons(R.learned);   // M3-UNL-01: what is open, everything opened at once, tournaments won
   return out;
 }
 // M3-UNL-01: secret fighters and hats. A secret fighter is on no list until it is open; dare = the one this match is against (null in every other match).
@@ -3041,6 +3038,8 @@ const SFX = (() => {
     grab: () => tone(200, 0.06, 'square', 0.07, 260),
     throw: () => { noise(0.12, 0.15, 700); tone(180, 0.12, 'square', 0.08, 90); },
     twinkle: () => { tone(1568, 0.12, 'sine', 0.09); tone(2093, 0.18, 'sine', 0.08, 0, 0.07); },
+    fall: () => { tone(1500, 1.05, 'sine', 0.045, 260); },   // M3-ART-03b: into the sky
+    glass: () => { noise(0.14, 0.34, 520, 0.7); tone(150, 0.16, 'sine', 0.26, 55); tone(2700, 0.09, 'triangle', 0.035, 1900, 0.03); },
     lcancel: () => tone(1320, 0.04, 'sine', 0.05),
     tech: () => tone(660, 0.05, 'triangle', 0.08, 990),
     ko: f => { if (f) { const v = voiceOf(f); tone(v.yell, 0.42, v.wave, 0.07, v.yell * 0.42, 0.06); } noise(0.9, 0.4, 400, 0.5); tone(90, 0.9, 'sawtooth', 0.18, 30); tone(1200, 0.4, 'sine', 0.06, 300, 0.05); },
@@ -3062,11 +3061,12 @@ let blood = [], decals = [];
 // M2-ENG-01ai: MAX_DECALS lives in src/data/fx.js
 function spawnBlood(x, y, n, dx, dy, power) {
   if (!settings.blood || lowQuality()) return;   // M3-ART-04a: no blood in low quality
+  const C = settings.bloodHue === 'dark' ? BLOOD_DARK : BLOOD_COLORS;   // M3-A11Y-01b
   for (let i = 0; i < n; i++) {
     const sp = power * (0.35 + fxRandom() * 0.9);
     blood.push({ x: x + (fxRandom() - 0.5) * 10, y: y + (fxRandom() - 0.5) * 10,
       vx: dx * sp + (fxRandom() - 0.5) * 4, vy: dy * sp - fxRandom() * 3,
-      r: 1.4 + fxRandom() * 2.2, c: BLOOD_COLORS[Math.floor(fxRandom() * BLOOD_COLORS.length)] });
+      r: 1.4 + fxRandom() * 2.2, c: C[Math.floor(fxRandom() * C.length)] });
   }
 }
 function updateBlood() {
@@ -3096,9 +3096,9 @@ function koEffects(p) {
   const V = stageView(), x = Math.max(V.x + 30, Math.min(V.x + V.w - 30, p.x));   // M2-STG-00e
   const y = Math.max(V.y + 30, Math.min(V.y + V.h - 30, p.y));
   const ang = Math.atan2((V.y + V.h / 2) - y, (V.x + V.w / 2) - x);
-  emit('fx', 'koblast', x, y, { dur: 40, color: p.color, ang, ko: koKind(p) });   // M4-DET-02b; M3-ART-03a: ko = 'blast' | 'star' | 'screen' (drawn by part b)
+  emit('fx', 'koblast', x, y, { dur: 40, color: p.color, ang, ko: koKind(p), who: [p.id, p.fighter, p.alt || 0, p.hat || null, p.lead] });   // M4-DET-02b; M3-ART-03a: ko = 'blast' | 'star' | 'screen'; M3-ART-03b: who = whom drawSky draws
   { const small = !!solo && p.id > 0; if (!small) { emit('flash', 'screen'); slowmo = 40; } emit('shake', small ? 8 : 24); }   // M3-A11Y-02a
-  if (!slotOf(p).idle && !slotOf(p).wire) emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
+  if (!slotOf(p).idle && !slotOf(p).wire && koKind(p) === 'blast') emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
   emit('sfx', 'ko', slotOf(p).idle ? null : p.fighter);
   emit('music', 'sting');
 }
@@ -3159,7 +3159,7 @@ function dmgNumbersOn() { return settings.dmgNumbers === true || (settings.dmgNu
 function presentEvents() {
   const ev = simEvents; simEvents = [];
   if (!PRESENT.on) return;
-  if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); if (shake > 0) shake--; if (screenFlash > 0) screenFlash--; if (impactT > 0) impactT--; updateBlood(); players.forEach(q => { if (q.hudShake > 0) q.hudShake--; }); }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
+  if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); effects.forEach(e => { if (e.doll) stepSky(e); }); if (shake > 0) shake--; if (screenFlash > 0) screenFlash--; if (impactT > 0) impactT--; updateBlood(); players.forEach(q => { if (q.hudShake > 0) q.hudShake--; }); }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
   for (const [type, args] of ev) {
     if (type === 'sfx') SFX[args[0]](...args.slice(1));
     else if (type === 'music') MUSIC[args[0]](...args.slice(1));
@@ -3174,7 +3174,21 @@ function presentEvents() {
     else if (type === 'flash') { const fm = flashMode(), ok = fm !== 'off' && !(fm === 'reduced' && frame - lastFlashF < 20); if (args[0] === 'screen') screenFlash = ok ? 12 : 0; else if (ok) { impactT = 2; scenery.cut = 4; } if (ok) lastFlashF = frame; }   // M4-DET-02e: full-screen flashes are presentation (M3-A11Y-02a rules)
     else if (type === 'use') { const q = players[args[0]]; if (args[1] === 'mixtape') flairOf(q).star = true; const food = !!ITEM_TYPES[args[1]].heal; for (let i = 0; i < 14; i++) particles.push({ x: q.x + (fxRandom() - 0.5) * 30, y: q.y + 20 - fxRandom() * 60, vx: (fxRandom() - 0.5) * 2, vy: -1 - fxRandom() * 2.4, life: 24 + fxRandom() * 16, color: food ? '#5dff9a' : ['#ffd23f', '#ff4f8b', '#2de2ff'][i % 3] }); }
     else if (type === 'fx' && args[0] === 'puff') { const r = args[3].r; for (let i = 0; i < 9; i++) { const a = i * 2.4 + 0.3, d = r * (i ? 0.62 : 0); puff(args[1] + Math.cos(a) * d * 0.5, args[2] + Math.sin(a) * d * 0.4, r * (i ? 0.4 + 0.1 * (i % 3) : 0.62), Math.cos(a) * r * 0.05, Math.sin(a) * r * 0.035 - 0.4, args[3].dur + i, 0); } }   // M2-FTR-SHADE: a cloud
-    else if (type === 'fx') effects.push(Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}));   // M3-ART-02a
+    else if (type === 'fx') { const e = Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}); effects.push(e); if (SKY[e.ko] && e.who) toSky(e); }   // M3-ART-02a
+  }
+}
+function toSky(e) {   // (exact name) M3-ART-03b: whoever leaves over the top tumbles into the sky or against the glass: his figure, and where on the screen he went over the edge
+  const [id, f, alt, hat, lead] = e.who, cam = viewCamera(), d = Object.assign(JSON.parse(PLAYER_INIT[id] || PLAYER_INIT[0]), { id, x: 0, y: 0, facing: 1, onGround: false, wasGround: false, hitstun: 99, tumble: true, trail: [], alt, hat }, lead === undefined ? {} : { lead }); if (!FIGHTERS[f]) return; setFighter(d, f);
+  e.doll = d; e.dur = SKY[e.ko]; e.sx = e.x * cam.s + cam.ox; if (e.ko === 'star') SFX.fall();
+}
+function stepSky(e) { const d = e.doll, flat = e.ko === 'screen' && e.t >= SKY.thud; d.animT++; d.hitstun = 99; d.tumble = !flat; updateArms(d); updateLegs(d); stepFlair([d]); if (flat) { d.arm = { nS: 128, nE: 12, fS: -128, fE: -12 }; d.leg = { nH: 40, nK: 6, fH: -40, fK: -6, drop: 0 }; } if (e.ko === 'star' && e.t === SKY.ping) SFX.twinkle(); if (e.ko === 'screen' && e.t === SKY.thud) { SFX.glass(); shake = Math.max(shake, 14); } }
+function drawSky(kind) {   // (exact name) star: behind everybody, small; screen: in front of them, large
+  for (const e of effects) {
+    if (!e.doll || e.ko !== kind) continue; const q = skyAt(e.ko, e.t, cssW, cssH, e.sx), k = q.h * cssH / 128; ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (q.crack > 0) { ctx.save(); ctx.globalAlpha = 0.9 * q.crack; ctx.strokeStyle = '#ffffff'; ctx.lineJoin = 'round'; for (const [a, l, b] of crackLines()) { const L = l * cssH * 0.66; ctx.lineWidth = Math.max(1.5, cssH * 0.005); ctx.beginPath(); ctx.moveTo(q.x + Math.cos(a) * L * 0.2, q.y + Math.sin(a) * L * 0.2); ctx.lineTo(q.x + Math.cos(a + b * 0.3) * L * 0.6, q.y + Math.sin(a + b * 0.3) * L * 0.6); ctx.lineTo(q.x + Math.cos(a) * L, q.y + Math.sin(a) * L); ctx.stroke(); } ctx.restore(); }
+    if (k > 0 && q.a > 0.02) { ctx.save(); ctx.globalAlpha = q.a; ctx.translate(q.x, q.y); ctx.rotate(q.turn); ctx.scale(k * q.wide, k * q.tall); ctx.translate(0, 22); picture = true; drawStick(e.doll); picture = false; ctx.restore(); }
+    if (q.star > 0) { const r = cssH * 0.075 * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, 1.25 - q.star))) * (flashMode() === 'normal' ? 1 : 0.7); drawStar(q.x, q.y, r, (1 - q.star) * 0.5, '#ffffff', Math.min(1, q.star * 1.6)); drawStar(q.x, q.y, r * 0.55, Math.PI / 4, e.color, Math.min(1, q.star * 1.4)); }
+    ctx.restore();
   }
 }
 function cpuBlankInput() { return { stickX: 0, stickY: 0, analog: true, move: 0, dash: false, up: false, down: false, dropFlick: false, jump: false, jumpPressed: false, attackHeld: false, specialHeld: false, attackPressed: false, specialPressed: false, smashFlick: false, shield: false, shieldPressed: false, grabPressed: false, cstick: null, cstickHeld: null, sideEdge: 0, downEdge: false, sdi: null }; }
@@ -4004,11 +4018,17 @@ function stepFollow() { if (scenery.cut > 0) scenery.cut--; if (entrance) { cons
 }
 function viewCamera() {   // the 2D transform of this frame: { s, ox, oy } as getCamera()
   if (matchState === 'menu') return screen === 'start' ? startCamera() : menuCamera();
-  if (cinema.on && cinema.cam) { const C = cinema.cam, s = cssH / C.h; return { s, ox: cssW / 2 - C.x * s, oy: cssH / 2 - C.y * s }; }   // M3-REP-02: the free camera of a replay
+  if (photo.on || (cinema.on && cinema.cam)) { const C = photo.on ? photo.cam : cinema.cam, s = cssH / C.h; return { s, ox: cssW / 2 - C.x * s, oy: cssH / 2 - C.y * s }; }   // M3-REP-02: the free camera of a replay
   if ((settings.fixedCam || (gameMode === 'versus' && hasSpecial(rules, 'fixed'))) && !soloView()) return getCamera();
   const s = cssH / follow.h; return { s, ox: cssW / 2 - follow.x * s, oy: cssH / 2 - follow.y * s };
 }
 // Draws the 3D stage for this frame's camera and shake; returns false when it is off or cannot run.
+function drawSign(x, y, dir, t) {   // (exact name) M3-ART-07: a warning sign: blinks 8 on / 8 off, steady with reduced flashes (M3-A11Y-02); dir = the way it blows or swings
+  if (flashMode() === 'normal' && Math.floor(Math.max(0, t) / 8) % 2 === 1) return; ctx.save(); ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x, y - 47); ctx.lineTo(x + 29, y + 6); ctx.lineTo(x - 29, y + 6); ctx.closePath(); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke(); ctx.fillStyle = INK; ctx.fill(); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3.5; ctx.stroke();
+  if (dir) for (const k of [0, 1]) { const a = x + dir * (44 + k * 20), b = y - 18; ctx.beginPath(); ctx.moveTo(a - dir * 8, b - 12); ctx.lineTo(a + dir * 6, b); ctx.lineTo(a - dir * 8, b + 12); ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.stroke(); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 5; ctx.stroke(); }
+  ctx.fillStyle = '#ffd23f'; ctx.font = '800 40px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.fillText('!', x, y); ctx.restore();
+}
+function drawGhosts(L) { ctx.save(); ctx.setLineDash([12, 9]); ctx.lineWidth = 3; ctx.strokeStyle = '#ffd23f'; ctx.globalAlpha = 0.8; L.forEach(q => { ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x + q.w, q.y + q.w * (q.slope || 0)); ctx.stroke(); }); ctx.restore(); }   // (exact name) where a platform is about to appear
 function drawScenery(cam, sx, sy) {
   const on = !!backdrop && backdrop.ok() && !settings.flatStage && !lowQuality() && scenery.scale > 0, S = scenery;
   if (on !== S.shown && backdrop) document.getElementById('bg').style.visibility = on ? 'visible' : 'hidden';
@@ -4091,7 +4111,7 @@ function moodOf(p) {
 }
 function puff(x, y, r, vx, vy, dur, tone) { if (puffs.length < 90) puffs.push({ x, y, r, vx, vy, t: 0, dur, tone }); }
 function stepFlair(list) {
-  if (matchState === 'playing' && settings.hazards === true) { const B = STAGES.craneyard.ball, W = (STAGES[currentStage] || {}).wind; if ((currentStage === 'craneyard' && matchFrames % B.every === B.every - B.dur - CRANE_LEAD) || (W && matchFrames % W.every === W.every - W.dur - 170) || (currentStage === 'lavatemple' && matchFrames % STAGES.lavatemple.lava.every === STAGES.lavatemple.lava.start - 20)) SFX.horn(); }   // the hazard announces itself
+  if (matchState === 'playing' && settings.hazards === true) { const B = STAGES.craneyard.ball, W = (STAGES[currentStage] || {}).wind; if ((currentStage === 'craneyard' && matchFrames % B.every === B.every - B.dur - CRANE_LEAD) || (W && matchFrames % W.every === W.every - W.dur - 170) || (currentStage === 'lavatemple' && matchFrames % STAGES.lavatemple.lava.every === STAGES.lavatemple.lava.start - 20) || (currentStage === 'isles' && matchFrames % (STAGES.isles.isles.stay + STAGES.isles.isles.move) === STAGES.isles.isles.stay - SIGN_LEAD)) SFX.horn(); }   // the hazard announces itself
   puffs = puffs.filter(q => { q.x += q.vx; q.y += q.vy; q.vx *= 0.92; q.vy = q.vy * 0.92 - 0.03; return ++q.t < q.dur; });
   list.forEach(p => {
     if (p.stocks > 0 && p.attackFrame > 0 && p.attackType && matchState === 'playing') { const m = atkData(p), S = flairOf(p); if (p.attackFrame === m.startup + 2 && !(p.hitstop > 0) && S.swung !== p.attackType + matchFrames && !m.special) { S.swung = p.attackType + matchFrames; SFX.swing(p.fighter, m.dmg >= 13, voiceOf(p.fighter).hit); } }   // M3-AUD-01
@@ -4176,8 +4196,9 @@ function edgeBlast(e) {   // a KO blast starts at the edge of the picture, whate
   return t > 0 && t < 4000 ? Object.assign({}, e, { x: e.x + dx * t, y: e.y + dy * t }) : e;
 }
 function drawEffects() {
+  drawSky('star');
   for (const q of effects) {
-    const e = q.kind === 'koblast' ? edgeBlast(q) : q, f = e.t / e.dur, al = 1 - f;
+    if (q.doll) continue; const e = q.kind === 'koblast' ? edgeBlast(q) : q, f = e.t / e.dur, al = 1 - f;
     ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = e.color; ctx.fillStyle = e.color;
     if (e.kind === 'dmgnum') { const s = Math.round(e.v) + '%', y = e.y - 40 * f; ctx.font = 'bold 26px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.strokeText(s, e.x, y); ctx.fillText(s, e.x, y); }   // M3-HUD-01a: rises 40 units and fades over its 45 updates
     else if (e.kind === 'ring') { ctx.lineWidth = 4 * al + 1; ctx.beginPath(); ctx.arc(e.x, e.y, 6 + e.r * f, 0, Math.PI * 2); ctx.stroke(); }
@@ -4273,7 +4294,7 @@ let goFlash = 0;
 // M2-ENG-01ag: TIME_LIMIT lives in src/data/const.js
 let matchFrames = 0;
 
-function update() { const live = matchState === 'playing'; if (live && gameMode === 'training') copyBefore(); if (entrance && live) stepEntrance(); else { simStep(); if (live) { tapeTick(); desyncTick(); } } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { if (screen === 'start') stepStart(); else { stepDolls(); stepFlair(dolls); } } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
+function update() { const live = matchState === 'playing'; if (live && gameMode === 'training') copyBefore(); if (entrance && live) stepEntrance(); else { simStep(); if (live) { tapeTick(); desyncTick(); } } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { if (screen === 'start') stepStart(); else { if (screen === 'gallery' || (screen === 'tour' && tour && tour.over === 'won')) stepGallery(); if (screen === 'shoot') stepShot(); stepDolls(); stepFlair(dolls); } } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
 
 function fmtClock(frames) {
   const f = Math.max(0, frames);
@@ -4315,7 +4336,7 @@ function drawClock() {
   ctx.restore();
 }
 function render() {
-  if (matchState === 'gameOver') drawWinners();   // first: it borrows the canvas
+  if (matchState === 'gameOver') drawWinners(); else if (screen === 'gallery') drawGallery('ga-pic'); else if (screen === 'tour' && tour && tour.over === 'won') drawGallery('j-p0');   // first: they borrow the canvas
   const cam = viewCamera(), menu = matchState === 'menu';
   let sxh = 0, syh = 0;
   const shk = shake * (settings.shake == null ? 100 : settings.shake) / 100;   // M3-A11Y-02a: settings.shake (%)
@@ -4325,13 +4346,14 @@ function render() {
   if (deep) ctx.clearRect(0, 0, canvas.width, canvas.height);
   else { ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (cam.ox + sxh), dpr * (cam.oy + syh));
-  markS = cam.s; if (menu) { if (screen === 'start') drawStart(); else if (!screen) drawDolls(); return; }
+  markS = cam.s; if (menu) { if (screen === 'start') drawStart(); else if (screen === 'shoot' && credRun) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawShoot(ctx, credRun, cssW, cssH, HUD_FACE, flashMode() !== 'normal'); } else if (!screen) drawDolls(); return; }
   if (!deep) platforms.forEach(plat => {
     if (plat.depth) { ctx.fillStyle = '#26262f'; ctx.fillRect(plat.x, plat.y + plat.h, plat.w, plat.depth - plat.h); }
     ctx.fillStyle = plat.main ? '#3a3a4a' : '#5a5a6a';
     if (plat.slope) { ctx.beginPath(); ctx.moveTo(plat.x, plat.y); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope + plat.h); ctx.lineTo(plat.x, plat.y + plat.h); ctx.closePath(); ctx.fill(); } else ctx.fillRect(plat.x, plat.y, plat.w, plat.h);   // M2-STG-08a: a slope is drawn slanted
   });
-  platforms.forEach(q => { if (!(q.warn > 0) || (flashMode() === 'normal' && Math.floor((60 - q.warn) / 8) % 2 === 1)) return; ctx.save(); ctx.fillStyle = '#ffd23f'; ctx.font = '800 40px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.fillText('!', q.x + q.w / 2, q.y - 30); ctx.restore(); });   // M3-ART-07a: a car about to leave (q.warn, M2-STG-07d); blinks 8 on / 8 off, steady with reduced flashes (M3-A11Y-02)
+  platforms.forEach(q => { if (q.warn > 0) drawSign(q.x + q.w / 2, q.y - 30, 0, 60 - q.warn); });   // M3-ART-07a: a car about to leave (q.warn, M2-STG-07d)
+  if (matchState !== 'gameOver') { const W = signsAt(currentStage, currentStage === 'lavatemple' ? lavaClock(matchFrames) : matchFrames, platforms, settings.hazards === true || lavaOn()); W.signs.forEach(q => drawSign(q.x, q.y, q.dir, SIGN_LEAD - q.left)); if (W.ghosts.length) drawGhosts(W.ghosts); }   // M3-ART-07b
   if (!deep && currentStage === 'lavatemple') STAGES.lavatemple.pillars.forEach((q, i) => { if (platforms[1 + q.plat].gone) return; const B = pillarBox(i); ctx.fillStyle = platforms[1 + q.plat].hp < 18 ? '#7a4a3a' : '#5f4856'; ctx.fillRect(B.x, B.y, B.w, B.h); });
   if ((STAGES[currentStage] || {}).leaks) drawLeaks(ctx, leaksAt(matchFrames, STAGES.mainframe.leaks, leakEvery()), { m: platforms[0], L: STAGES.mainframe.leaks, t: matchFrames, calm: flashMode() !== 'normal', deep, was: leaksAt(Math.max(0, matchFrames - 16), STAGES.mainframe.leaks, leakEvery()).wire });   // M3-BOSS-02
   if (entrance) drawEntrance(ctx, entrance.t, { x: platforms[0].x + platforms[0].w / 2, y: platforms[0].y, view: { x: (cssW / 2 - cam.ox) / cam.s, y: (cssH / 2 - cam.oy) / cam.s, h: cssH / cam.s }, me: players[0], deep });
@@ -4365,7 +4387,7 @@ function render() {
       ctx.restore();
     }
   });
-  drawLava(cam);
+  drawLava(cam); drawSky('screen');
   if (deep ? scenery.cut > 0 : impactT > 0) {
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -4379,6 +4401,7 @@ function render() {
   if (debugHitboxes) drawHurtboxes();
   if (!entrance && (!soloView() || solo.M.bubble)) drawOffscreen(cam); if (solo && solo.S.targets && matchState !== 'gameOver') drawTargetHints(cam);
 
+  if (photo.on && !photo.hud) return;   // M3-UI-13: only the picture
   // HUD in screen space (Smash-style: big % per player that reddens with damage, stock icons)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (screenFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${(screenFlash / 12) * 0.55 * (flashMode() === 'reduced' ? 0.3 : 1)})`; ctx.fillRect(0, 0, cssW, cssH); }
@@ -4421,7 +4444,6 @@ function render() {
     ctx.globalAlpha = goFlash / 40; ctx.strokeText('GO!', cssW / 2, cssH / 2); ctx.fillText('GO!', cssW / 2, cssH / 2); ctx.restore();
   }
   if (cinema.on && cinema.inputs) drawCinemaInputs(); if (net.live && settings.netStats) drawNetNumbers(); refreshTeach();
-  if (poseViewer >= 0) { ctx.textAlign = 'center'; ctx.fillStyle = '#ff0'; ctx.font = '16px monospace'; ctx.fillText('POSE: ' + POSE_VIEW_LIST[poseViewer] + '  (P = next)', cssW / 2, cssH - 12); }
   ctx.textAlign = 'left';
   msgEl.textContent = net.live && net.word ? net.word : suddenDeathMsgT > 0 ? 'SUDDEN DEATH' : matchState === 'playing' && frame - pauseAsk <= 120 ? 'Pause is off: press again to pause' : '';
 }
@@ -4635,7 +4657,7 @@ function pollPadButtons() {
   if (entrance && matchState === 'playing') { if (down && !entrance.held) skipEntrance(); else entrance.held = down; prevStart = start; prevNav = { up: true, down: true, a: true, b: true }; return; }   // M3-BOSS-02
   if (screen === 'setup') padSeats(pads);   // M3-UI-01: the second to fourth pad work their own slot
   if (start && !prevStart && !controlsOpen && !(screen === 'setup' && padJoined)) {
-    if (cinema.on) cinemaPlay(); else if (matchState === 'menu') startMatch(); else if (matchState === 'gameOver') again();
+    if (cinema.on) cinemaPlay(); else if (photo.on) closePhoto(); else if (helpFor) closeHelp(); else if (matchState === 'menu') startMatch(); else if (matchState === 'gameOver') again();
     else if (matchState === 'playing' || matchState === 'paused') togglePause();
   }
   prevStart = start;
@@ -4656,6 +4678,8 @@ function pollPadButtons() {
   }
   const anyPad = !!pads && Array.prototype.some.call(pads, gp => gp && gp.connected !== false);   // highlight only while a pad is plugged in
   if (cinema.on) { cinemaPad(pads, nav); prevNav = nav; return; }
+  if (photo.on) { photoPad(pads, nav); prevNav = nav; return; }
+  if (screen === 'shoot') { shootPad(pads, nav); prevNav = nav; return; }
   const items = anyPad ? menuItems() : [];
   if (items.length) {
     const curState = controlsOpen ? 'controls' : screen || matchState;
@@ -4665,6 +4689,7 @@ function pollPadButtons() {
     markMenuSel();
     const sel = menuItems()[menuSel];
     if (nav.a && !prevNav.a && sel && TAP[sel]) { TAP[sel]({ preventDefault() {} }); padMenuLock = true; }
+    else if (nav.b && !prevNav.b && helpFor) { closeHelp(); padMenuLock = true; }
     else if (nav.b && !prevNav.b && matchState === 'paused') { togglePause(); padMenuLock = true; }
     else if (nav.b && !prevNav.b && screen) { stopCupSim(); openScreen(backFrom()); padMenuLock = true; }
     else if (nav.b && !prevNav.b && matchState === 'menu' && !controlsOpen) { openScreen('start'); padMenuLock = true; }   // M3-UI-14
@@ -4682,8 +4707,8 @@ function pollPadButtons() {
 let screen = null, kbNav = false, settingTab = 'controls', recordOf = 'all', recordWho = '';   // M3-UI-01 (exact name): the open versus screen (src/ui/screens.js) or null; the highlight follows the arrow keys
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
-  if (cinema.on) return CINEMA_ITEMS;
-  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'tags' ? tagItems() : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screen === 'learn' ? learnItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (cinema.on) return CINEMA_ITEMS; if (helpFor) return helpItems();
+  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'tags' ? tagItems() : screen === 'crash' ? crashItems() : screen === 'gallery' ? galleryItems(FIGHTER_KEYS) : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screen === 'learn' ? learnItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
@@ -4692,9 +4717,21 @@ function markMenuSel(off) {   // off: clear every highlight (no pad connected)
   const items = off ? [] : menuItems();
   if (items.length) menuSel = ((menuSel % items.length) + items.length) % items.length;
   marked.forEach(id => { const e = $(id); if (e && e.classList) e.classList.remove('sel'); }); marked.clear();   // every screen's buttons, the tournament's, the replays' and the maps' too
-  const e = items.length ? $(items[menuSel]) : null; if (e && e.classList) { e.classList.add('sel'); marked.add(items[menuSel]); }
+  const e = items.length ? $(items[menuSel]) : null; if (e && e.classList) { e.classList.add('sel'); marked.add(items[menuSel]); if (told.item !== items[menuSel]) { told.item = items[menuSel]; tellReader(wordsOf(e)); } } else told.item = '';
 }
-function loop(now) {
+// ---- what a screen reader needs and the eye sees by itself (M3-A11Y-05): the highlight, the screen that opened, what is chosen, how a match ended
+const told = { item: '', screen: '' };
+function wordsOf(e) { const t = (e.getAttribute && e.getAttribute('aria-label')) || String(e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim(); return t + (e.classList.contains('cur') ? ', chosen' : ''); }
+function tellReader(t) { const e = document.getElementById('live'); if (e && t && e.textContent !== t) e.textContent = t; }   // (exact name)
+function labelScreen() {   // (exact name) after every redraw of a screen
+  const e = screen && document.getElementById(screen); if (!e || !e.querySelectorAll) return; const h = e.querySelector('h2'), name = h ? h.textContent.trim() : ''; if (name && e.getAttribute('aria-label') !== name) { e.setAttribute('role', 'region'); e.setAttribute('aria-label', name); }
+  e.querySelectorAll('button.cur, button[aria-pressed]').forEach(b => { const v = String(b.classList.contains('cur')); if (b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v); }); if (told.screen !== screen + name) { told.screen = screen + name; if (!kbNav) tellReader(name); }
+}
+function loop(now) {   // M4-REL-03: a fault ends the match, not the game
+  if (!halted) { try { loopStep(now); } catch (e) { crashed(e); } }
+  requestAnimationFrame(loop);
+}
+function loopStep(now) {
   const t0 = performance.now();   // M3-ART-04b: work time of this frame
   if (screen === 'stages') stagePic('g-i-', STAGE_KEYS); else if (screen === 'tracks') { stagePic('z-i-', openStages()); roomNow(); } else if (screen === 'lobby') lobbyFrame();
   pollPadButtons();
@@ -4717,7 +4754,6 @@ function loop(now) {
   scenery.scale = sceneryScale(scenery.q, scenery.shown || scenery.scale === 0 ? delta : 0);
   render();
   qualityTick(performance.now() - t0); MUSIC.rest();   // M3-ART-04b
-  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
@@ -4727,7 +4763,7 @@ const $ = id => document.getElementById(id);
 const isTouch = typeof window !== 'undefined' && (('ontouchstart' in window) || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0));
 let padConnected = false;
 let hand = isTouch ? 'touch' : 'keys', handPad = '';   // M3-UI-06 (exact name): the controls used last: 'touch' | 'keys' | 'pad' (and the name the pad gives itself)
-$('settings').innerHTML = settingsHtml(); $('records').innerHTML = recordsHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('credits').innerHTML = creditsHtml(VERSION); $('tracks').innerHTML = roomHtml(STAGE_KEYS); $('unlocks').innerHTML = unlocksHtml();   // M3-UI-02, M3-STAT-01, M3-UI-07 (before the buttons are wired)
+$('settings').innerHTML = settingsHtml(); $('records').innerHTML = recordsHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('credits').innerHTML = creditsHtml(VERSION, BUILD); $('crash').innerHTML = crashHtml(); $('privacy').innerHTML = privacyHtml(); $('help').innerHTML = helpHtml(); $('gallery').innerHTML = galleryHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('tracks').innerHTML = roomHtml(STAGE_KEYS); $('unlocks').innerHTML = unlocksHtml();   // M3-UI-02, M3-STAT-01, M3-UI-07 (before the buttons are wired)
 if (isTouch) scenery.q.i = 1;   // phones start the scenery at 3/4 resolution; it steps down from there if frames are slow
 if (typeof window !== 'undefined') {
   window.addEventListener('gamepadconnected', () => {
@@ -4754,7 +4790,7 @@ function refreshMenu() {
   $('m-hazards').textContent = 'Hazards: ' + (settings.hazards ? 'On' : 'Off');   // M2-STG-03c
   $('m-items').textContent = 'Items: ' + ({ off: 'Off', verylow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', veryhigh: 'Very high' }[settings.items] || 'Off');   // M2-ITM-00f
   $('m-players').textContent = settings.players === 2 ? '2 Players' : '1 vs CPU'; $('m-count').textContent = 'Fighters: ' + (2 + !!settings.p3 + !!settings.p4);   // M3-ENG-01
-  $('m-blood').textContent = 'Blood: ' + (settings.blood ? 'On' : 'Off');
+  $('m-blood').textContent = 'Blood: ' + (!settings.blood ? 'Off' : settings.bloodHue === 'dark' ? 'Dark' : 'On');
   $('m-sound').textContent = 'SFX: ' + (settings.sound ? settings.vol.sfx : 0) + '%';   // M3-AUD-04b
   $('m-music').textContent = 'Music: ' + (MUSIC_NAMES[settings.music] || 'Off');
   $('m-flash').textContent = 'Flashes: ' + ({ normal: 'Normal', reduced: 'Reduced', off: 'Off' })[flashMode()];   // M3-A11Y-02b
@@ -4813,13 +4849,13 @@ function startMatch(opts = {}) {
   goShown = countdown === 0;
   matchState = 'playing'; { const q = players.find(p => !isCpu(p)); players.forEach(p => { p.hat = p === q && !R ? hatFor(p.fighter) : null; p.trailSet = q && leadOf(p) === q && !R ? trailFor(p.fighter) : null; }); }   // M2-COS-02
   if (reel) loadReel(); if (opts.cup && opts.cup.sim) return;   // nobody watches: the screen of the tournament stays open
-  closeScreen(); show('menu', false); show('pause', false); show('over', false); show('teach', !!(solo && solo.M.learn)); taught = ''; show('ui', isTouch && !padConnected); show('pausebtn', true); wipe(); if (enter) beginEntrance();
+  photo.on = false; show('photo', false); helpFor = ''; show('help', false); closeScreen(); show('menu', false); show('pause', false); show('over', false); show('teach', !!(solo && solo.M.learn)); taught = ''; show('ui', isTouch && !padConnected); show('pausebtn', true); wipe(); if (enter) beginEntrance();
 }
 function openMenu() {
   show('teach', false);
   entrance = null; closeCinema(); if (cupNow) endCupMatch(); if (net.me >= 0) { net.live = false; net.me = -1; net.reel = null; msgEl.textContent = ''; stepBack(); } dare = null; reel = null; matchState = 'menu'; solo = null; closeScreen(); refreshMenu(); menuSelState = null; wipe();
   MUSIC.start('title');
-  show('menu', true); show('pause', false); show('over', false); show('ui', false); show('pausebtn', false);
+  photo.on = false; show('photo', false); helpFor = ''; show('help', false); show('menu', true); show('pause', false); show('over', false); show('ui', false); show('pausebtn', false);
 }
 // Training: put both players back at spawn, 0%, with no action, grab, attack or shield in progress.
 function trainingReset() {
@@ -4875,7 +4911,7 @@ function togglePause(force) {
   if (cinema.on) { cinemaPlay(force ? true : undefined); return; }
   if (matchState === 'playing' && copycat.rec && gameMode === 'training') { copyKeep(); return; }   // M3-REP-04: the first press ends the take
   if (matchState === 'playing' && !rules.pause && gameMode === 'versus' && !force && frame - pauseAsk > 120) { pauseAsk = frame; return; }
-  if (matchState === 'playing') { pauseAsk = -999; matchState = 'paused'; show('pause', true); kbNav = false; }
+  if (matchState === 'playing') { pauseAsk = -999; matchState = 'paused'; show('pause', true); kbNav = false; tellReader('Paused'); }
   else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); if (kbNav) { kbNav = false; markMenuSel(true); } }
 }
 function farAway(p) { return net.me >= 0 && leadOf(p).id !== net.me; }   // (exact name) M4-NET-06: somebody on the other device moves p
@@ -4897,6 +4933,7 @@ function showResults() {   // M3-UI-05 (exact name): the table (players in the o
   winners = L.filter(hasWon).slice(0, 2).map(poser);
 }
 function poser(p, i, W) { const n = isCpu(p) ? matchFrames % 3 : p.input && p.input.attackHeld ? 1 : p.input && p.input.specialHeld ? 2 : 0, d = Object.assign(JSON.parse(PLAYER_INIT[p.id]), { x: (i - (W.length - 1) / 2) * 84, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt: p.alt || 0, hat: p.hat }); setFighter(d, p.fighter); const V = d.s.victory[n]; d.action = { type: 'taunt', t: 0, dur: V.dur, poses: V.poses }; d.pick = n; return d; }   // (exact name) a copy of p in the victory pose its held button picks
+function openOver() { show('over', true); show('pausebtn', false); show('ui', false); tellReader($('over-title').textContent + '. ' + $('over-sub').textContent); }   // (exact name)
 function overButtons() { if (net.me >= 0) { netButtons(); return; } $('o-chars').textContent = 'Characters'; $('o-rematch').classList.remove('mute'); const b = $('o-rematch'); if (b) b.textContent = cupNow ? (cupNow.done ? 'To the bracket' : 'Next game') : solo ? 'Retry' : 'Rematch'; { const k = $('o-save'); if (k) k.textContent = 'Save replay'; } show('o-chars', !solo && !cupNow); show('o-stage', !solo && !cupNow && !dare); show('o-modes', !!solo);
   const N = cupNow ? [] : openNews(); show('o-dare', !dare && !cupNow && !!challenger()); const e = $('o-news'); if (e) e.textContent = N.length ? 'New: ' + N.slice(0, 4).map(u => u.name).join(', ') + (N.length > 4 ? ` and ${N.length - 4} more` : '') + ' (Records > Unlocks)' : ''; }
 function showSolo() {   // (exact name) the end of a solo match: the score, the record it may have set, and the way back
@@ -4907,7 +4944,7 @@ function showSolo() {   // (exact name) the end of a solo match: the score, the 
   const now = (all[solo.key] || {})[solo.f], rows = [...M.rows(solo.S, soloApi), ['Record', now === undefined ? '-' : M.show(now)], ...(solo.best && old !== undefined ? [['Before', M.show(old)]] : [])];
   if (T && T.style) { T.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; T.innerHTML = rows.map(([l, v]) => `<span class="l">${l}</span><span>${v}</span>`).join(''); }
   winners = failed || D.lost ? [] : [players[0]].map(poser); { const e = $('o-pic'), c = e && e.getContext && !winners.length ? e.getContext('2d') : null; if (c && c.clearRect) c.clearRect(0, 0, e.width, e.height); }
-  overButtons(); show('over', true); show('pausebtn', false); show('ui', false);
+  overButtons(); openOver();
 }
 function drawWinners() {   // the winners' figures on the results screen, drawn on the game's canvas and copied, like the pictures of the versus screens
   const cv = $('o-pic'), c = cv && cv.getContext ? cv.getContext('2d') : null; if (!c || !c.clearRect || !winners.length) return; const W = Math.min(cv.width, canvas.width, canvas.height), H = W, k = H / (winners.length > 1 ? 210 : 172);
@@ -4932,7 +4969,7 @@ function showOver() {
     writeSave(); if (D.length > 1) writeProfiles(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)';
   }
   if (dare) { const D = FIGHTERS[dare].name, won = hasWon(players[0]); if (won && !saveData.open[dare]) { saveData.open[dare] = 1; writeSave(); emit('sfx', 'star'); } $('over-title').textContent = won ? D.toUpperCase() + ' JOINS YOU!' : D.toUpperCase() + ' WALKS AWAY'; $('over-sub').textContent = won ? 'On the character screen from now on' : 'Once more? Or later: Records > Unlocks'; }   // M3-UNL-01
-  overButtons(); if (dare && !hasWon(players[0])) $('o-rematch').textContent = 'Try again'; show('over', true); show('pausebtn', false); show('ui', false);
+  overButtons(); if (dare && !hasWon(players[0])) $('o-rematch').textContent = 'Try again'; openOver();
 }
 const TAP = {}, ACT = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button; id -> what it does, for a second button that does the same
 let fingerAt = null;   // where the last finger went down: letting go somewhere else was a scroll, not a tap
@@ -4955,7 +4992,7 @@ bindTap('m-stage', () => {   // M3-UI-11: the stages one after the other, then R
   const k = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (settings.rndStage) { delete settings.rndStage; settings.stage = STAGE_KEYS[0]; } else if (k === openStages().slice(-1)[0]) settings.rndStage = true; else settings.stage = cycle(openStages(), k);
 });
 bindTap('m-lvl', () => { settings.cpuLevel = cpuLevelNum() % 10 + 1; });
-bindTap('m-blood', () => { settings.blood = !settings.blood; });
+bindTap('m-blood', () => { if (settings.blood && settings.bloodHue !== 'dark') { settings.bloodHue = 'dark'; return; } settings.blood = !settings.blood; delete settings.bloodHue; });
 // M2-ENG-01t: VOL_STEPS lives in src/data/menus.js
 bindTap('m-sound', () => { const v = cycle(VOL_STEPS, settings.sound ? settings.vol.sfx : 0); settings.vol.sfx = v; settings.sound = v > 0; });   // M3-AUD-04b: SFX bus volume; 0 = sound off
 bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; });
@@ -5176,9 +5213,12 @@ function tapeTick() {   // (exact name) after every update of a running match: c
   if (T.t % 600 === 0) markCinema(); if (T.t >= T.rec.len && matchState === 'playing') { T.paused = T.over = true; refreshCinema(); }   // the match went another way: there is nothing more to read
 }
 let shelfOf = null, lastReel = null, shelfNew = [], shelfAsk = null;   // the replays on the shelf (null = not read yet); the match that has just ended; those that ended while the shelf was being read
+function reelCopy(q, id, at) {   // (exact name) a recording as a replay, finished or not
+  const { t, tapes: L, ...how } = q;
+  return Object.assign({ id, at, name: '', keep: false }, how, { len: t, who: mains.map(p => Object.assign({ f: p.fighter, alt: p.alt || 0, cpu: isCpu(p), id: p.id }, tagsOn[p.id] ? { tag: tagsOn[p.id] } : {})), won: solo ? [] : mains.filter(hasWon).map(p => p.id), tapes: mains.map((p, i) => (L[i] ? tapes.bytes(L[i]) : null)) });
+}
 function keepReel() {   // (exact name) the match is over: onto the shelf, the oldest unsaved one rolls off
-  const { t, tapes: L, ...how } = reel, at = Date.now(); reel = null;
-  lastReel = Object.assign({ id: Math.max(at, lastReel ? lastReel.id + 1 : 0), at, name: '', keep: false }, how, { len: t, who: mains.map(p => Object.assign({ f: p.fighter, alt: p.alt || 0, cpu: isCpu(p), id: p.id }, tagsOn[p.id] ? { tag: tagsOn[p.id] } : {})), won: solo ? [] : mains.filter(hasWon).map(p => p.id), tapes: mains.map((p, i) => (L[i] ? tapes.bytes(L[i]) : null)) });
+  const at = Date.now(), q = reel; reel = null; lastReel = reelCopy(q, Math.max(at, lastReel ? lastReel.id + 1 : 0), at);
   const R = lastReel; vault.put(R); if (shelfOf) { shelfOf.push(R); rollShelf(); } else { shelfNew.push(R); readShelf(); }
 }
 function rollShelf() { overflowing(shelfOf).forEach(id => { shelfOf = shelfOf.filter(R => R.id !== id); vault.del(id); }); }
@@ -5216,7 +5256,37 @@ function cinemaPlay(stop) {   // (exact name) pause and go on; at the end: once 
 function cinemaStep(d) { const C = cinema; C.idle = 0; C.paused = true; if (d > 0 && !C.over && matchState === 'playing') { update(); C.paused = true; } else if (d < 0) { const t = C.t - 1; cinemaSeek(t); C.paused = true; } refreshCinema(); }   // (exact name) one update on, or back
 function cinemaSpeed(d) { const i = PLAY_SPEEDS.indexOf(cinema.speed); cinema.speed = PLAY_SPEEDS[d ? Math.max(0, Math.min(PLAY_SPEEDS.length - 1, i + d)) : (i + 1) % PLAY_SPEEDS.length]; cinema.idle = 0; refreshCinema(); }
 function cinemaCam(on) { const C = cinema; C.idle = 0; if (on === undefined ? !C.cam : on) C.cam = C.cam || { x: follow.x, y: follow.y, h: follow.h }; else C.cam = null; refreshCinema(); }   // (exact name) the free camera: drag, two fingers or the wheel, the C-stick and the triggers
-function panCinema(dx, dy, zoom = 1) { cinemaCam(true); const C = cinema.cam, V = stageView(); C.h = Math.max(120, Math.min(V.h * 2.2, C.h * zoom)); C.x = Math.max(V.x - V.w / 2, Math.min(V.x + V.w * 1.5, C.x + dx * C.h / cssH)); C.y = Math.max(V.y - V.h / 2, Math.min(V.y + V.h * 1.5, C.y + dy * C.h / cssH)); }   // (exact name) pixels of the screen
+function panCinema(dx, dy, zoom = 1) { if (!photo.on) cinemaCam(true); const C = photo.on ? photo.cam : cinema.cam, V = stageView(); C.h = Math.max(120, Math.min(V.h * 2.2, C.h * zoom)); C.x = Math.max(V.x - V.w / 2, Math.min(V.x + V.w * 1.5, C.x + dx * C.h / cssH)); C.y = Math.max(V.y - V.h / 2, Math.min(V.y + V.h * 1.5, C.y + dy * C.h / cssH)); }   // (exact name) pixels of the screen
+// ---- help while a match is paused (M4-DOC-02)
+let helpFor = '';   // whose moves the page shows ('' = it is closed)
+function openHelp() { if (matchState !== 'paused') return; helpFor = (mains.find(p => !isCpu(p)) || mains[0]).fighter; show('pause', false); show('help', true); refreshHelp(); }   // (exact name)
+function closeHelp() { if (!helpFor) return; helpFor = ''; show('help', false); show('pause', matchState === 'paused'); }
+function helpWho() { const L = [...new Set(mains.map(p => p.fighter))].filter(k => FIGHTERS[k].info); helpFor = L[(L.indexOf(helpFor) + 1) % L.length]; refreshHelp(); }   // the others in this match have moves too
+function refreshHelp() {   // (exact name)
+  const D = inHand(), F = FIGHTERS[helpFor], onoff = v => (v ? 'On' : 'Off'), M = solo ? solo.M : null;
+  $('hp-keys').innerHTML = helpKeys(D); $('hp-moves').innerHTML = F && F.info ? helpMoves(F, D) : ''; $('hp-who').textContent = 'Moves of: ' + F.name;
+  $('hp-rules').innerHTML = helpRules([...(M ? [[M.name, M.words || '']] : [['Rules', gameMode === 'training' ? 'Training: no stocks, no end' : ruleName(rules) + ', ' + ruleWords(rules)]]), ['Stage', (STAGES[currentStage] || {}).name || '-'], ...(M ? [] : [['Items', itemWord(rules.items || 'off')], ['Hazards', onoff(rules.hazards)]])]);
+}
+// ---- the photo mode (M3-UI-13): while a match on this device is paused, the camera is free, what is written on the picture can go, and the picture can be kept
+const photo = { on: false, hud: false, cam: null };
+function openPhoto() {   // (exact name)
+  if (matchState !== 'paused' || net.live) return; const V = viewCamera(); photo.cam = { x: (cssW / 2 - V.ox) / V.s, y: (cssH / 2 - V.oy) / V.s, h: cssH / V.s }; photo.on = true; photo.hud = false; ['pause', 'ui', 'pausebtn', 'teach'].forEach(id => show(id, false)); show('photo', true); refreshPhoto();
+}
+function closePhoto() { if (!photo.on) return; photo.on = false; show('photo', false); show('pause', matchState === 'paused'); show('teach', !!(solo && solo.M.learn)); show('ui', isTouch && !padConnected); show('pausebtn', true); }   // (exact name) back to the pause menu
+function refreshPhoto(note) { $('ph-hud').textContent = 'HUD: ' + (photo.hud ? 'On' : 'Off'); $('ph-hint').textContent = note || (padConnected ? 'Stick: move. Triggers: closer and farther. A: save, X: HUD, B: back.' : isTouch ? 'One finger moves the picture, two bring it closer.' : 'Drag to move, the wheel brings it closer. Or W A S D, + and -.'); }
+function photoKey(code, again) {   // (exact name) true = used
+  const D = { KeyA: [-60, 0], KeyD: [60, 0], KeyW: [0, -60], KeyS: [0, 60], ArrowLeft: [-60, 0], ArrowRight: [60, 0], ArrowUp: [0, -60], ArrowDown: [0, 60], Equal: [0, 0, 0.9], NumpadAdd: [0, 0, 0.9], Minus: [0, 0, 1.1], NumpadSubtract: [0, 0, 1.1] }[code]; if (D) { panCinema(...D); return true; }
+  const O = { Escape: closePhoto, Enter: savePhoto, Space: savePhoto, KeyH: () => { photo.hud = !photo.hud; refreshPhoto(); }, Home: homePhoto, KeyR: homePhoto }[code]; if (O && !again) O(); return !!O;
+}
+function photoPad(pads, nav) {   // (exact name)
+  const n = k => nav[k] && !prevNav[k], gp = Array.prototype.find.call(pads || [], Boolean); if (n('b')) { padMenuLock = true; closePhoto(); return; } if (n('a') && !padMenuLock) savePhoto(); if (n('x')) { photo.hud = !photo.hud; refreshPhoto(); } if (n('y')) homePhoto(); if (!nav.a) padMenuLock = false; if (!gp) return;
+  const v = i => (gp.buttons && gp.buttons[i] ? Math.max(gp.buttons[i].value || 0, gp.buttons[i].pressed ? 1 : 0) : 0), ax = i => { const x = (gp.axes && gp.axes[i]) || 0; return Math.abs(x) > 0.25 ? x : 0; }, z = v(6) - v(7), x = ax(0) + ax(2), y = ax(1) + ax(3); if (x || y || Math.abs(z) > 0.3) panCinema(x * 14, y * 14, 1 + 0.03 * (Math.abs(z) > 0.3 ? z : 0));
+}
+function homePhoto() { const V = stageView(); photo.cam = { x: V.x + V.w / 2, y: V.y + V.h / 2, h: V.h }; refreshPhoto(); }
+function savePhoto() {   // (exact name) the picture as it stands there, scenery and fighters on one sheet, as a PNG file
+  render(); const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = canvas.width; c.height = canvas.height; if (!g || !c.toBlob) return; g.fillStyle = '#0b0e22'; g.fillRect(0, 0, c.width, c.height); if (scenery.shown) g.drawImage($('bg'), 0, 0, c.width, c.height); g.drawImage(canvas, 0, 0);
+  c.toBlob(b => { if (!b) return; const url = URL.createObjectURL(b), a = document.createElement('a'), d = new Date(), two = n => String(n).padStart(2, '0'); a.href = url; a.download = `stick-melee-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000); SFX.twinkle(); refreshPhoto('Saved as ' + a.download); }, 'image/png');
+}
 function refreshCinema() {   // (exact name) the bar
   const C = cinema, R = C.rec, T = (id, t) => { const e = $(id); if (e && e.textContent !== t) e.textContent = t; }, W = (id, w) => { const e = $(id); if (e && e.style) e.style.width = w; }; if (!C.on) return;
   T('d-play', C.over ? 'Again' : C.paused ? 'Play' : 'Pause'); T('d-speed', 'x' + C.speed); T('d-time', replayClock(C.t) + ' / ' + replayClock(R.len)); W('d-fill', 100 * C.t / R.len + '%'); T('d-note', C.goal >= 0 ? 'Winding ...' : C.odd >= 0 ? 'Made with another version of the game: from ' + replayClock(C.odd) + ' on it no longer shows what happened' : '');
@@ -5474,7 +5544,7 @@ function showTour() {   // (exact name) the end of a stage: what it was worth; t
   $('over-title').textContent = !W.won ? 'Continue?' : T.over === 'won' ? 'CPU is shut down!' : q.kind === 'targets' ? W.broken + ' of 10 targets' : 'Stage ' + (at + 1) + ' cleared'; $('over-sub').textContent = solo.M.name + ', ' + me.s.name + (W.won ? '' : '. A continue costs half of the points.');
   if (O && O.style) { O.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; O.innerHTML = rows.map(([l, v]) => `<span class="l">${l}</span><span>${v}</span>`).join(''); }
   winners = W.won ? [me].map(poser) : []; { const e = $('o-pic'), c = e && e.getContext && !winners.length ? e.getContext('2d') : null; if (c && c.clearRect) c.clearRect(0, 0, e.width, e.height); }
-  overButtons(); { const b = $('o-rematch'); if (b) b.textContent = W.won ? 'Next' : 'Continue'; } show('o-modes', false); show('over', true); show('pausebtn', false); show('ui', false);
+  overButtons(); { const b = $('o-rematch'); if (b) b.textContent = W.won ? 'Next' : 'Continue'; } show('o-modes', false); openOver();
 }
 function tourPic(id, f, alt, slot, how) {   // (exact name) somebody on the screen between the stages; how = 'giant' | 'metal' | 'small'; f = 'boss' | 'many' | 'targets' for what is no fighter
   const c = picTo(id, [f, alt, slot, how].join()); if (!c) return; const cv = $(id), W = cv.width, H = cv.height;
@@ -5492,7 +5562,7 @@ function refreshTour() {
   T('j-no', w.no); T('j-kind', lost ? 'Knocked out' : w.kind); T('j-words', lost ? 'A continue costs half of the points.' : w.words); T('j-where', w.where); T('j-n0', name(f) + (mate ? ' and ' + name(mate) : '')); T('j-n1', w.foes || (q && q.kind !== 'boss' ? '' : BOSS.name));
   T('j-score', on ? num(tour.score) + ' points' : best ? 'Best: ' + num(best) : ''); T('j-lives', on && !end ? (lost ? 0 : tour.stocks) + (tour.stocks === 1 && !lost ? ' stock' : ' stocks') : ''); show('j-drop', on && !end); show('j-levels', !on);
   for (let i = 0; i < 11; i++) { const e = $('j-s' + i); if (e) { e.classList.toggle('done', on && (end || i < tour.at)); e.classList.toggle('now', !!q && i === tour.at); } } TOUR_LEVELS.forEach((k, i) => { const e = $('j-l' + (i + 1)); if (e) e.classList.toggle('cur', i + 1 === tourDiff); });
-  T('j-go', end ? 'Done' : lost ? 'Continue' : on ? 'Fight!' : 'Start: ' + levelWords(tourDiff));
+  show('j-run', end); T('j-go', end ? 'Done' : lost ? 'Continue' : on ? 'Fight!' : 'Start: ' + levelWords(tourDiff));
 }
 // ======================= Adventure (M5-MODE-02) =======================
 // The map of fights: src/modes/adventure.js; its screen: src/ui/adventure.js. What is won is in saveData.adv and .advp (Adventure+).
@@ -5509,7 +5579,7 @@ function showAdv() {   // (exact name) the end of a fight on the map: the stars 
   $('over-title').textContent = W.won ? (id === ADV_LAST ? 'CPU is shut down!' : 'Won!') : 'Not this time'; $('over-sub').textContent = q.name + ', ' + me.s.name + (plus ? ', Adventure+' : '');
   const row = (n, l) => [l, stars & n ? '\u2605' : was.s & n ? '\u2606' : '\u2013'], rows = [row(1, 'Win'), row(2, 'Lose no stock'), row(4, advParWords(q, plus)), ['Time', soloTime(matchFrames)]]; if (O && O.style) { O.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; O.innerHTML = rows.map(([l, v]) => `<span class="l">${l}</span><span>${v}</span>`).join(''); }
   winners = W.won ? [me].map(poser) : []; { const e = $('o-pic'), c = e && e.getContext && !winners.length ? e.getContext('2d') : null; if (c && c.clearRect) c.clearRect(0, 0, e.width, e.height); }
-  overButtons(); { const a = $('o-rematch'), b = $('o-modes'); if (a) a.textContent = W.won ? 'Map' : 'Retry'; if (b) b.textContent = W.won ? 'Retry' : 'Map'; } if (W.won && first && id === ADV_LAST && !plus) { const e = $('o-news'); if (e) e.textContent = 'Adventure+ is open. ' + e.textContent; } show('over', true); show('pausebtn', false); show('ui', false);
+  overButtons(); { const a = $('o-rematch'), b = $('o-modes'); if (a) a.textContent = W.won ? 'Map' : 'Retry'; if (b) b.textContent = W.won ? 'Retry' : 'Map'; } if (W.won && first && id === ADV_LAST && !plus) { const e = $('o-news'); if (e) e.textContent = 'Adventure+ is open. ' + e.textContent; } openOver();
 }
 function refreshAdv() {
   const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, cls = (id, c, on) => { const e = $(id); if (e) e.classList.toggle(c, !!on); }, D = advDone(), nm = k => FIGHTERS[k].name; if (advPlus && !plusOpen()) advPlus = false; let q = advPlace(advAt); if (!q || !advOpen(q, D, advPlus)) { q = ADVENTURE[0]; advAt = q.id; }
@@ -5531,16 +5601,83 @@ function openScreen(k) {   // (exact name) k = one of SCREENS, null = the title
   if (k !== screen) wipe();
   const from = screen; if (from === 'tracks' && k !== from) leaveRoom(); if (hall && (k === 'online' || !k || k === 'start')) leaveLobby(k); screen = k; if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from)); menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
 }
-function backFrom() { return screen === 'letters' ? word.back : screen === 'stages' && lobby.state === 'room' ? 'lobby' : SCREEN_BACK[screen]; }   // (exact name) where Back leads
+function backFrom() { return screen === 'letters' ? word.back : screen === 'shoot' ? shotFrom : screen === 'crash' && crashAsk ? null : screen === 'stages' && lobby.state === 'room' ? 'lobby' : SCREEN_BACK[screen]; }   // (exact name) where Back leads
 function closeScreen() { if (!screen) return; screen = roomTrack = null; SCREENS.forEach(id => show(id, false)); }
 bindTap('st-go', () => { if (lobby.invited) openHall(); else openScreen(null); say('Stick Melee!'); });   // M3-UI-14
 function saveNow() { refreshScreen(); saveSettings(); }
+// ---- the fighters, one by one (M3-MODE-08)
+const gal = { f: '', pose: 0, alt: 0, t: 0, doll: null };
+function showFighter(f, alt = 0) { const d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt }); setFighter(d, f); d.hat = isOpen(f) ? hatFor(f) : null; Object.assign(gal, { f, alt, t: 0, doll: d, end: false }); }   // (exact name)
+function openGallery() { showFighter(recordOf !== 'all' ? recordOf : settings.p1); gal.pose = 0; openScreen('gallery'); }
+function stepGallery() {   // (exact name) once per update: the pose or the move that is chosen, again and again
+  if (screen === 'tour') { if (gal.f !== tour.f || !gal.end) { showFighter(tour.f, tour.alt); gal.end = true; } const L = ['win0', 'taunt', 'win1', 'win2']; gal.pose = GALLERY_POSES.indexOf(L[Math.floor(gal.t / 125) % 4]); if (gal.t % 125 === 0) gal.doll.action = null; }   // M3-MODE-09: what he does while his ending is read
+  const d = gal.doll, k = isOpen(gal.f) ? GALLERY_POSES[gal.pose] : 'idle', n = screen === 'tour' ? gal.t++ % 125 : gal.t++; if (!d) return; d.animT++; Object.assign(d, { attackType: null, attackFrame: 0, action: null, vx: 0, vy: 0, running: false, shielding: false, hitstun: 0, onGround: true });
+  if (k === 'walk') d.vx = d.s.walk * 0.8; else if (k === 'run') { d.vx = d.s.dash; d.running = true; } else if (k === 'jump' || k === 'fall') { d.onGround = false; d.vy = k === 'jump' ? -9 : 9; } else if (k === 'shield') d.shielding = true; else if (k === 'hurt') d.hitstun = 20;
+  else if (k === 'taunt' || /^win/.test(k)) { const V = k === 'taunt' ? actionData(d, 'taunt') : d.s.victory[+k.slice(3)]; if (V && V.poses) d.action = { type: 'taunt', t: Math.min(V.dur - 1, n % (V.dur + 50)), dur: V.dur, poses: V.poses }; }
+  else if (k !== 'idle') { d.attackType = k; const a = atkData(d), len = a.startup + a.active + a.recovery, f = n % (len + 34); d.onGround = !/^[nfbud]air$/.test(k); if (f < len) d.attackFrame = f + 1; else d.attackType = null; }
+  updateArms(d); updateLegs(d); stepFlair([d]);
+}
+function drawGallery(id) {   // (exact name) on the game's canvas, then copied, as drawWinners does
+  const cv = $(id), c = cv && cv.getContext ? cv.getContext('2d') : null, d = gal.doll; if (!c || !c.clearRect || !d) return; const W = Math.min(cv.width, canvas.width, canvas.height), k = W / 172;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, W); ctx.translate(W / 2, W * 0.9 - 40 * k); ctx.scale(k, k); picture = true; silhouette = isOpen(gal.f) ? null : '#2d356b'; drawStick(d); silhouette = null; picture = false; ctx.restore(); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(canvas, 0, 0, W, W, 0, 0, cv.width, cv.height);
+}
+function refreshGallery() {   // (exact name)
+  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, open = isOpen(gal.f), F = FIGHTERS[gal.f], u = UNLOCKS.find(q => q.id === gal.f); FIGHTER_KEYS.forEach(k => { unlockPicOf('ga-i-' + k, k); const e = $('ga-f-' + k); if (e && e.classList) e.classList.toggle('cur', k === gal.f); if (e && e.setAttribute) e.setAttribute('aria-label', isOpen(k) ? FIGHTERS[k].name : 'Not won yet'); });
+  T('ga-name', open ? F.name : '???'); T('ga-desc', open ? F.desc : u ? u.hint : ''); T('ga-bio', open ? BIOS[gal.f] || '' : ''); T('ga-pose', open ? poseName(GALLERY_POSES[gal.pose], F) : '???'); const A = F.alts || [{}]; T('ga-out', 'Outfit: ' + (A[gal.alt] && A[gal.alt].name ? A[gal.alt].name : 'Own colour')); ['ga-prev', 'ga-next', 'ga-out', 'ga-pick', 'ga-bars', 'ga-nums'].forEach(id => show(id, open));
+  if (open) { $('ga-bars').innerHTML = barsHtml(F, FIGHTER_KEYS.map(k => FIGHTERS[k])); const nm = m => (F.info && F.info.moves[m]) || MOVE_NAMES[m] || m, rows = recordRows(saveData, gal.f, FIGHTER_KEYS, nm); $('ga-nums').innerHTML = saveData.played[gal.f] ? rows.slice(0, 6).concat(rows.slice(-1)).map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('') : '<span>You have not played with this fighter yet</span><b></b>'; }
+}
+function unlockPicOf(id, k) { if (isOpen(k)) fighterPic(id, k, 0, 0, true); else unlockPic(id, { kind: 'fighter', id: k }, false); }   // whoever is not won yet is a shadow
+function flipPose(d) { gal.pose = (gal.pose + d + GALLERY_POSES.length) % GALLERY_POSES.length; gal.t = 0; refreshScreen(); }
+// ---- the pose and hitbox editor (M2-ENG-07): a tool, only with ?debug in the address, on the key P
+const debugTools = typeof location !== 'undefined' && /[?&]debug\b/.test(location.search || ''); let editing = false;
+function startEditor() {   // (exact name)
+  if (!debugTools || editing) return; editing = true; const far = d => handWorld(Object.assign({}, d, { arm: { nS: d.arm.fS, nE: d.arm.fE } }));
+  const loaded = import('./src/ui/editor.js'); loaded.then(M => M.openEditor({ kits: FIGHTERS, moves: Object.keys(MOVE_NAMES), pose: poseAt, make: kit => { const d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [] }); d.fighter = Object.keys(FIGHTERS).find(k => FIGHTERS[k].name === kit.name); d.s = kit; return d; }, settle: d => { d.onGround = !/^[nfbud]air$/.test(d.attackType); for (let i = 0; i < 14; i++) { updateArms(d); updateLegs(d); } }, hand: handWorld, far, feet: feetWorld, head: headWorld, boxes: activeHitboxes, data: atkData,
+    paint: (cv, d, k, x, y) => { const c = cv.getContext('2d'), W = Math.min(cv.width, canvas.width), H = Math.min(cv.height, canvas.height); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(x, y); ctx.scale(k, k); picture = true; drawStick(d); picture = false; ctx.restore(); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); }, closed: () => { editing = false; } }));
+}
+// ---- the credits as a shooting gallery (M3-MODE-09)
+let credRun = null, shotFrom = 'credits'; const trigger = { keys: {}, aim: null, fire: false, dx: 0, dy: 0 };
+function openShoot(from) { shotFrom = from; credRun = newShoot(shootWords(openKeys().map(k => FIGHTERS[k].name), openStages().map(k => STAGES[k].name))); Object.assign(trigger, { keys: {}, aim: null, fire: false, dx: 0, dy: 0 }); openScreen('shoot'); MUSIC.start('results'); refreshShot(); }   // (exact name)
+function closeShoot() { credRun = null; openScreen(shotFrom); MUSIC.start('title'); }
+function stepShot() {   // (exact name) once per update
+  const K = trigger.keys, S = credRun, d = (a, b) => (K[a] || K[b] ? 1 : 0); if (!S || S.done) return; const w = stepShoot(S, { dx: trigger.dx + d('ArrowRight', 'KeyD') - d('ArrowLeft', 'KeyA'), dy: trigger.dy + d('ArrowDown', 'KeyS') - d('ArrowUp', 'KeyW'), aim: trigger.aim, fire: trigger.fire || !!(K.KeyJ || K.Space || K.Enter) }, cssW / cssH);
+  if (S.fire.some(q => q.t === S.t)) SFX.swing('volt', false, 'zap'); if (w) SFX.star(); trigger.aim = null; trigger.fire = false; if (w || S.done || S.t === 1) refreshShot(); if (S.done && S.points > (saveData.shot || 0)) { saveData.shot = S.points; writeSave(); S.record = true; SFX.twinkle(); refreshShot(); }
+}
+function refreshShot() {
+  const S = credRun; if (!S) return; $('sh-title').textContent = shootWordsLine(S); show('sh-again', S.done); $('sh-note').textContent = S.done ? (S.record ? 'A new record! ' : 'Your best: ' + (saveData.shot || 0) + ' points. ') + 'Thank you for playing.' : S.t > 1 ? '' : padConnected ? 'Stick: aim. A: shoot. B: leave.' : isTouch ? 'Tap the names.' : 'Move the mouse and click, or use the direction keys and J.';
+}
+function shootPad(pads, nav) { const gp = Array.prototype.find.call(pads || [], Boolean), ax = i => { const x = (gp && gp.axes && gp.axes[i]) || 0; return Math.abs(x) > 0.15 ? x : 0; }; trigger.dx = ax(0); trigger.dy = ax(1); if (nav.a && !prevNav.a) { if (credRun && credRun.done) openShoot(shotFrom); else trigger.fire = true; } if (nav.b && !prevNav.b) { padMenuLock = true; closeShoot(); } }
+// ---- crash reports (M4-REL-03): settings.crashLog absent = not asked yet, true = keep them, false = do not
+let halted = false, crashN = 0, crashAt = -1e9, crashLast = null, crashAsk = false, crashList = []; const crashSeen = new Set();
+function crashed(err, soft) {   // (exact name) something broke; soft = the match may go on
+  const now = performance.now(), key = String((err && (err.stack || err.message)) || err).slice(0, 300); if (typeof console !== 'undefined') console.error(err); crashN = now - crashAt < 4000 ? crashN + 1 : 1; crashAt = now;
+  if (!crashSeen.has(key)) {
+    crashSeen.add(key); let replay = null; try { if (reel) replay = replayFile(reelCopy(reel, 1, Date.now())); } catch (e) { replay = null; }
+    crashLast = crashReport(err, { build: BUILD, version: VERSION, where: { state: matchState, screen, mode: solo ? solo.key : gameMode, stage: currentStage, frame: matchFrames, fighters: players.map(q => q.fighter).join(' '), online: net.live }, agent: navigator.userAgent, size: cssW + 'x' + cssH + '@' + dpr, replay }, Date.now()); if (settings.crashLog) crashShelf.add(crashLast).then(readCrashes);
+  }
+  if (soft) return; if (crashN > 4) { halted = true; show('halt', true); return; }
+  net.live = false; openMenu(); if (settings.crashLog === undefined) { crashAsk = true; openScreen('crash'); }
+}
+function readCrashes() { return crashShelf.all().then(L => { crashList = L; if (screen === 'crash') refreshScreen(); }); }
+function refreshCrash() {   // (exact name)
+  const on = settings.crashLog === true, ask = crashAsk && !on, L = ask ? [] : crashList; $('cr-keep').textContent = 'Keep reports: ' + (on ? 'On' : 'Off');
+  $('cr-text').textContent = (crashAsk ? 'Something broke, and the game went back to the menu. ' : '') + (on ? (L.length ? 'The last ' + (L.length > 1 ? L.length + ' reports, on this device only. ' : 'report, on this device only. ') + 'Save them as a file to pass them on.' : 'Reports are kept on this device from now on. There is none yet.') : 'The game can keep a report of what went wrong. It stays on this device and is never sent; you can save it as a file for whoever repairs the game.');
+  CRASH_ROWS.forEach(i => { const R = L[i]; show('cr-' + i, !!R); if (R) { $('cr-t' + i).textContent = R.error; $('cr-w' + i).textContent = crashWords(R); } }); $('cr-save').textContent = ask ? 'Keep a report' : 'Save as a file'; $('cr-del').textContent = ask ? 'No, thanks' : 'Delete all'; show('cr-save', ask || L.length > 0); show('cr-del', ask || L.length > 0); show('cr-keep', !ask);
+}
+function keepCrashes(on) { settings.crashLog = on; saveSettings(); if (on && crashAsk && crashLast) crashShelf.add(crashLast).then(readCrashes); }
+function openCrash() { crashAsk = false; openScreen('crash'); readCrashes(); }
+function saveCrashes() { const url = URL.createObjectURL(new Blob([crashFile(crashList)], { type: 'application/json' })), a = document.createElement('a'); a.href = url; a.download = 'stick-melee-crash-reports.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('error', e => { if (e.error && String(e.filename || '').startsWith(location.origin)) crashed(e.error, true); });
+  window.addEventListener('unhandledrejection', e => { const r = e.reason; if (r instanceof Error && !(globalThis.DOMException && r instanceof globalThis.DOMException) && !/fetch|network|load/i.test(r.message)) crashed(r, true); });
+}
 function ruleWords(r) { return r.mode === 'time' ? r.time + ' min, points' : (r.mode === 'stamina' ? r.hp + ' HP, ' : '') + r.stocks + (r.stocks === 1 ? ' stock' : ' stocks') + (r.time ? ', ' + r.time + ' min' : ''); }
 function ruleName(r) { const k = presetOf(r), own = (settings.ruleSets || []).find(q => sameRules(q.set, r)); return k ? RULE_PRESETS[k].name : own ? own.name : 'Custom'; }
 function setRules(r) {   // a whole set into the settings; items, hazards, teams and friendly fire keep the fields they always had
   const { items: it, hazards, teams, ff, ...rest } = r; settings.rules = rest; settings.items = it; settings.hazards = hazards; settings.ff = ff; if (teams) settings.teams = true;
 }
-function refreshScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow settings.uiScale on every redraw (a tap, a loaded file, a reset)
+function refreshScreen() { redrawScreen(); labelScreen(); }   // (exact name) the open screen, or the title, as the settings are now
+function redrawScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow settings.uiScale on every redraw (a tap, a loaded file, a reset)
   if (!screen) { if (matchState === 'menu') refreshMenu(); return; } const S = settings, T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, mark = (id, c, on) => { const e = $(id); if (e && e.classList) e.classList[on ? 'add' : 'remove'](c); }, R = matchRules();
   if (screen === 'start') T('st-word', padConnected ? 'Press any button' : isTouch ? 'Tap to start' : 'Press any key'); else if (screen === 'setup') {
     T('s-rules', 'Rules: ' + ruleName(R)); T('s-teams', 'Teams: ' + (S.teams ? 'On' : 'Off')); T('s-ff', 'Friendly fire: ' + (S.ff ? 'On' : 'Off')); show('s-ff', !!S.teams); T('s-stage', 'Stage: ' + (S.rndStage ? 'Random' : (STAGES[S.stage] || STAGES.battlefield).name));
@@ -5548,6 +5685,7 @@ function refreshScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow se
       const q = slotInfo(S, n), on = q.ctl !== 'off', e = $('s-slot' + n), col = S.teams ? TEAMS[q.team].color : SLOT_COLORS[n - 1]; if (e && e.style && e.style.setProperty) e.style.setProperty('--c', tint(col, 0.25)); mark('s-slot' + n, 'on', seatSel === n); mark('s-slot' + n, 'off', !on);
       T('s-c' + n, { human: 'P' + n, cpu: 'CPU ' + n, off: 'Add' }[q.ctl]); T('s-n' + n, !on ? '' : q.rnd ? 'Random' : FIGHTERS[q.f].name); T('s-o' + n, 'Outfit ' + (q.alt + 1)); T('s-l' + n, 'Lv ' + q.lv); T('s-h' + n, 'HC ' + q.hc); show('s-h' + n, on && R.handicap !== 'off'); T('s-t' + n, TEAMS[q.team].name); show('s-o' + n, on && !q.rnd); show('s-l' + n, q.ctl === 'cpu'); show('s-t' + n, on && !!S.teams); show('s-w' + n, q.ctl === 'human'); T('s-w' + n, S['tag' + n] || 'Name'); mark('s-w' + n, 'on', !!S['tag' + n]);
       fighterPic('s-d' + n, !on ? '+' : q.rnd ? '?' : q.f, q.alt, n - 1);
+      { const b = $('s-p' + n); if (b && b.setAttribute) b.setAttribute('aria-label', 'Place ' + n + ': ' + (!on ? 'free' : q.rnd ? 'random' : FIGHTERS[q.f].name)); }   // M3-A11Y-05
     }
     { const q = slotInfo(S, seatSel), now = q.ctl === 'off' ? null : q.rnd ? 'random' : q.f; FIGHTER_KEYS.concat('random').forEach(k => { show('s-f-' + k, isOpen(k)); fighterPic('s-i-' + k, k === 'random' ? '?' : k, 0, seatSel - 1, true); mark('s-f-' + k, 'cur', k === now); }); }   // the tiles wear the colour of the slot that picks
   } else if (screen === 'stages') {
@@ -5561,14 +5699,14 @@ function refreshScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow se
     show('r-save', !k && mine < 0 && own.length < RULE_SETS_MAX); show('r-forget', mine >= 0); T('r-note', ruleName(R) + ': ' + ruleWords(R));
   } else if (screen === 'itemlist') {
     const off = R.without.split(','); T('i-freq', 'How often: ' + itemWord(R.items)); DROPS.forEach(k => { mark('i-' + k, 'out', off.includes(k)); itemPic(k); });
-  } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv(); else if (screen === 'online') refreshOnline(); else if (screen === 'lobby') refreshLobby(); else if (screen === 'tags') refreshTags(); else if (screen === 'letters') refreshLetters(); else if (screen === 'learn') refreshLearn();
+  } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv(); else if (screen === 'online') refreshOnline(); else if (screen === 'lobby') refreshLobby(); else if (screen === 'tags') refreshTags(); else if (screen === 'crash') refreshCrash(); else if (screen === 'gallery') refreshGallery(); else if (screen === 'letters') refreshLetters(); else if (screen === 'learn') refreshLearn();
   else if (screen === 'solo') {
     FIGHTER_KEYS.forEach(k => { show('q-f-' + k, isOpen(k)); fighterPic('q-i-' + k, k, k === S.p1 ? S.alt1 || 0 : 0, 0, true); mark('q-f-' + k, 'cur', k === S.p1); }); for (const k of Object.keys(SOLO_MODES)) { const v = (saveData.solo[k] || {})[S.p1]; T('q-r-' + k, v === undefined ? 'No record yet' : 'Record: ' + SOLO_MODES[k].show(v)); }
     T('q-r-events', EVENTS.filter((e, i) => eventDone(i, saveData.solo)).length + ' of ' + EVENTS.length + ' done');
     { const P = plusOpen(), D = P ? saveData.advp : saveData.adv; T('q-r-adventure', (P ? 'Adventure+: ' : '') + advMap(P, D).filter(q => D[q.id]).length + ' of ' + advMap(P, D).length + ' won'); }
   } else if (screen === 'settings') {   // M3-UI-02: the m- buttons were set by refreshMenu, the n- ones show what their twins on the Keys screen show
     refreshMenu(); refreshControls(); SETTING_TABS.forEach(([k]) => { show('n-list-' + k, k === settingTab); mark('n-tab-' + k, 'cur', k === settingTab); }); ['paddz', 'shieldT', 'chargeT', 'autoLC', 'quality', 'say'].forEach(k => T('n-' + k, $('c-' + k).textContent));
-    T('n-master', 'Volume: ' + S.vol.master + '%'); T('n-tracks', 'Hear the music'); T('n-voice', 'Announcer volume: ' + S.vol.voice + '%'); T('n-tap', 'Tap jump: ' + (S.tapJump === false ? 'Off' : 'On')); T('n-dmg', 'Damage numbers: ' + (S.dmgNumbers === true ? 'On' : S.dmgNumbers === false ? 'Off' : 'Training')); T('n-hud', 'HUD: ' + (S.hudPos === 'bottom' ? 'Bottom' : 'Top')); T('n-hsize', 'HUD size: ' + (S.hudSize || 100) + '%'); T('n-ui', 'Menu size: ' + (S.uiScale || 100) + '%'); T('n-stick', 'Touch stick: ' + (S.touchStick === 'fixed' ? 'Fixed' : 'Floating')); T('n-size', 'Stick travel: ' + (TRAVEL[S.touchRadius || 48] || 'Normal')); T('n-save', 'Save to a file'); T('n-load', 'Load a file'); T('n-fresh', 'Reset the settings'); T('n-whose', S.tag1 ? 'These are the controls of ' + S.tag1 + '.' : profiles.length ? 'These are the controls of everybody without a name.' : ''); T('n-open', saveData.openAll ? 'Everything is open' : 'Open everything'); showApp();
+    T('n-master', 'Volume: ' + S.vol.master + '%'); T('n-tracks', 'Hear the music'); T('n-voice', 'Announcer volume: ' + S.vol.voice + '%'); T('n-tap', 'Tap jump: ' + (S.tapJump === false ? 'Off' : 'On')); T('n-dmg', 'Damage numbers: ' + (S.dmgNumbers === true ? 'On' : S.dmgNumbers === false ? 'Off' : 'Training')); T('n-hud', 'HUD: ' + (S.hudPos === 'bottom' ? 'Bottom' : 'Top')); T('n-hsize', 'HUD size: ' + (S.hudSize || 100) + '%'); T('n-ui', 'Menu size: ' + (S.uiScale || 100) + '%'); T('n-crash', 'Crash reports: ' + (S.crashLog ? 'On' : 'Off')); T('n-privacy', 'Privacy'); T('n-contrast', 'Strong outlines: ' + (S.contrast ? 'On' : 'Off')); T('n-stick', 'Touch stick: ' + (S.touchStick === 'fixed' ? 'Fixed' : 'Floating')); T('n-size', 'Stick travel: ' + (TRAVEL[S.touchRadius || 48] || 'Normal')); T('n-save', 'Save to a file'); T('n-load', 'Load a file'); T('n-fresh', 'Reset the settings'); T('n-whose', S.tag1 ? 'These are the controls of ' + S.tag1 + '.' : profiles.length ? 'These are the controls of everybody without a name.' : ''); T('n-open', saveData.openAll ? 'Everything is open' : 'Open everything'); showApp();
   } else if (screen === 'records') {   // M3-STAT-01, M3-STAT-03
     const who = profiles.find(q => q.name === recordWho && q.save), D = who ? who.save : saveData, f = recordOf, nm = k => FIGHTERS[k].name, H = (id, title, rows, none) => { const e = $(id); if (e) e.innerHTML = `<h3>${title}</h3>` + (rows.length ? rows.map(([l, v]) => (v === undefined ? `<h3>${l}</h3>` : `<span>${l}</span><b>${v}</b>`)).join('') : `<span class="none">${none}</span>`); }, played = f === 'all' ? stageRows(D, STAGE_KEYS).map(([k, n]) => [STAGES[k].name, n + (n === 1 ? ' match' : ' matches')]) : [];
     ['all', ...FIGHTER_KEYS].forEach(k => mark('h-f-' + k, 'cur', k === f)); FIGHTER_KEYS.forEach(k => { show('h-f-' + k, isOpen(k)); fighterPic('h-i-' + k, k, 0, 0, true); }); { const n = UNLOCKS.filter(u => isOpen(u.id)).length; T('h-unlocks', challenger() ? 'Somebody is waiting!' : `Unlocks ${n} / ${UNLOCKS.length}`); }
@@ -5647,6 +5785,13 @@ for (let n = 1; n <= MAX_SLOTS; n++) {
   bindTap('s-p' + n, act((S, i, K) => { if (slotInfo(S, i).ctl === 'off') nextControl(S, i, K); }));   // the picture: pick for this slot; an empty one is filled
 }
 for (let i = 0; i < PROFILE_MAX; i++) bindTap('nt-' + i, () => { if (!profiles[i]) return; putTag(profiles[i].name); openScreen('setup'); });
+bindTap('cr-back', () => { const k = backFrom(); crashAsk = false; openScreen(k); }); bindTap('cr-keep', () => { keepCrashes(settings.crashLog !== true); refreshScreen(); }); bindTap('cr-del', () => { if (crashAsk && !settings.crashLog) { keepCrashes(false); crashAsk = false; openScreen(null); return; } crashList = []; crashShelf.clear(); refreshScreen(); }); bindTap('cr-save', () => { if (crashAsk && !settings.crashLog) { keepCrashes(true); refreshScreen(); return; } saveCrashes(); }); bindTap('n-crash', openCrash); bindTap('n-privacy', () => openScreen('privacy')); bindTap('k-privacy', () => openScreen('privacy')); bindTap('pv-back', () => openScreen('settings'));   // M4-REL-03, M4-REL-07
+bindTap('h-fighters', openGallery); bindTap('ga-back', () => openScreen('records')); bindTap('ga-prev', () => flipPose(-1)); bindTap('ga-next', () => flipPose(1)); bindTap('ga-out', () => { showFighter(gal.f, (gal.alt + 1) % (FIGHTERS[gal.f].alts || [1]).length); refreshScreen(); }); FIGHTER_KEYS.forEach(k => bindTap('ga-f-' + k, () => { showFighter(k); refreshScreen(); }));
+bindTap('ga-pick', () => { settings.p1 = gal.f; settings.alt1 = gal.alt; saveSettings(); openScreen('setup'); });   // M3-MODE-08
+bindTap('k-run', () => openShoot('credits')); bindTap('j-run', () => openShoot('tour')); bindTap('sh-back', closeShoot); bindTap('sh-again', () => openShoot(shotFrom));
+for (const k of ['pointermove', 'pointerdown']) canvas.addEventListener(k, e => { if (screen !== 'shoot') return; trigger.aim = [(e.clientX - cssW / 2) / (cssH / 2), (e.clientY - cssH / 2) / (cssH / 2)]; if (k === 'pointerdown') trigger.fire = true; });   // M3-MODE-09
+document.addEventListener('keyup', e => { delete trigger.keys[e.code]; });
+bindTap('p-help', openHelp); bindTap('hp-back', closeHelp); bindTap('hp-who', helpWho); bindTap('p-photo', openPhoto); bindTap('ph-back', closePhoto); bindTap('ph-home', homePhoto); bindTap('ph-hud', () => { photo.hud = !photo.hud; refreshPhoto(); }); bindTap('ph-save', savePhoto);   // M3-UI-13
 bindTap('nt-back', () => openScreen('setup')); bindTap('nt-none', () => { putTag(''); openScreen('setup'); }); bindTap('nt-new', () => askWord({ title: 'New name', note: 'Up to eight letters or numbers.', size: TAG_SIZE, set: TAG_LETTERS, back: 'tags', done: newTag }));
 bindTap('nt-del', () => { const now = settings['tag' + tagSlot]; if (tagGoing !== now) { tagGoing = now; refreshScreen(); return; } putTag(''); profiles = profiles.filter(q => q.name !== now); writeProfiles(); refreshScreen(); });   // M3-UI-10: a second press deletes
 FIGHTER_KEYS.concat('random').forEach(k => bindTap('s-f-' + k, () => { if (!isOpen(k)) return; pickFighter(settings, seatSel, k, openKeys()); tagWears(seatSel); refreshScreen(); say(k === 'random' ? 'Random' : FIGHTERS[k].name); }));
@@ -5670,6 +5815,7 @@ SETTING_TABS.forEach(([k]) => bindTap('n-tab-' + k, () => { settingTab = k; refr
 ['paddz', 'shieldT', 'chargeT', 'autoLC', 'quality', 'say', 'save', 'load'].forEach(k => bindTap('n-' + k, () => { ACT['c-' + k](); refreshScreen(); }));
 bindTap('n-master', () => { settings.vol.master = cycle(VOL_STEPS, settings.vol.master); refreshScreen(); }); bindTap('n-voice', () => { settings.vol.voice = cycle(VOL_STEPS, settings.vol.voice); refreshScreen(); say('Ready'); });   // M3-AUD-04c
 bindTap('n-tap', () => { settings.tapJump = settings.tapJump === false; refreshScreen(); }); bindTap('n-dmg', () => { if (settings.dmgNumbers === undefined) settings.dmgNumbers = true; else if (settings.dmgNumbers) settings.dmgNumbers = false; else delete settings.dmgNumbers; refreshScreen(); }); bindTap('n-hud', () => { if (settings.hudPos === 'bottom') delete settings.hudPos; else settings.hudPos = 'bottom'; refreshScreen(); });   // M3-HUD-01c
+  bindTap('n-contrast', () => { if (settings.contrast) delete settings.contrast; else settings.contrast = true; refreshScreen(); });   // M3-A11Y-01c
   bindTap('n-hsize', () => { const v = settings.hudSize || 100, nx = v >= 130 ? 80 : v + 10; if (nx === 100) delete settings.hudSize; else settings.hudSize = nx; refreshScreen(); });   // M3-HUD-01d
   bindTap('n-ui', () => { const v = settings.uiScale || 100, nx = v === 100 ? 120 : v === 120 ? 150 : v === 150 ? 80 : 100; if (nx === 100) delete settings.uiScale; else settings.uiScale = nx; refreshScreen(); });   // M3-A11Y-03a
   bindTap('n-stick', () => { settings.touchStick = settings.touchStick === 'fixed' ? 'floating' : 'fixed'; refreshScreen(); }); bindTap('n-size', () => { settings.touchRadius = cycle(Object.keys(TRAVEL).map(Number), settings.touchRadius || 48); refreshScreen(); });
@@ -5723,9 +5869,9 @@ bindTap('y-open', () => $('y-file').click()); $('y-file').addEventListener('chan
 bindTap('o-save', () => { if (!lastReel) return; lastReel.keep = true; vault.put(lastReel); $('o-save').textContent = '\u2605 Replay saved'; });
 bindTap('d-exit', () => leaveCinema()); bindTap('d-play', () => cinemaPlay()); bindTap('d-less', () => cinemaSeek(cinema.t - 600)); bindTap('d-more', () => cinemaSeek(cinema.t + 600)); bindTap('d-step', () => cinemaStep(1)); bindTap('d-speed', () => cinemaSpeed()); bindTap('d-inputs', () => { cinema.inputs = !cinema.inputs; refreshCinema(); }); bindTap('d-boxes', () => { debugHitboxes = !debugHitboxes; refreshCinema(); }); bindTap('d-cam', () => cinemaCam());
 { const line = $('d-line'), to = e => { const R = line.getBoundingClientRect(); cinemaSeek((e.clientX - R.left) / R.width * cinema.rec.len); }; line.addEventListener('pointerdown', e => { if (!cinema.on) return; cinema.drag = { id: e.pointerId, line: true }; if (line.setPointerCapture) line.setPointerCapture(e.pointerId); to(e); }); line.addEventListener('pointermove', e => { if (cinema.drag && cinema.drag.line && cinema.drag.id === e.pointerId && cinema.goal < 0) to(e); }); ['pointerup', 'pointercancel'].forEach(k => line.addEventListener(k, () => { cinema.drag = null; })); }
-{ const F = new Map(); canvas.addEventListener('pointerdown', e => { if (!cinema.on) return; cinema.idle = 0; refreshCinema(); F.set(e.pointerId, [e.clientX, e.clientY]); });   // the free camera: one finger (or the mouse) moves it, two zoom, the wheel zooms
-  canvas.addEventListener('pointermove', e => { if (!cinema.on) return; cinema.idle = 0; const a = F.get(e.pointerId); if (!a) return; const L = [...F.values()], gap = () => { const [p, q] = [...F.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; }, was = L.length > 1 ? gap() : 1, dx = a[0] - e.clientX, dy = a[1] - e.clientY; if (!cinema.cam && L.length < 2 && Math.hypot(dx, dy) < 6) return; F.set(e.pointerId, [e.clientX, e.clientY]); panCinema(dx / L.length, dy / L.length, L.length > 1 ? was / gap() : 1); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => canvas.addEventListener(k, e => F.delete(e.pointerId))); canvas.addEventListener('wheel', e => { if (!cinema.on) return; e.preventDefault(); panCinema(0, 0, e.deltaY > 0 ? 1.1 : 0.9); }, { passive: false }); }
+{ const F = new Map(); canvas.addEventListener('pointerdown', e => { if (!cinema.on && !photo.on) return; cinema.idle = 0; refreshCinema(); F.set(e.pointerId, [e.clientX, e.clientY]); });   // the free camera: one finger (or the mouse) moves it, two zoom, the wheel zooms
+  canvas.addEventListener('pointermove', e => { if (!cinema.on && !photo.on) return; cinema.idle = 0; const a = F.get(e.pointerId); if (!a) return; const L = [...F.values()], gap = () => { const [p, q] = [...F.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; }, was = L.length > 1 ? gap() : 1, dx = a[0] - e.clientX, dy = a[1] - e.clientY; if (!photo.on && !cinema.cam && L.length < 2 && Math.hypot(dx, dy) < 6) return; F.set(e.pointerId, [e.clientX, e.clientY]); panCinema(dx / L.length, dy / L.length, L.length > 1 ? was / gap() : 1); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => canvas.addEventListener(k, e => F.delete(e.pointerId))); canvas.addEventListener('wheel', e => { if (!cinema.on && !photo.on) return; e.preventDefault(); panCinema(0, 0, e.deltaY > 0 ? 1.1 : 0.9); }, { passive: false }); }
 // The tournament's screen (M5-MODE-01)
 $('cup').innerHTML = cupHtml();
 function showCup() {   // (exact name) refreshScreen's part for this screen
@@ -5806,6 +5952,7 @@ canvas.addEventListener('pointerdown', () => { if (entrance && matchState === 'p
 // M2-ENG-01ah: GAME_KEYS lives in src/data/input.js
 document.addEventListener('keydown', e => {
   SFX.unlock(); MUSIC.unlock(); hand = 'keys';
+  if (debugTools && editing) return; if (debugTools && e.code === 'KeyP' && !e.repeat) { startEditor(); return; }   // M2-ENG-07
   if (controlsOpen) {
     if (!bindCapture && e.code !== 'Escape') { keys[e.code] = true; showKeyTest(); }   // M3-UI-08c: the keyboard tester sees held keys (not a key being captured, never Escape)
     if (bindCapture && bindSet === 'pad') { if (e.code === 'Escape') { bindCapture = null; refreshControls(); } }   // M1-INP-02e: a pad row waits for a pad button; only Escape cancels
@@ -5815,7 +5962,10 @@ document.addEventListener('keydown', e => {
   }
   if (entrance && matchState === 'playing') { if (!e.repeat) skipEntrance(); if (e.preventDefault) e.preventDefault(); return; }   // M3-BOSS-02
   if (screen === 'start' && (e.ctrlKey || e.metaKey || e.altKey)) return;   // the browser's own shortcuts
+  if (screen === 'shoot') { if (e.code === 'Escape') closeShoot(); else if (credRun && credRun.done && (e.code === 'Enter' || e.code === 'KeyJ' || e.code === 'Space')) openShoot(shotFrom); else trigger.keys[e.code] = true; if (e.preventDefault) e.preventDefault(); return; }   // M3-MODE-09
   if ((screen || matchState === 'menu') && screenKey(e.code)) { if (e.preventDefault) e.preventDefault(); return; }
+  if (helpFor) { if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space') closeHelp(); else if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') helpWho(); if (e.preventDefault) e.preventDefault(); return; }   // M4-DOC-02
+  if (photo.on) { if (photoKey(e.code, e.repeat) && e.preventDefault) e.preventDefault(); return; }   // M3-UI-13
   if ((matchState === 'paused' || matchState === 'gameOver') && !cinema.on && pauseKey(e.code)) { if (e.preventDefault) e.preventDefault(); return; }
   if (matchState === "gameOver" && !cinema.on && (e.code === 'KeyR' || e.code === 'Enter')) { again(); return; }
   if (cinema.on) { if (cinemaKey(e.code, e.repeat) && e.preventDefault) e.preventDefault(); return; }
@@ -5829,7 +5979,6 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyU' && gameMode === 'training' && matchState === 'playing' && !e.repeat) { if (copycat.rec) copyKeep(); else copyShow(); return; }   // M3-REP-04
   if (e.code === 'KeyF' && gameMode === 'training' && matchState === 'paused') { stepFrame(); return; }   // M3-REP-05c
   if (e.code === 'KeyH' && !e.repeat) { debugHitboxes = !debugHitboxes; boxesLabel(); }   // M3-REP-05f: the pause button's label follows
-  if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
   keys[e.code] = true;
   if (GAME_KEYS.has(e.code)) e.preventDefault();
 });
