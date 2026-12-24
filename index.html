@@ -489,6 +489,8 @@ import { STAGES } from './src/data/stages.js';
 import { ITEM_FREQ, ITEM_TYPES } from './src/data/items.js';
 import { useGadget, letGadgetGo, stepInk, sail, covered, canopy, stickPearl, shakePearl, stepWorn, coneTakes, stepLoose, hop, shove } from './src/sim/gadgets.js';
 import { drawCanopy, drawPearl, drawPearls, drawInk, drawLoose, drawField, drawShout } from './src/render/gadgets.js';
+import { LIVING } from './src/data/living.js';
+import { putPiece, giveWay, holesAt, holed, stepLiving, hardLanding, badGround, actsAt, actShape, tideAt, wetAt } from './src/sim/living.js';
 import { ITEM_KINDS, ITEM_WEIGHT, ITEM_CONTAINERS, ITEM_BOOM, ITEM_SIZE, ITEM_LOOT_MAX, PEBBLE, FAN_LIMIT } from './src/data/item-kinds.js';
 import { MAX_SLOTS, SLOT_COLORS, SLOT_SHAPES, TEAMS, cleanSlots, seatsOf, teamsOn } from './src/sim/lineup.js';
 import { CREW, startUnit, roundAt, crewAt, drawClash, drawSplinters, drawStreaks } from './src/ui/start.js';
@@ -631,7 +633,7 @@ let currentStage = 'battlefield';
 // M2-ENG-01ac: surfaceY lives in src/sim/stage.js
 // M2-ENG-01ab: SLOPE_SNAP lives in src/data/const.js
 let stageForm = 'base';   // M2-STG-05c (exact name): the form the current platform list was built for
-function getPlatforms() { const mf = (STAGES[currentStage] || STAGES.battlefield).cycle ? matchFrames : 0; stageForm = stageFormAt(currentStage, mf); return stagePlatforms(currentStage, mf); }   // M2-ENG-01ak: built in src/sim/stage.js; stageForm stays here; matchFrames is read only on a stage with a cycle (the first call runs before it is declared)
+function getPlatforms() { const mf = (STAGES[currentStage] || STAGES.battlefield).cycle ? matchFrames : 0; stageForm = stageFormAt(currentStage, mf); return stagePlatforms(currentStage, mf, !!(STAGES[currentStage] || {}).lives && livesOn()); }   // M2-ENG-01ak: built in src/sim/stage.js; stageForm stays here; matchFrames is read only on a stage with a cycle (the first call runs before it is declared)
 function stageBox() { const w = (STAGES[currentStage] || STAGES.battlefield).main.w; return { x: (WORLD_W - w) / 2, y: WORLD_H * 0.68, w }; }   // M2-STG-10 (exact name): where the stage is, whatever its main body does: blast lines, respawns, items
 let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); if (matchState === 'menu') refreshMenu(); });   // the title's labels are shorter on a small screen
@@ -1484,7 +1486,7 @@ function projGround(q, py) {   // M2-ENG-03d (exact name): stage contact after t
   if (q.ground === 'pass') return true;   // M2-FTR-SHROOM: goes through everything
   for (const s of platforms) {
     if (q.x + q.r <= s.x || q.x - q.r >= s.x + s.w) continue;
-    const sy = surfaceY(s, q.x), above = py + q.r <= sy + 0.01 && q.y + q.r > sy;   // crossed the top surface this update (M2-STG-08d: +0.01 tolerance for slope carry)
+    if (holed(s, q.x)) continue; const sy = surfaceY(s, q.x), above = py + q.r <= sy + 0.01 && q.y + q.r > sy;   // crossed the top surface this update (M2-STG-08d: +0.01 tolerance for slope carry)
     if (s.soft) { if (!above || q.ground === 'destroy') continue; }   // soft platforms catch only 'stop' / 'bounce', from above
     else if (!above) { if (q.y + q.r > s.y && q.y - q.r < s.y + s.depth) { if (q.ground !== 'slide') return false; q.slide = -q.slide; q.vx = -q.vx; q.x += q.vx * 2; } continue; }   // M2-ITM-10: a sliding item bounces off a wall   // the main body's side or underside
     if (q.ground === 'destroy') return false;
@@ -1666,7 +1668,7 @@ function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure 
     const K = ITEM_KINDS[it.type] || {}; if (it.on !== undefined || K.hang) { it.timer++; return stepLoose(it, K, gadgetApi) && it.timer < ITEM_LIFE; } if (it.live && K.wakes) { it.timer = 0; if (!stepLoose(it, K, gadgetApi)) return false; }
     if (K.critter) { it.timer = 0; if (!stepCritter(it)) return false; if (K.critter === 'freeze') return true; } if (K.walk && walkItem(it, K)) return false; if (K.hop && !it.vx) it.vx = K.roll * (it.x < platforms[0].x + platforms[0].w / 2 ? 1 : -1);
     it.timer++; const py = it.y, r = ITEM_TYPES[it.type].r; it.vy = Math.min(ITEM_FALL, it.vy + ITEM_GRAV); it.x += it.vx; it.y += it.vy; it.state = 'air';
-    for (const s of platforms) if (it.x > s.x && it.x < s.x + s.w && py + r <= surfaceY(s, it.x) + 0.01 && it.y + r >= surfaceY(s, it.x)) { it.y = surfaceY(s, it.x) - r; if (K.hop || K.critter === 'bounce') { it.vy = -(K.hop || 8.5); break; } it.vx = 0; it.vy = 0; it.state = 'ground'; break; }
+    for (const s of platforms) if (it.x > s.x && it.x < s.x + s.w && !holed(s, it.x) && py + r <= surfaceY(s, it.x) + 0.01 && it.y + r >= surfaceY(s, it.x)) { it.y = surfaceY(s, it.x) - r; if (K.hop || K.critter === 'bounce') { it.vy = -(K.hop || 8.5); break; } it.vx = 0; it.vy = 0; it.state = 'ground'; break; }
     if (K.hop) { const m = stageBox(); if (it.x < m.x + 12) it.vx = K.roll; else if (it.x > m.x + m.w - 12) it.vx = -K.roll; }   // the mixtape stays over the stage
     return it.y < bz.bottom && it.timer < ITEM_LIFE; // M2-ITM-00e: despawn
   });
@@ -2617,6 +2619,7 @@ function stepAction(p) {
 // M2-ENG-01v: LAND_CANCEL_SPEED lives in src/data/const.js
 function endHitstun(p) { p.hitstun = 0; p.tumble = false; }   // M1-ENG-02e: the hit family's exit (exact name)
 function onLand(p, was) {
+  hardLanding(currentStage, p, was.vy, livingApi);
   p.djRise = false;
   p.ledgeInvUsed = false;
   if (p.action && /grabbed|hold|pummel|throw|ledge/.test(p.action.type)) return;
@@ -3159,7 +3162,7 @@ function respawn(p) {
   p.hitstun = 0;
   p.tumble = false;
   p.fastFalling = false;
-  p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null; p.airOnce = false; p.stored = null; p.trip = 0; p.dose = 0; p.cone = 0; p.pearls = null;
+  p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null; p.airOnce = false; p.stored = null; p.trip = 0; p.dose = 0; p.cone = 0; p.pearls = null; p.actT = p.bumpT = 0; p.wet = false;
   p.action = null; endLedge(p); p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
   if (p.grabInfo) releaseGrab(p, false);
   startAction(p, 'respawn'); specialStart(p);
@@ -3524,6 +3527,7 @@ function cpuThink(c, t) {
     if (view && (view.act === 'ledgegetup' || view.act === 'ledgeroll') && a && a.inv && a.t >= a.inv[1] - 8 && !c.shielding) { cpuStick(inp, 0, 0); inp.cstick = { x: 0, y: 1 }; }   // C-stick down = down-smash; its circles at +-40 cover the getup (34 in) and the roll (90 in) end spots
   } else if (cpuEnabled && !dummy && c.s.cpu && c.s.cpu.big && cpuBig(c, t, M, inp)) {   // M2-CPU-OGRE
   } else if (cpuEnabled && !dummy && cpuLava(c, M, inp)) {   // M2-STG-09: up, before the lava comes
+  } else if (cpuEnabled && !dummy && cpuGround(c, t, M, inp)) {   // M2-STG-14: off the ground that will hurt or be gone
   } else if (cpuEnabled && !dummy && cpuLeaks(c, t, inp)) {   // M3-BOSS-02: aside, before the pipe bursts
   } else if (cpuEnabled && items.length > 0 && !dummy && cpuItem(c, t, M, inp)) {   // M2-ITM-18: this update is about an item
   } else if (cpuEnabled && !c.ledge && c.stocks > 0 && t.stocks > 0 && c.hitstop === 0 && c.hitstun === 0 && c.attackFrame === 0 && c.shieldStun === 0 && !c.helpless) {
@@ -3649,7 +3653,24 @@ function swapX(q, mf) {   // M2-STG-07d (exact name): where a Train Top side car
   const off = c >= P - 120 && c < P - 60 ? (c - (P - 120)) / 60 : c >= P - 60 ? (P - c) / 60 : 0;   // 0 -> 1 sliding out (1380..1439), 1 -> 0 sliding in (1440..1499)
   return slot + (onLeft ? -1 : 1) * 1500 * off;
 }
+function livesOn() { return solo ? !!solo.M.hazards : settings.hazards === true; }   // (exact name) M2-STG-14: do the hazards of a living stage take place?
+const livingApi = {   // (exact name) what a living stage may ask the game for (src/sim/living.js)
+  players: () => players, platforms: () => platforms, mf: () => matchFrames, on: () => livesOn(), body: p => hurtCapsule(p), emit, busy: p => isIntangible(p) || p.invincible > 0 || (p.action && /^(respawn|grabbed)$/.test(p.action.type)),
+  stop(p) { if (p.attackFrame > 0) endAttack(p); p.action = null; endShield(p); p.jumpsquat = 0; }, hit(p, x, y, H, dir) { endLedge(p); queueHit(projHitter({ owner: -1, x: p.x - dir * 20, y, vx: dir }), p, H.dmg, H.bkb, H.angle, H.kbg, Object.assign({ electric: !!H.electric }, H.setKB ? { setKB: H.setKB } : null)); },
+};
+function stepPieces(S) {   // (exact name) M2-STG-14: loads first, then every piece of a living stage to its place; whoever stands on it, hangs on it or lies on it goes along
+  const on = livesOn(), was = platforms[0].holes || null; giveWay(platforms, players);
+  platforms.forEach((q, i) => {
+    if (q.x0 === undefined) return; const n = putPiece(q, matchFrames, on), dx = n.x - q.x, dy = n.y - q.y, cut = Math.abs(dx) > 180 || Math.abs(dy) > 400; q.x = n.x; q.y = n.y; q.gone = n.gone ? 1 : 0;
+    if (q.tilts) players.forEach(p => { if (p.ledge && !p.action && q.main && (p.ledgeBody || 0) === i) { const s = ledgeSide(p); p.x = (s < 0 ? q.x : q.x + q.w) + s * 12; p.y = surfaceY(q, s < 0 ? q.x : q.x + q.w) - 22; } });
+    if (!dx && !dy) return; if (cut) { players.forEach(p => { if (p.onGround && p.onPlat === i) p.onPlat = -1; if (p.ledge && q.main && (p.ledgeBody || 0) === i) endLedge(p); }); return; }
+    players.forEach(p => { if ((p.onGround && p.onPlat === i) || (!q.tilts && p.ledge && q.main && (p.ledgeBody || 0) === i)) { p.x += dx; p.y += dy; } });
+    const rides = (o, r) => Math.abs(o.y + r - (surfaceY(q, o.x + dx) - dy)) < 1e-6 && o.x + r > q.x - dx && o.x - r < q.x - dx + q.w; projectiles.forEach(o => { if (o.ground === 'stop' && o.vx === 0 && rides(o, o.r)) { o.x += dx; o.y += dy; } }); items.forEach(o => { if (o.holder < 0 && o.state === 'ground' && rides(o, ITEM_TYPES[o.type].r)) { o.x += dx; o.y += dy; } });
+  });
+  const m = platforms[0]; m.holes = holesAt(S, m, matchFrames, on); if (was) was.forEach(h => { if ((m.holes || []).some(q => q[0] === h[0])) return; players.forEach(p => { if (p.x > h[0] - 14 && p.x < h[1] + 14 && p.y + 40 > m.y && p.y - 30 < m.y + m.depth) { p.y = m.y - 40; p.vy = p.kbVy = 0; } }); });   // whoever is in a hole that closes is lifted out of it
+}
 function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pure function of matchFrames; carries the players standing on them
+  if ((STAGES[currentStage] || {}).lives) { stepPieces(STAGES[currentStage]); return; }
   if ((STAGES[currentStage] || {}).cycle && arenaForm(matchFrames) !== stageForm) { platforms = getPlatforms().concat(platforms.filter(q => q.ink)); players.forEach(p => { p.onPlat = -1; }); }   // M2-STG-05c: a form change rebuilds the platform list; the ground check then drops anyone whose platform is gone
   platforms.forEach((q, i) => {
     if (q.track) players.forEach(p => { if (p.onGround && p.onPlat === i && p.stocks > 0) p.x -= q.track; });   // M2-STG-07b (exact key): a track body carries the players standing on it to the left
@@ -3721,6 +3742,13 @@ function leakHits() {   // M3-BOSS-02 (exact name): coolant from a burst pipe, t
     if (W && W.t >= 0 && [14, 46, 78].some(h => circleHitsCapsule(m.x + W.x, y - h, L.wireR, C))) { burn(m.x + W.x, { dmg: L.wireDmg, angle: 76, bkb: 52, kbg: 56, electric: true }); return; }
     if (pool && pool.live && op.onGround && op.onPlat === 0 && Math.abs(op.x - m.x - pool.x) < pool.r) burn(m.x + pool.x, { dmg: L.wireDmg, angle: 82, bkb: 52, kbg: 56, electric: true });
   });
+}
+function cpuGround(c, t, M, inp) {   // M2-STG-14 (exact name): a CPU on a living stage: away from where it will hurt, over what comes along the ground, over a hole; true = this update is spent on it
+  if (!(STAGES[currentStage] || {}).lives || c.ledge || c.hitstun > 0 || c.hitstop > 0 || c.attackFrame > 0 || c.action || c.jumpsquat > 0 || c.stocks <= 0) return false; const m = platforms[0], lv = cpuLevelNum(), lo = m.x + 20, hi = m.x + m.w - 20;
+  if (c.wet && !c.onGround) { const P = platforms.filter(q => !q.gone && q.y < c.y + 30).sort((a, b) => Math.abs(a.x + a.w / 2 - c.x) - Math.abs(b.x + b.w / 2 - c.x))[0]; if (P) { cpuStick(inp, Math.sign(P.x + P.w / 2 - c.x), 0); if (M.frames % 20 === 0) { inp.jump = inp.jumpPressed = true; M.jumpHold = 14; } return true; } }   // out of the water
+  if (!c.onGround || lv < 2) return false; const wall = platforms.find(q => q.main && q !== m && !q.gone && c.onPlat === 0 && q.y < m.y - 20 && q.y + q.depth > m.y - 60 && Math.sign(q.x + q.w / 2 - c.x) === Math.sign(t.x - c.x) && Math.min(Math.abs(q.x - c.x), Math.abs(q.x + q.w - c.x)) < 60 && Math.abs(t.x - c.x) > 60); if (wall && !wall.wall && cpuRand(c) < 0.2) { inp.jump = inp.jumpPressed = true; M.jumpHold = c.s.jumpsquat + 12; cpuStick(inp, Math.sign(t.x - c.x), 0); return true; }   // something stands in the way
+  if (c.onPlat !== 0) return false; const L = badGround(currentStage, livingApi, 24 + lv * 5).filter(q => Math.abs(c.x - q.x) < q.r); if (!L.length) return false;
+  if (L.some(q => q.jump)) { if (L.some(q => q.now || !q.wide)) { inp.jump = inp.jumpPressed = true; M.jumpHold = c.s.jumpsquat + 14; } return true; } const a = Math.min(...L.map(q => q.x - q.r)), b = Math.max(...L.map(q => q.x + q.r)); if (a <= lo && b >= hi) return false; cpuStick(inp, a > lo && (b >= hi || c.x - a < b - c.x) ? -1 : 1, 0); return true;
 }
 function cpuLeaks(c, t, inp) {   // M3-BOSS-02 (exact name): a CPU steps out from under a joint that is about to burst, away from a cable and off a pool under current (off any pool, when nobody is near); true = this update is spent on it
   const every = leakEvery(); if (!every || !c.onGround || c.ledge || c.hitstun > 0 || c.hitstop > 0 || c.attackFrame > 0 || c.action || c.jumpsquat > 0) return false;
@@ -3917,16 +3945,17 @@ function simStep() {
     if (p.airOnce && (p.onGround || p.ledge || p.hitstun > 0)) p.airOnce = false;   // M2-FTR-GLITCH
     if (p.onGround) p.vx *= (p.action && p.action.slide) ? (p.s.slideFriction || 0.92) : solo && solo.M.ice ? 0.965 : p.s.traction || groundFriction;   // M2-FTR-SLICK: a kit's own grip; an event may freeze the ground
     else if (!(p.input && p.input.move) || p.hitstun > 0) p.vx *= airFriction;
-    const was = { ground: p.onGround, tumble: p.tumble, helpless: p.helpless, airdodge: !!(p.action && p.action.type === 'airdodge'), kbSpeed: Math.hypot(p.kbVx || 0, p.kbVy || 0) };   // M1-ENG-02e: launch speed before the landing zeroes kbVy
+    const was = { vy: p.vy + p.kbVy, ground: p.onGround, tumble: p.tumble, helpless: p.helpless, airdodge: !!(p.action && p.action.type === 'airdodge'), kbSpeed: Math.hypot(p.kbVx || 0, p.kbVy || 0) };   // M1-ENG-02e: launch speed before the landing zeroes kbVy
     p.onGround = false;
     // do not force ledge=false here; handled above
 
     platforms.forEach(plat => {
       const feet = p.y + 40;
+      if (plat.holes) { const H = plat.holes.find(h => p.prevX > h[0] && p.prevX < h[1]); if (H) { if (feet > plat.y + 4 && p.y - 30 < plat.y + plat.depth) p.x = Math.max(H[0] + 12, Math.min(H[1] - 12, p.x)); if (p.x > H[0] && p.x < H[1]) return; } }   // M2-STG-14: nothing to stand on, and walls to the left and right of it
       const holdingDown = p.input && p.input.down;
       const tvy = p.vy + p.kbVy;
       const top = surfaceY(plat, p.x), top0 = surfaceY(plat, p.prevX);
-      const snap = plat.slope && was.ground && p.onPlat === platforms.indexOf(plat) ? SLOPE_SNAP : 0;   // M2-STG-08a: a grounded player stays on a slope going down
+      const own = p.onPlat === platforms.indexOf(plat), snap = !(plat.slope || plat.tilts) || !was.ground ? 0 : plat.main ? (own || (platforms[p.onPlat] || {}).main ? Math.max(SLOPE_SNAP, Math.abs(plat.slope) * 14) : 0) : own ? SLOPE_SNAP : 0;   // M2-STG-08a: a grounded player stays on a slope going down
       if (plat.soft && was.ground && p.onSoft && p.input && p.input.dropFlick && !p.action && tvy >= 0) p.dropT = Math.max(p.dropT, 8);
       const passDown = !was.ground && holdingDown && !(p.attackFrame > 0 && p.attackType) && !(p.action && p.action.type === 'airdodge' && Math.abs((p.input && p.input.stickX) || 0) >= WAVELAND_SIDE);
       if (plat.soft && (passDown || p.dropT > 0) && tvy >= 0) return;
@@ -3934,9 +3963,9 @@ function simStep() {
       // Main stage is solid on all sides
       if (plat.main && !crossedTop) {
         const bot = plat.y + (plat.depth || plat.h), L = plat.x - BODY_HALF_W, R = plat.x + plat.w + BODY_HALF_W;
-        const px = p.prevX;
+        const px = p.prevX, low = plat.slope ? top : plat.y;   // M2-STG-14: a sloping body's sides are as high as its ground there
         // Walls: a body below the landing band that moved into the side of the stage body stops at the wall.
-        if (feet > plat.y + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R && (px <= L || px >= R)) {
+        if (feet > low + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R && (px <= L || px >= R)) {
           p.x = px <= L ? L : R;
           const kbIn = p.kbVx;
           if ((p.vx + p.kbVx) * (px <= L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
@@ -3956,11 +3985,11 @@ function simStep() {
             startAction(p, 'ceiltech'); emit('sfx', 'tech');
           } else if (p.hitstun > 0 && p.tumble && kbInY < -1) p.kbVy = -kbInY * WALL_BOUNCE;
         }
-        if (feet > plat.y + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R) {
+        if (feet > low + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R) {
           p.x = Math.abs(p.x - L) < Math.abs(p.x - R) ? L : R;
           if ((p.vx + p.kbVx) * (p.x === L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
         }
-        if (!p.onGround && feet > plat.y + plat.h + 14 && p.y - 30 < bot && (Math.abs(p.x - L) <= 4 || Math.abs(p.x - R) <= 4)) {
+        if (!p.onGround && feet > low + plat.h + 14 && p.y - 30 < bot && (Math.abs(p.x - L) <= 4 || Math.abs(p.x - R) <= 4)) {
           p.wallT = 8; p.wallDir = Math.abs(p.x - L) <= 4 ? -1 : 1;
         }
       }
@@ -3988,13 +4017,13 @@ function simStep() {
     const snapRangeY = 36 * lr;
     platforms.forEach((main, bi) => { if (!main.main) return;   // M2-STG-08c: the ledges of every solid body (bi = its platforms index)
     for (const side of [-1, 1]) {
-      const edgeX = side < 0 ? main.x : main.x + main.w;
+      const edgeX = side < 0 ? main.x : main.x + main.w, edgeY = main.slope ? surfaceY(main, edgeX) : main.y;
       const occupied = players.some(o => leadOf(o) !== leadOf(p) && o.ledge && (o.ledgeBody || 0) === bi && ledgeSide(o) === side);   // M2-STG-08c: edge-hog per body
       if (main.ledges && !main.ledges[side < 0 ? 0 : 1]) continue;   // M2-STG-00d: no ledge on this side
       const canGrab = !p.onGround && p.vy + p.kbVy > 0 && !p.ledge && !occupied && !(p.noLedgeT > 0) &&
-        !(p.action && p.action.type !== 'airdodge') && Math.abs(p.x - edgeX) < snapRangeX && Math.abs(p.y - main.y) < snapRangeY;
+        !(p.action && p.action.type !== 'airdodge') && Math.abs(p.x - edgeX) < snapRangeX && Math.abs(p.y - edgeY) < snapRangeY;
       if (canGrab) {
-        p.ledge = true; p.x = edgeX + side * 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.jumps = p.s.airJumps;
+        p.ledge = true; p.x = edgeX + side * 12; p.y = edgeY - 22; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.jumps = p.s.airJumps;
         p.wallJumped = false; p.ledgeGrabs = (p.ledgeGrabs || 0) + 1;
         p.fastFalling = false; p.hitstun = 0; p.tumble = false; p.helpless = false; endAttack(p);
         p.action = null; p.pending = null; p.ledgeT = 0; p.facing = -side;
@@ -4039,7 +4068,7 @@ function simStep() {
   stepSpores();   // M2-FTR-SHROOM
   thrownHits();   // M3-ENG-07
   hazardHits();   // M2-STG-06b: stage hazards, queued with the other hits
-  lavaHits(); leakHits(); stepCaps();
+  lavaHits(); leakHits(); stepCaps(); stepLiving(currentStage, livingApi);
   for (const e of hitEvents.splice(0)) { applyHit(e.attacker, e.victim, ...e.rest); const o = e.rest[4], B = o && o.move && e.attacker.attackType === o.move && specialOf(e.attacker); if (B && B.onHit) B.onHit(e.attacker, e.victim, atkData(e.attacker), simApi); }   // M1-ATK-10: every hit of this update lands, whatever the slot order
   if (currentStage === 'lavatemple') players.forEach(p => { if (p.lavaT === matchFrames + STAGES.lavatemple.lava.again && p.hitstun > 18) { p.hitstun = 18; p.jumps = Math.max(p.jumps, Math.min(1, p.s.airJumps)); } });   // M2-STG-09: thrown out of the lava one can act again near the top, with a jump left
   if (rules.mode === 'stamina' && gameMode === 'versus' && matchState === 'playing') staminaOut();
