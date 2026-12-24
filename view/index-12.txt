@@ -1,3 +1,29 @@
+let simEvents = [];
+const PRESENT = { on: true };
+function emit(type, ...args) { simEvents.push([type, args]); }
+// M2-ENG-01n: FX_KINDS lives in src/data/fx.js
+function dmgNumbersOn() { return settings.dmgNumbers === true || (settings.dmgNumbers !== false && gameMode === 'training'); }   // M3-HUD-01a (exact name): absent = in training only (the default), true = every mode, false = never
+function presentEvents() {
+  const ev = simEvents; simEvents = [];
+  if (!PRESENT.on) return;
+  if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); if (shake > 0) shake--; if (screenFlash > 0) screenFlash--; if (impactT > 0) impactT--; updateBlood(); players.forEach(q => { if (q.hudShake > 0) q.hudShake--; }); }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
+  for (const [type, args] of ev) {
+    if (type === 'sfx') SFX[args[0]](...args.slice(1));
+    else if (type === 'music') MUSIC[args[0]](...args.slice(1));
+    else if (type === 'say') say(args[0]);   // M3-AUD-03
+    else if (type === 'lesson') { if (!saveData.learned[args[0]]) { saveData.learned[args[0]] = 1; writeSave(); } }   // M3-UI-06
+    else if (type === 'dmgnum') { if (dmgNumbersOn() && args[2] > 0) effects.push({ kind: 'dmgnum', x: args[0], y: args[1], t: 0, dur: 45, v: args[2], color: '#ffffff' }); }   // M3-HUD-01a
+    else if (type === 'particles') spawnParticles(...args);
+    else if (type === 'blood') spawnBlood(...args);
+    else if (type === 'shake') shake = Math.max(shake, args[0]);   // M4-DET-02a
+    else if (type === 'hudshake') players[args[0]].hudShake = args[1];   // M4-DET-02f
+    else if (type === 'hud') players.forEach(q => { const s0 = q.hpShown || 0; if (q.hp <= s0) { q.hpShown = q.hp; q.hpTarget = q.hp; } else { if (q.hpTarget !== q.hp) { q.hpRoll = (q.hp - s0) / 6; q.hpTarget = q.hp; } q.hpShown = Math.min(q.hp, s0 + q.hpRoll); } });   // M4-DET-02f: the HUD percent roll-up
+    else if (type === 'flash') { const fm = flashMode(), ok = fm !== 'off' && !(fm === 'reduced' && frame - lastFlashF < 20); if (args[0] === 'screen') screenFlash = ok ? 12 : 0; else if (ok) { impactT = 2; scenery.cut = 4; } if (ok) lastFlashF = frame; }   // M4-DET-02e: full-screen flashes are presentation (M3-A11Y-02a rules)
+    else if (type === 'use') { const q = players[args[0]]; if (args[1] === 'mixtape') flairOf(q).star = true; const food = !!ITEM_TYPES[args[1]].heal; for (let i = 0; i < 14; i++) particles.push({ x: q.x + (fxRandom() - 0.5) * 30, y: q.y + 20 - fxRandom() * 60, vx: (fxRandom() - 0.5) * 2, vy: -1 - fxRandom() * 2.4, life: 24 + fxRandom() * 16, color: food ? '#5dff9a' : ['#ffd23f', '#ff4f8b', '#2de2ff'][i % 3] }); }
+    else if (type === 'fx' && args[0] === 'puff') { const r = args[3].r; for (let i = 0; i < 9; i++) { const a = i * 2.4 + 0.3, d = r * (i ? 0.62 : 0); puff(args[1] + Math.cos(a) * d * 0.5, args[2] + Math.sin(a) * d * 0.4, r * (i ? 0.4 + 0.1 * (i % 3) : 0.62), Math.cos(a) * r * 0.05, Math.sin(a) * r * 0.035 - 0.4, args[3].dur + i, 0); } }   // M2-FTR-SHADE: a cloud
+    else if (type === 'fx') effects.push(Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}));   // M3-ART-02a
+  }
+}
 function cpuBlankInput() { return { stickX: 0, stickY: 0, analog: true, move: 0, dash: false, up: false, down: false, dropFlick: false, jump: false, jumpPressed: false, attackHeld: false, specialHeld: false, attackPressed: false, specialPressed: false, smashFlick: false, shield: false, shieldPressed: false, grabPressed: false, cstick: null, cstickHeld: null, sideEdge: 0, downEdge: false, sdi: null }; }
 function cpuStick(inp, x, y) { inp.stickX = x; inp.stickY = y; inp.move = Math.abs(x) > STICK.move ? x : 0; inp.dash = Math.abs(x) > STICK.smash; inp.up = y < -STICK.tilt; inp.down = y > STICK.tilt; }
 // ---- The CPU's own moves (ROADMAP M2-CPU-*): it knows where every move of a kit hits, sees where both bodies are going and picks a move that connects ----

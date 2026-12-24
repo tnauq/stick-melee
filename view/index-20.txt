@@ -1,3 +1,16 @@
+let roomTrack = null, roomMood = 0;   // what plays there (null = nothing was picked), which of ROOM_MOODS it follows
+function showRoom() {   // (exact name) refreshScreen's part for this screen
+  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, on = (id, k) => { const e = $(id); if (e && e.classList) e.classList[k === roomTrack ? 'add' : 'remove']('cur'); }; T('z-mood', ROOM_MOODS[roomMood][0]); T('z-vol', 'Music: ' + (MUSIC_NAMES[settings.music] || 'Off'));
+  STAGE_KEYS.forEach(k => { if (!isOpen(k)) fighterPic('z-i-' + k, '?', 0, 1); T('z-n-' + k, isOpen(k) ? STAGES[k].name : '???'); T('z-w-' + k, DISCS[k] ? DISCS[k].words : ''); on('z-' + k, k); }); Object.keys(SIDE_TRACKS).forEach(k => on('z-' + k, k)); roomNow();
+}
+function roomNow() {   // (exact name) the line that says what plays; every frame
+  const k = roomTrack, D = k && DISCS[k], p = MUSIC.part(), e = $('z-now'), t = !settings.music ? 'The music is off.' : !k ? 'Tap a stage to hear its music, once more to stop it. It follows the fight: try the other moods.' : (SIDE_TRACKS[k] || (isOpen(k) ? STAGES[k].name : '???')) + (!D ? '' : p ? `: ${D.words}, ${D.bpm < 90 ? D.bpm * 2 : D.bpm} beats a minute. Now ${partWords(D, p)}.` : p === '' ? ': on its way ...' : ': the recording is out of reach, this is the old track.'); if (e && e.textContent !== t) e.textContent = t;
+}
+function playRoom(k) { roomTrack = roomTrack === k ? null : k; if (roomTrack) MUSIC.start(k); else MUSIC.stop(); refreshScreen(); }   // (exact name)
+function leaveRoom() { roomMood = 0; if (roomTrack === null) return; roomTrack = null; MUSIC.start('title'); }   // (exact name)
+bindTap('n-tracks', () => openScreen('tracks')); bindTap('z-back', () => openScreen('settings')); bindTap('z-mood', () => { roomMood = (roomMood + 1) % ROOM_MOODS.length; refreshScreen(); }); bindTap('z-vol', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; refreshScreen(); });
+[...STAGE_KEYS, ...Object.keys(SIDE_TRACKS)].forEach(k => bindTap('z-' + k, () => playRoom(k))); NOISES.forEach(([, k, ...how], i) => bindTap('z-x' + i, () => SFX[k](...how)));
+// The unlocks (M3-UNL-01, M2-COS-02): a tap on a hat puts it on or takes it off, a tap on somebody who is waiting starts the fight.
 function showUnlocks() {   // (exact name)
   const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, S = settings, wait = challenger(), who = wearer && isOpen(wearer) ? wearer : S.p1, own = (S.wear || {})[who], worn = own && isOpen(own) ? own : null, wears = u => (u.kind === 'trail' ? trailFor(u.f) === u.f : hatFor(who) === u.id), thing = u => u.kind === 'hat' || u.kind === 'trail';
   const row = (id, u) => { const q = unlockState(u, saveData, FIGHTER_KEYS), e = $('v-' + id), b = $('v-b-' + id), L = e && e.classList, on = thing(u) && wears(u); T('v-n-' + id, q.open || thing(u) ? u.name + (on ? ' (on)' : '') : '???'); T('v-h-' + id, q.open ? (u.kind === 'hat' ? 'Tap to put it on or take it off' : u.kind === 'trail' ? 'The colors of every swing. Tap for on or off' : FIGHTERS[u.id].desc) : wait === u.id ? 'Is waiting for you. Tap to fight!' : `${u.hint} (${u.any[0][1] === 'homerun' ? (q.have / 10).toFixed(0) + ' / ' + q.need / 10 + ' m' : u.any[0][0] === 'tour' && u.f ? (saveData.tour[u.f] ? 'so far: ' + TOUR_LEVELS[saveData.tour[u.f].diff - 1].name : 'not yet') : q.have + ' / ' + q.need})`);
@@ -66,11 +79,14 @@ const setWithout = L => { settings.rules = Object.assign({}, settings.rules, { w
 DROPS.forEach(k => bindTap('i-' + k, () => { const L = matchRules().without.split(',').filter(Boolean); setWithout(L.includes(k) ? L.filter(q => q !== k) : L.length < DROPS.length - 1 ? L.concat(k) : L); }));
 bindTap('i-all', () => setWithout([])); bindTap('i-none', () => setWithout(DROPS.slice(1))); bindTap('i-back', () => openScreen('rules')); bindTap('i-freq', () => { const K = Object.keys(ITEM_FREQ); settings.items = K[(K.indexOf(settings.items || 'off') + 1) % K.length]; refreshScreen(); });
 // M2-ENG-01ap: TRAVEL lives in src/data/menus.js
-bindTap('m-settings', () => openScreen('settings')); bindTap('m-records', () => openScreen('records')); bindTap('m-credits', () => openScreen('credits')); ['n-back', 'h-back', 'k-back'].forEach(id => bindTap(id, () => openScreen(null))); wireUnlocks(); wireOnline();   // M3-UI-03
+bindTap('m-settings', () => openScreen('settings')); bindTap('m-records', () => openScreen('records')); bindTap('m-credits', () => openScreen('credits')); ['n-back', 'h-back', 'k-back'].forEach(id => bindTap(id, () => openScreen(null))); wireUnlocks(); wireOnline(); wireLearn();   // M3-UI-03
 SETTING_TABS.forEach(([k]) => bindTap('n-tab-' + k, () => { settingTab = k; refreshScreen(); })); ['all', ...FIGHTER_KEYS].forEach(k => bindTap('h-f-' + k, () => { recordOf = k; refreshScreen(); }));
 ['paddz', 'shieldT', 'chargeT', 'autoLC', 'quality', 'say', 'save', 'load'].forEach(k => bindTap('n-' + k, () => { ACT['c-' + k](); refreshScreen(); }));
 bindTap('n-master', () => { settings.vol.master = cycle(VOL_STEPS, settings.vol.master); refreshScreen(); }); bindTap('n-voice', () => { settings.vol.voice = cycle(VOL_STEPS, settings.vol.voice); refreshScreen(); say('Ready'); });   // M3-AUD-04c
-bindTap('n-tap', () => { settings.tapJump = settings.tapJump === false; refreshScreen(); }); bindTap('n-dmg', () => { if (settings.dmgNumbers === undefined) settings.dmgNumbers = true; else if (settings.dmgNumbers) settings.dmgNumbers = false; else delete settings.dmgNumbers; refreshScreen(); }); bindTap('n-stick', () => { settings.touchStick = settings.touchStick === 'fixed' ? 'floating' : 'fixed'; refreshScreen(); }); bindTap('n-size', () => { settings.touchRadius = cycle(Object.keys(TRAVEL).map(Number), settings.touchRadius || 48); refreshScreen(); });
+bindTap('n-tap', () => { settings.tapJump = settings.tapJump === false; refreshScreen(); }); bindTap('n-dmg', () => { if (settings.dmgNumbers === undefined) settings.dmgNumbers = true; else if (settings.dmgNumbers) settings.dmgNumbers = false; else delete settings.dmgNumbers; refreshScreen(); }); bindTap('n-hud', () => { if (settings.hudPos === 'bottom') delete settings.hudPos; else settings.hudPos = 'bottom'; refreshScreen(); });   // M3-HUD-01c
+  bindTap('n-hsize', () => { const v = settings.hudSize || 100, nx = v >= 130 ? 80 : v + 10; if (nx === 100) delete settings.hudSize; else settings.hudSize = nx; refreshScreen(); });   // M3-HUD-01d
+  bindTap('n-ui', () => { const v = settings.uiScale || 100, nx = v === 100 ? 120 : v === 120 ? 150 : v === 150 ? 80 : 100; if (nx === 100) delete settings.uiScale; else settings.uiScale = nx; refreshScreen(); });   // M3-A11Y-03a
+  bindTap('n-stick', () => { settings.touchStick = settings.touchStick === 'fixed' ? 'floating' : 'fixed'; refreshScreen(); }); bindTap('n-size', () => { settings.touchRadius = cycle(Object.keys(TRAVEL).map(Number), settings.touchRadius || 48); refreshScreen(); });
 bindTap('n-fresh', () => { if (!confirm('Reset all settings? Your records stay.')) return; for (const k of Object.keys(settings)) delete settings[k]; Object.assign(settings, sanitizeSettings({})); resize(); refreshScreen(); });
 bindTap('m-solo', () => openScreen('solo')); bindTap('q-back', () => openScreen(null));   // M3-UI-03: the solo modes; a tap on one starts it with the marked fighter
 FIGHTER_KEYS.forEach(k => bindTap('q-f-' + k, () => { if (!isOpen(k)) return; pickFighter(settings, 1, k, openKeys()); refreshScreen(); say(FIGHTERS[k].name); }));
@@ -94,12 +110,13 @@ const ySel = { who: null, where: null, kept: false, id: null, note: '' };   // t
 function pickReplay(id) { ySel.id = id; ySel.note = ''; if (screen === 'replays') refreshScreen(); }
 function shownReplays() { return replayList(shelfOf || [], ySel); }
 function chosenReplay() { const L = shownReplays(); return L.find(R => R.id === ySel.id) || L[0] || null; }
-function replayTitle(R) { return replayWho(R, k => FIGHTERS[k].name); }
+const whoName = k => (FIGHTERS[k] || { name: 'Straw dummy' }).name;   // the Home-Run Contest is played against somebody who is no fighter
+function replayTitle(R) { return replayWho(R, whoName); }
 function showReplays() {   // (exact name) refreshScreen's part for this screen
-  if (!shelfOf) readShelf(); const L = shownReplays(), R = chosenReplay(), T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, nm = k => FIGHTERS[k].name, now = Date.now(); T('y-who', 'Fighter: ' + (ySel.who ? nm(ySel.who) : 'All')); T('y-where', 'Stage: ' + (ySel.where ? STAGES[ySel.where].name : 'All')); T('y-kept', 'Show: ' + (ySel.kept ? 'saved' : 'all')); T('y-note', ySel.note);
+  if (!shelfOf) readShelf(); const L = shownReplays(), R = chosenReplay(), T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, nm = whoName, now = Date.now(); T('y-who', 'Fighter: ' + (ySel.who ? nm(ySel.who) : 'All')); T('y-where', 'Stage: ' + (ySel.where ? STAGES[ySel.where].name : 'All')); T('y-kept', 'Show: ' + (ySel.kept ? 'saved' : 'all')); T('y-note', ySel.note);
   T('y-none', !shelfOf ? 'Reading ...' : shelfOf.length ? 'Nothing here with these filters.' : 'No replays yet. The last 10 matches show up here by themselves.'); show('y-none', !L.length);
   for (let i = 0; i < REPLAY_ROWS; i++) { const Q = L[i], e = $('y-' + i); show('y-' + i, !!Q); if (!Q) continue; T('y-t' + i, (Q.keep ? '\u2605 ' : '') + (Q.name || replayTitle(Q))); T('y-l' + i, replayClock(Q.len)); T('y-w' + i, (Q.name ? replayTitle(Q) + ', ' : '') + (Q.mode === 'versus' ? '' : SOLO_MODES[Q.mode].name + ', ') + STAGES[Q.stage].name + ', ' + replayDay(Q.at, now)); if (e && e.classList) e.classList.toggle('cur', Q === R); }
-  show('y-side', !!R); if (!R) return; for (let i = 0; i < 4; i++) { const w = R.who[i]; show('y-f' + i, !!w); if (w) fighterPic('y-f' + i, w.f, w.alt, w.id, true); }
+  show('y-side', !!R); if (!R) return; for (let i = 0; i < 4; i++) { const w = R.who[i], on = !!w && !!FIGHTERS[w.f]; show('y-f' + i, on); if (on) fighterPic('y-f' + i, w.f, w.alt, w.id, true); }
   const W = R.who.filter(w => R.won.includes(w.id)); T('y-info', W.length ? W.map(w => nm(w.f)).join(' and ') + (W.length > 1 ? ' win' : ' wins') : R.mode === 'versus' ? '' : SOLO_MODES[R.mode].name); T('y-keep', R.keep ? '\u2605 Saved' : 'Save');
 }
 function shareReplay(R) {   // (exact name) a file: through the phone's share sheet, or as a download
@@ -199,7 +216,7 @@ canvas.addEventListener('pointerdown', () => { if (entrance && matchState === 'p
 
 // M2-ENG-01ah: GAME_KEYS lives in src/data/input.js
 document.addEventListener('keydown', e => {
-  SFX.unlock(); MUSIC.unlock();
+  SFX.unlock(); MUSIC.unlock(); hand = 'keys';
   if (controlsOpen) {
     if (!bindCapture && e.code !== 'Escape') { keys[e.code] = true; showKeyTest(); }   // M3-UI-08c: the keyboard tester sees held keys (not a key being captured, never Escape)
     if (bindCapture && bindSet === 'pad') { if (e.code === 'Escape') { bindCapture = null; refreshControls(); } }   // M1-INP-02e: a pad row waits for a pad button; only Escape cancels
@@ -220,7 +237,7 @@ document.addEventListener('keydown', e => {
     const [op, slot] = SAVESTATE_KEYS[e.code]; if (op === 'save') saveState(slot); else loadState(slot); return;
   }
   if (e.code === 'KeyF' && gameMode === 'training' && matchState === 'paused') { stepFrame(); return; }   // M3-REP-05c
-  if (e.code === 'KeyH' && !e.repeat) debugHitboxes = !debugHitboxes;
+  if (e.code === 'KeyH' && !e.repeat) { debugHitboxes = !debugHitboxes; boxesLabel(); }   // M3-REP-05f: the pause button's label follows
   if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
   keys[e.code] = true;
   if (GAME_KEYS.has(e.code)) e.preventDefault();

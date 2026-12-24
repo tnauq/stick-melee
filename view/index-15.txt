@@ -22,7 +22,7 @@ let goFlash = 0;
 // M2-ENG-01ag: TIME_LIMIT lives in src/data/const.js
 let matchFrames = 0;
 
-function update() { const live = matchState === 'playing'; if (entrance && live) stepEntrance(); else { simStep(); if (live) tapeTick(); } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { if (screen === 'start') stepStart(); else { stepDolls(); stepFlair(dolls); } } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
+function update() { const live = matchState === 'playing'; if (entrance && live) stepEntrance(); else { simStep(); if (live) { tapeTick(); desyncTick(); } } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { if (screen === 'start') stepStart(); else { stepDolls(); stepFlair(dolls); } } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
 
 function fmtClock(frames) {
   const f = Math.max(0, frames);
@@ -80,6 +80,7 @@ function render() {
     ctx.fillStyle = plat.main ? '#3a3a4a' : '#5a5a6a';
     if (plat.slope) { ctx.beginPath(); ctx.moveTo(plat.x, plat.y); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope + plat.h); ctx.lineTo(plat.x, plat.y + plat.h); ctx.closePath(); ctx.fill(); } else ctx.fillRect(plat.x, plat.y, plat.w, plat.h);   // M2-STG-08a: a slope is drawn slanted
   });
+  platforms.forEach(q => { if (!(q.warn > 0) || (flashMode() === 'normal' && Math.floor((60 - q.warn) / 8) % 2 === 1)) return; ctx.save(); ctx.fillStyle = '#ffd23f'; ctx.font = '800 40px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.fillText('!', q.x + q.w / 2, q.y - 30); ctx.restore(); });   // M3-ART-07a: a car about to leave (q.warn, M2-STG-07d); blinks 8 on / 8 off, steady with reduced flashes (M3-A11Y-02)
   if (!deep && currentStage === 'lavatemple') STAGES.lavatemple.pillars.forEach((q, i) => { if (platforms[1 + q.plat].gone) return; const B = pillarBox(i); ctx.fillStyle = platforms[1 + q.plat].hp < 18 ? '#7a4a3a' : '#5f4856'; ctx.fillRect(B.x, B.y, B.w, B.h); });
   if ((STAGES[currentStage] || {}).leaks) drawLeaks(ctx, leaksAt(matchFrames, STAGES.mainframe.leaks, leakEvery()), { m: platforms[0], L: STAGES.mainframe.leaks, t: matchFrames, calm: flashMode() !== 'normal', deep, was: leaksAt(Math.max(0, matchFrames - 16), STAGES.mainframe.leaks, leakEvery()).wire });   // M3-BOSS-02
   if (entrance) drawEntrance(ctx, entrance.t, { x: platforms[0].x + platforms[0].w / 2, y: platforms[0].y, view: { x: (cssW / 2 - cam.ox) / cam.s, y: (cssH / 2 - cam.oy) / cam.s, h: cssH / cam.s }, me: players[0], deep });
@@ -131,7 +132,7 @@ function render() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (screenFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${(screenFlash / 12) * 0.55 * (flashMode() === 'reduced' ? 0.3 : 1)})`; ctx.fillRect(0, 0, cssW, cssH); }
   if (entrance) { drawEntranceHud(ctx, entrance.t, cssW, cssH, HUD_FACE, padConnected ? 'Press a button to skip' : isTouch ? 'Tap to skip' : 'Press a key to skip'); return; }   // M3-BOSS-02: nothing else is on the screen
-  if (matchState !== 'gameOver' || overT < 55) { const n = solo ? solo.M.plates : mains.length; hudSpots(n).slice(0, n).forEach((q, i) => drawHudPanel(players[i], q.x, q.y, q.w)); }
+  if (matchState !== 'gameOver' || overT < 55) { const n = solo ? solo.M.plates : mains.length; hudPlace(hudSpots(n)).slice(0, n).forEach((q, i) => hudPanelAt(players[i], q)); }
   if (gameMode !== 'training' && (matchState !== 'gameOver' || overT < 55)) (solo ? drawSoloHud : drawClock)();
   if (gameMode === 'training' && matchState === 'playing') {
     ctx.save(); ctx.textAlign = 'left'; ctx.font = '12px monospace'; ctx.fillStyle = '#fff';
@@ -167,7 +168,7 @@ function render() {
     ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold ' + (96 * kg) + 'px ' + HUD_FACE; ctx.fillStyle = '#ffe36e'; ctx.strokeStyle = '#000'; ctx.lineWidth = 6;
     ctx.globalAlpha = goFlash / 40; ctx.strokeText('GO!', cssW / 2, cssH / 2); ctx.fillText('GO!', cssW / 2, cssH / 2); ctx.restore();
   }
-  if (cinema.on && cinema.inputs) drawCinemaInputs(); if (net.live && settings.netStats) drawNetNumbers();
+  if (cinema.on && cinema.inputs) drawCinemaInputs(); if (net.live && settings.netStats) drawNetNumbers(); refreshTeach();
   if (poseViewer >= 0) { ctx.textAlign = 'center'; ctx.fillStyle = '#ff0'; ctx.font = '16px monospace'; ctx.fillText('POSE: ' + POSE_VIEW_LIST[poseViewer] + '  (P = next)', cssW / 2, cssH - 12); }
   ctx.textAlign = 'left';
   msgEl.textContent = net.live && net.word ? net.word : suddenDeathMsgT > 0 ? 'SUDDEN DEATH' : matchState === 'playing' && frame - pauseAsk <= 120 ? 'Pause is off: press again to pause' : '';

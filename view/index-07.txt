@@ -70,7 +70,7 @@ function refreshControls() {
 
 // slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
 // M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js
-const NO_KEYS = Object.fromEntries(BIND_ACTIONS.concat(Object.keys(KEYMAP_1P)).map(a => [a, []]));   // M3-ENG-01: a third or fourth person has a pad only
+// M2-ENG-01aw: NO_KEYS lives in src/data/input.js
 function sampleP1Input(p, slot = 0, seat = null, S = inState[slot]) {   // seat = the controls of this slot in a line-up (seatsOf); S = what was held an update ago
   if (cinema.on) { p.input = cinemaInput(p); return; }   // M3-REP-01: a replay moves everybody
   if (net.live && p !== net.hand) { p.input = tapes.unpack(net.into[p.id]); net.read[p.id] = true; return; }   // M4-NET-01: both players' presses come out of the duel
@@ -83,9 +83,10 @@ function sampleP1Input(p, slot = 0, seat = null, S = inState[slot]) {   // seat 
   // double-tap detection
   S.lastTapAge++;
   if (kx !== 0 && kx !== S.prevKx) {
-    S.kbDash = (kx === S.lastTapDir && S.lastTapAge <= 15);
+    S.kbDash = (kx === S.lastTapDir && S.lastTapAge <= 15) || (kx === -S.lastTapDir && S.offDash <= 4);   // the second tap of the same direction, or the other direction straight out of a dash (dash dance)
     S.lastTapDir = kx; S.lastTapAge = 0;
   }
+  S.offDash = kx !== 0 && S.kbDash ? 0 : (S.offDash ?? 99) + 1;   // updates since the last dash key was let go
   if (kx === 0) S.kbDash = false;
   S.prevKx = kx;
   let analog = first && joyActive && Math.hypot(joyDx, joyDy) > (settings.touchDeadzone ?? STICK.activeTouch);

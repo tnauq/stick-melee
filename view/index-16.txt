@@ -28,6 +28,23 @@ function stateHash() {
   hashVal(rules); hashVal(winSide); hashVal(solo ? solo.S : null);
   return hashH;
 }
+const desync = { on: false, ring: [], n: 0, dump: null };   // M4-DET-07b (exact name): debug only; on = keep the last DESYNC_N updates (rollback turns it on later)
+function desyncTick() {   // M4-DET-07b (exact name): after every live update: what everybody pressed and the state hash, in a ring
+  if (!desync.on) return;
+  if (desync.n && desync.ring[(desync.n - 1) % DESYNC_N].f > matchFrames) desync.n = 0;   // a new match: start over
+  const e = desync.ring[desync.n % DESYNC_N] || (desync.ring[desync.n % DESYNC_N] = {});
+  e.f = matchFrames; e.h = stateHash(); e.inputs = players.map(p => Object.assign({}, p.input)); desync.n++;
+}
+function desyncCheck(f, h) {   // M4-DET-07b (exact name): a peer's hash h for update f; a different one makes the report (desync.dump), else null
+  const e = desync.ring.slice(0, Math.min(desync.n, DESYNC_N)).find(x => x.f === f); if (!e || e.h === h) return null;
+  const inputs = []; for (let i = Math.max(0, desync.n - DESYNC_N); i < desync.n; i++) inputs.push(Object.assign({}, desync.ring[i % DESYNC_N]));
+  return (desync.dump = { frame: f, mine: e.h, theirs: h, inputs, snap: snapshot() });
+}
+function desyncFile(d) {   // M4-DET-07b (exact name): the report as JSON text, saved as a file on this device when the page can (never uploaded, owner decision 12)
+  const text = JSON.stringify(d);
+  try { if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && document.createElement) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = 'stick-melee-desync-' + d.frame + '.json'; a.click(); } } catch (e) {}
+  return text;
+}
 function restartMatch() {
   resetFollow();
   matchFrames = 0; projectiles = []; items = []; itemRng = mulberry32(3); itemLastF = 0;   // M2-ENG-03a M2-ITM-00a: the same item stream every match until M4-DET-03 makes the seed a match input; M2-ITM-00h
@@ -90,6 +107,7 @@ function pollPadButtons() {
     if (!gp) continue;
     const b = gp.buttons && gp.buttons[9];
     if (b && (b.pressed || (b.value || 0) > STICK.button)) start = true;   // Start on any connected pad (P2's pad too)
+    if ((gp.buttons || []).some(q => q && (q.pressed || (q.value || 0) > STICK.button)) || Math.hypot((gp.axes || [])[0] || 0, (gp.axes || [])[1] || 0) > STICK.smash) { hand = 'pad'; handPad = gp.id || ''; }
   }
   if (controlsOpen && bindCapture && bindSet === 'pad') {   // M1-INP-02e: pad button capture; the menu does not move meanwhile
     let hit = -1, any = false;
@@ -154,7 +172,7 @@ let screen = null, kbNav = false, settingTab = 'controls', recordOf = 'all';   /
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
   if (cinema.on) return CINEMA_ITEMS;
-  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screen === 'learn' ? learnItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
@@ -197,6 +215,7 @@ requestAnimationFrame(loop);
 const $ = id => document.getElementById(id);
 const isTouch = typeof window !== 'undefined' && (('ontouchstart' in window) || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0));
 let padConnected = false;
+let hand = isTouch ? 'touch' : 'keys', handPad = '';   // M3-UI-06 (exact name): the controls used last: 'touch' | 'keys' | 'pad' (and the name the pad gives itself)
 $('settings').innerHTML = settingsHtml(); $('records').innerHTML = recordsHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('credits').innerHTML = creditsHtml(VERSION); $('tracks').innerHTML = roomHtml(STAGE_KEYS); $('unlocks').innerHTML = unlocksHtml();   // M3-UI-02, M3-STAT-01, M3-UI-07 (before the buttons are wired)
 if (isTouch) scenery.q.i = 1;   // phones start the scenery at 3/4 resolution; it steps down from there if frames are slow
 if (typeof window !== 'undefined') {
@@ -234,21 +253,4 @@ function refreshMenu() {
   $('t-l1').textContent = settings.players === 2 ? 'Player 1' : 'You'; $('t-l2').textContent = settings.players === 2 ? 'Player 2' : 'CPU'; show('m-lvl', settings.players !== 2);
   { const w = challenger(); $('m-rec').textContent = w ? 'Somebody is waiting for you' : 'Wins, best scores, who beats whom'; $('m-records').classList.toggle('news', !!w); }   // M3-UNL-01
   previewStage();
-}
-function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
-// Start a match with the current settings. opts.countdown: frames of 3-2-1 (tests pass 0).
-function matchSlots(roll) {   // M3-ENG-01 (exact name): the line-up the title asks for, or null for the classic match; roll = pick the random fighters now
-  const S = settings, any = [1, 2, 3, 4].some(n => S['p' + n] && S['rnd' + n]), out = [1, 2, 3, 4].map(n => ({ f: roll && S['p' + n] && S['rnd' + n] ? openKeys()[Math.floor(Math.random() * openKeys().length)] : S['p' + n], alt: S['alt' + n] || 0, cpu: n === 1 ? S.ctl1 === 'cpu' : n === 2 ? S.players !== 2 : S['ctl' + n] !== 'human', lv: S['lv' + n] || 0, team: S.teams ? (S['team' + n] ?? (n - 1) % 2) : -1 })).filter(q => FIGHTER_KEYS.includes(q.f));
-  return any || out.length > 2 || S.ctl1 === 'cpu' || S.teams || out.some(q => q.cpu && q.lv) ? cleanSlots(out, FIGHTER_KEYS) : null;
-}
-function setLineup(slots, ff) {   // M3-ENG-01 (exact name): makes the players of the next match; the first two objects stay the same ones
-  const n = slots ? slots.length : 2;
-  lineup = slots ? { slots, seats: seatsOf(slots), teams: teamsOn(slots), ff: ff === undefined ? settings.ff === true : !!ff } : null;
-  while (players.length < n) players.push(JSON.parse(PLAYER_INIT[players.length])); players.length = n; players.forEach(p => { delete p.lead; });
-  while (inState.length < n) inState.push(mkInState()); inState.length = n;
-  if (slots) slots.forEach((q, i) => { setFighter(players[i], q.f); players[i].alt = q.alt; });
-  else { setFighter(players[0], settings.p1); setFighter(players[1], settings.p2); const A = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0); players[0].alt = A[0]; players[1].alt = A[1]; }   // M2-COS-01
-  for (let i = 0; i < n; i++) if (players[i].s.partner || (slots && slots[i].pair)) {   // pair: this slot may become one of two bodies later
-    const q = freshBody(players.length); q.lead = i; q.alt = players[i].alt; setFighter(q, players[i].fighter); players.push(q); }   // M2-ENG-04
-  mains = players.length > n ? players.slice(0, n) : players;
 }

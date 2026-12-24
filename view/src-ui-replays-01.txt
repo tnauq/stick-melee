@@ -34,7 +34,7 @@ export function readReplay(text, K) {   // K = { fighters, stages, modes, items,
     const tour = o.mode === 'classic' ? cleanTour(o.tour, K.fighters, K.versus || K.stages) : null; if (o.mode === 'classic' && !tour) return null; const adv = o.mode === 'adventure' && o.adv && advPlace(o.adv.id) ? { id: o.adv.id, plus: !!o.adv.plus } : null; if (o.mode === 'adventure' && !adv) return null;
     const rules = cleanRules(o.rules, K.items); if (Array.isArray(o.rules && o.rules.hc)) rules.hc = o.rules.hc.slice(0, 4).map(v => int(v, 1, 9, 5)); const nums = (L, n) => (Array.isArray(L) ? L.slice(0, n).map(v => int(v, 0, 4294967295, 0)) : []);
     const tapes = (Array.isArray(o.tapes) ? o.tapes : []).slice(0, 4).map(t => (typeof t === 'string' && t.length < 4e6 ? toBytes(t) : null)), at = int(o.at, 0, 8e15, 0); if (!tapes.some(Boolean) && !(slots && slots.every(q => q.cpu))) return null;
-    const who = (Array.isArray(o.who) ? o.who : []).slice(0, 4).map(w => ({ f: K.fighters.includes(w && w.f) ? w.f : set.p1, alt: int(w && w.alt, 0, 5, 0), cpu: !!(w && w.cpu), id: int(w && w.id, 0, 3, 0) }));
+    const who = (Array.isArray(o.who) ? o.who : []).slice(0, 4).map(w => ({ f: K.fighters.includes(w && w.f) || (w && w.f === 'dummy') ? w.f : set.p1, alt: int(w && w.alt, 0, 5, 0), cpu: !!(w && w.cpu), id: int(w && w.id, 0, 3, 0) }));
     return { id: int(o.id, 1, 8e15, at || 1), at, name: words(o.name), keep: true, mode: o.mode, tour, adv, f: solo ? o.f : null, alt: int(o.alt, 0, 5, 0), slots, ff: o.ff === true, rules, set, stage: o.stage, frame: int(o.frame, 0, 4e9, 0), countdown: int(o.countdown, 0, 600, 180), seeds: nums(o.seeds, 400), prints: nums(o.prints, 4000), len: o.len, who, won: nums(o.won, 4), tapes };
   } catch (e) { return null; }
 }

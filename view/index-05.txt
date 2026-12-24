@@ -19,6 +19,7 @@ function ledgeNear(p, x, y, r) {   // M2-FTR-SHADE (exact name): the free ledge 
   return best && { x: best.x, y: best.y };
 }
 function outOfBounds(p) { const bz = blastZone(); return p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right; }
+function koKind(p) { return p.y < blastZone().top ? ((matchFrames + p.id) % 4 === 3 ? 'screen' : 'star') : 'blast'; }   // M3-ART-03a (exact name): how a KO looks: over the top 3 in 4 a star KO, 1 in 4 a screen KO (Melee), else the blast; no random number, nothing in the sim reads it
 function losePartner(q) {   // M2-ENG-04 (exact name): the second body is out until the next stock
   koEffects(q); dropOverride(q); items = items.filter(it => it.holder !== q.id); q.stocks = 0; q.hp = 0; leaveMatch(q);
 }
@@ -162,7 +163,7 @@ function flyBack(q) {   // M2-FTR-SHROOM (exact name): his cap: slower and slowe
   const dx = o.x - q.x, dy = o.y - 40 - q.y, d = Math.hypot(dx, dy) || 1, v = Math.min(B.v * 1.2, 2 + (B.at - q.life) * 0.6); q.vx = dx / d * v; q.vy = dy / d * v; if (d < 26) { q.life = 1; emit('sfx', 'key', 1.6); }
 }
 // M2-FTR-SHROOM: the clouds. Who breathes one for SPORES.dose updates takes left for right for SPORES.trip; every SPORES.bite updates it costs 1 %. Whatever burns or crackles inside sets the cloud off: everybody but whoever lit it is in the blast.
-const SPORES = { dose: 55, trip: 180, bite: 24, blast: { r: 18, dmg: 15, bkb: 44, kbg: 66 } };
+// M2-ENG-01av: SPORES lives in src/data/moves.js
 function dizzy(p, inp) {   // (exact name) left is right; a CPU from level 7 on has seen through it after 45 updates
   if (!(p.trip > 0) || (isCpu(p) && cpuLevelNum(p) >= 7 && p.trip < SPORES.trip - 45)) return; inp.stickX = -inp.stickX; inp.move = -inp.move; if (inp.sideEdge) inp.sideEdge = -inp.sideEdge; for (const k of ['cstick', 'cstickHeld']) if (inp[k]) inp[k] = { x: -inp[k].x, y: inp[k].y };
 }

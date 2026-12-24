@@ -16,7 +16,7 @@ function shieldPoked(v, h) {   // M1-DEF-02a: the connecting hitbox circle misse
 // M2-ENG-01x: AIR_RELEASE_VX / VY, LCANCEL_WINDOW, TECH_WINDOW and CHARGE_MAX / HOLD / BONUS live in src/data/const.js
 // M2-ENG-01j: AIR_LANDING_LAG, AC_EARLY and THROWS live in src/data/moves.js
 // M2-ENG-01q: RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES and ACTIONS live in src/data/actions.js
-const GROUND_ONLY_ACTIONS = new Set(['landing', 'shieldrelease', 'knockdown', 'getup', 'getupattack', 'jabreset', 'tech', 'techroll', 'roll', 'spotdodge', 'taunt']);   // M1-EDGE-21: these end when the player leaves the ground (owner decision 32d)
+// M2-ENG-01ar: GROUND_ONLY_ACTIONS lives in src/data/actions.js
 // M2-ENG-01x: ROLL_DIST lives in src/data/const.js
 // M2-ENG-01aq: SPECIAL_COLOR lives in src/data/fx.js
 // M2-ENG-01af: SLIDE_HIT lives in src/data/moves.js

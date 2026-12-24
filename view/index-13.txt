@@ -158,6 +158,7 @@ function stepSlots() {   // M3-ENG-01 (exact name): everybody of a line-up who i
     const seat = lineup.seats[i]; if (p.stocks <= 0) { if (seat && lineup.teams) { sampleP1Input(p, i, seat); if (p.input.attackPressed && matchFrames > p.outAt + 30) shareStock(p); } return; }
     if (seat) { sampleP1Input(p, i, seat); controlPlayer(p, p.input); if (seat.touch) drainTouch(p); return; }
     if (slotOf(p).idle || slotOf(p).guard) { p.input = cpuBlankInput(); if (slotOf(p).guard && p.onGround && (matchFrames + i * 37) % 130 < 96 && p.shieldHP > 20) p.input.shield = p.input.shieldPressed = true; controlPlayer(p, p.input); return; }   // the straw dummy; an event's opponent that only shields
+    if (slotOf(p).puppet) { const I = solo.M.foe(solo.S, soloApi, p); if (I) { p.input = Object.assign(cpuBlankInput(), I); controlPlayer(p, p.input); return; } }   // M3-UI-06: the partner of a lesson does what the lesson says
     thinking = p; cpuThink(p, cpuTarget(p)); if (cpuEnabled) controlPlayer(p, p.input); thinking = null;
   });
 }

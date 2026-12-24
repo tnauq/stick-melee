@@ -1,3 +1,15 @@
+function leaveLobby(to) {   // (exact name) back to the list, or out of the online screens altogether
+  const L = lobby.state; lobby.state = ''; if (L) { hall.unhost(); if (hall.line) tellFar({ t: 'bye' }); hall.stop('left'); } if (to !== 'online') { const H = hall; hall = null; H.close(); }
+}
+const NET_WHY = { silent: 'No answer. The game may be closed by now, or the code is wrong.', full: 'Somebody was faster: that game is taken.', damaged: 'That text is damaged. Copy all of it, from the first letter to the last.', 'no way': 'Your two networks let no direct connection through. It often works when one of you changes from mobile data to Wi-Fi, or the other way round.' };
+function netFailed(why) { if (why === 'left' || !lobby.state) return; lobby.state = ''; lobby.note = NET_WHY[why] || 'The connection did not work out.'; openScreen('online'); }   // (exact name) there was never a line
+function netGone(why) {   // (exact name) there was one, and it has gone
+  if (why === 'left') return; const note = farName() + ' has left.'; lobby.ready = [false, false]; lobby.next = null; if (net.live) { netStop(note); return; } lobby.note = note; if (net.me >= 0) { lobby.state = ''; netButtons(); return; } if (lobby.state) { lobby.state = ''; openScreen('online'); }
+}
+function netLine(host) {   // (exact name) the two devices are connected
+  hall.unhost(); Object.assign(lobby, { state: 'room', host, far: null, ready: [false, false], round: 0, next: null, ping: 0, pingAt: 0, sums: {}, away: false, note: '', theirs: null }); tellFar({ t: 'hi', v: netVersion(), id: hall.id, p: lobby.mine }); netSet(); SFX.star(); openScreen('lobby');
+}
+function netSet() { if (lobby.host) tellFar({ t: 'set', s: lobby.stage, r: netRules() }); }   // (exact name) the host says where and by which rules
 function netWord(o) {   // (exact name) something the other side says
   if (o.t === 'hi') { if (o.v !== netVersion()) { tellFar({ t: 'old' }); netOld(); return; } const id = String(o.id).slice(0, 12); lobby.far = Object.assign(cleanPick(o.p, NET_KNOWN), { name: gameName(id) }); }
   else if (o.t === 'old') { netOld(); return; } else if (o.t === 'pick' && lobby.far) { Object.assign(lobby.far, cleanPick(o.p, NET_KNOWN)); }
@@ -31,7 +43,7 @@ function enterCode(code) { lobby.state = 'join'; lobby.code = code; lobby.host =
 function byHand(f) { const t = typeof prompt === 'function' ? prompt(f.ask, '') : ''; if (t && t.trim()) f.done(t); }
 const HAND = { ask: 'Paste the invitation here (it begins with SM1)', done: t => { hall.reply(t).then(m => { lobby.mail = m; lobby.state = 'reply'; refreshScreen(); }, () => { lobby.call = NET_WHY.damaged; refreshScreen(); }); } }, HAND_BACK = { ask: 'Paste the answer here (it begins with SM2)', done: t => { hall.accept(t).then(() => { lobby.call = 'Connecting ...'; refreshScreen(); }, () => { lobby.call = NET_WHY.damaged; refreshScreen(); }); } };
 function refreshOnline() {   // (exact name)
-  const ok = !!settings.netOk && !!hall, T = (id, t) => { const e = $(id); if (e && e.textContent !== t) e.textContent = t; }; show('l-ask', !ok); show('l-hall', ok); T('l-numbers', 'Numbers: ' + (settings.netStats ? 'On' : 'Off')); show('l-numbers', ok); T('l-net', !ok ? '' : hall.up ? 'Connected' : hall.down ? 'No list' : 'Connecting ...'); T('l-note', lobby.note); if (!ok) return;
+  const ok = !!settings.netOk && !!hall, T = (id, t) => { const e = $(id); if (e && e.textContent !== t) e.textContent = t; }; show('l-ask', !ok); show('l-hall', ok); T('l-numbers', 'Numbers: ' + (settings.netStats ? 'On' : 'Off')); show('l-numbers', ok); T('l-net', !ok ? '' : hall.up ? 'Connected' : hall.down ? 'No list' : 'Connecting ...'); $('l-net').classList.toggle('off', ok && !hall.up); T('l-note', lobby.note); if (!ok) return;
   const v = netVersion(), near = g => (g.z === HERE ? 0 : 1), L = lobby.list = hall.games().filter(g => FIGHTER_KEYS.includes(g.f)).sort((a, b) => (a.v !== v) - (b.v !== v) || (a.b ? 1 : 0) - (b.b ? 1 : 0) || near(a) - near(b) || (a.id < b.id ? -1 : 1)).slice(0, NET_ROWS);
   show('l-none', !L.length); T('l-none', hall.up ? 'Nobody has a game open right now. Open one: whoever comes to look will see it.' : hall.down ? 'The free lists on the internet cannot be reached right now. By hand it still works.' : 'Asking around ...');
   for (let i = 0; i < NET_ROWS; i++) { const g = L[i], id = 'l-' + i; show(id, !!g); if (!g) continue; const Q = rulesLong(g.r, NET_KNOWN.items), shut = g.v !== v ? 'Another version' : g.b ? 'Playing' : ''; fighterPic('l-i' + i, g.f, 0, 1, true); T('l-n' + i, gameName(g.id)); T('l-w' + i, Q.name + ', ' + ruleWords(Q.rules) + (Q.rules.items !== 'off' ? ', items' : '') + (Q.rules.hazards ? ', hazards' : '')); T('l-z' + i, shut || (near(g) ? REGIONS[g.z] || 'Far away' : 'Near you')); $(id).classList.toggle('mute', !!shut); }
@@ -111,7 +123,7 @@ function cupFrame() {   // (exact name) once per picture: 24 ms of the match beh
 // ======================= Classic (M3-MODE-01) =======================
 // A tour of eleven stages: src/modes/classic.js; its screen: src/ui/classic.js. The tour that is going on is saved between the stages, so a phone may close the page.
 let tour = null, tourDiff = 3;   // (exact names) the tour that is going on (null = none); how hard the next one will be
-const TOUR_KEY = 'sm.tour';
+// M2-ENG-01at: TOUR_KEY lives in src/data/save.js
 function saveTour() { try { if (tour && tour.over !== 'won') localStorage.setItem(TOUR_KEY, JSON.stringify(tour)); else localStorage.removeItem(TOUR_KEY); } catch (e) {} }
 try { tour = cleanTour(JSON.parse(localStorage.getItem(TOUR_KEY) || 'null'), FIGHTER_KEYS, STAGE_KEYS); } catch (e) {}
 function nextTour() { openMenu(); openScreen('tour'); }   // (exact name) from the results back to the screen between the stages
@@ -196,7 +208,7 @@ function ruleName(r) { const k = presetOf(r), own = (settings.ruleSets || []).fi
 function setRules(r) {   // a whole set into the settings; items, hazards, teams and friendly fire keep the fields they always had
   const { items: it, hazards, teams, ff, ...rest } = r; settings.rules = rest; settings.items = it; settings.hazards = hazards; settings.ff = ff; if (teams) settings.teams = true;
 }
-function refreshScreen() {
+function refreshScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow settings.uiScale on every redraw (a tap, a loaded file, a reset)
   if (!screen) { if (matchState === 'menu') refreshMenu(); return; } const S = settings, T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, mark = (id, c, on) => { const e = $(id); if (e && e.classList) e.classList[on ? 'add' : 'remove'](c); }, R = matchRules();
   if (screen === 'start') T('st-word', padConnected ? 'Press any button' : isTouch ? 'Tap to start' : 'Press any key'); else if (screen === 'setup') {
     T('s-rules', 'Rules: ' + ruleName(R)); T('s-teams', 'Teams: ' + (S.teams ? 'On' : 'Off')); T('s-ff', 'Friendly fire: ' + (S.ff ? 'On' : 'Off')); show('s-ff', !!S.teams); T('s-stage', 'Stage: ' + (S.rndStage ? 'Random' : (STAGES[S.stage] || STAGES.battlefield).name));
@@ -217,14 +229,14 @@ function refreshScreen() {
     show('r-save', !k && mine < 0 && own.length < RULE_SETS_MAX); show('r-forget', mine >= 0); T('r-note', ruleName(R) + ': ' + ruleWords(R));
   } else if (screen === 'itemlist') {
     const off = R.without.split(','); T('i-freq', 'How often: ' + itemWord(R.items)); DROPS.forEach(k => { mark('i-' + k, 'out', off.includes(k)); itemPic(k); });
-  } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv(); else if (screen === 'online') refreshOnline(); else if (screen === 'lobby') refreshLobby(); else if (screen === 'letters') refreshLetters();
+  } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv(); else if (screen === 'online') refreshOnline(); else if (screen === 'lobby') refreshLobby(); else if (screen === 'letters') refreshLetters(); else if (screen === 'learn') refreshLearn();
   else if (screen === 'solo') {
     FIGHTER_KEYS.forEach(k => { show('q-f-' + k, isOpen(k)); fighterPic('q-i-' + k, k, k === S.p1 ? S.alt1 || 0 : 0, 0, true); mark('q-f-' + k, 'cur', k === S.p1); }); for (const k of Object.keys(SOLO_MODES)) { const v = (saveData.solo[k] || {})[S.p1]; T('q-r-' + k, v === undefined ? 'No record yet' : 'Record: ' + SOLO_MODES[k].show(v)); }
     T('q-r-events', EVENTS.filter((e, i) => eventDone(i, saveData.solo)).length + ' of ' + EVENTS.length + ' done');
     { const P = plusOpen(), D = P ? saveData.advp : saveData.adv; T('q-r-adventure', (P ? 'Adventure+: ' : '') + advMap(P, D).filter(q => D[q.id]).length + ' of ' + advMap(P, D).length + ' won'); }
   } else if (screen === 'settings') {   // M3-UI-02: the m- buttons were set by refreshMenu, the n- ones show what their twins on the Keys screen show
     refreshMenu(); refreshControls(); SETTING_TABS.forEach(([k]) => { show('n-list-' + k, k === settingTab); mark('n-tab-' + k, 'cur', k === settingTab); }); ['paddz', 'shieldT', 'chargeT', 'autoLC', 'quality', 'say'].forEach(k => T('n-' + k, $('c-' + k).textContent));
-    T('n-master', 'Volume: ' + S.vol.master + '%'); T('n-tracks', 'Hear the music'); T('n-voice', 'Announcer volume: ' + S.vol.voice + '%'); T('n-tap', 'Tap jump: ' + (S.tapJump === false ? 'Off' : 'On')); T('n-dmg', 'Damage numbers: ' + (S.dmgNumbers === true ? 'On' : S.dmgNumbers === false ? 'Off' : 'Training')); T('n-stick', 'Touch stick: ' + (S.touchStick === 'fixed' ? 'Fixed' : 'Floating')); T('n-size', 'Stick travel: ' + (TRAVEL[S.touchRadius || 48] || 'Normal')); T('n-save', 'Save to a file'); T('n-load', 'Load a file'); T('n-fresh', 'Reset the settings'); T('n-open', saveData.openAll ? 'Everything is open' : 'Open everything'); showApp();
+    T('n-master', 'Volume: ' + S.vol.master + '%'); T('n-tracks', 'Hear the music'); T('n-voice', 'Announcer volume: ' + S.vol.voice + '%'); T('n-tap', 'Tap jump: ' + (S.tapJump === false ? 'Off' : 'On')); T('n-dmg', 'Damage numbers: ' + (S.dmgNumbers === true ? 'On' : S.dmgNumbers === false ? 'Off' : 'Training')); T('n-hud', 'HUD: ' + (S.hudPos === 'bottom' ? 'Bottom' : 'Top')); T('n-hsize', 'HUD size: ' + (S.hudSize || 100) + '%'); T('n-ui', 'Menu size: ' + (S.uiScale || 100) + '%'); T('n-stick', 'Touch stick: ' + (S.touchStick === 'fixed' ? 'Fixed' : 'Floating')); T('n-size', 'Stick travel: ' + (TRAVEL[S.touchRadius || 48] || 'Normal')); T('n-save', 'Save to a file'); T('n-load', 'Load a file'); T('n-fresh', 'Reset the settings'); T('n-open', saveData.openAll ? 'Everything is open' : 'Open everything'); showApp();
   } else if (screen === 'records') {   // M3-STAT-01, M3-STAT-03
     const D = saveData, f = recordOf, nm = k => FIGHTERS[k].name, H = (id, title, rows, none) => { const e = $(id); if (e) e.innerHTML = `<h3>${title}</h3>` + (rows.length ? rows.map(([l, v]) => (v === undefined ? `<h3>${l}</h3>` : `<span>${l}</span><b>${v}</b>`)).join('') : `<span class="none">${none}</span>`); }, played = f === 'all' ? stageRows(D, STAGE_KEYS).map(([k, n]) => [STAGES[k].name, n + (n === 1 ? ' match' : ' matches')]) : [];
     ['all', ...FIGHTER_KEYS].forEach(k => mark('h-f-' + k, 'cur', k === f)); FIGHTER_KEYS.forEach(k => { show('h-f-' + k, isOpen(k)); fighterPic('h-i-' + k, k, 0, 0, true); }); { const n = UNLOCKS.filter(u => isOpen(u.id)).length; T('h-unlocks', challenger() ? 'Somebody is waiting!' : `Unlocks ${n} / ${UNLOCKS.length}`); }
@@ -237,16 +249,3 @@ function refreshScreen() {
   else if (screen === 'events') EVENTS.forEach((e, i) => { const who = !e.needs || isOpen(e.needs), open = who && eventOpen(i, saveData.solo), done = eventDone(i, saveData.solo), all = Object.values(saveData.solo['ev' + (i + 1)] || {}); T('e-n' + i, open ? e.name : 'Locked'); T('e-w' + i, open ? e.words : who ? 'Finish the five before' : 'Somebody is missing'); T('e-r' + i, done ? e.show(Math.min(...all)) : ''); mark('e-' + i, 'out', !open); mark('e-' + i, 'cur', done); });
 }
 // The sound room (M3-UI-09): a tap plays, a second one stops. What a player has not found yet can be heard, not seen.
-let roomTrack = null, roomMood = 0;   // what plays there (null = nothing was picked), which of ROOM_MOODS it follows
-function showRoom() {   // (exact name) refreshScreen's part for this screen
-  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, on = (id, k) => { const e = $(id); if (e && e.classList) e.classList[k === roomTrack ? 'add' : 'remove']('cur'); }; T('z-mood', ROOM_MOODS[roomMood][0]); T('z-vol', 'Music: ' + (MUSIC_NAMES[settings.music] || 'Off'));
-  STAGE_KEYS.forEach(k => { if (!isOpen(k)) fighterPic('z-i-' + k, '?', 0, 1); T('z-n-' + k, isOpen(k) ? STAGES[k].name : '???'); T('z-w-' + k, DISCS[k] ? DISCS[k].words : ''); on('z-' + k, k); }); Object.keys(SIDE_TRACKS).forEach(k => on('z-' + k, k)); roomNow();
-}
-function roomNow() {   // (exact name) the line that says what plays; every frame
-  const k = roomTrack, D = k && DISCS[k], p = MUSIC.part(), e = $('z-now'), t = !settings.music ? 'The music is off.' : !k ? 'Tap a stage to hear its music, once more to stop it. It follows the fight: try the other moods.' : (SIDE_TRACKS[k] || (isOpen(k) ? STAGES[k].name : '???')) + (!D ? '' : p ? `: ${D.words}, ${D.bpm < 90 ? D.bpm * 2 : D.bpm} beats a minute. Now ${partWords(D, p)}.` : p === '' ? ': on its way ...' : ': the recording is out of reach, this is the old track.'); if (e && e.textContent !== t) e.textContent = t;
-}
-function playRoom(k) { roomTrack = roomTrack === k ? null : k; if (roomTrack) MUSIC.start(k); else MUSIC.stop(); refreshScreen(); }   // (exact name)
-function leaveRoom() { roomMood = 0; if (roomTrack === null) return; roomTrack = null; MUSIC.start('title'); }   // (exact name)
-bindTap('n-tracks', () => openScreen('tracks')); bindTap('z-back', () => openScreen('settings')); bindTap('z-mood', () => { roomMood = (roomMood + 1) % ROOM_MOODS.length; refreshScreen(); }); bindTap('z-vol', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; refreshScreen(); });
-[...STAGE_KEYS, ...Object.keys(SIDE_TRACKS)].forEach(k => bindTap('z-' + k, () => playRoom(k))); NOISES.forEach(([, k, ...how], i) => bindTap('z-x' + i, () => SFX[k](...how)));
-// The unlocks (M3-UNL-01, M2-COS-02): a tap on a hat puts it on or takes it off, a tap on somebody who is waiting starts the fight.

@@ -29,7 +29,7 @@ function teamOf(p) { const id = p.lead === undefined ? p.id : p.lead; return lin
 function allied(a, b) { return (mains !== players && a !== b && a >= 0 && b >= 0 && leadOf(players[a]) === leadOf(players[b])) || !!lineup && lineup.teams && !lineup.ff && a !== b && a >= 0 && b >= 0 && teamOf(players[a]) === teamOf(players[b]); }   // (exact name) M3-RULE-06: two players' ids (-1 = nobody) whose hits pass through each other: team mates without friendly fire
 function mayHit(from, p) { return !allied(from, p.id); }   // (exact name) from = whose hit it is
 // M2-ENG-04: a fighter of two bodies (kit `partner`). The second one is an entry of `players` beyond the slots, `lead` = the id of the first. It has its own percent, hits, states and ledge, but costs no stock and has no plate and no place in the results.
-const PARTNER_DELAY = 6, PARTNER_FAR = [170, 190], PARTNER_NEAR = [64, 90];   // how many updates it is behind the first one's buttons (Melee: 6); how far off (dx, dy) it stops copying, how near it starts again
+// M2-ENG-01au: PARTNER_DELAY, PARTNER_FAR and PARTNER_NEAR live in src/data/const.js
 let mains = null;   // (exact name) one body per slot: what the plates, the rules and the results count; `players` itself when nobody has a partner
 function leadOf(p) { return p && p.lead !== undefined ? players[p.lead] : p; }   // (exact name) the first body of whoever p is
 function partnerOf(p) { return p && mains !== players ? players.find(q => q.lead === p.id) || null : null; }   // (exact name) p's second body (stocks 0 = it is out), null when there is none
@@ -67,7 +67,7 @@ function setFighter(p, key) { p.fighter = key; p.s = kitStats(FIGHTERS[key] || E
 function addOverride(p, o) { p.overs = (p.overs || []).filter(q => q.id !== o.id).concat([Object.assign({ t: 0, until: 'stock' }, o)]); setFighter(p, p.fighter); }   // M2-ENG-05 (exact name): o = { id, t, until, moves, stats, mul }; the same id replaces itself
 function dropOverride(p, id) { if (!p.overs || !p.overs.length) return; const L = p.overs.filter(q => id !== undefined && q.id !== id); if (L.length !== p.overs.length) { p.overs = L; setFighter(p, p.fighter); } }   // M2-ENG-05 (exact name): without an id, all of them
 // Camera: fixed view of the world, scaled to fit the screen (letterboxed)
-const VIEW = { x: 200, y: 120, w: 1200, h: 675 };
+// M2-ENG-01am: VIEW lives in src/data/stages.js
 function stageView() { return (STAGES[currentStage] && STAGES[currentStage].camera) || VIEW; }   // M2-STG-00e (exact name): the stage's camera bounds, default VIEW
 function getCamera() {
   const V = stageView(), s = Math.min(cssW / V.w, cssH / V.h);   // M2-STG-00e
@@ -79,7 +79,7 @@ function getCamera() {
 // Stages: 'battlefield' = main stage + 3 soft platforms; 'fd' = one wide main stage, no platforms.
 // M2-ENG-01v: MELEE_SCALE lives in src/data/const.js
 // M2-ENG-01ag: START_STOCKS lives in src/data/const.js
-const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
+// M2-ENG-01as: VERSION lives in src/data/const.js
 // M2-ENG-01b: the stage data (STAGES) lives in src/data/stages.js
 const STAGE_KEYS = Object.keys(STAGES).filter(k => !STAGES[k].solo);   // the stages a match can be played on; the others belong to a solo mode
 let currentStage = 'battlefield';
@@ -89,14 +89,7 @@ let currentStage = 'battlefield';
 // M2-ENG-01ac: surfaceY lives in src/sim/stage.js
 // M2-ENG-01ab: SLOPE_SNAP lives in src/data/const.js
 let stageForm = 'base';   // M2-STG-05c (exact name): the form the current platform list was built for
-function getPlatforms() {
-  const S = STAGES[currentStage] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
-  const mainX = (WORLD_W - mainW) / 2, mainY = WORLD_H * 0.68;
-  const form = S.cycle ? arenaForm(matchFrames) : 'base'; stageForm = form;   // M2-STG-05c: only the current form's platforms
-  return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }].concat((S.bodies || []).filter(b => !b.form || b.form === form).map(b => ({ x: mainX + b.dx, y: mainY - b.dy, w: b.w, h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true], track: b.track || 0, motion: b.motion || null, set: b.set, x0: mainX + b.dx, y0: mainY - b.dy })))   // M2-STG-08c: S.bodies [{ dx, dy, w, depth, ledges }] = more solid bodies, offsets like plats
-    .concat((S.plats || []).filter(q => !q.form || q.form === form).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, slope: q.slope || 0, motion: q.motion || null, set: q.set, x0: mainX + q.dx, y0: mainY - q.dy }))).map((q, i) => (S.isles ? isleTo(Object.assign(q, { motion: { isle: true } }, i ? {} : { set: 0, x0: mainX, y0: mainY })) : q));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
-}
-function isleTo(q) { const A = isleAt(STAGES.isles.isles, q.set, 0); q.x = q.x0 + A.dx; q.away = A.away; return q; }   // M2-STG-10 (exact name): puts a piece of the Floating Isles where a match begins; stepPlatforms takes it from there
+function getPlatforms() { const mf = (STAGES[currentStage] || STAGES.battlefield).cycle ? matchFrames : 0; stageForm = stageFormAt(currentStage, mf); return stagePlatforms(currentStage, mf); }   // M2-ENG-01ak: built in src/sim/stage.js; stageForm stays here; matchFrames is read only on a stage with a cycle (the first call runs before it is declared)
 function stageBox() { const w = (STAGES[currentStage] || STAGES.battlefield).main.w; return { x: (WORLD_W - w) / 2, y: WORLD_H * 0.68, w }; }   // M2-STG-10 (exact name): where the stage is, whatever its main body does: blast lines, respawns, items
 let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); if (matchState === 'menu') refreshMenu(); });   // the title's labels are shorter on a small screen

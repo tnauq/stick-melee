@@ -1,4 +1,4 @@
-function soloHome() { return solo && solo.tour ? 'tour' : solo && solo.adv ? 'adv' : solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
+function soloHome() { return solo && solo.M.learn ? 'learn' : solo && solo.tour ? 'tour' : solo && solo.adv ? 'adv' : solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
 bindTap('o-menu', () => { const back = cupNow ? 'cup' : net.me >= 0 ? 'online' : null; openMenu(); if (back) openScreen(back); });
 bindTap('pausebtn', () => togglePause());
 matchState = 'menu';
@@ -170,6 +170,19 @@ function drawCinemaInputs() {   // (exact name) what everybody presses: both sti
   ctx.restore();
 }
 
+// ======================= How to play (M3-UI-06) =======================
+let taught = '';   // what the panel shows now
+function inHand() { return { kind: hand, id: handPad, keys: activeKeymap('1p'), pad: activePadMap(), tap: settings.tapJump !== false }; }   // (exact name) the controls used last, for the names of the buttons
+function refreshTeach() { if (!solo || !solo.M.learn) return; const t = teachHtml(solo.S, inHand()); if (t === taught) return; taught = t; $('te-text').innerHTML = t; $('teach').classList.toggle('ok', !!(solo.S.ok || solo.S.end)); $('te-skip').textContent = solo.S.end ? 'Again' : 'Skip'; }   // (exact name) once per picture
+function nextLesson() { return Math.max(0, LESSONS.findIndex(L => !saveData.learned[L.id])); }   // (exact name) the first one that is not done yet
+function goLearn(i) { startMatch({ mode: 'learn', lesson: i, countdown: 0 }); }   // (exact name)
+function refreshLearn() { const n = nextLesson(), done = LESSONS.filter(L => saveData.learned[L.id]).length; LESSONS.forEach((L, i) => { const d = !!saveData.learned[L.id]; $('f-m' + i).textContent = d ? '\u2713' : i + 1; $('f-' + i).classList.toggle('done', d); $('f-' + i).classList.toggle('cur', i === n && done < LESSONS.length); }); $('f-go').textContent = done === LESSONS.length ? 'Once more from the start' : done ? 'Go on: ' + LESSONS[n].name : 'Start'; $('f-note').textContent = done ? done + ' of ' + LESSONS.length + ' done' : 'With your own fighter. The game shows the buttons of whatever you play with.'; }
+$('learn').innerHTML = learnHtml(); $('teach').innerHTML = teachFrame();
+function wireLearn() {
+  bindTap('m-learn', () => openScreen('learn')); bindTap('f-back', () => openScreen(null)); bindTap('f-free', () => startMatch({ mode: 'training' })); bindTap('f-go', () => goLearn(nextLesson())); LESSONS.forEach((L, i) => bindTap('f-' + i, () => goLearn(i)));
+  bindTap('te-skip', () => { if (!solo || !solo.M.learn || matchState !== 'playing') return; if (solo.S.end || solo.S.i >= LESSONS.length - 1) { if (solo.S.end) solo.M.open(solo.S, soloApi, 0); else { openMenu(); openScreen('learn'); } return; } solo.M.open(solo.S, soloApi, solo.S.i + 1); }); bindTap('te-list', () => { openMenu(); openScreen('learn'); });
+}
+
 // ======================= Online (M4-NET) =======================
 // A match between two places. Each game plays all of it from the presses of both (src/net/rollback.js); nothing else is sent, so both must begin in the same state and stay in it.
 const NET_SEAT = { keys: '1p', pad: 0, touch: true };   // whoever plays here has all the controls of this device, first player or second
@@ -236,15 +249,3 @@ function openHall() {   // (exact name) the list of open games. The first time t
   if (!hall) hall = newHall({ relays: net.relays || RELAYS, stuns: net.stuns || STUNS, open: url => new WebSocket(url, 'mqtt'), facts: () => ({ v: netVersion(), f: lobby.mine.f, r: rulesShort(netRules(), NET_KNOWN.items) }), region: HERE, now: () => performance.now(), later: (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); }, change: () => { if (screen === 'online' || screen === 'lobby') refreshScreen(); }, line: netLine, sure: netWord, fast: B => { if (net.duel && net.duel.take(B)) net.heardAt = performance.now(); }, shut: netGone, fail: netFailed });
   hall.look(); refreshScreen(); if (lobby.invited) { const c = lobby.invited; lobby.invited = ''; enterCode(c); }
 }
-function leaveLobby(to) {   // (exact name) back to the list, or out of the online screens altogether
-  const L = lobby.state; lobby.state = ''; if (L) { hall.unhost(); if (hall.line) tellFar({ t: 'bye' }); hall.stop('left'); } if (to !== 'online') { const H = hall; hall = null; H.close(); }
-}
-const NET_WHY = { silent: 'No answer. The game may be closed by now, or the code is wrong.', full: 'Somebody was faster: that game is taken.', damaged: 'That text is damaged. Copy all of it, from the first letter to the last.', 'no way': 'Your two networks let no direct connection through. It often works when one of you changes from mobile data to Wi-Fi, or the other way round.' };
-function netFailed(why) { if (why === 'left' || !lobby.state) return; lobby.state = ''; lobby.note = NET_WHY[why] || 'The connection did not work out.'; openScreen('online'); }   // (exact name) there was never a line
-function netGone(why) {   // (exact name) there was one, and it has gone
-  if (why === 'left') return; const note = farName() + ' has left.'; lobby.ready = [false, false]; lobby.next = null; if (net.live) { netStop(note); return; } lobby.note = note; if (net.me >= 0) { lobby.state = ''; netButtons(); return; } if (lobby.state) { lobby.state = ''; openScreen('online'); }
-}
-function netLine(host) {   // (exact name) the two devices are connected
-  hall.unhost(); Object.assign(lobby, { state: 'room', host, far: null, ready: [false, false], round: 0, next: null, ping: 0, pingAt: 0, sums: {}, away: false, note: '', theirs: null }); tellFar({ t: 'hi', v: netVersion(), id: hall.id, p: lobby.mine }); netSet(); SFX.star(); openScreen('lobby');
-}
-function netSet() { if (lobby.host) tellFar({ t: 'set', s: lobby.stage, r: netRules() }); }   // (exact name) the host says where and by which rules

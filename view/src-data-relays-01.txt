@@ -1,4 +1,4 @@
 // Where players find each other (owner decision 46): nothing here is ours, nothing costs anything, nobody signs up. One that has gone may be replaced here; one that works is enough.
-export const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];   // free public MQTT offices: they pass on who has a game open and the two sealed letters that connect two players; a match never goes through them
+export const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://broker.connectmq.com:8084/mqtt'];   // free public MQTT offices: they pass on who has a game open and the two sealed letters that connect two players; a match never goes through them
 export const STUNS = ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'];   // they tell a device which address the internet sees it under
 

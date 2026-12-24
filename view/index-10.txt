@@ -76,6 +76,9 @@ function sanitizeSettings(raw) {
   if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
   if (raw.announcer === false) out.announcer = false;   // M3-AUD-03 (absent = on)
   if (typeof raw.dmgNumbers === 'boolean') out.dmgNumbers = raw.dmgNumbers;   // M3-HUD-01a (absent = in training only)
+  if (raw.hudPos === 'top' || raw.hudPos === 'bottom') out.hudPos = raw.hudPos;   // M3-HUD-01c (absent = top)
+  if (Number.isInteger(raw.hudSize) && raw.hudSize >= 80 && raw.hudSize <= 130 && raw.hudSize % 10 === 0) out.hudSize = raw.hudSize;   // M3-HUD-01d (absent = 100)
+  if (Number.isInteger(raw.uiScale) && raw.uiScale >= 80 && raw.uiScale <= 150 && raw.uiScale % 10 === 0) out.uiScale = raw.uiScale;   // M3-A11Y-03a (absent = 100)
   if (FIGHTER_KEYS.includes(raw.p1)) out.p1 = raw.p1;
   if (FIGHTER_KEYS.includes(raw.p2)) out.p2 = raw.p2;
   if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage;
@@ -138,6 +141,8 @@ try {
 } catch (e) {
   Object.assign(settings, sanitizeSettings({}));
 }
+function applyUiScale() { const k = settings.uiScale, s = Number.isInteger(k) && k >= 80 && k <= 150 ? k / 100 : 1; try { document.documentElement.style.setProperty('--ui', String(s)); document.documentElement.classList.toggle('bigger', s > 1); } catch (e) {} return s; }   // M3-A11Y-03a (exact name): the menus' size, one CSS variable on the page root
+applyUiScale();   // M3-A11Y-03a: once, right after the settings are read
 function padLayout() { return PAD_LAYOUTS[settings.padLayout] || PAD_LAYOUTS.gc; }
 const autoQ = { buf: [], low: false, calm: 0 };   // M3-ART-04b: frame work times (ms) of the last 120 rendered frames, the auto state, updates in a row < 10 ms
 function lowQuality() { try { return settings.quality === 'low' || (settings.quality === 'auto' && autoQ.low); } catch (e) { return false; } }   // M3-ART-04a/b (exact name); try: resize() runs before settings / autoQ exist
@@ -186,7 +191,7 @@ function sanitizeSave(raw) {   // M3-SAVE-01b
   out.vs = {}; for (const f of FIGHTER_KEYS) out.vs[f] = clean(R.vs && typeof R.vs === 'object' ? R.vs[f] : null);   // M3-STAT-03a: vs[winner][loser] = wins (exact names)
   out.solo = cleanRecords(R.solo, FIGHTER_KEYS);   // M3-MODE-04: the best score per solo mode and fighter
   out.stages = {}; for (const k of STAGE_KEYS) out.stages[k] = num(R.stages && typeof R.stages === 'object' ? R.stages[k] : 0);   // M3-STAT-03a: matches per stage
-  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS); out.adv = cleanAdv(R.adv); out.advp = cleanAdv(R.advp);   // M3-UNL-01: what is open, everything opened at once, tournaments won
+  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS); out.adv = cleanAdv(R.adv); out.advp = cleanAdv(R.advp); out.learned = cleanLessons(R.learned);   // M3-UNL-01: what is open, everything opened at once, tournaments won
   return out;
 }
 // M3-UNL-01: secret fighters and hats. A secret fighter is on no list until it is open; dare = the one this match is against (null in every other match).
@@ -243,19 +248,3 @@ function cpuLevelNum(p = thinking) {
   return [2, 5, 8][settings.level] || 5;
 }
 function cpuLv(p) { return CPU_LEVELS10[cpuLevelNum(p) - 1]; }
-function cpuTarget(c) {   // M3-ENG-01 (exact name): whom a CPU goes for in a line-up: the one it holds; the one it is hitting; else the nearest opponent, and it changes its mind only when its patience runs out or somebody else is twice as near
-  if (c.grabInfo) return players[c.grabInfo.victim];
-  const foes = foesOf(c); if (!foes.length) return players.find(q => q !== c);
-  const far = q => Math.hypot(q.x - c.x, (q.y - c.y) * 1.3) + (q.action && q.action.type === 'respawn' ? 500 : isIntangible(q) || q.invincible > 0 ? 160 : 0) - (q.attackFrame > 0 && Math.abs(q.x - c.x) < 120 && Math.sign(c.x - q.x) === q.facing ? 90 : 0);
-  const near = foes.reduce((a, b) => (far(b) < far(a) ? b : a)), cur = foes.find(q => q.id === c.aim);
-  if (c.aimT > 0) c.aimT--;
-  if (!cur || (near !== cur && !(cur.hitstun > 0 && cur.lastHitBy === c.id) && (!(c.aimT > 0) || far(near) < far(cur) * 0.5))) { c.aim = near.id; c.aimT = 50 + Math.floor(cpuRand(c) * 50); if (c.cpu) { c.cpu.delay = []; c.cpu.frames = 0; } }   // it needs its reaction time to read somebody new
-  return players[c.aim];
-}
-// M2-ENG-01o: CPU_TECHCHASE .. LEDGE_PUNISH_X live in src/data/cpu-dice.js
-
-// Synthesized sound effects (WebAudio; silently does nothing where audio isn't available).
-// Background music: one synthesized 16-step loop per stage on its own AudioContext + gain, so settings.music
-// (0 Off / 1 Low / 2 High) is separate from settings.sound (SFX). MUSIC.tick() runs from update(), so music only
-// advances while a match is playing: pause, game over and the title stop it within the 0.2 s look-ahead.
-// M2-ENG-01l: MUSIC_VOLS, MUSIC_NAMES and SONGS live in src/data/songs.js
