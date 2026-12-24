@@ -53,7 +53,7 @@ function boot(viewW = 1280, viewH = 720, opts = {}) {
   Object.assign(win, opts.window || {});   // e.g. { AudioContext: FakeAudioContext }
   Object.assign(doc, opts.document || {});   // e.g. { createElement } (spec run 98b8490, M3-SAVE-02b)
   const nav = opts.navigator || { maxTouchPoints: 0 };
-  const src = m[1] + `
+  const src = () => m[1] + `
 ;return { players, keys, touch, update, render, startAttack, attacks, getCamera, restartMatch,
   platforms: () => platforms, WORLD_W, WORLD_H, fastFall, shortHop, fullJump,
   setCpu: v => { cpuEnabled = v; }, setJoy: (x, y) => { joyActive = !!(x || y); joyDx = x; joyDy = y; }, state: () => matchState,
@@ -62,7 +62,7 @@ function boot(viewW = 1280, viewH = 720, opts = {}) {
   startMatch, togglePause, settings, FIGHTERS, blood: () => blood, decals: () => decals, misc: () => ({ screenFlash, slowmo, countdown }), cpuLv,
   hitTest, handWorld, km: () => activeKeymap(isTwoP() ? '2p0' : '1p'),
   opt: name => { try { return eval(name); } catch (e) { return undefined; } } };`;
-  const fn = new Function('document', 'window', 'requestAnimationFrame', 'setTimeout', 'navigator', src);
+  const fn = boot.game || (boot.game = new Function('document', 'window', 'requestAnimationFrame', 'setTimeout', 'navigator', src()));   // the same text every time: compiled once
   const g = fn(doc, win, noop, noop, nav);
   if (win.AudioContext && win.AudioContext.rec) win.AudioContext.rec.game = g;   // fakeAudio(): lets musicOut find the music bus (M3-AUD-04a)
   // Spec run 14baf7e (M0-INPUT-03, owner decision 36): keyboard / pad A and B start on the press, touch keeps tap = light / hold = heavy.
@@ -2707,8 +2707,9 @@ function gestureAudio() {
 // FRAMEDATA_EXPECTED below, so the implementer's commits aren't blocked; those differences are printed, not failed. The next
 // review verifies them, regenerates the golden file and empties the list.
 const FRAMEDATA_EXPECTED = [];   // golden regenerated at spec run 523e338 (M0-HIT-09 / M1-ATK-04 values accepted)
+let theGame = null; const sameGame = () => { if (!theGame) { theGame = boot(); theGame.opt('(PRESENT.on = false, 0)'); } for (const k in theGame.keys) theGame.keys[k] = false; return theGame; };   // one game for the whole table: starting one takes longer than a move
 function frameDataOf(fighter, move, o = {}) {
-  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g);
+  const g = sameGame(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g);
   const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0];
   b.x = pl.x + 20; a.x = pl.x + pl.w - 120; a.facing = 1;   // opponent far behind: no hits, no hitlag
   if (o.air) { Object.assign(a, { y: pl.y - 420, onGround: false, vx: 0, vy: 0, jumps: 1 }); for (let i = 0; i < 3; i++) { a.y = pl.y - 420; a.vy = 0; g.update(); } }
@@ -2726,7 +2727,7 @@ function frameDataOf(fighter, move, o = {}) {
   const out = { first, last, total, hitboxes: frames, ...(data || {}) };
   if (o.air && ['nair', 'fair', 'bair', 'dair', 'uair', 'nspecial', 'sspecial', 'dspecial'].includes(move)) {
     const land = lc => {
-      const g2 = boot(); g2.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g2.setCpu(false); ground(g2);
+      const g2 = sameGame(); g2.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g2.setCpu(false); ground(g2);
       const c = p(g2, 0), pl2 = g2.platforms()[0]; p(g2, 1).x = pl2.x + 20;
       Object.assign(c, { y: pl2.y - 40 - 30, onGround: false, vy: 0, vx: 0, jumps: 1 }); g2.update();
       g2.startAttack(c, move, !!o.heavy); c.vy = 3;
@@ -2745,7 +2746,7 @@ function frameDataOf(fighter, move, o = {}) {
 }
 // Throws (M0-GRAB-03): measured release frame, damage, launch angle and knockback (launch speed / KB_SPEED) against a Stick at 0%.
 function throwDataOf(fighter, kind) {
-  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g);
+  const g = sameGame(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g);
   const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2; a.facing = 1; b.x = a.x + 40; b.facing = -1;
   g.startAction(a, 'grab'); steps(g, 12); for (let i = 0; i < 16 && !(b.action && b.action.type === 'grabbed'); i++) g.update();   // a thrown grab takes longer (M2-FTR-HOOK)
   if (!(b.action && b.action.type === 'grabbed')) return { grabbed: false };
@@ -9208,9 +9209,9 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
     dataMoveOk(R) && html2, JSON.stringify(Object.assign({ html2 }, R)));
 }
 {
-  const R = dataMove('src/data/fighters.js', ['FIGHTERS'], '', '1'), dir = path.join(__dirname, '..', 'src', 'fighters'), one = fs.readdirSync(dir).filter(f => (fs.readFileSync(path.join(dir, f), 'utf8').match(/^export const \w+ = \{/gm) || []).length !== 1), keys = boot(1280, 720, { noStart: true }).opt('FIGHTER_KEYS');
+  const R = dataMove('src/data/fighters.js', ['FIGHTERS'], '', '1'), dir = path.join(__dirname, '..', 'src', 'fighters'), one = fs.readdirSync(dir).filter(f => f !== 'workshop.js' && (fs.readFileSync(path.join(dir, f), 'utf8').match(/^export const (?:KIT_\w+|VOLT) = (?:kitOf\()?\{/gm) || []).length !== 1), keys = boot(1280, 720, { noStart: true }).opt('FIGHTER_KEYS');
   check('M2-ENG-01c / M2-ENG-02: the roster FIGHTERS lives in src/data/fighters.js, imported by index.html, which no longer declares it; every fighter is one file in src/fighters/ with one exported kit; a 600-update CPU match stays finite (the kits themselves: sections 75 and 391)',
-    !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.bad === 0 && one.length === 0 && fs.readdirSync(dir).length === keys.length, JSON.stringify(Object.assign({ one, keys }, R)));
+    !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.bad === 0 && one.length === 0 && fs.readdirSync(dir).length === keys.length + 1, JSON.stringify(Object.assign({ one, keys }, R)));
 }
 {
   const R = dataMove('src/data/attacks.js', ['attacks'], '8e709ebd3f6bfc25', 'Object.fromEntries(Object.entries(attacks).filter(([k, v]) => !v.kitOnly))');
@@ -10332,7 +10333,7 @@ function hitsOf(f, mv, o = {}) {
   const two = (f, r, stage) => { seed = 500 + r * 17; const g = boot(1280, 720, { quiet: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level: 1, cpuLevel: 9, stage } }); g.setCpu(true); g.opt(`cpuRng = [mulberry32(${r * 31 + 7}), mulberry32(${r * 17 + 3})]`); return g; };
   const NEAR = { jab: 4, ftilt: 9.5, utilt: 8, dtilt: 9, dashatk: 10, fsmash: 16, usmash: 13, fair: 9.5, bair: 10.5, uair: 9 };   // Lancer: more than this = hit close to the hands
   const soak = (f, min = 10) => { const use = {}, hits = {}; let sds = 0, falls = 0, strong = 0, fairs = 0;
-    for (let r = 0; r < min; r++) { const g = two(f, r, L9[r % 5]); g.opt('(sampleP1Input = q => { if (q.id === 0) cpuThink(q, players[1]); })'); const a = p(g, 0), b = p(g, 1); let pf = 0, pt = null, hp = 0;
+    for (let r = 0; r < min; r++) { const g = two(f, r, L9[r % 5]); g.opt('(PRESENT.on = false, 0)'); g.opt('(sampleP1Input = q => { if (q.id === 0) cpuThink(q, players[1]); })'); const a = p(g, 0), b = p(g, 1); let pf = 0, pt = null, hp = 0;
       for (let i = 0; i < 3600; i++) { const h0 = a.hp; g.update(); a.stocks = b.stocks = 4; const t = b.attackType, k = b.attackFrame; if (k > 0 && (pf === 0 || t !== pt || k < pf)) use[t] = (use[t] || 0) + 1; pf = k; pt = t;
         if (a.hp > hp + 0.01 && t) { hits[t] = (hits[t] || 0) + 1; const raw = (a.hp - hp) / (b.staleMult || 1); if (f === 'lancer') { if (NEAR[t]) { fairs++; if (raw > NEAR[t]) strong++; } } else if (t === 'fair' && (f !== 'zip' || h0 > 70)) { fairs++; if (raw > (f === 'zip' ? 14 : 11)) strong++; } } hp = a.hp; }
       sds += b.stats.sds; falls += b.stats.falls; }
@@ -10398,7 +10399,7 @@ function hitsOf(f, mv, o = {}) {
 
 // ---------- 402. ROADMAP M2-ENG-08: README's fighter tables and MOVES.md are written from the kits (owner session 2026-12-22) ----------
 {
-  const R = tryVal(() => { const ml = require('../tools/move-list.js'), D = ml.data(), T = ml.tables(D), L = Object.values(D.FIGHTERS).filter(s => !s.secret), n = L.length, names = L.flatMap(s => Object.values(s.info.moves)), out = { stale: ml.stale(), n, sections: (T.moves.match(/^## /gm) || []).length, rows: T.readme.split('\n').filter(l => /^\| [A-Z][a-z]+ \| /.test(l) && !/^\| Fighter/.test(l)).length, unnamed: names.filter(x => !T.moves.includes(x)) };
+  const R = tryVal(() => { const ml = require('../tools/move-list.js'), D = ml.data(), T = ml.tables(D), L = Object.values(D.FIGHTERS).filter(s => !s.secret), n = L.length, names = L.flatMap(s => Object.values(s.info.moves)), out = { stale: ml.stale(), n, sections: (T.moves.match(/^## /gm) || []).length, rows: T.readme.split('\n').filter(l => /^\| \p{Lu}\p{L}+ \| /u.test(l) && !/^\| Fighter/.test(l)).length, unnamed: names.filter(x => !T.moves.includes(x)) };
     const d2 = ml.data(); d2.FIGHTERS.stick = Object.assign({}, d2.FIGHTERS.stick, { weight: 101 }); d2.FIGHTERS.brick.moves.ftilt = Object.assign({}, d2.FIGHTERS.brick.moves.ftilt, { dmg: 99 }); const T2 = ml.tables(d2); return Object.assign(out, { follows: T2.readme.includes('| Stick | 101 |') && /\| Forward tilt \|[^\n]*\| 111 \|/.test(T2.moves) }); });
   check('M2-ENG-08: README\'s fighter tables and MOVES.md are exactly what tools/move-list.js writes from the kits (run it after changing a fighter), every fighter has its row, its specials and its own table with every move\'s name, and the tables follow a changed weight or damage',
     !!R && R.stale.length === 0 && R.sections === R.n && R.rows === 2 * R.n && R.unnamed.length === 0 && R.follows, JSON.stringify(R));
@@ -11268,7 +11269,7 @@ function hitsOf(f, mv, o = {}) {
     { const g = boot(1280, 720, { noStart: true }), A = g.opt('ADVENTURE'), F = g.opt('FIGHTER_KEYS'), S = g.opt('STAGE_KEYS'), I = Object.keys(g.opt('ITEM_TYPES')), ids = A.map(q => q.id), bad = []; for (const q of A) { if ((q.from || []).some(k => !ids.includes(k)) || !S.includes(q.stage) || !(q.par > 0) || (!q.boss && !(q.foes.length && q.foes.concat(q.mates || []).every(k => F.includes(k.f) && k.lv >= 1 && k.lv <= 9))) || (q.rain && !q.rain.kinds.every(k => I.includes(k))) || q.at.some(v => v < 6 || v > 94)) bad.push(q.id); for (const k of A) if (k.id > q.id && g.opt('advPage')(k) === g.opt('advPage')(q) && Math.hypot((k.at[0] - q.at[0]) * 10, (k.at[1] - q.at[1]) * 6) < 130) bad.push(q.id + k.id); } const rows = g.opt('UNLOCKS').flatMap(u => u.any).filter(c => /^advp?$/.test(c[0])); o.data = [ids.length, new Set(ids).size, bad.join(), rows.length > 3 && rows.every(c => ids.includes(c[1]))].join(); o.first = A.filter(q => !q.plus).length; }
     // the first round, place after place
     { const g = boot(1280, 720, { noStart: true }); g.opt('(entranceSeen = true, 0)'); g.settings.p1 = 'zip'; T(g, 'm-solo', 'q-m-adventure'); o.door = [g.opt('screen'), has(g, 'x-a1', 'shut'), has(g, 'x-a2', 'shut'), has(g, 'x-plus', 'hidden'), has(g, 'x-x1', 'hidden'), !g.opt('isOpen("page")')].join(); T(g, 'x-a4'); const still = g.opt('advAt'); T(g, 'x-go'); o.fight = [still, g.opt('gameMode'), g.players[0].fighter, g.players[1].fighter, g.opt('slotOf')(g.players[1]).lv, g.players[0].stocks].join(); end(g, false); o.lost = [txt(g, 'over-title'), txt(g, 'o-rematch'), Object.keys(D(g).adv).length].join(); T(g, 'o-rematch'); end(g, true, 1); o.won = [txt(g, 'over-title'), txt(g, 'o-rematch'), D(g).adv.a1.s].join(); T(g, 'o-rematch'); o.next = [g.opt('screen'), g.opt('advAt')].join();
-      let n = 1, L, gift = ''; while ((L = g.opt('advMap')(false).filter(q => g.opt('advOpen')(q, D(g).adv, false) && !D(g).adv[q.id])).length && n < 40) { const q = L[0]; g.opt(`(advAt = '${q.id}', 0)`); T(g, 'x-go'); if (g.opt('solo.M').name !== q.name) o.wrong = q.id; end(g, true); if (txt(g, 'o-news')) gift += txt(g, 'o-news') + ' '; T(g, 'o-rematch'); n++; } o.all = [n, g.opt('plusOpen()'), g.opt('isOpen("page")'), g.opt('isOpen("paper")'), g.opt('isOpen("echo")'), g.opt('advStars')(D(g).adv, false) > 40, /Adventure\+ is open/.test(gift), /The Blank Page/.test(gift)].join(); T(g, 'x-back', 'q-back', 'm-setup', 's-stage'); o.page = has(g, 'g-page', 'hidden');
+      let n = 1, L, gift = ''; while ((L = g.opt('advMap')(false).filter(q => g.opt('advOpen')(q, D(g).adv, false) && !D(g).adv[q.id])).length && n < 90) { const q = L[0]; g.opt(`(advAt = '${q.id}', 0)`); T(g, 'x-go'); if (g.opt('solo.M').name !== q.name) o.wrong = q.id; end(g, true); if (txt(g, 'o-news')) gift += txt(g, 'o-news') + ' '; T(g, 'o-rematch'); n++; } o.all = [n, g.opt('plusOpen()'), g.opt('isOpen("page")'), g.opt('isOpen("paper")'), g.opt('isOpen("echo")'), g.opt('advStars')(D(g).adv, false) > 40, /Adventure\+ is open/.test(gift), /The Blank Page/.test(gift)].join(); T(g, 'x-back', 'q-back', 'm-setup', 's-stage'); o.page = has(g, 'g-page', 'hidden');
       // the second round
       g.opt('openScreen("adv")'); T(g, 'x-plus'); o.plus = [g.opt('advPlus'), has(g, 'x-x1', 'hidden'), has(g, 'x-a2', 'shut')].join(); T(g, 'x-go'); o.hard = [g.opt('slotOf')(g.players[1]).lv, g.players[0].stocks, g.opt('solo.M').hazards].join(); end(g, true); T(g, 'o-rematch'); g.opt("(['a2', 'a4', 'a6', 'b1', 'b2', 'b4', 'b6', 'c1', 'c2', 'c4'].forEach(k => { saveData.advp[k] = { s: 1, t: 9 }; }), advAt = 'x1', refreshScreen(), 0)"); T(g, 'x-go'); const who = g.players[1].fighter; end(g, true); o.secret = [who, g.opt('isOpen("echo")'), has(g, 'o-dare', 'hidden'), g.opt('openKeys()').includes('echo')].join(); T(g, 'o-rematch'); g.opt("(advAt = 'c6', 0)"); T(g, 'x-go'); o.boss = [g.opt('solo.S').boss.diff, g.players[0].stocks].join(); end(g, true); o.laurel = g.opt('isOpen("laurel")'); }
     { const g = boot(1280, 720, { noStart: true }), C = g.opt('cleanAdv'), X = g.opt('advResult'), P = g.opt('advPlace'), K = { fighters: g.opt('FIGHTER_KEYS'), stages: Object.keys(g.opt('STAGES')), versus: g.opt('STAGE_KEYS'), modes: Object.keys(g.opt('SOLO_MODES')), items: ['off'] }, film = adv => g.opt('readReplay')(JSON.stringify({ game: 'stick-melee', kind: 'replay', mode: 'adventure', adv, stage: 'fd', len: 60, f: 'stick', set: { p1: 'stick', p2: 'zip' }, rules: {}, tapes: ['AAAA'] }), K);
@@ -11590,13 +11591,14 @@ function hitsOf(f, mv, o = {}) {
 {
   const R = tryVal(() => {
     const o = {}, duel = (dx = 400, more = {}) => { const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'mimic', p2: 'stick', level: 1, stage: 'fd' }, more) }); g.setCpu(false); ground(g); const a = p(g, 0), b = p(g, 1), m = g.platforms()[0]; a.x = m.x + m.w / 2; a.facing = 1; b.x = a.x + dx; return { g, a, b, m, K: g.rawKeys }; };
-    const eat = (foe, how = 'KeyS') => { const q = duel(50, { p2: foe }); q.g.opt("startAttack(players[0], 'nspecial')"); for (let i = 0; i < 60 && q.a.variant !== 'got'; i++) q.g.update(); steps(q.g, 10); q.seen = !q.g.opt('inside(players[1])'); if (how) { q.K[how] = true; steps(q.g, 2); keysOff(q.g); steps(q.g, 60); } return q; };
+    const eat = (foe, how = 'KeyS') => { const q = duel(50, { p2: foe }); if (foe === 'orbit') { q.b.s = Object.assign({}, q.b.s, { trait: null }); q.g.opt('projectiles').length = 0; } q.g.opt("startAttack(players[0], 'nspecial')"); for (let i = 0; i < 60 && q.a.variant !== 'got'; i++) q.g.update(); steps(q.g, 10); q.seen = !q.g.opt('inside(players[1])'); if (how) { q.K[how] = true; steps(q.g, 2); keysOff(q.g); steps(q.g, 60); } return q; };
     // breathing in: from how far somebody who just stands there ends up inside
     o.reach = [60, 120, 190].map(dx => { const { g, a, K } = duel(dx); K.KeyK = true; let got = 0; for (let i = 1; i < 110 && !got; i++) { g.update(); if (a.variant === 'got') got = i; } return got > 0 ? 1 : 0; }).join();
     { const q = eat('stick', null); o.inside = [q.a.variant, q.seen, q.b.action && q.b.action.type].join(); }
     { const q = eat('stick', 'KeyJ'); o.spit = [Math.round(q.b.hp), q.b.x - q.a.x > 90, !!q.g.opt('copyOf(players[0])')].join(); }
     // swallowed: the neutral B is theirs in every number, and it runs like theirs
-    o.copies = g0().opt('COPIES').map(f => { const q = eat(f), N = e => q.g.opt(e), same = N(`JSON.stringify(Object.assign(atkData(Object.assign({}, players[0], { attackType: 'nspecial' })), { power: undefined })) === JSON.stringify(atkData(Object.assign({}, players[1], { attackType: 'nspecial', overs: null, variant: null })))`); const run = who => { const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: { p1: who, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), m = g.platforms()[0]; a.x = m.x + m.w / 2; a.facing = 1; p(g, 1).x = m.x + 20; if (who === 'mimic') g.opt(`addOverride(players[0], { id: 'copy', use: 'copy:${f}', until: 'hard' })`); g.rawKeys.KeyK = true; const L = []; for (let i = 0; i < 90; i++) { if (i === 44) keysOff(g); g.update(); L.push([a.attackType, a.attackFrame, a.variant, g.opt('projectiles.length'), a.stored ? a.stored.n : 0].join()); } return L.join(';'); }; return f + ':' + (N('copyOf(players[0])') === f && same && run('mimic') === run(f) ? 1 : 0); }).join();
+    o.copies = g0().opt('COPIES').map(f => { const q = eat(f), N = e => q.g.opt(e), same = N(`JSON.stringify(Object.assign(atkData(Object.assign({}, players[0], { attackType: 'nspecial' })), { power: undefined })) === JSON.stringify(atkData(Object.assign({}, players[1], { attackType: 'nspecial', overs: null, variant: null })))`); const run = who => { const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: { p1: who, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), m = g.platforms()[0]; a.x = m.x + m.w / 2; a.facing = 1; p(g, 1).x = m.x + 20; if (who === 'mimic') g.opt(`addOverride(players[0], { id: 'copy', use: 'copy:${f}', until: 'hard' })`); g.rawKeys.KeyK = true; const L = []; for (let i = 0; i < 90; i++) { if (i === 44) keysOff(g); g.update(); L.push([a.attackType, a.attackFrame, a.variant, g.opt('projectiles.filter(q => !q.crew).length'), a.stored ? a.stored.n : 0].join()); } return L.join(';'); }; return f + ':' + (N('copyOf(players[0])') === f && same && run('mimic') === run(f) ? 1 : 0); }).join();
+    // (what follows its owner about, like Hive's swarm, does not count: it stays with him; Orbit comes without his moon, which would knock the lid shut)
     // while he is still swallowing it is his own move, whoever it was (Puff's rollout began in the middle of it once and hit for a number that is none)
     o.swallow = g0().opt('COPIES').map(f => { const q = eat(f, null); q.K.KeyS = true; steps(q.g, 2); keysOff(q.g); let got = 0, wrong = 0; for (let i = 0; i < 70; i++) { q.b.x = q.a.x + 30; q.b.y = q.a.y; q.b.kbVx = q.b.kbVy = q.b.vx = q.b.vy = 0; q.g.update(); if (q.g.opt('copyOf(players[0])')) got++; if (got > 1 && q.a.attackType && (q.a.variant !== 'gulp' || q.g.opt('ownMove(players[0]).special') !== 'inhale')) wrong++; if (!Number.isFinite(q.b.hp)) wrong += 100; } const h = q.b.hp; return f + ':' + (got > 40 && !wrong && Number.isFinite(h) && h < 16 ? 1 : [got, wrong, h].join('/')); }).filter(q => !/:1$/.test(q)).join();
     { const q = eat('mimic'); o.self = [q.g.opt('copyOf(players[0])'), q.a.attackType, q.b.action ? q.b.action.type : 'free'].join(); }

@@ -68,7 +68,7 @@ exports.run = file => {
     kid.disconnect(); };
   const done = kid => { working--; if (!busy.length && working === 0 && kids.idle) { const w = kids.idle; kids.idle = null; next(kid); w.forEach(q => { if (alone.length || q.k === null) next(q); }); } else next(kid); };
   for (let i = 0; i < cores; i++) {
-    const kid = require('child_process').fork(__filename, ['child', file], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] }); kid.k = null; kids.push(kid);
+    const kid = require('child_process').fork(__filename, ['child', file], { execArgv: ['--max-semi-space-size=64'], stdio: ['ignore', 'inherit', 'inherit', 'ipc'] }); kid.k = null; kids.push(kid);
     kid.on('message', r => { if (r === 'ready') { next(kid); return; } res[r.k] = r; show(); done(kid); });
     kid.on('exit', code => { alive--; if (kid.k !== null && !res[kid.k]) { res[kid.k] = { out: ['FAIL  section ' + secs[kid.k].name + ' ended its process (exit ' + code + ')'], n: [0, 1, 0, 0], ms: 0 }; working--; }
       if (alive === 0) { list.forEach(k => { if (!res[k]) res[k] = { out: ['FAIL  section ' + secs[k].name + ' did not run'], n: [0, 1, 0, 0], ms: 0 }; }); show(); finish(secs, res, only.length ? only : null, times); } });

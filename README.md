@@ -4,7 +4,14 @@ A fast platform fighter for the browser. Thirty-four fighters in thick ink, thir
 
 **[Play it](https://tnauq.github.io/stick-melee/)**
 
+[![Two fists meet, the whole cast behind them](docs/pictures/start.jpg)](https://tnauq.github.io/stick-melee/)
+
 Nobody has a life bar. Every hit adds to your percentage, the higher it is the further you fly, and whoever flies out of the picture has lost a stock. Matches are short: a clean hit at 90 % is usually the last one.
+
+| | |
+|---|---|
+| ![Orbit, Rook, Stick and Flambé under a rocket](docs/pictures/fight-1.jpg) | ![Shroom, Strings, Golem and Zip between glowing mushrooms](docs/pictures/fight-3.jpg) |
+| ![The screen with all characters](docs/pictures/characters.jpg) | ![The screen with all stages](docs/pictures/stages.jpg) |
 
 - [Your first minute](#your-first-minute)
 - [Controls](#controls)
@@ -107,33 +114,33 @@ The computer has nine levels and a tenth for those who want to lose. It never re
 | Brick | 125 (hard to launch) | Slow, falls fast | 1.12x | Square head, thick lines, slab fists |
 | Zip | 80 (easy to launch) | Fast, floaty | 0.9x | Visor, fin and yellow scarf, thin lines |
 | Volt | 75 (easy to launch) | Fast, falls very fast | 0.92x | Jagged hair, mask, lightning seams |
-| Blade | 87 | Medium, long reach | 1x | Sword, cape, circlet |
+| Blade | 82 | Medium, long reach | 1x | Sword, cape, circlet |
 | Puff | 60 (easy to launch) | Slow on the ground, very fast in the air, 5 air jumps | 1x | A tied balloon with a sash, boots and two stubs for arms |
 | Ogre | 109 | Slow, falls fast | 1.15x | Horns, tusks and a hide, big boots |
 | Slick | 100 | Slides everywhere, floats | 1x | A cap with a long brim, curls, roller skates |
 | Lancer | 95 | Medium, falls fast | 1x | Plumed helmet, breastplate, a pole with two blades |
-| Golem | 114 (hard to launch) | Slow, long first step, falls fast | 1x | A heap of rock with moss on it, a very small head and a sprout |
+| Golem | 130 (hard to launch) | Slow, long first step, falls fast | 1x | A heap of rock with moss on it, a very small head and a sprout |
 | Shade | 90 | Fast, falls fast | 0.94x | A wide straw hat, a wrapped face, a cloak of straw |
 | Hook | 104 | Slow, floats down | 1.02x | A round brass helmet with a window, lead boots, a hook on a chain |
 | Mimic | 72 (easy to launch) | Slow, floats, 5 air jumps | 0.98x | A treasure chest on two short legs, eyes and teeth under the lid |
 | Twins | 88 | Medium, slides, slow in the air | 0.9x | Two paper dolls with half a pair of scissors each |
-| Boing | 80 (easy to launch) | Quick, jumps very high | 0.95x | A coil spring for a body, boxing gloves, boots with thick soles |
+| Boing | 80 (easy to launch) | Quick, jumps very high | 0.92x | A coil spring for a body, boxing gloves, boots with thick soles |
 | Rook | 112 (hard to launch) | Slow; without the shield quick | 1.04x | A great helm, and a tower shield bigger than himself |
-| Mop | 98 | Average, long reach | 1x | Overalls, a peaked cap, a bucket with three lines, a big bunch of keys |
-| Snowball | 94 | Small: fast. Big: slow | 1x | Three balls of snow, twigs for arms, a carrot, a bucket for a hat |
-| Doodle | 76 (easy to launch) | Quick and light | 0.92x | A wobbly outline, a paper hat, a marker as tall as himself |
-| Hive | 90 | Slow, floats down | 0.96x | A wide hat with a veil, thick gloves, a smoker; the swarm over his shoulder |
-| Rikishi | 126 (hard to launch) | Very slow, falls like a stone | 1.12x | A topknot, a belt, a great deal of everything |
-| Hose | 86 | Quick, a little floaty | 0.98x | A fire hydrant with eyes like slices of pie, limbs of black hose, work gloves |
-| Gust | 70 (easy to launch) | Quick, very light, floats | 0.9x | A windbreaker with a hood, plaits that fly, a red kite with a long tail |
-| Dyno | 106 | Average, sturdy | 1.04x | A helmet with a lamp, a beard, braces, a pickaxe |
-| Brolly | 82 | Walks briskly, falls slowly | 0.96x | A bun, a hat with a flower, a long coat, a handbag, the umbrella |
-| Burrow | 98 | Slow on the ground, quick below it | 1.02x | A pink nose, tiny glasses, a hard hat, claws like shovels |
-| Strings | 84 | Light on his feet, hangs in the air | 0.97x | Wooden joints, a painted smile, a ruff, strings up to a cross that floats over him |
-| Ribbon | 73 (easy to launch) | Quick, jumps high, light | 0.93x | A tight bun, a leotard with a sash, slippers, six feet of ribbon |
-| Flambé | 107 | Broad, hits hard, not quick | 1.06x | A tall white hat, a moustache, an apron, a heavy black pan |
+| Mop | 98 | Average, long reach | 1.07x | Overalls, a peaked cap, a bucket with three lines, a big bunch of keys |
+| Snowball | 94 | Small: fast. Big: slow | 1.25x | Three balls of snow, twigs for arms, a carrot, a bucket for a hat |
+| Doodle | 80 (easy to launch) | Quick and light | 1x | A wobbly outline, a paper hat, a marker as tall as himself |
+| Hive | 102 | Slow, floats down | 1.2x | A wide hat with a veil, thick gloves, a smoker; the swarm over his shoulder |
+| Rikishi | 126 (hard to launch) | Very slow, falls like a stone | 1.07x | A topknot, a belt, a great deal of everything |
+| Hose | 86 | Quick, a little floaty | 1.1x | A fire hydrant with eyes like slices of pie, limbs of black hose, work gloves |
+| Gust | 82 | Quick, very light, floats | 1.15x | A windbreaker with a hood, plaits that fly, a red kite with a long tail |
+| Dyno | 106 | Average, sturdy | 1.1x | A helmet with a lamp, a beard, braces, a pickaxe |
+| Brolly | 82 | Walks briskly, falls slowly | 0.94x | A bun, a hat with a flower, a long coat, a handbag, the umbrella |
+| Burrow | 102 | Slow on the ground, quick below it | 1.2x | A pink nose, tiny glasses, a hard hat, claws like shovels |
+| Strings | 84 | Light on his feet, hangs in the air | 1.02x | Wooden joints, a painted smile, a ruff, strings up to a cross that floats over him |
+| Ribbon | 73 (easy to launch) | Quick, jumps high, light | 0.83x | A tight bun, a leotard with a sash, slippers, six feet of ribbon |
+| Flambé | 107 | Broad, hits hard, not quick | 1.08x | A tall white hat, a moustache, an apron, a heavy black pan |
 | Orbit | 90 | Slow, floats, long arms | 0.97x | A round helmet with a golden window, a thick suit, a tank with two jets, a small moon |
-| Magnus | 111 (hard to launch) | Heavy, slow to start | 1.03x | A horseshoe magnet for a head, two poles, heavy boots, a belt of loose screws |
+| Magnus | 118 (hard to launch) | Heavy, slow to start | 1.34x | A horseshoe magnet for a head, two poles, heavy boots, a belt of loose screws |
 
 **Specials**
 
