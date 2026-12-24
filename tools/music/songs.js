@@ -14,4 +14,11 @@ exports.SONGS_PRESSED = {
   lavatemple: { render: o => require('./songs/lavatemple.js').render(o), tone: [['hi', 2800, 0.7, 4]], want: { part: 'burn', lufs: -10.5, peak: -1.2 }, quality: 4 },   // Lava Temple: bronze and dubstep
   isles: { render: o => require('./songs/isles.js').render(o), tone: [['hi', 3000, 0.7, 3]], want: { part: 'soar', lufs: -10.5, peak: -1.2 }, quality: 4 },   // Sky Isles: liquid drum and bass
   page: { render: o => require('./songs/page.js').render(o), tone: [['hi', 3000, 0.7, 1]], want: { part: 'glitch', lufs: -10.5, peak: -1.2 }, quality: 4 },   // The Blank Page: a games console and a pencil
+  // M3-AUD-02: between the fights
+  title: { render: o => require('./songs/title.js').render(o), tone: [['hi', 3000, 0.7, 2]], want: { part: 'show', lufs: -11, peak: -1.2 }, quality: 5 },   // the menus: a funk band
+  training: { render: o => require('./songs/training.js').render(o), tone: [['hi', 2600, 0.7, 1]], want: { part: 'rain', lufs: -13, peak: -1.2 }, quality: 5 },   // training: a desk lamp and rain
+  results: { render: o => require('./songs/results.js').render(o), tone: [['hi', 3000, 0.7, 2]], want: { part: 'vibes', lufs: -12, peak: -1.2 }, quality: 5 },   // the results: a bossa nova
+  targets: { render: o => require('./songs/targets.js').render(o), tone: [['hi', 3000, 0.7, 2]], want: { part: 'fuego', lufs: -11, peak: -1.2 }, quality: 5 },   // Target Test: a rumba
+  homerun: { render: o => require('./songs/homerun.js').render(o), tone: [['hi', 3000, 0.7, 2]], want: { part: 'stands', lufs: -11, peak: -1.2 }, quality: 5 },   // the Home-Run Contest: a ballpark
+  multiman: { render: o => require('./songs/multiman.js').render(o), tone: [['hi', 3000, 0.7, 2]], want: { part: 'carnival', lufs: -10.5, peak: -1.2 }, quality: 5 },   // Multi-Man: a samba parade
 };
