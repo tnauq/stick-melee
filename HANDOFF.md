@@ -47,7 +47,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **People, not CPUs:** the balance numbers come from CPUs that play every fighter the same way. What the owner feels in his hands counts more; one line of numbers per move in `src/fighters/<key>.js` is all it takes to change it.
 
 ## Good to know
-- The automation's [READY] items were not touched, nor were the scheduled tasks or the reviewers' instructions. Pushes to main went out only between the automation's runs (about :40 to :10 of the hour).
+- **The automation is paused** since 2026-12-23, 23:30, with the owner's yes: the two scheduled reviewers ("Stick Melee verify reviewer", "Stick Melee spec reviewer") are switched off, not deleted, and Grok, the implementer, was paused by the owner himself. Its sixteen open items were finished by hand (CHANGELOG 2026-12-24). To take it up again: switch both reviewers on, start Grok; the reviewers' instructions are as they were. What is left for them to build is M5 in ROADMAP.md (after 1.0) and the P items; GitHub's own workflows (guard-and-deploy, state, same-match) never stopped.
 - M3-ENG-01 was started before its dependency M2-ENG-01 was closed.
 - `node tools/target-clear.js` proves that every Target Test course can be cleared (`--search <fighter>` finds a new clear). It is not part of the suite on purpose: a change to movement must not turn the loop red. Run it after such a change.
 - `node tools/browser-check.js` walks every screen and every kind of solo mode at seven screen sizes, plays online between three pages, and compares the outfits (up to half an hour on two cores); it is not part of `check.sh`. `node tools/perf.js` wants the machine for itself.

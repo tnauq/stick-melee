@@ -1,9 +1,10 @@
 ## 2026-12-24T13:30:00-06:00 [MANUAL] 1.0.0 (Claude, at the owner's request)
-- M4-REL-05: VERSION is 1.0.0; the deploy gives this commit the tag v1.0.0 and makes a release with the patch notes and the zip.
+- M4-REL-05: VERSION is 1.0.0; the deploy gives this commit the tag v1.0.0 and makes a release with the patch notes and the zip, packed from the tagged commit; when that fails, the next push tries again.
 - M4-QA-01: the release pass, everything that was tried and what came out: docs/release-1.0.md.
 - M4-REL-06: the guard's own steps were run on a scratch copy whose newest commit had emptied a module: the check stopped it, the last good version came back with a commit of its own.
 - M4-REL-04: the zip runs from any folder that is served; the page's text, fields and pictures are in release/itch.md; the upload is the owner's.
 - DEV_RULES: what the tests ask of a new fighter.
+- HANDOFF: the automation is paused since 2026-12-23, 23:30, and how to take it up again. ROADMAP M2-ENG-01: what is left of the module split waits until after 1.0, nothing in the game needs it.
 
 ## 2026-12-24T12:30:00-06:00 [MANUAL] Watching online, speed measured on every stage, the release pass (Claude, at the owner's request)
 - M4-NET-09: up to six may watch two others play online: with the code of a private game, or out of the open list when whoever opened the game allows it. They see the match from its beginning, a second behind, as a replay that is still growing (wind back, move the camera, hitboxes); the next match comes on by itself. The players never wait for them and see in the lobby how many there are.

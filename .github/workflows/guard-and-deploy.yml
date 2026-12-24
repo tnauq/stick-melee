@@ -111,10 +111,12 @@ jobs:
         run: |
           v=$(sed -n "s/^export const VERSION = '\([0-9.]*\)'.*/\1/p" src/data/const.js)
           case "$v" in ''|0.*) exit 0 ;; esac
-          if git ls-remote --exit-code --tags origin "refs/tags/v$v" > /dev/null; then exit 0; fi
-          git tag "v$v" && git push origin "v$v"
+          if gh release view "v$v" > /dev/null 2>&1; then exit 0; fi
+          # a tag without a release: an earlier run got no further, the zip is made from that very commit
+          git ls-remote --exit-code --tags origin "refs/tags/v$v" > /dev/null || { git tag "v$v" && git push origin "v$v"; }
+          git worktree add -q /tmp/tagged "v$v" && cd /tmp/tagged
           awk -v v="## $v" '$0 == v { on = 1; next } /^## / { on = 0 } on' PATCHNOTES.md > /tmp/notes.md
-          bash tools/package.sh && gh release create "v$v" "dist/stick-melee-$v.zip" --title "Stick Melee $v" --notes-file /tmp/notes.md
+          bash tools/package.sh && gh release create "v$v" "dist/stick-melee-$v.zip" --verify-tag --title "Stick Melee $v" --notes-file /tmp/notes.md
       - uses: actions/upload-pages-artifact@v3
         if: steps.result.outputs.ok == 'true'
         with:
