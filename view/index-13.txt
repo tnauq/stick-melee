@@ -36,13 +36,19 @@ function clankCheck() {
     }
   }
 }
+function swapX(q, mf) {   // M2-STG-07d (exact name): where a Train Top side car rests at update mf (its drift not included); q.x0 when it never swaps
+  const P = q.motion && q.motion.swap; if (!P) return q.x0;
+  const m = platforms[0], c = mf % P, k = Math.floor(mf / P) + (c >= P - 60 ? 1 : 0), onLeft = (q.x0 < m.x) === (k % 2 === 0), slot = onLeft ? m.x - 60 - q.w : m.x + m.w + 60;
+  const off = c >= P - 120 && c < P - 60 ? (c - (P - 120)) / 60 : c >= P - 60 ? (P - c) / 60 : 0;   // 0 -> 1 sliding out (1380..1439), 1 -> 0 sliding in (1440..1499)
+  return slot + (onLeft ? -1 : 1) * 1500 * off;
+}
 function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pure function of matchFrames; carries the players standing on them
   if ((STAGES[currentStage] || {}).cycle && arenaForm(matchFrames) !== stageForm) { platforms = getPlatforms(); players.forEach(p => { p.onPlat = -1; }); }   // M2-STG-05c: a form change rebuilds the platform list; the ground check then drops anyone whose platform is gone
   platforms.forEach((q, i) => {
     if (q.track) players.forEach(p => { if (p.onGround && p.onPlat === i && p.stocks > 0) p.x -= q.track; });   // M2-STG-07b (exact key): a track body carries the players standing on it to the left
     if (!q.motion) return;
-    const isle = q.motion.isle && isleAt(STAGES.isles.isles, q.set, settings.hazards === true ? matchFrames : 0), s = isle ? 0 : Math.sin(2 * Math.PI * matchFrames / q.motion.period + (q.motion.phase || 0)), nx = isle ? q.x0 + isle.dx : q.x0 + q.motion.ax * s, ny = isle ? q.y0 : q.y0 + q.motion.ay * s, dx = nx - q.x, dy = ny - q.y;
-    q.x = nx; q.y = ny; if (isle) q.away = isle.away;   // M2-STG-10
+    const isle = q.motion.isle && isleAt(STAGES.isles.isles, q.set, settings.hazards === true ? matchFrames : 0), s = isle ? 0 : Math.sin(2 * Math.PI * matchFrames / q.motion.period + (q.motion.phase || 0)), nx = isle ? q.x0 + isle.dx : swapX(q, settings.hazards === true ? matchFrames : 0) + q.motion.ax * s, ny = isle ? q.y0 : q.y0 + q.motion.ay * s, dx = nx - q.x, dy = ny - q.y;
+    q.x = nx; q.y = ny; if (isle) q.away = isle.away; if (q.motion.swap) { const c = (settings.hazards === true ? matchFrames : 0) % q.motion.swap; q.warn = c >= q.motion.swap - 180 && c < q.motion.swap - 120 ? q.motion.swap - 120 - c : 0; }   // M2-STG-10; M2-STG-07d: q.warn 60 .. 1 before a car leaves
     players.forEach(p => { if (p.onGround && p.onPlat === i) { p.x += dx; p.y += dy; } });
     players.forEach(p => { if (p.ledge && q.main && (p.ledgeBody || 0) === i) { p.x += dx; p.y += dy; } });   // M2-STG-07c: a player hanging on a moving solid body's ledge moves with it
     projectiles.forEach(o => { if (o.ground === 'stop' && o.vx === 0 && Math.abs(o.y + o.r - (surfaceY(q, o.x + dx) - dy)) < 1e-6 && o.x + o.r > q.x - dx && o.x - o.r < q.x - dx + q.w) { o.x += dx; o.y += dy; } });   // M2-STG-08d: a resting 'stop' projectile rides a moving sloped platform
