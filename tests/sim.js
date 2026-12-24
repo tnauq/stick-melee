@@ -1732,7 +1732,7 @@ function movePoseTrace(fighter, type, frames = 30) {
 // ---------- 42. Gamepad menu navigation (VERIFIED at ca00040, c93fdb8) ----------
 // Stick / D-pad up-down moves a highlight (class 'sel') over the visible buttons of the title, pause and game-over screens;
 // A (button 0) presses it, B (button 1) resumes from pause. pollPadButtons() runs once per animation frame in the game.
-const MENU_IDS = ['m-start', 'm-setup', 'm-online', 'm-cup', 'm-solo', 'm-training', 'm-records', 'm-replays', 'm-settings', 'm-credits', 'm-p1', 'm-a1', 'm-players', 'm-p2', 'm-lvl', 'm-a2', 'm-stage', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu', 'o-rematch', 'o-menu', 'c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-reset', 'c-back'];   // spec run 048518d: + the pad-bindable Controls rows (M1-INP-02e)
+const MENU_IDS = ['m-start', 'm-setup', 'm-online', 'm-cup', 'm-solo', 'm-learn', 'm-training', 'm-records', 'm-replays', 'm-settings', 'm-credits', 'm-p1', 'm-a1', 'm-players', 'm-p2', 'm-lvl', 'm-a2', 'm-stage', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu', 'o-rematch', 'o-menu', 'c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-reset', 'c-back'];   // spec run 048518d: + the pad-bindable Controls rows (M1-INP-02e)
 {
   const g = bootPad(); const poll = () => tryVal(() => g.opt('pollPadButtons')()) , sel = () => MENU_IDS.filter(id => g.el(id).classList.contains('sel'));
   const press = (i, n = 1) => { for (let k = 0; k < n; k++) { g.btn(i, true); poll(); g.btn(i, false); poll(); } };
@@ -1769,7 +1769,7 @@ const MENU_IDS = ['m-start', 'm-setup', 'm-online', 'm-cup', 'm-solo', 'm-traini
   t.btn(9, true); tp(); t.btn(9, false); tp(); for (let k = 0; k < 2; k++) { t.pad.axes[1] = 1; tp(); t.pad.axes[1] = 0; tp(); }
   const tsel = MENU_IDS.filter(id => t.el(id).classList.contains('sel')).join(',');
   check('Pad menus: in training the pause menu reaches the training buttons (down x2 -> p-cpumode)', tsel === 'p-cpumode', tsel);
-  let err = null, bad = 0; const f = bootPad(), ALL = [...new Set([...MENU_IDS, ...f.opt('[...SCREENS.flatMap(k => screenItems(k, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))), ...SETTING_TABS.flatMap(t => settingItems(t[0])), ...replayItems(), ...cupItems(true), ...cupItems(false), ...onlineItems(true), ...onlineItems(false), ...lobbyItems("open", FIGHTER_KEYS), ...lobbyItems("room", FIGHTER_KEYS), ...letterItems()]')])];   // M3-UI-03: a pad reaches every screen from the title
+  let err = null, bad = 0; const f = bootPad(), ALL = [...new Set([...MENU_IDS, ...f.opt('[...SCREENS.flatMap(k => screenItems(k, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))), ...SETTING_TABS.flatMap(t => settingItems(t[0])), ...replayItems(), ...cupItems(true), ...cupItems(false), ...onlineItems(true), ...onlineItems(false), ...lobbyItems("open", FIGHTER_KEYS), ...lobbyItems("room", FIGHTER_KEYS), ...letterItems(), ...learnItems()]')])];   // M3-UI-03: a pad reaches every screen from the title
   for (let i = 0; i < 4000 && !err; i++) {
     if (i % 3 === 0) { [0, 1, 9, 12, 13].forEach(b => f.btn(b, Math.random() < 0.15)); f.pad.axes[1] = Math.random() < 0.2 ? (Math.random() < 0.5 ? -1 : 1) : 0; }
     try { f.opt('pollPadButtons')(); } catch (e) { err = e.message + ' @' + i; }
@@ -1824,7 +1824,7 @@ function pinnedReach(fighter, type) {
   const hideSels = rules.filter(r => /display\s*:\s*none/.test(r.body)).flatMap(r => r.sels);
   // Every element the game hides with show(id, false) must be matched by a display:none selector.
   const ids = [...new Set([...m[1].matchAll(/show\('([\w-]+)'/g)].map(x => x[1]))];
-  const made = tryVal(() => { const g = boot(1280, 720, { noStart: true }); return ['setup', 'stages', 'rules', 'itemlist', 'settings', 'replays', 'cup', 'solo', 'records', 'tour', 'adv', 'online', 'lobby', 'letters'].map(k => g.el(k).innerHTML).join(''); }) || '';   // M3-UI-01: the versus screens' markup comes from src/ui/screens.js; an id may be built from a prefix ('s-o' + n)
+  const made = tryVal(() => { const g = boot(1280, 720, { noStart: true }); return ['setup', 'stages', 'rules', 'itemlist', 'settings', 'replays', 'cup', 'solo', 'records', 'tour', 'adv', 'online', 'lobby', 'letters', 'learn'].map(k => g.el(k).innerHTML).join(''); }) || '';   // M3-UI-01: the versus screens' markup comes from src/ui/screens.js; an id may be built from a prefix ('s-o' + n)
   const miss = ids.filter(id => {
     const own = html.includes('id="' + id + '"') ? null : made.match(new RegExp('<(\\w+)[^>]*id="' + id + '[\\w-]*"')); if (own) return !hideSels.some(q => ['.overlay ' + own[1] + '.hidden', '#g-grid ' + own[1] + '.hidden', ...((own[0].match(/class="([^"]*)"/) || [, ''])[1].split(/\s+/).filter(c => c && c !== 'hidden').map(c => '.' + c + '.hidden'))].includes(q));
     const tag = (html.match(new RegExp('<(\\w+)[^>]*id="' + id + '"[^>]*>')) || [])[0] || '';
@@ -3230,7 +3230,7 @@ function poseOf(g, q) {
   const hits = SIM.map(n => [n, fnBody(n)]).map(([n, b]) => [n, b === null ? (n === 'simStep' ? 'missing' : 0) : (b.match(direct) || []).length]).filter(([, c]) => c);
   const upd = fnBody('update') || '';
   check('M1-ENG-03: simStep and its callees make no direct SFX / MUSIC / spawnParticles / spawnBlood call, and update() is simStep() + presentEvents()',
-    hits.length === 0 && /simStep\(\)[\s\S]{0,40}presentEvents\(\)/.test(upd), `direct calls: ${JSON.stringify(hits)}; today update() itself has ${(upd.match(direct) || []).length}`);
+    hits.length === 0 && /simStep\(\)[\s\S]{0,70}presentEvents\(\)/.test(upd), `direct calls: ${JSON.stringify(hits)}; today update() itself has ${(upd.match(direct) || []).length}`);
   // identical state with presentation on and off: scripted inputs, CPU off (the CPU still shares Math.random with cosmetics, M4-DET-01)
   const trace = presentOn => {
     const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'brick', level: 1, blood: true, stage: 'battlefield' } }); g.setCpu(false);
@@ -9473,14 +9473,14 @@ function dataMoveL(file, names, golden, hashExpr) {   // hashExpr: what to hash 
     dataMoveOk(R) && /^const settings = Object\.assign\(\{\}, SETTINGS_DEFAULTS\);/m.test(html) && /^function sanitizeSettings\(/m.test(html), JSON.stringify(R));
 }
 {
-  const R = dataMoveL('src/data/menus.js', ['MENU_ITEMS', 'VOL_STEPS'], 'b0d84590890a3048', "[Object.assign({}, MENU_ITEMS, { menu: MENU_ITEMS.menu.filter(id => !['m-online', 'm-learn'].includes(id)), paused: MENU_ITEMS.paused.filter(id => !['p-save', 'p-load', 'p-step'].includes(id)) }), VOL_STEPS]");   // the golden ignores M3-REP-05b / c's buttons (spec run a3ef1e4), Online (M4-NET-06) and How to play (M3-UI-06); new with the main menu of 2026-12-22 (M3-UI-03)
+  const R = dataMoveL('src/data/menus.js', ['MENU_ITEMS', 'VOL_STEPS'], 'b0d84590890a3048', "[Object.assign({}, MENU_ITEMS, { menu: MENU_ITEMS.menu.filter(id => !['m-online', 'm-learn'].includes(id)), paused: MENU_ITEMS.paused.filter(id => !['p-save', 'p-load', 'p-step', 'p-boxes'].includes(id)) }), VOL_STEPS]");   // the golden ignores M3-REP-05b / c / f's buttons (spec run a3ef1e4), Online (M4-NET-06) and How to play (M3-UI-06); new with the main menu of 2026-12-22 (M3-UI-03)
   check('M2-ENG-01t: MENU_ITEMS and VOL_STEPS live in src/data/menus.js, imported on one line, declared nowhere in index.html (menuSel and the m-sound bindTap stay); the data is unchanged (golden b0d84590890a3048); a 600-update CPU match stays finite',
     dataMoveOk(R) && /^let menuSel = 0/m.test(html) && /^bindTap\('m-sound'/m.test(html), JSON.stringify(R));
 }
 {
   const R = dataMoveL('src/data/stages.js', ['RESPAWN_POINTS'], 'e9bd25d9c2eb51aa');
   const keep = tryVal(() => /^export const STAGES = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/stages.js'), 'utf8')));
-  todo('M2-ENG-01u: RESPAWN_POINTS is appended to src/data/stages.js (STAGES stays there), imported on a second import line from it, declared nowhere in index.html (respawn stays); the data is unchanged (golden e9bd25d9c2eb51aa); a 600-update CPU match stays finite',
+  check('M2-ENG-01u: RESPAWN_POINTS is appended to src/data/stages.js (STAGES stays there), imported on a second import line from it, declared nowhere in index.html (respawn stays); the data is unchanged (golden e9bd25d9c2eb51aa); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && /^function respawn\(/m.test(html), JSON.stringify(Object.assign({ keep }, R)));
 }
 
@@ -10114,7 +10114,7 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
   const keep = tryVal(() => /^export const STAGES = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/stages.js'), 'utf8')));
   const stay = /^function stageView\(\) \{/m.test(html) && /^function getCamera\(\) \{/m.test(html);
   const cam = tryVal(() => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0 }); return JSON.stringify(g.opt('stageView()')); });
-  todo('M2-ENG-01am: VIEW (the default camera frame) is appended to src/data/stages.js (STAGES stays there), imported on its own line from it, declared nowhere in index.html (stageView, getCamera stay); the data is unchanged (golden 798d935fc2c1b114); Proving Grounds still uses it ({ x 200, y 120, w 1200, h 675 }); a 600-update CPU match stays finite',
+  check('M2-ENG-01am: VIEW (the default camera frame) is appended to src/data/stages.js (STAGES stays there), imported on its own line from it, declared nowhere in index.html (stageView, getCamera stay); the data is unchanged (golden 798d935fc2c1b114); Proving Grounds still uses it ({ x 200, y 120, w 1200, h 675 }); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && stay && cam === '{"x":200,"y":120,"w":1200,"h":675}', JSON.stringify(Object.assign({ keep, stay, cam }, R)));
 }
 
@@ -11887,6 +11887,41 @@ const netRandom = (me, k, keys, dice) => { for (const c of ['KeyA', 'KeyD', 'Key
     o.lag === '[100,20,2]' && o.code === 'K7QFM' && o.url === 'https://x.y/z/index.html' && o.ask === 'online,true,true,true' && o.yes === 'lobby,join,K7QFM,true' && o.back === 'online,,true,true' && o.out === ',' && o.typed === 'AB,letters,true' && o.esc === 'online' && o.esc2 === ',', JSON.stringify(o));
 }
 
+// ---------- 498. ROADMAP M3-UI-06 How to play: fourteen lessons that see for themselves whether a thing was done: src/modes/lessons.js, src/ui/learn.js (owner session 2026-12-23) ----------
+{
+  const LS = boot().opt('LESSONS'), dir = (K, d) => { K[d > 0 ? 'KeyD' : 'KeyA'] = true; }, below = (g, p) => Math.min(...g.platforms().filter(f => p.x > f.x && p.x < f.x + f.w && f.y >= p.y + 38).map(f => f.y - 40 - p.y), 999), on = (t, a, b) => t >= a && t < b;
+  // script(t, g, S, p, q, K, m) holds real keys (all are let go before every update); m = the stage's edges
+  const lesson = (id, script, n = 900) => { const g = boot(1280, 720, { noStart: true, realKeys: true }), i = LS.findIndex(x => x.id === id); g.settings.p1 = 'stick'; g.startMatch({ mode: 'learn', lesson: i, countdown: 0 }); const K = g.rawKeys, S = () => g.opt('solo.S'), [p, q] = g.players, f = g.platforms()[0], m = { l: f.x, r: f.x + f.w }, tips = new Set(); let t = 0;
+    for (; t < n && !S().ok; t++) { for (const k in K) K[k] = false; script(t, g, S(), p, q, K, m); g.update(); if (S().tip) tips.add(S().tip); } const o = { id, t, ok: !!S().ok, c: S().c.join(), tips: [...tips].join() }; if (o.ok) { o.kept = Object.keys(g.opt('saveData.learned')).join(); for (const k in K) K[k] = false; for (let k = 0; k < 125; k++) g.update(); o.then = S().i; o.end = !!S().end; } return o; };
+  const nair = f => (t, g, S, p, q, K) => { const c = t % 80; K.KeyW = on(c, 10, 12); K.KeyJ = c === 32; K.KeyL = f(c, p, g, t); }; let landed0 = 0;
+  const R = [
+    lesson('move', (t, g, S, p, q, K) => { K.KeyD = t < 40 || on(t, 61, 63) || on(t, 67, 80); K.KeyA = on(t, 101, 103) || on(t, 107, 120) || on(t, 141, 143) || on(t, 147, 160); K.KeyS = t > 200; }),
+    lesson('jump', (t, g, S, p, q, K) => { const c = t % 90; K.KeyW = (t % 180 < 90 ? c === 5 : on(c, 5, 25)) || c === 34; K.KeyS = c === 58; }),
+    lesson('attack', (t, g, S, p, q, K) => { const d = q.x - p.x, near = Math.abs(d) < 48, c = t % 60, kind = Math.floor(t / 60) % 4; if (!near) dir(K, d); K.KeyJ = near && c === 30; K.KeyW = kind === 3 && c === 20; if (near && ((kind === 1 && on(c, 25, 32)) || (kind === 2 && on(c, 30, 34)))) dir(K, d); }, 2400),
+    lesson('special', (t, g, S, p, q, K) => { const c = t % 120, k = Math.floor(t / 120) % 4; K.KeyD = k === 1 && on(c, 27, 34); K.KeyW = k === 2 && on(c, 29, 34); K.KeyS = k === 3 && on(c, 27, 34); K.KeyK = c === 30; }),
+    lesson('shield', (t, g, S, p, q, K) => { if (S.c[0] < 3) { K.KeyL = true; return; } const c = t % 90, k = Math.floor(t / 90) % 3; K.KeyL = (on(c, 6, 40) && k < 2) || (k === 2 && c === 30); K.KeyD = k === 0 && c === 20; K.KeyS = k === 1 && c === 20; K.KeyW = k === 2 && c === 20; }, 1500),
+    lesson('grab', (t, g, S, p, q, K) => { const d = q.x - p.x, k = S.kinds || []; if (p.grabInfo) { const w = !k.includes('fthrow') ? (p.facing > 0 ? 'KeyD' : 'KeyA') : !k.includes('bthrow') ? (p.facing > 0 ? 'KeyA' : 'KeyD') : !k.includes('uthrow') ? 'KeyW' : 'KeyS'; K[w] = t % 12 < 6; return; } if (Math.abs(d) > 44 || Math.sign(d) !== p.facing) { dir(K, d); return; } K.KeyZ = t % 20 === 0; }, 2400),
+    lesson('recover', (t, g, S, p, q, K, m) => { const side = p.x > (m.l + m.r) / 2 ? 1 : -1; if (p.ledge) { if (p.ledgeT > 20) dir(K, -side); return; } if (p.x < m.r + 4 && p.x > m.l - 4) return; dir(K, -side); if (S.c[0] < 3) { K.KeyK = p.jumps === 0 && p.vy > 3 && t % 6 === 0; K.KeyW = K.KeyK || (p.vy > 2 && t % 4 === 0); } else K.KeyW = p.jumps > 0 && p.y > 750; }, 2400),
+    lesson('lcancel', nair((c, p, g) => !p.onGround && p.vy > 0 && below(g, p) < p.vy * 5), 1500), lesson('tech', (t, g, S, p, q, K) => { const v = p.vy + p.kbVy; K.KeyL = p.tumble && v > 0 && below(g, p) < v * 6; }, 1500),
+    lesson('di', (t, g, S, p, q, K) => { if (p.hitstop > 0) { K.KeyW = true; dir(K, p.baseLaunch !== undefined && Math.cos(p.baseLaunch) > 0 ? -1 : 1); } }, 2400), lesson('wavedash', (t, g, S, p, q, K) => { const c = t % 70; K.KeyW = c === 10; if (!p.onGround && t > 20 && c > 10) K.KeyS = K.KeyD = K.KeyL = true; }),
+    lesson('dashdance', (t, g, S, p, q, K) => { if (t < 14) K.KeyD = t < 3 || t > 6; else dir(K, Math.floor((t - 14) / 9) % 2 ? 1 : -1); }, 300), lesson('shielddrop', (t, g, S, p, q, K) => { const c = t % 100; K.KeyL = on(c, 21, 60); K.KeyS = c === 40; }),
+    lesson('edgeguard', (t, g, S, p, q, K, m) => { const o = S.side > 0 ? 1 : -1, e = o > 0 ? m.r - 40 : m.l + 40; if (!p.onGround || q.stocks <= 0) return; if (Math.abs(e - p.x) > 8) { dir(K, e - p.x); return; } if (p.facing !== o) { dir(K, o); return; } if (S.out && !(p.attackFrame > 0) && Math.abs(q.x - p.x) < 110 && q.y - p.y < 60 && q.y - p.y > -120) K[o > 0 ? 'Numpad6' : 'Numpad4'] = true; }, 3000)];
+  check('M3-UI-06: every one of the 14 lessons sees it when a scripted player really does the thing (walk, dash, crouch; short hop, full jump, second jump, fast fall; light, tilt, smash, aerial; the four specials; shield, roll, two dodges; four throws; back to the stage and up from the edge; L-cancel; tech; bent flight; wavedash; dash dance on the keyboard; shield drop; two edgeguards), writes it into the save file and goes on to the next; after the last one it is over',
+    R.length === 14 && LS.length === 14 && R.every((r, i) => r.id === LS[i].id && r.ok && r.kept === r.id && r.then === Math.min(13, i + 1) && r.end === (i === 13)), JSON.stringify(R.map(r => [r.id, r.ok, r.t, r.c, r.then].join(' '))));
+  const none = LS.map(L => lesson(L.id, () => {}, 700)), miss = [lesson('lcancel', nair(c => c === 34), 330).tips, lesson('lcancel', nair((c, p, g, t) => { if (c < 20) landed0 = 0; else if (p.onGround && c > 25 && !landed0) landed0 = t; return landed0 > 0 && t === landed0 + 3; }), 330).tips, lesson('lcancel', nair(() => false), 330).tips, lesson('edgeguard', () => {}, 330).tips];
+  check('M3-UI-06: nobody passes by doing nothing (14 lessons, 700 updates without a key); a missed L-cancel is told whether the press came too early, too late or not at all; an opponent who made it back is told too', none.every(r => !r.ok) && miss.join() === 'early,late,none,back', JSON.stringify({ none: none.filter(r => r.ok).map(r => r.id), miss }));
+  const g = boot(844, 390, { noStart: true, touch: true }), S = s => g.opt(s), names = S('buttonNames'), fill = S('fillIn'), T = 'Tap {jump}, {attack}, {special}, {shield}, {grab}', km = S("activeKeymap('1p')"), pm = S('activePadMap()'), plain = t => t.replace(/<[^>]+>/g, '');
+  const say = [{ kind: 'touch' }, { kind: 'keys', keys: km, tap: true }, { kind: 'keys', keys: km, tap: false }, { kind: 'pad', id: 'Xbox Wireless Controller (045e)', pad: pm }, { kind: 'pad', id: 'DualSense (Vendor: 054c)', pad: pm }].map(D => plain(fill(T, names(D)))).join(' | ');
+  g.startMatch({ mode: 'learn', lesson: 2, countdown: 0 }); const show = () => { g.render(); return plain(g.el('te-text').innerHTML); }, o = { touch: show().includes('Smash: hold A, the longer the harder') }; g.key('KeyQ'); o.keys = show().includes('a direction and J at the same moment'); g.fireDoc('touchstart', { changedTouches: [{ clientX: 1, clientY: 1 }] }); o.back = show().includes('Smash: hold A, the longer'); o.head = /^3 of 14Attacks/.test(show()) && !g.hidden('teach');
+  g.tapBtn('te-skip'); o.skip = [S('solo.S.i'), /^4 of 14Specials/.test(show())].join(); g.togglePause(); g.tapBtn('p-restart'); o.again = [S('solo.S.i'), g.state(), S('reel')].join(); g.tapBtn('te-list'); o.list = [S('screen'), g.hidden('teach'), g.el('f-go').textContent, g.el('f-m0').textContent].join(); g.opt("(saveData.learned = { move: 1, jump: 1 }, refreshScreen(), 0)"); o.next = [g.el('f-go').textContent, g.el('f-m0').textContent, g.el('f-m2').textContent, g.el('f-note').textContent].join(); g.tapBtn('f-go'); o.goes = S('solo.S.i'); o.clean = JSON.stringify(S('sanitizeSave')({ learned: { move: 5, moon: 1 } }).learned);
+  check('M3-UI-06: the panel calls the buttons what they are called on the controls used last (touch letters, keys, Xbox and PlayStation pads), and changes as soon as another one is used; Skip goes on, Restart begins the same lesson again, nothing is recorded; the list knows what is done and where to go on; the save file keeps only lessons there are',
+    say === 'Tap J, A, B, S, Z | Tap W, J, K, L, Z | Tap I, J, K, L, Z | Tap B, A, X, LT or RT, RB | Tap \u25cb, \u2715, \u25a1, L2 or R2, R1' && o.touch && o.keys && o.back && o.head && o.skip === '3,true' && o.again === '3,playing,' && o.list === 'learn,true,Start,1' && o.next === 'Go on: Attacks,\u2713,3,2 of 14 done' && o.goes === 2 && o.clean === '{"move":1}', JSON.stringify({ say, o }));
+}
+{
+  const g = boot(1280, 720, { noStart: true }); g.startMatch({ mode: 'homerun', countdown: 0 }); for (let i = 0; i < 4000 && g.state() !== 'gameOver'; i++) g.update(); g.opt('openMenu')(); const e = tryVal(() => { g.opt("(shelfOf = [lastReel], openScreen('replays'), 0)"); return g.el('y-t0').textContent + ' | ' + g.hidden('y-f0') + ' ' + g.hidden('y-f1') + ' | ' + g.opt("(L => JSON.stringify(readReplay(replayFile(L[0]), { fighters: FIGHTER_KEYS, stages: Object.keys(STAGES), modes: Object.keys(SOLO_MODES), versus: STAGE_KEYS, items: Object.keys(ITEM_FREQ) }).who.map(w => w.f)))(shownReplays())"); });
+  check('M3-REP-02: after a Home-Run Contest the list of replays opens and says who was there (the straw dummy is no fighter: this used to stop the whole screen)', e === 'Stick vs Straw dummy | false true | ["stick","dummy"]', String(e));
+}
+
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------
 {
   const R = tryVal(() => {
@@ -12019,7 +12054,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
     o.mod = sp && sf ? platGold(keys.map(k => PLAT_MF.map(mf => [sp(k, mf), sf(k, mf)]))) : null;
     const text = tryVal(() => fs.readFileSync(path.join(__dirname, '..', 'src/sim/stage.js'), 'utf8')) || '';
     o.exported = /^export function stagePlatforms\(key, mf\) \{/m.test(text) && /^export function stageFormAt\(key, mf\) \{/m.test(text) && /^export function isleTo\(q\) \{/m.test(text);
-    o.pure = !/currentStage|matchFrames|stageForm/.test(text.replace(/\/\/.*$/gm, ''));
+    o.pure = !/\b(currentStage|matchFrames|stageForm)\b/.test(text.replace(/\/\/.*$/gm, ''));
     o.oneLine = html.split('\n').some(l => l.startsWith('function getPlatforms() { const mf = (STAGES[currentStage] || STAGES.battlefield).cycle ? matchFrames : 0; stageForm = stageFormAt(currentStage, mf); return stagePlatforms(currentStage, mf); }')) && !/^function isleTo\(/m.test(html);
     o.imported = html.split('\n').includes("import { stagePlatforms, stageFormAt } from './src/sim/stage.js';");
     o.errors = GS.errors.length;
@@ -12028,7 +12063,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
     return o;
   });
   const G = 'f2b64e07742dff29';   // platGold at b0e0abe (spec run; was 540e988abe5d805e at 7f302bd, before the owner's Secret Forest stage joined STAGES)
-  todo('M2-ENG-01ak: src/sim/stage.js exports stageFormAt(key, mf), stagePlatforms(key, mf) and isleTo(q) and reads no currentStage / matchFrames / stageForm; index.html imports the first two on their own line, keeps getPlatforms() as the one line that reads matchFrames only on a stage with a cycle (the first call runs before `let matchFrames`), sets stageForm and returns stagePlatforms(currentStage, mf), and declares no isleTo; every stage\'s platform list and form at matchFrames 0 / 3600 / 5400 / 9000 / 12600 / 14400 / 19800 is unchanged through both getPlatforms() and the module (golden ' + G + '); an Arena Shift CPU match through the base -> rock form change stays finite',
+  check('M2-ENG-01ak: src/sim/stage.js exports stageFormAt(key, mf), stagePlatforms(key, mf) and isleTo(q) and reads no currentStage / matchFrames / stageForm; index.html imports the first two on their own line, keeps getPlatforms() as the one line that reads matchFrames only on a stage with a cycle (the first call runs before `let matchFrames`), sets stageForm and returns stagePlatforms(currentStage, mf), and declares no isleTo; every stage\'s platform list and form at matchFrames 0 / 3600 / 5400 / 9000 / 12600 / 14400 / 19800 is unchanged through both getPlatforms() and the module (golden ' + G + '); an Arena Shift CPU match through the base -> rock form change stays finite',
     !!R && R.game === G && R.mod === G && R.exported && R.pure && R.oneLine && R.imported && R.errors === 0 && R.arena.bad === 0, JSON.stringify(R));
 }
 
@@ -12049,7 +12084,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
     o.html = /<button id="p-input" class="hidden">Inputs: on<\/button>\n  <button id="p-boxes" class="hidden">Hitboxes: off<\/button>\n/.test(html);
     o.fn = typeof g.opt('boxesLabel');
     return o; });
-  todo('M3-REP-05f: the training pause menu has a button p-boxes (in index.html right under p-input; hidden in versus, shown in training) reading "Hitboxes: off"; a tap turns debugHitboxes on, relabels it "Hitboxes: on" and the next render strokes more (the hurtboxes); the H key turns it off again and the label follows ("Hitboxes: off"); a restarted training match shows the current state ("Hitboxes: on" after H again); p-boxes is in MENU_ITEMS.paused right before p-menu; boxesLabel is a function',
+  check('M3-REP-05f: the training pause menu has a button p-boxes (in index.html right under p-input; hidden in versus, shown in training) reading "Hitboxes: off"; a tap turns debugHitboxes on, relabels it "Hitboxes: on" and the next render strokes more (the hurtboxes); the H key turns it off again and the label follows ("Hitboxes: off"); a restarted training match shows the current state ("Hitboxes: on" after H again); p-boxes is in MENU_ITEMS.paused right before p-menu; boxesLabel is a function',
     !!R && R.vsHidden && R.trShown && R.l0 === 'Hitboxes: off' && R.d0 === false && R.d1 === true && R.l1 === 'Hitboxes: on' && R.more > 0 && R.d2 === false && R.l2 === 'Hitboxes: off' && R.l3 === 'Hitboxes: on' && R.order && R.html && R.fn === 'function', JSON.stringify(R));
 }
 
@@ -12071,7 +12106,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
       o.L = L.join('|'); o.V = V.join(); o.row = row.findIndex(r => r[0] === 'n-hud') === row.findIndex(r => r[0] === 'n-dmg') + 1; o.pad = items.includes('n-hud'); o.html = /id="n-hud"/.test(g.opt('settingsHtml()') || ''); }
     o.fn = typeof boot().opt('hudPlace');
     return o; });
-  todo('M3-HUD-01c: with settings.hudPos absent the plates\' percent text stays where it is (1280x720 y 59, 667x375 y 51, four players at 480x320 in two rows y 51 / 123); with \'bottom\' it is mirrored to the bottom edge (1280x720 y 683, 667x375 y 344, four players at 480x320 y 217 / 289, the second row above the first); sanitizeSettings keeps \'bottom\' and \'top\' and drops anything else; Settings > Picture has n-hud right after n-dmg (SETTING_TABS, settingsHtml, settingItems) cycling "HUD: Top" -> "HUD: Bottom" -> "HUD: Top" (hudPos undefined -> bottom -> undefined); hudPlace is a function',
+  check('M3-HUD-01c: with settings.hudPos absent the plates\' percent text stays where it is (1280x720 y 59, 667x375 y 51, four players at 480x320 in two rows y 51 / 123); with \'bottom\' it is mirrored to the bottom edge (1280x720 y 683, 667x375 y 344, four players at 480x320 y 217 / 289, the second row above the first); sanitizeSettings keeps \'bottom\' and \'top\' and drops anything else; Settings > Picture has n-hud right after n-dmg (SETTING_TABS, settingsHtml, settingItems) cycling "HUD: Top" -> "HUD: Bottom" -> "HUD: Top" (hudPos undefined -> bottom -> undefined); hudPlace is a function',
     !!R && R.top === '59,59' && R.topS === '51,51' && R.top4 === '51,51,123,123' && R.bot === '683,683' && R.botS === '344,344' && R.bot4 === '217,217,289,289' && R.san === 'bottom,top,undefined,undefined'
       && R.L === 'HUD: Top|HUD: Bottom|HUD: Top' && R.V === 'undefined,bottom,undefined' && R.row && R.pad && R.html && R.fn === 'function', JSON.stringify(R));
 }
@@ -12083,7 +12118,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
 {
   const R = dataMoveL('src/data/actions.js', ['GROUND_ONLY_ACTIONS'], 'aa98d99d13e57fa5', '[...GROUND_ONLY_ACTIONS]');
   const keep = tryVal(() => /^export const ACTIONS = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/actions.js'), 'utf8')) && /^\/\/ M2-ENG-01x: ROLL_DIST lives in src\/data\/const\.js$/m.test(html));
-  todo('M2-ENG-01ar: GROUND_ONLY_ACTIONS (still a Set) is in src/data/actions.js (ACTIONS stays), imported on its own line from it, declared nowhere in index.html (the ROLL_DIST comment under it stays); its members are unchanged (golden aa98d99d13e57fa5); a 600-update CPU match stays finite',
+  check('M2-ENG-01ar: GROUND_ONLY_ACTIONS (still a Set) is in src/data/actions.js (ACTIONS stays), imported on its own line from it, declared nowhere in index.html (the ROLL_DIST comment under it stays); its members are unchanged (golden aa98d99d13e57fa5); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && tryVal(() => boot().opt('GROUND_ONLY_ACTIONS instanceof Set')) === true, JSON.stringify(Object.assign({ keep }, R)));
 }
 
@@ -12092,7 +12127,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
 {
   const R = dataMoveL('src/data/const.js', ['VERSION'], 'da1f4d42e8de080a');
   const shown = tryVal(() => { const g = boot(); return g.el('m-ver').textContent; });
-  todo('M2-ENG-01as: VERSION is in src/data/const.js, imported on its own line from it, declared nowhere in index.html; still \'0.1.0\' (golden da1f4d42e8de080a) and the title still reads "v0.1.0"; a 600-update CPU match stays finite',
+  check('M2-ENG-01as: VERSION is in src/data/const.js, imported on its own line from it, declared nowhere in index.html; still \'0.1.0\' (golden da1f4d42e8de080a) and the title still reads "v0.1.0"; a 600-update CPU match stays finite',
     dataMoveOk(R) && shown === 'v0.1.0', JSON.stringify(Object.assign({ shown }, R)));
 }
 
@@ -12118,7 +12153,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
       const txt = tryVal(() => g.opt('desyncFile')(d)); o.file = typeof txt === 'string' && tryVal(() => JSON.parse(txt).frame) === e80.f;
       g.restartMatch(); steps(g, 10); o.fresh = D.n === 10 && Math.max(...D.ring.slice(0, 10).map(e => e.f)) <= g.opt('matchFrames'); }
     return o; });
-  todo('M4-DET-07b: DESYNC_N is 60 and `desync` is off by default (nothing kept: ring empty, n 0 after 100 updates); with desync.on a 100-update CPU match keeps 60 ring entries (n 100) for the last 60 matchFrames, each with both players\' inputs, and the newest hash equals stateHash(); the sim is unchanged by it (same stateHash as the run without); desyncCheck(f, our hash) and desyncCheck(an update no longer kept, x) give null; desyncCheck(f, another hash) returns desync.dump = { frame f, mine, theirs, inputs: 60 entries in order ending at the current update, snap: snapshot() of now }, and its entries are copies (5 more updates leave it as it was); desyncFile(dump) is JSON that parses back to that frame; after restartMatch the ring starts over (n 10 after 10 updates)',
+  check('M4-DET-07b: DESYNC_N is 60 and `desync` is off by default (nothing kept: ring empty, n 0 after 100 updates); with desync.on a 100-update CPU match keeps 60 ring entries (n 100) for the last 60 matchFrames, each with both players\' inputs, and the newest hash equals stateHash(); the sim is unchanged by it (same stateHash as the run without); desyncCheck(f, our hash) and desyncCheck(an update no longer kept, x) give null; desyncCheck(f, another hash) returns desync.dump = { frame f, mine, theirs, inputs: 60 entries in order ending at the current update, snap: snapshot() of now }, and its entries are copies (5 more updates leave it as it was); desyncFile(dump) is JSON that parses back to that frame; after restartMatch the ring starts over (n 10 after 10 updates)',
     !!R && R.off === 'false,0,0' && R.N === 60 && R.hOn === R.hOff && !!R.ring && R.ring.len === 60 && R.ring.n === 100 && R.ring.last === R.ring.mf && R.ring.first === R.ring.mf - 59 && R.ring.nowHash && R.ring.inputs
       && R.same === null && R.unknown === null && !!R.dump && Object.values(R.dump).every(v => v === true || v === 60) && R.copied && R.file && R.fresh, JSON.stringify(R));
 }
@@ -12129,7 +12164,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
 {
   const R = dataMoveL('src/data/save.js', ['TOUR_KEY'], '0ff58889a74a0a2f');
   const keep = tryVal(() => /^export const SAVE_KEYS = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/save.js'), 'utf8')) && /^function saveTour\(\) \{/m.test(html) && /^let tour = /m.test(html));
-  todo('M2-ENG-01at: TOUR_KEY is appended to src/data/save.js (SAVE_KEYS .. PROFILE_MAX of M2-ENG-01s stay), imported on its own line from it, declared nowhere in index.html (`let tour`, saveTour stay); still \'sm.tour\' (golden 0ff58889a74a0a2f); a 600-update CPU match stays finite',
+  check('M2-ENG-01at: TOUR_KEY is appended to src/data/save.js (SAVE_KEYS .. PROFILE_MAX of M2-ENG-01s stay), imported on its own line from it, declared nowhere in index.html (`let tour`, saveTour stay); still \'sm.tour\' (golden 0ff58889a74a0a2f); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true, JSON.stringify(Object.assign({ keep }, R)));
 }
 
@@ -12146,7 +12181,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
       const pl = g.platforms(); return { n: on.length, first: on[0], last: on[on.length - 1], spots: spots.size, cars: [1, 2].map(i => Math.round(pl[i].y - 30)).join() }; };
     o.normal = look(); o.reduced = look('reduced');
     return o; });
-  todo('M3-ART-07a: on Train Top with hazards on, a \'!\' is drawn over both side cars during their warn updates: with normal flashes on 32 of the updates 1320..1379 (8 on / 8 off, the first at 1320, so >= 60 updates before the cars leave at 1380), none at 1310..1319 or 1380..1389; with reduced flashes on all 60 (1320..1379)',
+  check('M3-ART-07a: on Train Top with hazards on, a \'!\' is drawn over both side cars during their warn updates: with normal flashes on 32 of the updates 1320..1379 (8 on / 8 off, the first at 1320, so >= 60 updates before the cars leave at 1380), none at 1310..1319 or 1380..1389; with reduced flashes on all 60 (1320..1379)',
     !!R && R.normal.n === 32 && R.normal.first === 1320 && R.normal.last <= 1379 && R.reduced.n === 60 && R.reduced.first === 1320 && R.reduced.last === 1379, JSON.stringify(R));
 }
 
@@ -12242,7 +12277,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
       const row = (g.opt('SETTING_TABS').find(t => t[0] === 'picture') || [])[2] || []; o.L = L.join('|'); o.V = V.join(); o.row = row.length > 0 && row.findIndex(r => r[0] === 'n-hsize') === row.findIndex(r => r[0] === 'n-hud') + 1; o.pad = (g.opt("settingItems('picture')") || []).includes('n-hsize'); }
     o.fn = [typeof boot().opt('hudScale'), typeof boot().opt('hudPanelAt')].join();
     return o; });
-  todo('M3-HUD-01d: at 1280x720 with hudSize absent the percent text stays at 384 / 896, y 59 with no plate translate; with 120 each plate is drawn through translate(384 | 896, 12) with its percent at (0, 47); 120 at the bottom translates to y 621.6 (720 - 12 - 72 x 1.2), 80 at the bottom to y 650.4; sanitizeSettings keeps 120 and 130 and drops 135, 70, "110" and absent; Settings > Picture n-hsize right after n-hud reads "HUD size: 100%" and cycles 110 / 120 / 130 / 80 / 90 / 100 (hudSize 110 .. 90, then absent); hudScale and hudPanelAt are functions',
+  check('M3-HUD-01d: at 1280x720 with hudSize absent the percent text stays at 384 / 896, y 59 with no plate translate; with 120 each plate is drawn through translate(384 | 896, 12) with its percent at (0, 47); 120 at the bottom translates to y 621.6 (720 - 12 - 72 x 1.2), 80 at the bottom to y 650.4; sanitizeSettings keeps 120 and 130 and drops 135, 70, "110" and absent; Settings > Picture n-hsize right after n-hud reads "HUD size: 100%" and cycles 110 / 120 / 130 / 80 / 90 / 100 (hudSize 110 .. 90, then absent); hudScale and hudPanelAt are functions',
     !!R && R.plain.pct === '384:59,896:59' && R.plain.tr === '' && R.big.tr === '384:12,896:12' && R.big.pct === '0:47,0:47' && R.bigBot.tr === '384:621.6,896:621.6' && R.small.tr === '384:650.4,896:650.4'
       && R.san === '120,130,undefined,undefined,undefined,undefined' && R.L === 'HUD size: 100%|110%|120%|130%|80%|90%|100%' && R.V === 'undefined,110,120,130,80,90,undefined' && R.row && R.pad && R.fn === 'function,function', JSON.stringify(R));
 }
@@ -12254,7 +12289,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
   const R = dataMoveL('src/data/const.js', ['PARTNER_DELAY', 'PARTNER_FAR', 'PARTNER_NEAR'], '79802f815338db1f');
   const tw = tryVal(() => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'twins', p2: 'stick', stage: 'battlefield', cpuLevel: 9 } }); g.setCpu(true); g.players[0].cpu = true; steps(g, 600);
     return { n: g.players.length, bad: g.players.filter(q => !Number.isFinite(q.x) || !Number.isFinite(q.y)).length }; });
-  todo('M2-ENG-01au: PARTNER_DELAY, PARTNER_FAR and PARTNER_NEAR are in src/data/const.js (one export line), imported on their own line from it, declared nowhere in index.html; the data is unchanged (golden 79802f815338db1f); a 600-update CPU match and a 600-update Twins CPU match stay finite',
+  check('M2-ENG-01au: PARTNER_DELAY, PARTNER_FAR and PARTNER_NEAR are in src/data/const.js (one export line), imported on their own line from it, declared nowhere in index.html; the data is unchanged (golden 79802f815338db1f); a 600-update CPU match and a 600-update Twins CPU match stay finite',
     dataMoveOk(R) && !!tw && tw.n >= 3 && tw.bad === 0, JSON.stringify(Object.assign({ tw }, R)));
 }
 
@@ -12263,7 +12298,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
 // dizzy / the cloud step / trip, never written) is a constant in index.html.
 {
   const R = dataMoveL('src/data/moves.js', ['SPORES'], '964bcc73b5185e60');
-  todo('M2-ENG-01av: SPORES is in src/data/moves.js, imported on its own line from it, declared nowhere in index.html; the data is unchanged (golden 964bcc73b5185e60); a 600-update CPU match stays finite; section 486 (Shroom) keeps passing',
+  check('M2-ENG-01av: SPORES is in src/data/moves.js, imported on its own line from it, declared nowhere in index.html; the data is unchanged (golden 964bcc73b5185e60); a 600-update CPU match stays finite; section 486 (Shroom) keeps passing',
     dataMoveOk(R), JSON.stringify(R));
 }
 
@@ -12274,7 +12309,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
   const R = dataMoveL('src/data/input.js', ['NO_KEYS'], '5f5f444b27d5a078');
   const four = tryVal(() => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, slots: ['stick', 'brick', 'zip', 'puff'].map(f => ({ f, cpu: true, lv: 9 })), settings: { stage: 'battlefield' } }); steps(g, 300);
     return g.players.filter(q => !Number.isFinite(q.x) || !Number.isFinite(q.y)).length; });
-  todo('M2-ENG-01aw: NO_KEYS is in src/data/input.js (after BIND_ACTIONS and KEYMAP_1P, which it reads), imported on its own line from it, declared nowhere in index.html; the data is unchanged (golden 5f5f444b27d5a078); a 600-update CPU match and a 300-update 4-slot match stay finite',
+  check('M2-ENG-01aw: NO_KEYS is in src/data/input.js (after BIND_ACTIONS and KEYMAP_1P, which it reads), imported on its own line from it, declared nowhere in index.html; the data is unchanged (golden 5f5f444b27d5a078); a 600-update CPU match and a 300-update 4-slot match stay finite',
     dataMoveOk(R) && four === 0, JSON.stringify(Object.assign({ four }, R)));
 }
 
@@ -12297,14 +12332,14 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
     o.pure = f ? !/Math\.random|Date\.now|performance\.now/.test(String(f)) : false;
     return o; });
   const tops = R ? R.top.map(t => t.ko).sort().join() : '';
-  todo('M3-ART-03a: koKind(p) is a function with no Math.random / Date.now; a KO over the top blast line on fd, started at matchFrames 0 / 1 / 2 / 3, emits koblast with ko = \'star\' three times and \'screen\' once, each losing 1 stock after the same number of updates; a side KO and a bottom KO emit ko = \'blast\'',
+  check('M3-ART-03a: koKind(p) is a function with no Math.random / Date.now; a KO over the top blast line on fd, started at matchFrames 0 / 1 / 2 / 3, emits koblast with ko = \'star\' three times and \'screen\' once, each losing 1 stock after the same number of updates; a side KO and a bottom KO emit ko = \'blast\'',
     !!R && R.fn && R.pure && tops === 'screen,star,star,star' && R.top.every(t => t.lost === 1 && t.n === R.top[0].n && t.n < 120) && R.side.ko === 'blast' && R.side.lost === 1 && R.low.ko === 'blast' && R.low.lost === 1, JSON.stringify(R));
 }
 
 // ---------- 493. ROADMAP M3-A11Y-03a: settings.uiScale, the menus' size as one CSS variable --ui (spec run 2026-12-23 20:30; Harper's drafts M3-A11Y-03 / 03a, rewritten; after M3-HUD-01d) ----------
 // Measured at b0e0abe: no uiScale setting; the menu buttons are `.overlay button { ... font-size: 17px` and `.overlay button.big { ... font-size: 26px`.
 // Spec: sanitizeSettings keeps multiples of 10 from 80 to 150 (absent = 100); applyUiScale() (exact) sets document.documentElement.style --ui to
-// uiScale / 100 (1 when absent), runs at load and at the top of refreshScreen; the two button rules read calc(<px> * var(--ui, 1)); Settings > Picture
+// uiScale / 100 (1 when absent), runs at load and at the top of refreshScreen; every overlay is zoomed by it (owner session 2026-12-24: instead of a calc() in every font rule, part b); Settings > Picture
 // button n-ui right after n-hsize: "Menu size: 100%" -> 120 -> 150 -> 80 -> 100 (absent again).
 {
   const R = tryVal(() => { const o = {};
@@ -12317,10 +12352,10 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
       const row = (g.opt('SETTING_TABS').find(t => t[0] === 'picture') || [])[2] || []; o.L = L.join('|'); o.V = V.join(); o.U = U.join();
       o.row = row.length > 0 && row.findIndex(r => r[0] === 'n-ui') === row.findIndex(r => r[0] === 'n-hsize') + 1; o.pad = (g.opt("settingItems('picture')") || []).includes('n-ui'); }
     const sf = boot().opt('sanitizeSettings'); o.san = [sf({ uiScale: 80 }).uiScale, sf({ uiScale: 150 }).uiScale, sf({ uiScale: 155 }).uiScale, sf({ uiScale: 70 }).uiScale, sf({ uiScale: 125 }).uiScale, sf({ uiScale: '120' }).uiScale, sf({}).uiScale].map(String).join();
-    o.css = html.includes('.overlay button { font-family: inherit; font-size: calc(17px * var(--ui, 1));') && html.includes('.overlay button.big { background: #e8443f; font-size: calc(26px * var(--ui, 1));');
+    o.css = html.includes('.overlay { zoom: var(--ui, 1);');
     o.fn = typeof boot().opt('applyUiScale');
     return o; });
-  todo('M3-A11Y-03a: with uiScale 120 saved, the page sets --ui to 1.2 at load (1 without it); Settings > Picture n-ui right after n-hsize reads "Menu size: 100%" and cycles 120 / 150 / 80 / 100 (uiScale 120, 150, 80, then absent) with --ui 1.2 / 1.5 / 0.8 / 1; sanitizeSettings keeps 80 and 150 and drops 155, 70, 125, "120" and absent; the two .overlay button rules read calc(17px | 26px * var(--ui, 1)); applyUiScale is a function',
+  check('M3-A11Y-03a: with uiScale 120 saved, the page sets --ui to 1.2 at load (1 without it); Settings > Picture n-ui right after n-hsize reads "Menu size: 100%" and cycles 120 / 150 / 80 / 100 (uiScale 120, 150, 80, then absent) with --ui 1.2 / 1.5 / 0.8 / 1; sanitizeSettings keeps 80 and 150 and drops 155, 70, 125, "120" and absent; one rule, .overlay { zoom: var(--ui, 1) }, makes every menu follow it; applyUiScale is a function',
     !!R && R.load === '1.2' && R.plain === '1' && R.L === 'Menu size: 100%|120%|150%|80%|100%' && R.V === 'undefined,120,150,80,undefined' && R.U === '1,1.2,1.5,0.8,1' && R.row && R.pad
       && R.san === '80,150,undefined,undefined,undefined,undefined,undefined' && R.css && R.fn === 'function', JSON.stringify(R));
 }

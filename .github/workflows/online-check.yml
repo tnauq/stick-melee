@@ -1,0 +1,31 @@
+# Online play over the real internet (ROADMAP M4-NET-03, M4-NET-06): tools/online-check.js with the free public relays of src/data/relays.js, first two pages on one machine, then one page each on two machines.
+# By hand (Actions > online-check > Run workflow), or a push to a check/online branch. It changes nothing.
+name: online-check
+on:
+  workflow_dispatch:
+  push:
+    branches: ['check/online**']
+permissions:
+  contents: read
+jobs:
+  one:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save --no-package-lock playwright-core > /dev/null && node tools/online-check.js
+        env:
+          CHANNEL: chrome
+  two:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [a, b]
+    steps:
+      - uses: actions/checkout@v4
+      # the same code on both machines, another one for every run: letters and digits without I, O, 0 and 1
+      - run: npm i --no-save --no-package-lock playwright-core > /dev/null && node tools/online-check.js ${{ matrix.side }} "$(printf '%05d' $(( ${{ github.run_number }} * 7 % 100000 )) | tr '0123456789' 'ABCDEFGHJK')"
+        env:
+          CHANNEL: chrome

@@ -30,7 +30,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 #czone { position: absolute; right: 246px; bottom: 0; width: 132px; height: 132px; pointer-events: auto; touch-action: none; display: grid; place-items: center; } #czone svg { width: 84px; height: 84px; fill: rgba(255, 255, 255, 0.5); stroke: rgba(11, 14, 34, 0.6); stroke-width: 1.6; stroke-linejoin: round; pointer-events: none; transition: fill 0.1s; } #czone.on svg { fill: #ffd23f; }
 @media (max-width: 480px) { #pads { transform: scale(0.86); transform-origin: 100% 100%; margin-left: -34px; } #joystick { transform: scale(0.94); transform-origin: 0 100%; } #czone { right: 34px; bottom: 176px; } }
 #msg { position: absolute; top: clamp(72px, 14vh, 104px); left: 50%; transform: translateX(-50%); box-sizing: border-box; max-width: 92vw; padding: 5px 20px 6px; background: rgba(11, 14, 34, 0.8); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); color: #fff; font-size: clamp(17px, 3.6vh, 24px); font-weight: 800; text-align: center; pointer-events: none; } #msg:empty { display: none; }
-.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(10, 10, 25, 0.82); z-index: 20; color: #fff; overflow-y: auto; padding: 12px; box-sizing: border-box; }
+.overlay { zoom: var(--ui, 1); position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(10, 10, 25, 0.82); z-index: 20; color: #fff; overflow-y: auto; padding: 12px; box-sizing: border-box; }
 .overlay.hidden, #pausebtn.hidden, #ui.hidden { display: none; } .overlay button.hidden { display: none !important; }   /* .hidden buttons (training-only pause items, a closed fighter's tile) must not show, whatever a grid says */
 .overlay h2 { font-size: clamp(24px, 6vw, 44px); margin: 0 0 8px; }
 .row { display: flex; align-items: center; gap: 10px; }
@@ -66,11 +66,11 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 .m-side { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding-left: 6px; min-height: 0; }
 .m-side::before { content: ''; position: fixed; z-index: -1; top: -5vh; bottom: -5vh; left: -30vw; width: calc(30vw + max(390px, 36vw) + 46px); background: linear-gradient(90deg, rgba(8, 10, 28, 0.96) 60%, rgba(16, 20, 52, 0.9)); border-right: 5px solid var(--p1); box-shadow: 7px 0 0 rgba(11, 14, 34, 0.9), 11px 0 0 var(--p2); transform: skewX(-8deg); }
 .m-list { display: flex; flex-direction: column; gap: 9px; flex: 1; justify-content: center; }
-#menu .m-list button { --a: #8fa3d9; --b: #1c2250; position: relative; display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 16px; text-align: left; margin: 0 0 0 calc(var(--i) * -9.4px + 48px); min-width: 0; width: calc(100% - 60px); min-height: 58px; padding: 7px 18px 8px 22px; clip-path: none; transform: skewX(-8deg); background: linear-gradient(90deg, var(--b), rgba(28, 34, 80, 0.72)); border-left: 7px solid var(--a); transition: transform 0.09s, background 0.09s; animation: m-in 0.3s calc(var(--i) * 0.028s) cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; }
+#menu .m-list button { --a: #8fa3d9; --b: #1c2250; position: relative; display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 16px; text-align: left; margin: 0 0 0 calc(var(--i) * -8.6px + 54px); min-width: 0; width: calc(100% - 60px); min-height: 58px; padding: 7px 18px 8px 22px; clip-path: none; transform: skewX(-8deg); background: linear-gradient(90deg, var(--b), rgba(28, 34, 80, 0.72)); border-left: 7px solid var(--a); transition: transform 0.09s, background 0.09s; animation: m-in 0.3s calc(var(--i) * 0.028s) cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; }
 @keyframes m-in { from { opacity: 0; transform: translateX(-120px) skewX(-8deg); } }
 .m-list svg { grid-row: 1 / 3; width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; color: var(--a); }
 .m-list b { font-size: 25px; font-weight: 800; line-height: 1.05; letter-spacing: 0.01em; } .m-list span { font-size: 13.5px; font-weight: 500; line-height: 1.15; color: #b9c1e6; } .m-list .news b::after { content: ' !'; color: var(--a); }
-#menu .m-list .v { --a: #33ccff; } #menu .m-list .s { --a: #37d67a; } #menu .m-list .t { --a: #ff9f45; } #menu .m-list .r { --a: #ffd23f; } #menu .m-list .o { --a: #b9a7ff; } #menu .m-list .c { --a: #ff7bd5; } #menu .m-list .p { --a: #7ee8ff; } #menu .m-list .u { --a: #ff8a5c; } #menu .m-list .w { --a: #21c68a; }
+#menu .m-list .v { --a: #33ccff; } #menu .m-list .s { --a: #37d67a; } #menu .m-list .t { --a: #ff9f45; } #menu .m-list .r { --a: #ffd23f; } #menu .m-list .o { --a: #b9a7ff; } #menu .m-list .c { --a: #ff7bd5; } #menu .m-list .p { --a: #7ee8ff; } #menu .m-list .u { --a: #ff8a5c; } #menu .m-list .w { --a: #21c68a; } #menu .m-list .l { --a: #ffe36e; }
 #menu .m-list .big { --a: #fff; --b: #e8443f; background: linear-gradient(90deg, #e8443f, #ff6a3c); min-height: 78px; width: calc(100% - 40px); } .m-list .big b { font-size: 37px; } .m-list .big span { color: #ffe3dc; font-size: 14.5px; } .m-list .big svg { width: 44px; height: 44px; margin-left: -5px; }
 @media (hover: hover) { #menu .m-list button:hover { transform: translateX(14px) skewX(-8deg); background: var(--sun); color: var(--ink); --a: var(--ink); --b: var(--sun); } .m-list button:hover span { color: var(--ink); } }
 #menu .m-list button.sel, #menu .m-list button:focus-visible { transform: translateX(14px) skewX(-8deg); background: var(--sun); color: var(--ink); --a: var(--ink); --b: var(--sun); } .m-list button.sel span, .m-list button:focus-visible span { color: var(--ink); }
@@ -90,7 +90,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 #wipe.go::before { animation: wipe 0.2s cubic-bezier(0.45, 0, 0.7, 0.4); } @keyframes wipe { from { visibility: visible; transform: translateX(-2%) skewX(-8deg); } to { visibility: visible; transform: translateX(125%) skewX(-8deg); } }
 @media (prefers-reduced-motion: reduce) { #wipe.go::before, #menu .m-list button { animation: none; } #menu .m-list button { transition: none; } }
 @media (min-width: 721px) and (min-height: 521px) and (max-height: 900px) { .m-side { gap: 12px; } .m-list { gap: 5px; } #menu .m-list button:not(.big) { min-height: clamp(44px, calc((100vh - 250px) / 10), 57px); padding-top: 3px; padding-bottom: 4px; } .m-list b { font-size: 22px; } }
-@media (min-width: 721px) and (max-width: 1080px) and (min-height: 521px) { .t-card button:not(.name) { font-size: 13px; padding: 7px 10px; } }
+@media (min-width: 721px) and (max-width: 1080px) and (min-height: 521px) { .t-card button:not(.name) { font-size: 13px; padding: 7px 10px; } #menu .m-list button:not(.big) { padding-right: 8px; } .m-list button:not(.big) span { font-size: 12.5px; white-space: nowrap; } }
 @media (min-width: 721px) and (min-height: 521px) and (max-height: 700px) {   /* a small laptop: the list shrinks with the window, nothing slides below it */
   #menu { padding-top: 14px; padding-bottom: 10px; } .m-list { gap: 4px; } #menu .m-list button:not(.big) { min-height: clamp(26px, calc((100vh - 216px) / 10), 53px); padding-top: 1px; padding-bottom: 2px; } #menu .m-list .big { min-height: 62px; padding-top: 3px; padding-bottom: 4px; }
   .m-list b { font-size: 21px; } .m-list .big b { font-size: 30px; } .m-list span, .m-list .big span { font-size: 12px; white-space: nowrap; } .m-list svg { width: 28px; height: 28px; } .m-list .big svg { width: 38px; height: 38px; }
@@ -118,6 +118,10 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   .desc { display: none; }
   .hint { display: none; }
 }
+/* M3-A11Y-03: menus drawn bigger (settings.uiScale zooms every overlay; whatever no longer fits scrolls): what would be squeezed gets lines of its own */
+.bigger #menu button.name, .bigger .t-card .row button { white-space: nowrap; } .bigger .row { flex-wrap: wrap; } .bigger #menu #m-stage { min-width: 0; width: 100%; } .bigger #menu .m-list button { margin-left: calc(var(--i) * -5px + 50px); } .bigger #menu .m-list button:not(.big) span, .bigger .hint { display: none; } .bigger #menu .m-list button:not(.big) svg { grid-row: 1; }
+@media (max-height: 520px) { .bigger .t-mid { grid-template-columns: 1fr; gap: 6px; } .bigger #menu button.name { font-size: 14px; padding: 5px 6px; } .bigger .t-card .row button { font-size: 11px; padding: 5px 7px; } .bigger .m-list { grid-template-columns: 1fr; gap: 6px; } .bigger #menu .m-list .big { grid-column: 1; } .bigger #s-slots { min-height: 200px; } .bigger .n-list { grid-template-columns: 1fr; } .bigger #t-ring { min-height: 60px; flex: none; } }
+@media (max-width: 720px) and (min-height: 521px) { .bigger .logo { width: 100%; } .bigger .m-list { grid-template-columns: 1fr; } .bigger #menu .m-list .big { grid-column: 1; } .bigger #menu button.name { font-size: 18px; padding: 8px 6px; } .bigger .t-card .desc { display: none; } .bigger #menu .m-list button { margin-left: calc(var(--i) * -3px + 34px); } .bigger #menu .m-list .big { margin-left: 0; } .bigger .m-list .big b { font-size: 30px; } .bigger #s-slots { flex: none; grid-template-rows: none; grid-auto-rows: 210px; } }
 #pausebtn { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 15; width: 40px; height: 32px; border-radius: 8px; background: rgba(11, 14, 34, 0.66); color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; user-select: none; }
 #c-list { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }
 #controls { overflow-y: auto; } #controls .row { flex-wrap: wrap; justify-content: center; }
@@ -152,13 +156,14 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 #m-pad::before { content: 'Pad: '; }
 .n-tabs button.cur { background: var(--sun); color: var(--ink); } .n-list { display: grid; grid-template-columns: 1fr; gap: 9px; width: 100%; max-width: 860px; margin-top: 14px; } .n-list.hidden { display: none; }
 .n-row { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: center; } .screen .n-row button { min-width: 0; text-align: left; padding: 15px 24px; font-size: 19px; } .n-row span { font-size: 16px; line-height: 1.3; color: #c3c9e6; }
+@media (min-width: 861px) and (min-height: 521px) { .n-list { flex: 0 1 auto; min-height: 0; grid-auto-rows: minmax(34px, 53px); } .n-row { min-height: 0; align-items: stretch; } .n-row span { align-self: center; } .screen .n-row button { padding-top: 0; padding-bottom: 0; } }
 #h-grid { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; max-width: 1180px; } .screen #h-grid button { min-width: 0; width: clamp(70px, 10vw, 112px); padding: 0 0 5px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; font-size: 14px; line-height: 1.1; } #h-grid button.cur { box-shadow: inset 0 0 0 3px var(--sun); } #h-f-all b { flex: 1; display: grid; place-items: center; font-size: 30px; color: var(--sun); } #h-f-all.sel b { color: var(--ink); }
 .h-cols { display: grid; grid-template-columns: 1.1fr 1.2fr 1fr; gap: 14px; width: 100%; max-width: 1180px; align-items: start; } .h-table { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; background: rgba(24, 29, 64, 0.86); border-top: 4px solid var(--p1); padding: 12px 16px 14px; font-size: 16px; } #h-solo { border-color: var(--sun); } #h-vs { border-color: var(--p2); } .h-table h3:not(:first-child) { margin-top: 12px; } .h-table h3 { grid-column: 1 / 3; margin: 0 0 6px; font-size: 19px; font-weight: 800; } .h-table span { color: #c3c9e6; } .h-table b { text-align: right; } .h-table .none { grid-column: 1 / 3; }
 /* Unlocks (M3-UNL-01): you with your hat, beside it the list; a locked row is an outline with its condition and how far it is. */
 .v-cols { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 22px; flex: 1; min-height: 0; width: 100%; max-width: 980px; margin-top: 12px; } .v-you { display: flex; flex-direction: column; align-items: center; justify-content: center; } .v-you canvas { width: 100%; max-width: 300px; max-height: 100%; object-fit: contain; }
 .v-list h4 { grid-column: 1 / -1; margin: 4px 0 -3px 6px; font-size: 15px; font-weight: 700; color: var(--sun); }
 .v-flip { display: flex; gap: 10px; justify-content: center; align-items: center; } .v-flip b { min-width: 86px; text-align: center; font-size: 19px; } .screen .v-flip button { width: 52px; min-width: 0; height: 38px; margin: 0; padding: 0; font-size: 26px; line-height: 1; }
-.v-list { overflow-y: auto; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 9px; align-content: start; padding: 2px; } .screen .v-list button { margin: 0; min-width: 0; padding: 7px 14px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left; } .v-list canvas { width: 56px; height: 56px; }
+.v-list { overflow-y: auto; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 9px; align-content: start; padding: 2px; } .screen .v-list button { margin: 0; min-width: 0; padding: 7px 14px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left; } .v-list canvas { width: 56px; height: 56px; }
 .v-text { display: grid; gap: 2px; min-width: 0; } .v-text b { font-size: 17px; } .v-text i { font-style: normal; font-weight: 500; font-size: 13px; line-height: 1.25; color: #c3c9e6; } .v-list button.cur i { color: inherit; } .v-bar { height: 5px; background: rgba(143, 163, 217, 0.3); } .v-bar span { display: block; height: 100%; background: var(--sun); } .v-list button.cur .v-bar span { background: var(--ink); }
 .v-list button.cur { background: var(--sun); color: var(--ink); } #v-count { font-weight: 700; color: #c3c9e6; } #o-news { color: var(--sun); font-weight: 700; } #o-news:empty { display: none; } #o-dare { background: var(--sun); color: var(--ink); }
 /* M5-MODE-02: Adventure, the map on three pages of a sketchbook */
@@ -174,7 +179,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 .j-vs { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 16px; width: 100%; max-width: 1080px; max-height: 430px; } .j-side { position: relative; min-height: 0; display: flex; align-items: flex-end; justify-content: center; background: linear-gradient(180deg, rgba(24, 29, 64, 0.15), rgba(24, 29, 64, 0.92)); border-bottom: 5px solid #33ccff; clip-path: polygon(22px 0, 100% 0, calc(100% - 22px) 100%, 0 100%); } .j-foe { border-color: #ff5a5a; }
 .screen .j-side canvas { height: 100%; width: auto; min-width: 0; max-width: 100%; object-fit: contain; object-position: 50% 100%; } .screen .j-side canvas + canvas { margin-left: -26%; } .overlay canvas.hidden { display: none; } .j-side b { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 23px; font-weight: 800; text-shadow: 0 2px 0 var(--ink), 0 0 9px var(--ink), 0 0 9px var(--ink); }
 .j-mid { align-self: center; text-align: center; display: grid; gap: 7px; } .j-mid span { color: var(--sun); font-weight: 700; font-size: 18px; } .j-mid h3 { margin: 0; font-size: 36px; font-weight: 800; line-height: 1.05; } .j-mid p { margin: 0; font-size: 18px; line-height: 1.35; color: #dfe4ff; } .j-mid em { font-style: normal; font-size: 16px; font-weight: 600; color: #9fb1ec; } .j-levels.hidden, #j-drop.hidden { display: none; } #j-lives { font-weight: 700; color: #c3c9e6; } #j-score { font-weight: 800; color: var(--sun); } .j-foot { display: flex; justify-content: center; flex: none; }
-@media (max-height: 520px) { .v-cols { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 12px; margin-top: 6px; } .v-list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; } .screen .v-list button { padding: 4px 10px; grid-template-columns: 44px minmax(0, 1fr); gap: 9px; } .v-list canvas { width: 44px; height: 44px; } .v-text b { font-size: 14px; } .v-text i { font-size: 11.5px; } }
+@media (max-height: 520px) { .v-cols { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 12px; margin-top: 6px; } .v-list { grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 6px; } .screen .v-list button { padding: 4px 10px; grid-template-columns: 44px minmax(0, 1fr); gap: 9px; } .v-list canvas { width: 44px; height: 44px; } .v-text b { font-size: 14px; } .v-text i { font-size: 11.5px; } }
 @media (max-height: 520px) and (max-width: 740px) { #records #h-grid { flex-wrap: wrap; gap: 4px 6px; } #records #h-grid button { flex: 0 0 60px; padding-bottom: 0; } #h-grid button span { display: none; } #q-modes span { display: none; } #q-modes { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .v-cols { grid-template-columns: minmax(0, 118px) minmax(0, 1fr); gap: 8px; } .v-list { grid-template-columns: 1fr 1fr; gap: 5px; } .screen .v-list button { padding: 2px 8px; } .v-text { gap: 1px; } }
 @media (max-height: 520px) { .j-path i { height: 28px; } .j-path svg { height: 23px; } .j-side b { font-size: 16px; bottom: 4px; } .j-mid { gap: 3px; } .j-mid span { font-size: 13px; } .j-mid h3 { font-size: 23px; } .j-mid p { font-size: 13px; line-height: 1.25; } .j-mid em { font-size: 12.5px; } }
 @media (max-height: 520px) { .x-cols { gap: 10px; } .x-side { padding: 8px 12px; gap: 4px; } .x-side h3 { font-size: 19px; } .x-side p { font-size: 13px; line-height: 1.25; } .x-side #x-who { font-size: 12px; } #x-stars { font-size: 12.5px; gap: 0; } .screen .x-foot canvas { width: 56px; height: 56px; } .x-foot { gap: 6px; } .x-foot > div { gap: 4px; } .v-flip { gap: 5px; } .v-flip b { font-size: 15px; min-width: 54px; } .screen .v-flip button { height: 30px; width: 34px; font-size: 22px; } .v-you canvas { max-height: calc(100% - 36px); } .x-flip { height: 32px; } .x-flip b { font-size: 15px; min-width: 110px; } .screen .x-flip button { height: 30px; width: 50px; } .x-sheet { top: calc(50% - 20px); width: min(97cqw, calc((100cqh - 46px) * 1.6667)); } }
@@ -182,7 +187,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 @media (max-width: 720px) and (min-height: 521px) { .j-vs { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; max-height: none; gap: 12px; } .j-mid { grid-column: 1 / 3; grid-row: 2; } .j-path { gap: 3px; } .j-path i { height: 34px; } .j-path svg { height: 24px; } .j-mid h3 { font-size: 28px; } .j-mid p { font-size: 16px; } .j-side b { font-size: 16px; } }
 @media (max-width: 720px) and (min-height: 521px) { .v-cols { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 6px; } .v-you canvas { max-width: 170px; } }
 .k-text { width: 100%; max-width: 640px; font-size: 17px; line-height: 1.45; color: #dfe3f7; } .k-text h3 { font-size: 34px; font-weight: 800; margin: 14px 0 18px; color: #fff; } .k-text small { font-size: 16px; color: #c3c9e6; } .k-text p { margin: 0 0 16px; } .k-text p b { display: block; color: var(--sun); font-size: 15px; } .k-text a { color: #7fe0ff; } .k-text .small { font-size: 14px; color: #aeb6da; border-top: 1px solid rgba(255, 255, 255, 0.2); padding-top: 14px; }
-@media (max-width: 860px) and (min-height: 521px) { .h-cols { grid-template-columns: 1fr; } .n-row { grid-template-columns: 1fr; gap: 2px; } .n-row span { padding: 0 6px; font-size: 13px; } .screen .n-row button { width: 100%; } }
+@media (max-width: 860px) and (min-height: 521px) { .h-cols { grid-template-columns: 1fr; } .n-row { grid-template-columns: 1fr; gap: 2px; } .n-row span { padding: 0 6px; font-size: 13px; } .screen .n-row button { width: 100%; font-size: 17px; padding: 10px 18px; } .n-list { gap: 6px; margin-top: 6px; } .screen .n-tabs button { font-size: 13.5px; padding: 7px 11px; } }
 @media (max-width: 720px) and (min-height: 521px) { #z-now { flex: 1 0 100%; order: 9; margin: 0; text-align: center; } .screen #z-grid button { width: 30%; font-size: 14px; } #s-slots { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; max-height: none; } .screen .s-head { flex-wrap: wrap; justify-content: center; } .screen .s-head h2 { flex: 1 1 60%; } .screen .s-head button { flex: 0 1 auto; padding: 7px 12px; } .s-foot { width: 100%; } .screen .s-foot button { min-width: 0; flex: 1; } #r-list { grid-template-columns: 1fr; } .screen #r-list button { padding: 8px 16px; font-size: 16px; } .screen #s-grid button, .screen #q-grid button { width: 78px; } .screen #g-grid button { width: 46%; } #q-modes { grid-template-columns: 1fr 1fr; gap: 6px; } .screen #q-modes button { padding: 8px 14px 9px; justify-content: space-between; } #q-modes b { font-size: 18px; line-height: 1.1; } #q-modes span { font-size: 13px; min-height: 0; } #e-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; } .screen #e-list button { padding: 7px 10px; min-height: 134px; } #e-list b { font-size: 15px; } #e-list span { font-size: 12px; } }
 @media (max-width: 720px) and (min-height: 521px) { .screen #q-grid button { width: 64px; font-size: 12px; padding-bottom: 3px; } .screen #q-modes button { padding: 7px 14px 8px; gap: 1px; } #q-modes b { font-size: 17px; } #q-modes span { font-size: 12.5px; line-height: 1.25; min-height: 0; } #q-modes i { font-size: 13px; margin-top: auto; } #q-modes { gap: 7px 8px; } #e-list { gap: 5px 7px; } .screen #e-list button { padding: 5px 9px 5px 12px; gap: 1px; min-height: 100px; } #e-list b { font-size: 14px; } #e-list span { font-size: 11px; line-height: 1.16; } #e-list i { font-size: 11px; } }
 @media (max-width: 720px) and (min-height: 521px) and (max-height: 800px) { #q-modes span { display: none; } }
@@ -191,7 +196,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   .n-list { gap: 7px 18px; margin-top: 6px; max-width: none; grid-template-columns: 1fr 1fr; } .n-row { grid-template-columns: 178px 1fr; gap: 9px; } .screen .n-row button { font-size: 14px; padding: 12px 12px; } .n-row span { font-size: 11.5px; line-height: 1.2; } .screen #h-grid { gap: 3px; flex-wrap: nowrap; } .screen #h-grid button { flex: 1 1 0; width: auto; max-width: 60px; font-size: 10.5px; padding-bottom: 3px; } #h-f-all b { font-size: 16px; } #h-vs { grid-template-columns: 1fr auto 1fr auto; } #h-vs h3 { grid-column: 1 / -1; } .h-cols { gap: 8px; } .h-table { font-size: 12px; padding: 6px 10px 8px; gap: 0 8px; } .h-table h3 { font-size: 14px; margin-bottom: 2px; } .k-text { font-size: 13px; line-height: 1.35; } .k-text h3 { font-size: 22px; margin: 4px 0 8px; } .k-text p { margin-bottom: 8px; } .k-text .small { font-size: 11.5px; padding-top: 8px; }
   .screen #g-grid button { width: 146px; font-size: 13px; } #r-list { gap: 4px 10px; } .screen #r-list button { font-size: 13px; padding: 5px 14px; } .screen #i-grid button { width: 74px; font-size: 11px; } }
 .screen .y-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 34%); gap: 16px; flex: 1; min-height: 0; width: 100%; } #y-list { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 2px; }
-.screen #y-list button { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; text-align: left; width: 100%; margin: 0; padding: 8px 14px; flex: none; } #y-list b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #y-list i { font-style: normal; font-variant-numeric: tabular-nums; color: #ffd23f; } #y-list span { grid-column: 1 / 3; font-size: 13px; color: #b9c1e6; } .screen #y-list button.hidden, .y-none.hidden { display: none; } .screen #y-list button.cur { background: #3c4a9e; box-shadow: inset 7px 0 0 var(--sun); }
+.screen #y-list button { min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; text-align: left; width: 100%; margin: 0; padding: 8px 14px; flex: none; } #y-list b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #y-list i { font-style: normal; font-variant-numeric: tabular-nums; color: #ffd23f; } #y-list span { grid-column: 1 / 3; font-size: 13px; color: #b9c1e6; } .screen #y-list button.hidden, .y-none.hidden { display: none; } .screen #y-list button.cur { background: #3c4a9e; box-shadow: inset 7px 0 0 var(--sun); }
 .y-side { display: flex; flex-direction: column; gap: 10px; align-items: stretch; min-height: 0; } .y-side.hidden, .y-f.hidden { display: none; } .y-pics { display: flex; justify-content: center; } .y-pics canvas { width: 50%; min-width: 0; max-width: 150px; height: auto; } #y-info { text-align: center; font-weight: 700; min-height: 1.3em; } .y-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .screen .y-row button { margin: 0; min-width: 0; padding: 9px 8px; } .screen #y-play { margin: 0; }
 #cinema { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 6px max(12px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: linear-gradient(0deg, rgba(8, 10, 28, 0.88), rgba(8, 10, 28, 0)); transition: opacity 0.3s; font-family: inherit; color: #fff; user-select: none; -webkit-user-select: none; } #cinema.hidden { display: none; } #cinema.away { opacity: 0; }
 #d-line { position: relative; height: 26px; margin: 0 4px 4px; cursor: pointer; touch-action: none; } #d-line::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 6px; background: rgba(143, 163, 217, 0.35); } #d-fill { position: absolute; left: 0; top: 10px; height: 6px; background: #ffd23f; pointer-events: none; } #d-fill::after { content: ''; position: absolute; right: -8px; top: -5px; width: 16px; height: 16px; border-radius: 50%; background: #ffd23f; } #d-odd { position: absolute; top: 5px; width: 3px; height: 16px; background: #ff5a5a; pointer-events: none; } #d-odd.hidden { display: none; }
@@ -209,7 +214,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 @media (max-width: 720px) and (min-height: 521px) { #menu #m-full { top: 92px; } #menu #m-cup b { font-size: 17px; } .u-foot { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } #u-who { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } #u-next { flex-wrap: wrap; } .u-words { flex: 1; min-width: 150px; } #u-next canvas { width: 72px; height: 54px; } .u-do { width: 100%; justify-content: center; } }
 @media (min-width: 721px) and (min-height: 521px) and (max-height: 700px) { .screen #g-grid button { width: clamp(140px, 17vw, 206px); font-size: 14.5px; } .screen #h-grid button, .screen #q-grid button { width: clamp(56px, 6.6vw, 88px); font-size: 12.5px; } #h-stats, #h-solo, #h-vs { font-size: 14px; } #e-list { gap: 5px 8px; } .screen #e-list button { padding: 5px 14px 6px; } #e-list b { font-size: 16px; } #e-list span { font-size: 12px; } }
 /* Online (M4-NET-06): the hall, the lobby, the letters. */
-#l-net, #b-ping { font-size: 15px; font-weight: 700; color: #8ff0c0; white-space: nowrap; } .l-ask { width: 100%; max-width: 640px; margin: auto; display: grid; gap: 14px; justify-items: center; text-align: left; font-size: 18px; line-height: 1.45; color: #dfe3f7; } .l-ask p { margin: 0; } .l-ask b { color: var(--sun); font-weight: 700; } .l-ask.hidden, .l-cols.hidden, .b-wait.hidden, .b-room.hidden { display: none; }
+#l-net, #b-ping { font-size: 15px; font-weight: 700; color: #8ff0c0; white-space: nowrap; } #l-net.off { color: #c3c9e6; } .l-ask { width: 100%; max-width: 640px; margin: auto; display: grid; gap: 14px; justify-items: center; text-align: left; font-size: 18px; line-height: 1.45; color: #dfe3f7; } .l-ask p { margin: 0; } .l-ask b { color: var(--sun); font-weight: 700; } .l-ask.hidden, .l-cols.hidden, .b-wait.hidden, .b-room.hidden { display: none; }
 .l-cols { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 22px; flex: 1; min-height: 0; width: 100%; max-width: 1080px; margin-top: 8px; } .l-side { display: flex; flex-direction: column; gap: 9px; } .screen .l-side button { min-width: 0; margin: 0; text-align: left; display: grid; gap: 2px; padding: 11px 22px 12px; } .l-side b { font-size: 21px; font-weight: 800; } .l-side span { font-size: 14px; font-weight: 500; color: #c3c9e6; } .l-side .big span { color: #ffe3dc; } .l-side button.sel span { color: var(--ink); }
 .l-right { min-height: 0; display: flex; flex-direction: column; gap: 6px; background: rgba(24, 29, 64, 0.7); border-top: 4px solid var(--p1); padding: 10px 14px 12px; } .l-right h3 { margin: 0; font-size: 19px; font-weight: 800; } #l-list { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 6px; align-content: start; } #l-none { font-size: 16px; line-height: 1.4; color: #c3c9e6; padding: 10px 4px; } .l-none.hidden { display: none; }
 .screen #l-list button { min-width: 0; margin: 0; padding: 3px 18px 3px 8px; display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; text-align: left; } #l-list canvas { grid-row: 1 / 3; } #l-list b { font-size: 18px; font-weight: 800; align-self: end; } #l-list span { grid-column: 2; grid-row: 2; font-size: 13.5px; font-weight: 500; color: #c3c9e6; align-self: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #l-list i { grid-row: 1 / 3; grid-column: 3; font-style: normal; font-size: 14px; color: #8ff0c0; } #l-list button.sel span, #l-list button.sel i { color: var(--ink); }
@@ -222,6 +227,12 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 @media (max-height: 520px) { .l-cols { gap: 12px; margin-top: 0; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); } .l-side { gap: 5px; } .screen .l-side button { padding: 6px 16px; } .l-side b { font-size: 16px; } .l-side span { font-size: 11.5px; } .l-right { padding: 6px 10px 8px; } .l-right h3 { font-size: 15px; } .screen #l-list button { grid-template-columns: 46px minmax(0, 1fr) auto; padding: 2px 14px 2px 6px; } #l-list b { font-size: 15px; } #l-list span, #l-list i { font-size: 12px; } #l-none { font-size: 14px; } .l-ask { font-size: 15px; gap: 8px; } #l-note { font-size: 13px; min-height: 16px; } #l-net, #b-ping { font-size: 13px; }
   .b-wait { gap: 7px; } .b-wait p { font-size: 14.5px; } .screen .b-wait .s-wrap button { font-size: 16px; padding: 8px 18px; min-width: 130px; } #b-mail { font-size: 11.5px; padding: 6px 10px; } .b-room { gap: 5px; } .b-vs .j-side i { font-size: 12px; } .screen .b-vs .j-mid canvas { width: min(56%, 140px); } .screen .b-vs .j-mid button { padding: 3px 12px; font-size: 13px; } .b-vs .j-mid p { font-size: 11.5px; } .screen #b-grid button { flex-basis: 47px; } #b-grid { gap: 3px; } #a-keys { gap: 5px; } .screen #a-keys button { font-size: 18px; height: 37px; } #a-word b { height: 38px; font-size: 24px; } }
 @media (max-width: 720px) and (min-height: 521px) { .l-cols { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; } .l-right { order: -1; } .screen .l-side button { padding: 9px 18px; } #a-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); } #b-grid { flex-wrap: wrap; } .screen #b-grid button { flex-basis: 46px; } .screen .b-room .s-foot button { flex: 1 1 0; min-width: 0; padding: 12px 8px; } .screen .b-room .s-foot .big { flex: 1.7 1 0; min-width: 0; } .b-vs .j-mid { grid-template-columns: 1fr 1fr; gap: 6px 10px; } .b-vs .j-mid > span, .b-vs .j-mid p { grid-column: 1 / 3; } .screen .b-vs .j-mid canvas { grid-column: 1; grid-row: 2 / 4; } }
+/* How to play (M3-UI-06): the list of lessons, and the panel over a running one. */
+.f-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; width: 100%; max-width: 900px; margin: auto 0; } .f-cols h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; color: var(--sun); } .f-list { display: grid; gap: 7px; } .screen .f-list button { min-width: 0; margin: 0; padding: 9px 20px 10px 12px; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; text-align: left; } .f-list b { font-size: 19px; font-weight: 700; } .f-list i { width: 30px; height: 30px; display: grid; place-items: center; font-style: normal; font-size: 16px; font-weight: 800; border-radius: 50%; background: rgba(11, 14, 34, 0.7); color: #c3c9e6; } .f-list .done i { background: #21c68a; color: var(--ink); } .screen .f-list button.cur { box-shadow: inset 0 0 0 3px var(--sun); } #f-note { display: block; }
+#teach { position: absolute; z-index: 14; top: max(50px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); box-sizing: border-box; width: min(760px, calc(100vw - 24px)); display: flex; gap: 14px; align-items: flex-start; padding: 10px 14px 11px 18px; background: rgba(11, 14, 34, 0.86); border-left: 6px solid var(--sun); color: #fff; pointer-events: none; } #teach.hidden { display: none; } #teach.ok { border-color: #21c68a; } #te-text { flex: 1; min-width: 0; } #teach h3 { margin: 0 0 4px; font-size: 21px; font-weight: 800; line-height: 1.1; } #teach h3 i { font-style: normal; font-size: 13.5px; font-weight: 700; color: var(--sun); margin-right: 10px; } #teach p { margin: 3px 0 0; font-size: 16.5px; line-height: 1.32; color: #e8ecff; } #teach p span { display: inline-block; min-width: 46px; padding-right: 5px; color: var(--sun); letter-spacing: 1px; } #teach p.done { color: #8ff0c0; opacity: 0.75; } #teach p.done span { color: #8ff0c0; } #teach em { display: block; margin-top: 5px; font-style: normal; font-weight: 700; font-size: 15px; color: #ff9f7a; } #teach kbd { display: inline-block; min-width: 1.1em; padding: 0 0.36em; font: 800 0.92em/1.35 var(--face); text-align: center; color: var(--ink); background: #fff; border-radius: 5px; box-shadow: 0 2px 0 #8fa3d9; }
+#te-side { display: grid; gap: 6px; } #te-side button { pointer-events: auto; font: 700 14px/1 var(--face); color: #fff; background: rgba(38, 44, 84, 0.95); border: 0; padding: 10px 14px; cursor: pointer; touch-action: manipulation; }
+@media (max-height: 520px) { .f-cols { gap: 14px; } .f-cols h3 { font-size: 15px; margin-bottom: 3px; } .f-list { gap: 4px; } .screen .f-list button { padding: 3px 14px 3px 8px; grid-template-columns: 24px 1fr; gap: 9px; } .f-list b { font-size: 15px; } .f-list i { width: 22px; height: 22px; font-size: 12.5px; } #f-note { font-size: 12px; } #teach { top: 46px; width: min(640px, calc(100vw - 16px)); padding: 6px 10px 7px 12px; } #teach h3 { font-size: 16px; margin-bottom: 1px; } #teach h3 i { font-size: 11.5px; } #teach p { font-size: 13px; line-height: 1.25; margin-top: 1px; } #teach p span { min-width: 38px; } #teach em { font-size: 12.5px; margin-top: 2px; } #te-side { gap: 4px; } #te-side button { font-size: 12.5px; padding: 7px 11px; } }
+@media (max-width: 720px) and (min-height: 521px) { .f-cols { gap: 12px; margin: 8px 0; } .screen .f-list button { padding: 8px 8px; grid-template-columns: 26px 1fr; gap: 8px; } .f-list b { font-size: 15.5px; line-height: 1.1; } .f-list i { width: 25px; height: 25px; font-size: 13px; } #teach { padding: 9px 10px 10px 12px; } #teach p { font-size: 14.5px; } }
 </style>
 </head>
 <body>
@@ -243,11 +254,12 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
       <button id="m-online" class="w" style="--i:2"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M3 16h26M16 3c-8 8-8 18 0 26M16 3c8 8 8 18 0 26"/></svg><b>Online</b><span>Straight to another player, no server</span></button>
       <button id="m-cup" class="u" style="--i:3"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h9v8H3M3 19h9v8H3M12 9h8v14h-8M20 16h9"/></svg><b>Tournament</b><span>Brackets for 3 to 32, people and CPUs</span></button>
       <button id="m-solo" class="s" style="--i:4"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg><b>Solo</b><span>Adventure, Classic, Targets, Events</span></button>
-      <button id="m-training" class="t" style="--i:5"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v5"/><rect x="9" y="7" width="14" height="20" rx="6"/><path d="M9 14h14M9 21h14M5 30h22"/></svg><b>Training</b><span>Practise on somebody who holds still</span></button>
-      <button id="m-records" class="r" style="--i:6"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12v8a6 6 0 0 1-12 0zM10 6H4c0 5 2 7 6 7M22 6h6c0 5-2 7-6 7M16 18v6M9 28h14"/></svg><b>Records</b><span id="m-rec">Wins, best scores, who beats whom</span></button>
-      <button id="m-replays" class="p" style="--i:7"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16a12 12 0 1 0 4-9M4 4v6h6"/><path d="M13 11l8 5-8 5z" fill="currentColor"/></svg><b>Replays</b><span>Watch, keep and share your matches</span></button>
-      <button id="m-settings" class="o" style="--i:8"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h26M3 16h26M3 24h26"/><circle cx="21" cy="8" r="3.5" fill="var(--b)"/><circle cx="10" cy="16" r="3.5" fill="var(--b)"/><circle cx="19" cy="24" r="3.5" fill="var(--b)"/></svg><b>Settings</b><span>Keys, sound, picture, save file</span></button>
-      <button id="m-credits" class="c" style="--i:9"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z"/></svg><b>Credits</b><span>Who made this</span></button>
+      <button id="m-learn" class="l" style="--i:5"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 11l14-6 14 6-14 6zM8 14v8c4 4 12 4 16 0v-8M30 11v9"/></svg><b>Learn</b><span>Fourteen short lessons, one by one</span></button>
+      <button id="m-training" class="t" style="--i:6"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v5"/><rect x="9" y="7" width="14" height="20" rx="6"/><path d="M9 14h14M9 21h14M5 30h22"/></svg><b>Training</b><span>Practise on somebody who holds still</span></button>
+      <button id="m-records" class="r" style="--i:7"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12v8a6 6 0 0 1-12 0zM10 6H4c0 5 2 7 6 7M22 6h6c0 5-2 7-6 7M16 18v6M9 28h14"/></svg><b>Records</b><span id="m-rec">Wins, best scores, who beats whom</span></button>
+      <button id="m-replays" class="p" style="--i:8"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16a12 12 0 1 0 4-9M4 4v6h6"/><path d="M13 11l8 5-8 5z" fill="currentColor"/></svg><b>Replays</b><span>Watch, keep and share your matches</span></button>
+      <button id="m-settings" class="o" style="--i:9"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h26M3 16h26M3 24h26"/><circle cx="21" cy="8" r="3.5" fill="var(--b)"/><circle cx="10" cy="16" r="3.5" fill="var(--b)"/><circle cx="19" cy="24" r="3.5" fill="var(--b)"/></svg><b>Settings</b><span>Keys, sound, picture, save file</span></button>
+      <button id="m-credits" class="c" style="--i:10"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z"/></svg><b>Credits</b><span>Who made this</span></button>
     </div>
   </div>
   <div class="m-right">
@@ -277,6 +289,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   <button id="p-pct" class="hidden">CPU %: 0</button>
   <button id="p-speed" class="hidden">Speed: x1</button>
   <button id="p-input" class="hidden">Inputs: on</button>
+  <button id="p-boxes" class="hidden">Hitboxes: off</button>
   <button id="p-menu">Quit to menu</button>
 </div>
 <div id="over" class="overlay hidden">
@@ -307,6 +320,8 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 <div id="online" class="overlay hidden screen"></div>
 <div id="lobby" class="overlay hidden screen"></div>
 <div id="letters" class="overlay hidden screen"></div>
+<div id="learn" class="overlay hidden screen"></div>
+<div id="teach" class="hidden"></div>
 <div id="cinema" class="hidden"></div>
 <div id="wipe" aria-hidden="true"></div>
 <div id="controls" class="overlay hidden">
@@ -338,6 +353,16 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 </div>
 <script type="module">
 import { Math } from './src/sim/exact.js';
+import { RESPAWN_POINTS } from './src/data/stages.js';
+import { VIEW } from './src/data/stages.js';
+import { NO_KEYS } from './src/data/input.js';
+import { SPORES } from './src/data/moves.js';
+import { PARTNER_DELAY, PARTNER_FAR, PARTNER_NEAR } from './src/data/const.js';
+import { TOUR_KEY } from './src/data/save.js';
+import { DESYNC_N } from './src/data/const.js';
+import { VERSION } from './src/data/const.js';
+import { GROUND_ONLY_ACTIONS } from './src/data/actions.js';
+import { stagePlatforms, stageFormAt } from './src/sim/stage.js';
 import { SAVE_KEYS, SETTINGS_DEFAULTS, SAVE_STATS, PROFILE_MAX } from './src/data/save.js';
 import { REACH, STEP_IN, JAB_END, SLIDE_HIT, KO_CREDIT_FRAMES, KO_CREDIT_GROUND } from './src/data/moves.js';
 import { SPECIAL_COLOR, WIRE_COL } from './src/data/fx.js';
@@ -426,6 +451,8 @@ import { newTally, placings, resultRows, PLACE } from './src/ui/results.js';
 import { WOBBLE_MAX, RULES, RULE_STEPS, RULE_PRESETS, RULE_SETS_MAX, cleanRules, presetRules, presetOf, sameRules, handicapFactor, points, standings, hasSpecial, matchSpeed } from './src/sim/rules.js';
 import { SOLO_MODES, HOMERUN, betterScore, cleanRecords, soloTime } from './src/modes/solo.js';
 import { drawStraw, drawWire, drawSoloWorld } from './src/render/solo.js';
+import { LESSONS, lessonMode, cleanLessons } from './src/modes/lessons.js';
+import { learnHtml, learnItems, teachFrame, teachHtml } from './src/ui/learn.js';
 import { EXTRA_KITS } from './src/modes/dummy.js';
 import { EVENTS, eventDone, eventOpen } from './src/modes/events.js';
 import { BOSS, BOSS_MOVES, bossPhases, phaseLength } from './src/modes/boss.js';
@@ -474,7 +501,7 @@ function teamOf(p) { const id = p.lead === undefined ? p.id : p.lead; return lin
 function allied(a, b) { return (mains !== players && a !== b && a >= 0 && b >= 0 && leadOf(players[a]) === leadOf(players[b])) || !!lineup && lineup.teams && !lineup.ff && a !== b && a >= 0 && b >= 0 && teamOf(players[a]) === teamOf(players[b]); }   // (exact name) M3-RULE-06: two players' ids (-1 = nobody) whose hits pass through each other: team mates without friendly fire
 function mayHit(from, p) { return !allied(from, p.id); }   // (exact name) from = whose hit it is
 // M2-ENG-04: a fighter of two bodies (kit `partner`). The second one is an entry of `players` beyond the slots, `lead` = the id of the first. It has its own percent, hits, states and ledge, but costs no stock and has no plate and no place in the results.
-const PARTNER_DELAY = 6, PARTNER_FAR = [170, 190], PARTNER_NEAR = [64, 90];   // how many updates it is behind the first one's buttons (Melee: 6); how far off (dx, dy) it stops copying, how near it starts again
+// M2-ENG-01au: PARTNER_DELAY, PARTNER_FAR and PARTNER_NEAR live in src/data/const.js
 let mains = null;   // (exact name) one body per slot: what the plates, the rules and the results count; `players` itself when nobody has a partner
 function leadOf(p) { return p && p.lead !== undefined ? players[p.lead] : p; }   // (exact name) the first body of whoever p is
 function partnerOf(p) { return p && mains !== players ? players.find(q => q.lead === p.id) || null : null; }   // (exact name) p's second body (stocks 0 = it is out), null when there is none
@@ -512,7 +539,7 @@ function setFighter(p, key) { p.fighter = key; p.s = kitStats(FIGHTERS[key] || E
 function addOverride(p, o) { p.overs = (p.overs || []).filter(q => q.id !== o.id).concat([Object.assign({ t: 0, until: 'stock' }, o)]); setFighter(p, p.fighter); }   // M2-ENG-05 (exact name): o = { id, t, until, moves, stats, mul }; the same id replaces itself
 function dropOverride(p, id) { if (!p.overs || !p.overs.length) return; const L = p.overs.filter(q => id !== undefined && q.id !== id); if (L.length !== p.overs.length) { p.overs = L; setFighter(p, p.fighter); } }   // M2-ENG-05 (exact name): without an id, all of them
 // Camera: fixed view of the world, scaled to fit the screen (letterboxed)
-const VIEW = { x: 200, y: 120, w: 1200, h: 675 };
+// M2-ENG-01am: VIEW lives in src/data/stages.js
 function stageView() { return (STAGES[currentStage] && STAGES[currentStage].camera) || VIEW; }   // M2-STG-00e (exact name): the stage's camera bounds, default VIEW
 function getCamera() {
   const V = stageView(), s = Math.min(cssW / V.w, cssH / V.h);   // M2-STG-00e
@@ -524,7 +551,7 @@ function getCamera() {
 // Stages: 'battlefield' = main stage + 3 soft platforms; 'fd' = one wide main stage, no platforms.
 // M2-ENG-01v: MELEE_SCALE lives in src/data/const.js
 // M2-ENG-01ag: START_STOCKS lives in src/data/const.js
-const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
+// M2-ENG-01as: VERSION lives in src/data/const.js
 // M2-ENG-01b: the stage data (STAGES) lives in src/data/stages.js
 const STAGE_KEYS = Object.keys(STAGES).filter(k => !STAGES[k].solo);   // the stages a match can be played on; the others belong to a solo mode
 let currentStage = 'battlefield';
@@ -534,14 +561,7 @@ let currentStage = 'battlefield';
 // M2-ENG-01ac: surfaceY lives in src/sim/stage.js
 // M2-ENG-01ab: SLOPE_SNAP lives in src/data/const.js
 let stageForm = 'base';   // M2-STG-05c (exact name): the form the current platform list was built for
-function getPlatforms() {
-  const S = STAGES[currentStage] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
-  const mainX = (WORLD_W - mainW) / 2, mainY = WORLD_H * 0.68;
-  const form = S.cycle ? arenaForm(matchFrames) : 'base'; stageForm = form;   // M2-STG-05c: only the current form's platforms
-  return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }].concat((S.bodies || []).filter(b => !b.form || b.form === form).map(b => ({ x: mainX + b.dx, y: mainY - b.dy, w: b.w, h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true], track: b.track || 0, motion: b.motion || null, set: b.set, x0: mainX + b.dx, y0: mainY - b.dy })))   // M2-STG-08c: S.bodies [{ dx, dy, w, depth, ledges }] = more solid bodies, offsets like plats
-    .concat((S.plats || []).filter(q => !q.form || q.form === form).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, slope: q.slope || 0, motion: q.motion || null, set: q.set, x0: mainX + q.dx, y0: mainY - q.dy }))).map((q, i) => (S.isles ? isleTo(Object.assign(q, { motion: { isle: true } }, i ? {} : { set: 0, x0: mainX, y0: mainY })) : q));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
-}
-function isleTo(q) { const A = isleAt(STAGES.isles.isles, q.set, 0); q.x = q.x0 + A.dx; q.away = A.away; return q; }   // M2-STG-10 (exact name): puts a piece of the Floating Isles where a match begins; stepPlatforms takes it from there
+function getPlatforms() { const mf = (STAGES[currentStage] || STAGES.battlefield).cycle ? matchFrames : 0; stageForm = stageFormAt(currentStage, mf); return stagePlatforms(currentStage, mf); }   // M2-ENG-01ak: built in src/sim/stage.js; stageForm stays here; matchFrames is read only on a stage with a cycle (the first call runs before it is declared)
 function stageBox() { const w = (STAGES[currentStage] || STAGES.battlefield).main.w; return { x: (WORLD_W - w) / 2, y: WORLD_H * 0.68, w }; }   // M2-STG-10 (exact name): where the stage is, whatever its main body does: blast lines, respawns, items
 let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); if (matchState === 'menu') refreshMenu(); });   // the title's labels are shorter on a small screen
@@ -1298,6 +1318,7 @@ function ledgeNear(p, x, y, r) {   // M2-FTR-SHADE (exact name): the free ledge 
   return best && { x: best.x, y: best.y };
 }
 function outOfBounds(p) { const bz = blastZone(); return p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right; }
+function koKind(p) { return p.y < blastZone().top ? ((matchFrames + p.id) % 4 === 3 ? 'screen' : 'star') : 'blast'; }   // M3-ART-03a (exact name): how a KO looks: over the top 3 in 4 a star KO, 1 in 4 a screen KO (Melee), else the blast; no random number, nothing in the sim reads it
 function losePartner(q) {   // M2-ENG-04 (exact name): the second body is out until the next stock
   koEffects(q); dropOverride(q); items = items.filter(it => it.holder !== q.id); q.stocks = 0; q.hp = 0; leaveMatch(q);
 }
@@ -1441,7 +1462,7 @@ function flyBack(q) {   // M2-FTR-SHROOM (exact name): his cap: slower and slowe
   const dx = o.x - q.x, dy = o.y - 40 - q.y, d = Math.hypot(dx, dy) || 1, v = Math.min(B.v * 1.2, 2 + (B.at - q.life) * 0.6); q.vx = dx / d * v; q.vy = dy / d * v; if (d < 26) { q.life = 1; emit('sfx', 'key', 1.6); }
 }
 // M2-FTR-SHROOM: the clouds. Who breathes one for SPORES.dose updates takes left for right for SPORES.trip; every SPORES.bite updates it costs 1 %. Whatever burns or crackles inside sets the cloud off: everybody but whoever lit it is in the blast.
-const SPORES = { dose: 55, trip: 180, bite: 24, blast: { r: 18, dmg: 15, bkb: 44, kbg: 66 } };
+// M2-ENG-01av: SPORES lives in src/data/moves.js
 function dizzy(p, inp) {   // (exact name) left is right; a CPU from level 7 on has seen through it after 45 updates
   if (!(p.trip > 0) || (isCpu(p) && cpuLevelNum(p) >= 7 && p.trip < SPORES.trip - 45)) return; inp.stickX = -inp.stickX; inp.move = -inp.move; if (inp.sideEdge) inp.sideEdge = -inp.sideEdge; for (const k of ['cstick', 'cstickHeld']) if (inp[k]) inp[k] = { x: -inp[k].x, y: inp[k].y };
 }
@@ -1867,7 +1888,7 @@ function refreshControls() {
 
 // slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
 // M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js
-const NO_KEYS = Object.fromEntries(BIND_ACTIONS.concat(Object.keys(KEYMAP_1P)).map(a => [a, []]));   // M3-ENG-01: a third or fourth person has a pad only
+// M2-ENG-01aw: NO_KEYS lives in src/data/input.js
 function sampleP1Input(p, slot = 0, seat = null, S = inState[slot]) {   // seat = the controls of this slot in a line-up (seatsOf); S = what was held an update ago
   if (cinema.on) { p.input = cinemaInput(p); return; }   // M3-REP-01: a replay moves everybody
   if (net.live && p !== net.hand) { p.input = tapes.unpack(net.into[p.id]); net.read[p.id] = true; return; }   // M4-NET-01: both players' presses come out of the duel
@@ -1880,9 +1901,10 @@ function sampleP1Input(p, slot = 0, seat = null, S = inState[slot]) {   // seat 
   // double-tap detection
   S.lastTapAge++;
   if (kx !== 0 && kx !== S.prevKx) {
-    S.kbDash = (kx === S.lastTapDir && S.lastTapAge <= 15);
+    S.kbDash = (kx === S.lastTapDir && S.lastTapAge <= 15) || (kx === -S.lastTapDir && S.offDash <= 4);   // the second tap of the same direction, or the other direction straight out of a dash (dash dance)
     S.lastTapDir = kx; S.lastTapAge = 0;
   }
+  S.offDash = kx !== 0 && S.kbDash ? 0 : (S.offDash ?? 99) + 1;   // updates since the last dash key was let go
   if (kx === 0) S.kbDash = false;
   S.prevKx = kx;
   let analog = first && joyActive && Math.hypot(joyDx, joyDy) > (settings.touchDeadzone ?? STICK.activeTouch);
@@ -2350,7 +2372,7 @@ function shieldPoked(v, h) {   // M1-DEF-02a: the connecting hitbox circle misse
 // M2-ENG-01x: AIR_RELEASE_VX / VY, LCANCEL_WINDOW, TECH_WINDOW and CHARGE_MAX / HOLD / BONUS live in src/data/const.js
 // M2-ENG-01j: AIR_LANDING_LAG, AC_EARLY and THROWS live in src/data/moves.js
 // M2-ENG-01q: RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES and ACTIONS live in src/data/actions.js
-const GROUND_ONLY_ACTIONS = new Set(['landing', 'shieldrelease', 'knockdown', 'getup', 'getupattack', 'jabreset', 'tech', 'techroll', 'roll', 'spotdodge', 'taunt']);   // M1-EDGE-21: these end when the player leaves the ground (owner decision 32d)
+// M2-ENG-01ar: GROUND_ONLY_ACTIONS lives in src/data/actions.js
 // M2-ENG-01x: ROLL_DIST lives in src/data/const.js
 // M2-ENG-01aq: SPECIAL_COLOR lives in src/data/fx.js
 // M2-ENG-01af: SLIDE_HIT lives in src/data/moves.js
@@ -2676,6 +2698,9 @@ function sanitizeSettings(raw) {
   if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
   if (raw.announcer === false) out.announcer = false;   // M3-AUD-03 (absent = on)
   if (typeof raw.dmgNumbers === 'boolean') out.dmgNumbers = raw.dmgNumbers;   // M3-HUD-01a (absent = in training only)
+  if (raw.hudPos === 'top' || raw.hudPos === 'bottom') out.hudPos = raw.hudPos;   // M3-HUD-01c (absent = top)
+  if (Number.isInteger(raw.hudSize) && raw.hudSize >= 80 && raw.hudSize <= 130 && raw.hudSize % 10 === 0) out.hudSize = raw.hudSize;   // M3-HUD-01d (absent = 100)
+  if (Number.isInteger(raw.uiScale) && raw.uiScale >= 80 && raw.uiScale <= 150 && raw.uiScale % 10 === 0) out.uiScale = raw.uiScale;   // M3-A11Y-03a (absent = 100)
   if (FIGHTER_KEYS.includes(raw.p1)) out.p1 = raw.p1;
   if (FIGHTER_KEYS.includes(raw.p2)) out.p2 = raw.p2;
   if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage;
@@ -2738,6 +2763,8 @@ try {
 } catch (e) {
   Object.assign(settings, sanitizeSettings({}));
 }
+function applyUiScale() { const k = settings.uiScale, s = Number.isInteger(k) && k >= 80 && k <= 150 ? k / 100 : 1; try { document.documentElement.style.setProperty('--ui', String(s)); document.documentElement.classList.toggle('bigger', s > 1); } catch (e) {} return s; }   // M3-A11Y-03a (exact name): the menus' size, one CSS variable on the page root
+applyUiScale();   // M3-A11Y-03a: once, right after the settings are read
 function padLayout() { return PAD_LAYOUTS[settings.padLayout] || PAD_LAYOUTS.gc; }
 const autoQ = { buf: [], low: false, calm: 0 };   // M3-ART-04b: frame work times (ms) of the last 120 rendered frames, the auto state, updates in a row < 10 ms
 function lowQuality() { try { return settings.quality === 'low' || (settings.quality === 'auto' && autoQ.low); } catch (e) { return false; } }   // M3-ART-04a/b (exact name); try: resize() runs before settings / autoQ exist
@@ -2786,7 +2813,7 @@ function sanitizeSave(raw) {   // M3-SAVE-01b
   out.vs = {}; for (const f of FIGHTER_KEYS) out.vs[f] = clean(R.vs && typeof R.vs === 'object' ? R.vs[f] : null);   // M3-STAT-03a: vs[winner][loser] = wins (exact names)
   out.solo = cleanRecords(R.solo, FIGHTER_KEYS);   // M3-MODE-04: the best score per solo mode and fighter
   out.stages = {}; for (const k of STAGE_KEYS) out.stages[k] = num(R.stages && typeof R.stages === 'object' ? R.stages[k] : 0);   // M3-STAT-03a: matches per stage
-  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS); out.adv = cleanAdv(R.adv); out.advp = cleanAdv(R.advp);   // M3-UNL-01: what is open, everything opened at once, tournaments won
+  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS); out.adv = cleanAdv(R.adv); out.advp = cleanAdv(R.advp); out.learned = cleanLessons(R.learned);   // M3-UNL-01: what is open, everything opened at once, tournaments won
   return out;
 }
 // M3-UNL-01: secret fighters and hats. A secret fighter is on no list until it is open; dare = the one this match is against (null in every other match).
@@ -3038,14 +3065,14 @@ function koEffects(p) {
   const V = stageView(), x = Math.max(V.x + 30, Math.min(V.x + V.w - 30, p.x));   // M2-STG-00e
   const y = Math.max(V.y + 30, Math.min(V.y + V.h - 30, p.y));
   const ang = Math.atan2((V.y + V.h / 2) - y, (V.x + V.w / 2) - x);
-  emit('fx', 'koblast', x, y, { dur: 40, color: p.color, ang });   // M4-DET-02b
+  emit('fx', 'koblast', x, y, { dur: 40, color: p.color, ang, ko: koKind(p) });   // M4-DET-02b; M3-ART-03a: ko = 'blast' | 'star' | 'screen' (drawn by part b)
   { const small = !!solo && p.id > 0; if (!small) { emit('flash', 'screen'); slowmo = 40; } emit('shake', small ? 8 : 24); }   // M3-A11Y-02a
   if (!slotOf(p).idle && !slotOf(p).wire) emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
   emit('sfx', 'ko', slotOf(p).idle ? null : p.fighter);
   emit('music', 'sting');
 }
 
-const RESPAWN_POINTS = [-70, 70, -25, 25];   // M1-EDGE-18: respawn x offsets from the main-stage centre (estimate; Melee stages have 4)
+// M2-ENG-01u: RESPAWN_POINTS lives in src/data/stages.js
 function respawn(p) {
   const main = stageBox(), cx = main.x + main.w / 2, RP = (STAGES[currentStage] || {}).respawns || RESPAWN_POINTS, n = RP.length, i0 = p.id % n;   // M2-STG-00b: per-stage respawn points (default RESPAWN_POINTS)
   const taken = players.filter(q => q !== p && teamOf(q) !== teamOf(p) && q.action && q.action.type === 'respawn').map(q => q.x);
@@ -3106,6 +3133,7 @@ function presentEvents() {
     if (type === 'sfx') SFX[args[0]](...args.slice(1));
     else if (type === 'music') MUSIC[args[0]](...args.slice(1));
     else if (type === 'say') say(args[0]);   // M3-AUD-03
+    else if (type === 'lesson') { if (!saveData.learned[args[0]]) { saveData.learned[args[0]] = 1; writeSave(); } }   // M3-UI-06
     else if (type === 'dmgnum') { if (dmgNumbersOn() && args[2] > 0) effects.push({ kind: 'dmgnum', x: args[0], y: args[1], t: 0, dur: 45, v: args[2], color: '#ffffff' }); }   // M3-HUD-01a
     else if (type === 'particles') spawnParticles(...args);
     else if (type === 'blood') spawnBlood(...args);
@@ -3631,6 +3659,7 @@ function stepSlots() {   // M3-ENG-01 (exact name): everybody of a line-up who i
     const seat = lineup.seats[i]; if (p.stocks <= 0) { if (seat && lineup.teams) { sampleP1Input(p, i, seat); if (p.input.attackPressed && matchFrames > p.outAt + 30) shareStock(p); } return; }
     if (seat) { sampleP1Input(p, i, seat); controlPlayer(p, p.input); if (seat.touch) drainTouch(p); return; }
     if (slotOf(p).idle || slotOf(p).guard) { p.input = cpuBlankInput(); if (slotOf(p).guard && p.onGround && (matchFrames + i * 37) % 130 < 96 && p.shieldHP > 20) p.input.shield = p.input.shieldPressed = true; controlPlayer(p, p.input); return; }   // the straw dummy; an event's opponent that only shields
+    if (slotOf(p).puppet) { const I = solo.M.foe(solo.S, soloApi, p); if (I) { p.input = Object.assign(cpuBlankInput(), I); controlPlayer(p, p.input); return; } }   // M3-UI-06: the partner of a lesson does what the lesson says
     thinking = p; cpuThink(p, cpuTarget(p)); if (cpuEnabled) controlPlayer(p, p.input); thinking = null;
   });
 }
@@ -4175,6 +4204,9 @@ function pctColor(pct) {
   return `rgb(${r},${g},${b})`;
 }
 // M2-ENG-01ao: HUD_FACE lives in src/data/hud.js
+function hudScale() { const k = settings.hudSize; return Number.isInteger(k) && k >= 80 && k <= 130 ? k / 100 : 1; }   // M3-HUD-01d (exact name)
+function hudPanelAt(p, q) { const k = hudScale(); if (k === 1) { drawHudPanel(p, q.x, q.y, q.w); return; } ctx.save(); ctx.translate(q.x, q.y); ctx.scale(k, k); drawHudPanel(p, 0, 0, q.w); ctx.restore(); }   // M3-HUD-01d (exact name): a plate k times its size, anchored at its top centre
+function hudPlace(L) { if (settings.hudPos !== 'bottom') return L; const ht = (cssH < 460 || cssW < 520 ? 58 : 72) * hudScale(); return L.map(q => Object.assign({}, q, { y: cssH - q.y - ht })); }   // M3-HUD-01c (exact name): settings.hudPos 'bottom' mirrors hudSpots' plates to the bottom edge (a second row goes above the first); absent = the top, as before
 function hudSpots(n) {   // M3-ENG-03 (exact name): the centre, top and half width of each player's plate: two as before; three or four stand two and two beside the clock (each slot keeps its place), or in two rows on a narrow screen; clear of the pause button
   const small = cssH < 460 || cssW < 520, w = small ? 66 : 82;
   if (n <= 2) return [0, 1].map(i => ({ x: cssW * (cssW < 520 ? (i === 0 ? 0.2 : 0.8) : i === 0 ? 0.3 : 0.7), y: 12, w }));
@@ -4206,7 +4238,7 @@ let goFlash = 0;
 // M2-ENG-01ag: TIME_LIMIT lives in src/data/const.js
 let matchFrames = 0;
 
-function update() { const live = matchState === 'playing'; if (entrance && live) stepEntrance(); else { simStep(); if (live) tapeTick(); } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { if (screen === 'start') stepStart(); else { stepDolls(); stepFlair(dolls); } } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
+function update() { const live = matchState === 'playing'; if (entrance && live) stepEntrance(); else { simStep(); if (live) { tapeTick(); desyncTick(); } } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { if (screen === 'start') stepStart(); else { stepDolls(); stepFlair(dolls); } } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
 
 function fmtClock(frames) {
   const f = Math.max(0, frames);
@@ -4264,6 +4296,7 @@ function render() {
     ctx.fillStyle = plat.main ? '#3a3a4a' : '#5a5a6a';
     if (plat.slope) { ctx.beginPath(); ctx.moveTo(plat.x, plat.y); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope + plat.h); ctx.lineTo(plat.x, plat.y + plat.h); ctx.closePath(); ctx.fill(); } else ctx.fillRect(plat.x, plat.y, plat.w, plat.h);   // M2-STG-08a: a slope is drawn slanted
   });
+  platforms.forEach(q => { if (!(q.warn > 0) || (flashMode() === 'normal' && Math.floor((60 - q.warn) / 8) % 2 === 1)) return; ctx.save(); ctx.fillStyle = '#ffd23f'; ctx.font = '800 40px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.fillText('!', q.x + q.w / 2, q.y - 30); ctx.restore(); });   // M3-ART-07a: a car about to leave (q.warn, M2-STG-07d); blinks 8 on / 8 off, steady with reduced flashes (M3-A11Y-02)
   if (!deep && currentStage === 'lavatemple') STAGES.lavatemple.pillars.forEach((q, i) => { if (platforms[1 + q.plat].gone) return; const B = pillarBox(i); ctx.fillStyle = platforms[1 + q.plat].hp < 18 ? '#7a4a3a' : '#5f4856'; ctx.fillRect(B.x, B.y, B.w, B.h); });
   if ((STAGES[currentStage] || {}).leaks) drawLeaks(ctx, leaksAt(matchFrames, STAGES.mainframe.leaks, leakEvery()), { m: platforms[0], L: STAGES.mainframe.leaks, t: matchFrames, calm: flashMode() !== 'normal', deep, was: leaksAt(Math.max(0, matchFrames - 16), STAGES.mainframe.leaks, leakEvery()).wire });   // M3-BOSS-02
   if (entrance) drawEntrance(ctx, entrance.t, { x: platforms[0].x + platforms[0].w / 2, y: platforms[0].y, view: { x: (cssW / 2 - cam.ox) / cam.s, y: (cssH / 2 - cam.oy) / cam.s, h: cssH / cam.s }, me: players[0], deep });
@@ -4315,7 +4348,7 @@ function render() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (screenFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${(screenFlash / 12) * 0.55 * (flashMode() === 'reduced' ? 0.3 : 1)})`; ctx.fillRect(0, 0, cssW, cssH); }
   if (entrance) { drawEntranceHud(ctx, entrance.t, cssW, cssH, HUD_FACE, padConnected ? 'Press a button to skip' : isTouch ? 'Tap to skip' : 'Press a key to skip'); return; }   // M3-BOSS-02: nothing else is on the screen
-  if (matchState !== 'gameOver' || overT < 55) { const n = solo ? solo.M.plates : mains.length; hudSpots(n).slice(0, n).forEach((q, i) => drawHudPanel(players[i], q.x, q.y, q.w)); }
+  if (matchState !== 'gameOver' || overT < 55) { const n = solo ? solo.M.plates : mains.length; hudPlace(hudSpots(n)).slice(0, n).forEach((q, i) => hudPanelAt(players[i], q)); }
   if (gameMode !== 'training' && (matchState !== 'gameOver' || overT < 55)) (solo ? drawSoloHud : drawClock)();
   if (gameMode === 'training' && matchState === 'playing') {
     ctx.save(); ctx.textAlign = 'left'; ctx.font = '12px monospace'; ctx.fillStyle = '#fff';
@@ -4351,7 +4384,7 @@ function render() {
     ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold ' + (96 * kg) + 'px ' + HUD_FACE; ctx.fillStyle = '#ffe36e'; ctx.strokeStyle = '#000'; ctx.lineWidth = 6;
     ctx.globalAlpha = goFlash / 40; ctx.strokeText('GO!', cssW / 2, cssH / 2); ctx.fillText('GO!', cssW / 2, cssH / 2); ctx.restore();
   }
-  if (cinema.on && cinema.inputs) drawCinemaInputs(); if (net.live && settings.netStats) drawNetNumbers();
+  if (cinema.on && cinema.inputs) drawCinemaInputs(); if (net.live && settings.netStats) drawNetNumbers(); refreshTeach();
   if (poseViewer >= 0) { ctx.textAlign = 'center'; ctx.fillStyle = '#ff0'; ctx.font = '16px monospace'; ctx.fillText('POSE: ' + POSE_VIEW_LIST[poseViewer] + '  (P = next)', cssW / 2, cssH - 12); }
   ctx.textAlign = 'left';
   msgEl.textContent = net.live && net.word ? net.word : suddenDeathMsgT > 0 ? 'SUDDEN DEATH' : matchState === 'playing' && frame - pauseAsk <= 120 ? 'Pause is off: press again to pause' : '';
@@ -4470,6 +4503,23 @@ function stateHash() {
   hashVal(rules); hashVal(winSide); hashVal(solo ? solo.S : null);
   return hashH;
 }
+const desync = { on: false, ring: [], n: 0, dump: null };   // M4-DET-07b (exact name): debug only; on = keep the last DESYNC_N updates (rollback turns it on later)
+function desyncTick() {   // M4-DET-07b (exact name): after every live update: what everybody pressed and the state hash, in a ring
+  if (!desync.on) return;
+  if (desync.n && desync.ring[(desync.n - 1) % DESYNC_N].f > matchFrames) desync.n = 0;   // a new match: start over
+  const e = desync.ring[desync.n % DESYNC_N] || (desync.ring[desync.n % DESYNC_N] = {});
+  e.f = matchFrames; e.h = stateHash(); e.inputs = players.map(p => Object.assign({}, p.input)); desync.n++;
+}
+function desyncCheck(f, h) {   // M4-DET-07b (exact name): a peer's hash h for update f; a different one makes the report (desync.dump), else null
+  const e = desync.ring.slice(0, Math.min(desync.n, DESYNC_N)).find(x => x.f === f); if (!e || e.h === h) return null;
+  const inputs = []; for (let i = Math.max(0, desync.n - DESYNC_N); i < desync.n; i++) inputs.push(Object.assign({}, desync.ring[i % DESYNC_N]));
+  return (desync.dump = { frame: f, mine: e.h, theirs: h, inputs, snap: snapshot() });
+}
+function desyncFile(d) {   // M4-DET-07b (exact name): the report as JSON text, saved as a file on this device when the page can (never uploaded, owner decision 12)
+  const text = JSON.stringify(d);
+  try { if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && document.createElement) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = 'stick-melee-desync-' + d.frame + '.json'; a.click(); } } catch (e) {}
+  return text;
+}
 function restartMatch() {
   resetFollow();
   matchFrames = 0; projectiles = []; items = []; itemRng = mulberry32(3); itemLastF = 0;   // M2-ENG-03a M2-ITM-00a: the same item stream every match until M4-DET-03 makes the seed a match input; M2-ITM-00h
@@ -4532,6 +4582,7 @@ function pollPadButtons() {
     if (!gp) continue;
     const b = gp.buttons && gp.buttons[9];
     if (b && (b.pressed || (b.value || 0) > STICK.button)) start = true;   // Start on any connected pad (P2's pad too)
+    if ((gp.buttons || []).some(q => q && (q.pressed || (q.value || 0) > STICK.button)) || Math.hypot((gp.axes || [])[0] || 0, (gp.axes || [])[1] || 0) > STICK.smash) { hand = 'pad'; handPad = gp.id || ''; }
   }
   if (controlsOpen && bindCapture && bindSet === 'pad') {   // M1-INP-02e: pad button capture; the menu does not move meanwhile
     let hit = -1, any = false;
@@ -4596,7 +4647,7 @@ let screen = null, kbNav = false, settingTab = 'controls', recordOf = 'all';   /
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
   if (cinema.on) return CINEMA_ITEMS;
-  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screen === 'learn' ? learnItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
@@ -4639,6 +4690,7 @@ requestAnimationFrame(loop);
 const $ = id => document.getElementById(id);
 const isTouch = typeof window !== 'undefined' && (('ontouchstart' in window) || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0));
 let padConnected = false;
+let hand = isTouch ? 'touch' : 'keys', handPad = '';   // M3-UI-06 (exact name): the controls used last: 'touch' | 'keys' | 'pad' (and the name the pad gives itself)
 $('settings').innerHTML = settingsHtml(); $('records').innerHTML = recordsHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('credits').innerHTML = creditsHtml(VERSION); $('tracks').innerHTML = roomHtml(STAGE_KEYS); $('unlocks').innerHTML = unlocksHtml();   // M3-UI-02, M3-STAT-01, M3-UI-07 (before the buttons are wired)
 if (isTouch) scenery.q.i = 1;   // phones start the scenery at 3/4 resolution; it steps down from there if frames are slow
 if (typeof window !== 'undefined') {
@@ -4700,8 +4752,8 @@ function placePartners() {   // M2-ENG-04 (exact name): at the start of a match 
 function matchRules() { return cleanRules(Object.assign({}, settings.rules, { items: settings.items || 'off', hazards: settings.hazards === true, teams: settings.teams === true, ff: settings.ff === true }), Object.keys(ITEM_FREQ)); }   // M3-RULE-01 (exact name): the rule set the menus ask for; items, hazards and teams have buttons of their own
 function startMatch(opts = {}) {
   if (!net.live) net.me = -1;
-  const R = opts.replay || null; if (!R) closeCinema(); if (!opts.cup && cupNow) endCupMatch(); reel = R || opts.mode === 'training' || (opts.cup && opts.cup.sim) ? null : { seeds: [], prints: [], tapes: [], t: 0, frame };   // M3-REP-01: every match is recorded, training is not
-  dare = opts.dare || null; gameMode = opts.mode || 'versus'; solo = SOLO_MODES[gameMode] ? { key: gameMode, M: opts.tour ? classicMatch(opts.tour) : opts.adv ? advMode(opts.adv.id, opts.adv.plus) : SOLO_MODES[gameMode], f: SOLO_MODES[gameMode].f || (FIGHTER_KEYS.includes(opts.f) ? opts.f : settings.p1), alt: opts.alt === undefined ? settings.alt1 || 0 : opts.alt, S: {}, best: false, tour: opts.tour || null, adv: opts.adv || null } : null;
+  const R = opts.replay || null; if (!R) closeCinema(); if (!opts.cup && cupNow) endCupMatch(); reel = R || opts.mode === 'training' || opts.mode === 'learn' || (opts.cup && opts.cup.sim) ? null : { seeds: [], prints: [], tapes: [], t: 0, frame };   // M3-REP-01: every match is recorded, training is not
+  dare = opts.dare || null; gameMode = opts.mode || 'versus'; const LM = gameMode === 'learn' ? lessonMode(opts.lesson) : null; solo = LM || SOLO_MODES[gameMode] ? { key: gameMode, M: LM ? LM : opts.tour ? classicMatch(opts.tour) : opts.adv ? advMode(opts.adv.id, opts.adv.plus) : SOLO_MODES[gameMode], f: (LM || SOLO_MODES[gameMode]).f || (FIGHTER_KEYS.includes(opts.f) ? opts.f : settings.p1), alt: opts.alt === undefined ? settings.alt1 || 0 : opts.alt, S: {}, best: false, tour: opts.tour || null, adv: opts.adv || null } : null;
   trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
   show('p-save', gameMode === 'training'); show('p-load', gameMode === 'training');   // M3-REP-05b
   show('p-step', gameMode === 'training');   // M3-REP-05c
@@ -4711,6 +4763,7 @@ function startMatch(opts = {}) {
   show('p-rec', gameMode === 'training'); training.recover = 'none'; { const b = document.getElementById('p-rec'); if (b) b.textContent = 'Recover: none'; }   // M1-CPU-10e
   show('p-tech', gameMode === 'training'); training.tech = 'cpu'; { const b = document.getElementById('p-tech'); if (b) b.textContent = 'Tech: cpu'; }   // M1-CPU-10a
   show('p-input', gameMode === 'training'); { const b = document.getElementById('p-input'); if (b) b.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off'); }   // M1-HUD-04d
+  show('p-boxes', gameMode === 'training'); boxesLabel();   // M3-REP-05f
   Object.assign(settings, opts.settings || {});
   rules = R ? JSON.parse(JSON.stringify(R.rules)) : gameMode === 'versus' ? cleanRules(Object.assign(matchRules(), opts.rules), Object.keys(ITEM_FREQ)) : Object.assign({}, RULES, solo ? { time: 0, stocks: 1 } : {});
   if (!R && rules.handicap !== 'off') rules.hc = opts.handicaps || [1, 2, 3, 4].filter(n => settings['p' + n]).map(n => settings['hc' + n] || 5);   // M3-RULE-07: by player
@@ -4723,9 +4776,10 @@ function startMatch(opts = {}) {
   goShown = countdown === 0;
   matchState = 'playing'; { const q = players.find(p => !isCpu(p)); players.forEach(p => { p.hat = p === q && !R ? hatFor(p.fighter) : null; p.trailSet = q && leadOf(p) === q && !R ? trailFor(p.fighter) : null; }); }   // M2-COS-02
   if (reel) loadReel(); if (opts.cup && opts.cup.sim) return;   // nobody watches: the screen of the tournament stays open
-  closeScreen(); show('menu', false); show('pause', false); show('over', false); show('ui', isTouch && !padConnected); show('pausebtn', true); wipe(); if (enter) beginEntrance();
+  closeScreen(); show('menu', false); show('pause', false); show('over', false); show('teach', !!(solo && solo.M.learn)); taught = ''; show('ui', isTouch && !padConnected); show('pausebtn', true); wipe(); if (enter) beginEntrance();
 }
 function openMenu() {
+  show('teach', false);
   entrance = null; closeCinema(); if (cupNow) endCupMatch(); if (net.me >= 0) { net.live = false; net.me = -1; net.reel = null; msgEl.textContent = ''; stepBack(); } dare = null; reel = null; matchState = 'menu'; solo = null; closeScreen(); refreshMenu(); menuSelState = null; wipe();
   MUSIC.start('title');
   show('menu', true); show('pause', false); show('over', false); show('ui', false); show('pausebtn', false);
@@ -4819,7 +4873,7 @@ function showOver() {
 }
 const TAP = {}, ACT = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button; id -> what it does, for a second button that does the same
 let fingerAt = null;   // where the last finger went down: letting go somewhere else was a scroll, not a tap
-document.addEventListener('touchstart', e => { const t = e.changedTouches && e.changedTouches[0]; fingerAt = t ? [t.clientX, t.clientY] : null; }, { passive: true, capture: true });
+document.addEventListener('touchstart', e => { hand = 'touch'; const t = e.changedTouches && e.changedTouches[0]; fingerAt = t ? [t.clientX, t.clientY] : null; }, { passive: true, capture: true });
 function bindTap(id, fn) {
   const el = $(id); if (!el) return;
   const go = e => { const t = e.changedTouches && e.changedTouches[0]; if (t && fingerAt && Math.hypot(t.clientX - fingerAt[0], t.clientY - fingerAt[1]) > 14) return; e.preventDefault(); SFX.unlock(); SFX.menu(); fn(); MUSIC.unlock(); refreshMenu(); if (screen === 'settings') refreshScreen(); saveSettings(); };
@@ -4882,7 +4936,7 @@ bindTap('c-back', () => closeKeys());
 bindTap('m-start', () => startMatch());
 bindTap('m-training', () => startMatch({ mode: 'training' }));
 bindTap('p-resume', () => togglePause());
-function again() { if (net.me >= 0) { netReady(); return; } if (dare) { startDare(dare); return; } if (solo && solo.tour) { nextTour(); return; } if (solo && solo.adv) { if (solo.won) toMap(); else goAdv(); return; } if (cupNow) { if (cupNow.done) leaveCupMatch(); else playCup(cupNow.id); return; } startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt } : {}); }   // (exact name) the same once more
+function again() { if (net.me >= 0) { netReady(); return; } if (dare) { startDare(dare); return; } if (solo && solo.tour) { nextTour(); return; } if (solo && solo.adv) { if (solo.won) toMap(); else goAdv(); return; } if (cupNow) { if (cupNow.done) leaveCupMatch(); else playCup(cupNow.id); return; } startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt, lesson: solo.S.i } : {}); }   // (exact name) the same once more
 bindTap('p-restart', () => (cupNow ? playCup(cupNow.id) : solo ? again() : startMatch({ mode: gameMode })));
 bindTap('p-reset', () => { if (gameMode === 'training') { trainingReset(); togglePause(); } });
 bindTap('p-pct', () => {
@@ -4903,6 +4957,8 @@ bindTap('p-speed', () => {
   const btn = document.getElementById('p-speed');
   if (btn) btn.textContent = 'Speed: x' + training.speed;
 });
+function boxesLabel() { const b = document.getElementById('p-boxes'); if (b) b.textContent = 'Hitboxes: ' + (debugHitboxes ? 'on' : 'off'); }   // M3-REP-05f (exact name)
+bindTap('p-boxes', () => { debugHitboxes = !debugHitboxes; boxesLabel(); });   // M3-REP-05f: the H key's hitbox view, from the training pause menu (touch, pad)
 bindTap('p-input', () => {   // M1-HUD-04d: training input display on / off (bindTap saves the settings)
   settings.inputDisplay = !settings.inputDisplay;
   const btn = document.getElementById('p-input');
@@ -4945,7 +5001,7 @@ bindTap('p-step', () => stepFrame());   // M3-REP-05c: one update, stays paused
 bindTap('p-menu', () => { const back = cupNow ? 'cup' : solo ? soloHome() : null; openMenu(); if (back) openScreen(back); });
 bindTap('o-rematch', () => again());
 bindTap('o-modes', () => { if (solo && solo.adv && solo.won) { goAdv(); return; } const back = soloHome(); openMenu(); openScreen(back); });
-function soloHome() { return solo && solo.tour ? 'tour' : solo && solo.adv ? 'adv' : solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
+function soloHome() { return solo && solo.M.learn ? 'learn' : solo && solo.tour ? 'tour' : solo && solo.adv ? 'adv' : solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
 bindTap('o-menu', () => { const back = cupNow ? 'cup' : net.me >= 0 ? 'online' : null; openMenu(); if (back) openScreen(back); });
 bindTap('pausebtn', () => togglePause());
 matchState = 'menu';
@@ -5117,6 +5173,19 @@ function drawCinemaInputs() {   // (exact name) what everybody presses: both sti
   ctx.restore();
 }
 
+// ======================= How to play (M3-UI-06) =======================
+let taught = '';   // what the panel shows now
+function inHand() { return { kind: hand, id: handPad, keys: activeKeymap('1p'), pad: activePadMap(), tap: settings.tapJump !== false }; }   // (exact name) the controls used last, for the names of the buttons
+function refreshTeach() { if (!solo || !solo.M.learn) return; const t = teachHtml(solo.S, inHand()); if (t === taught) return; taught = t; $('te-text').innerHTML = t; $('teach').classList.toggle('ok', !!(solo.S.ok || solo.S.end)); $('te-skip').textContent = solo.S.end ? 'Again' : 'Skip'; }   // (exact name) once per picture
+function nextLesson() { return Math.max(0, LESSONS.findIndex(L => !saveData.learned[L.id])); }   // (exact name) the first one that is not done yet
+function goLearn(i) { startMatch({ mode: 'learn', lesson: i, countdown: 0 }); }   // (exact name)
+function refreshLearn() { const n = nextLesson(), done = LESSONS.filter(L => saveData.learned[L.id]).length; LESSONS.forEach((L, i) => { const d = !!saveData.learned[L.id]; $('f-m' + i).textContent = d ? '\u2713' : i + 1; $('f-' + i).classList.toggle('done', d); $('f-' + i).classList.toggle('cur', i === n && done < LESSONS.length); }); $('f-go').textContent = done === LESSONS.length ? 'Once more from the start' : done ? 'Go on: ' + LESSONS[n].name : 'Start'; $('f-note').textContent = done ? done + ' of ' + LESSONS.length + ' done' : 'With your own fighter. The game shows the buttons of whatever you play with.'; }
+$('learn').innerHTML = learnHtml(); $('teach').innerHTML = teachFrame();
+function wireLearn() {
+  bindTap('m-learn', () => openScreen('learn')); bindTap('f-back', () => openScreen(null)); bindTap('f-free', () => startMatch({ mode: 'training' })); bindTap('f-go', () => goLearn(nextLesson())); LESSONS.forEach((L, i) => bindTap('f-' + i, () => goLearn(i)));
+  bindTap('te-skip', () => { if (!solo || !solo.M.learn || matchState !== 'playing') return; if (solo.S.end || solo.S.i >= LESSONS.length - 1) { if (solo.S.end) solo.M.open(solo.S, soloApi, 0); else { openMenu(); openScreen('learn'); } return; } solo.M.open(solo.S, soloApi, solo.S.i + 1); }); bindTap('te-list', () => { openMenu(); openScreen('learn'); });
+}
+
 // ======================= Online (M4-NET) =======================
 // A match between two places. Each game plays all of it from the presses of both (src/net/rollback.js); nothing else is sent, so both must begin in the same state and stay in it.
 const NET_SEAT = { keys: '1p', pad: 0, touch: true };   // whoever plays here has all the controls of this device, first player or second
@@ -5228,7 +5297,7 @@ function enterCode(code) { lobby.state = 'join'; lobby.code = code; lobby.host =
 function byHand(f) { const t = typeof prompt === 'function' ? prompt(f.ask, '') : ''; if (t && t.trim()) f.done(t); }
 const HAND = { ask: 'Paste the invitation here (it begins with SM1)', done: t => { hall.reply(t).then(m => { lobby.mail = m; lobby.state = 'reply'; refreshScreen(); }, () => { lobby.call = NET_WHY.damaged; refreshScreen(); }); } }, HAND_BACK = { ask: 'Paste the answer here (it begins with SM2)', done: t => { hall.accept(t).then(() => { lobby.call = 'Connecting ...'; refreshScreen(); }, () => { lobby.call = NET_WHY.damaged; refreshScreen(); }); } };
 function refreshOnline() {   // (exact name)
-  const ok = !!settings.netOk && !!hall, T = (id, t) => { const e = $(id); if (e && e.textContent !== t) e.textContent = t; }; show('l-ask', !ok); show('l-hall', ok); T('l-numbers', 'Numbers: ' + (settings.netStats ? 'On' : 'Off')); show('l-numbers', ok); T('l-net', !ok ? '' : hall.up ? 'Connected' : hall.down ? 'No list' : 'Connecting ...'); T('l-note', lobby.note); if (!ok) return;
+  const ok = !!settings.netOk && !!hall, T = (id, t) => { const e = $(id); if (e && e.textContent !== t) e.textContent = t; }; show('l-ask', !ok); show('l-hall', ok); T('l-numbers', 'Numbers: ' + (settings.netStats ? 'On' : 'Off')); show('l-numbers', ok); T('l-net', !ok ? '' : hall.up ? 'Connected' : hall.down ? 'No list' : 'Connecting ...'); $('l-net').classList.toggle('off', ok && !hall.up); T('l-note', lobby.note); if (!ok) return;
   const v = netVersion(), near = g => (g.z === HERE ? 0 : 1), L = lobby.list = hall.games().filter(g => FIGHTER_KEYS.includes(g.f)).sort((a, b) => (a.v !== v) - (b.v !== v) || (a.b ? 1 : 0) - (b.b ? 1 : 0) || near(a) - near(b) || (a.id < b.id ? -1 : 1)).slice(0, NET_ROWS);
   show('l-none', !L.length); T('l-none', hall.up ? 'Nobody has a game open right now. Open one: whoever comes to look will see it.' : hall.down ? 'The free lists on the internet cannot be reached right now. By hand it still works.' : 'Asking around ...');
   for (let i = 0; i < NET_ROWS; i++) { const g = L[i], id = 'l-' + i; show(id, !!g); if (!g) continue; const Q = rulesLong(g.r, NET_KNOWN.items), shut = g.v !== v ? 'Another version' : g.b ? 'Playing' : ''; fighterPic('l-i' + i, g.f, 0, 1, true); T('l-n' + i, gameName(g.id)); T('l-w' + i, Q.name + ', ' + ruleWords(Q.rules) + (Q.rules.items !== 'off' ? ', items' : '') + (Q.rules.hazards ? ', hazards' : '')); T('l-z' + i, shut || (near(g) ? REGIONS[g.z] || 'Far away' : 'Near you')); $(id).classList.toggle('mute', !!shut); }
@@ -5308,7 +5377,7 @@ function cupFrame() {   // (exact name) once per picture: 24 ms of the match beh
 // ======================= Classic (M3-MODE-01) =======================
 // A tour of eleven stages: src/modes/classic.js; its screen: src/ui/classic.js. The tour that is going on is saved between the stages, so a phone may close the page.
 let tour = null, tourDiff = 3;   // (exact names) the tour that is going on (null = none); how hard the next one will be
-const TOUR_KEY = 'sm.tour';
+// M2-ENG-01at: TOUR_KEY lives in src/data/save.js
 function saveTour() { try { if (tour && tour.over !== 'won') localStorage.setItem(TOUR_KEY, JSON.stringify(tour)); else localStorage.removeItem(TOUR_KEY); } catch (e) {} }
 try { tour = cleanTour(JSON.parse(localStorage.getItem(TOUR_KEY) || 'null'), FIGHTER_KEYS, STAGE_KEYS); } catch (e) {}
 function nextTour() { openMenu(); openScreen('tour'); }   // (exact name) from the results back to the screen between the stages
@@ -5393,7 +5462,7 @@ function ruleName(r) { const k = presetOf(r), own = (settings.ruleSets || []).fi
 function setRules(r) {   // a whole set into the settings; items, hazards, teams and friendly fire keep the fields they always had
   const { items: it, hazards, teams, ff, ...rest } = r; settings.rules = rest; settings.items = it; settings.hazards = hazards; settings.ff = ff; if (teams) settings.teams = true;
 }
-function refreshScreen() {
+function refreshScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow settings.uiScale on every redraw (a tap, a loaded file, a reset)
   if (!screen) { if (matchState === 'menu') refreshMenu(); return; } const S = settings, T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, mark = (id, c, on) => { const e = $(id); if (e && e.classList) e.classList[on ? 'add' : 'remove'](c); }, R = matchRules();
   if (screen === 'start') T('st-word', padConnected ? 'Press any button' : isTouch ? 'Tap to start' : 'Press any key'); else if (screen === 'setup') {
     T('s-rules', 'Rules: ' + ruleName(R)); T('s-teams', 'Teams: ' + (S.teams ? 'On' : 'Off')); T('s-ff', 'Friendly fire: ' + (S.ff ? 'On' : 'Off')); show('s-ff', !!S.teams); T('s-stage', 'Stage: ' + (S.rndStage ? 'Random' : (STAGES[S.stage] || STAGES.battlefield).name));
@@ -5414,14 +5483,14 @@ function refreshScreen() {
     show('r-save', !k && mine < 0 && own.length < RULE_SETS_MAX); show('r-forget', mine >= 0); T('r-note', ruleName(R) + ': ' + ruleWords(R));
   } else if (screen === 'itemlist') {
     const off = R.without.split(','); T('i-freq', 'How often: ' + itemWord(R.items)); DROPS.forEach(k => { mark('i-' + k, 'out', off.includes(k)); itemPic(k); });
-  } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv(); else if (screen === 'online') refreshOnline(); else if (screen === 'lobby') refreshLobby(); else if (screen === 'letters') refreshLetters();
+  } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv(); else if (screen === 'online') refreshOnline(); else if (screen === 'lobby') refreshLobby(); else if (screen === 'letters') refreshLetters(); else if (screen === 'learn') refreshLearn();
   else if (screen === 'solo') {
     FIGHTER_KEYS.forEach(k => { show('q-f-' + k, isOpen(k)); fighterPic('q-i-' + k, k, k === S.p1 ? S.alt1 || 0 : 0, 0, true); mark('q-f-' + k, 'cur', k === S.p1); }); for (const k of Object.keys(SOLO_MODES)) { const v = (saveData.solo[k] || {})[S.p1]; T('q-r-' + k, v === undefined ? 'No record yet' : 'Record: ' + SOLO_MODES[k].show(v)); }
     T('q-r-events', EVENTS.filter((e, i) => eventDone(i, saveData.solo)).length + ' of ' + EVENTS.length + ' done');
     { const P = plusOpen(), D = P ? saveData.advp : saveData.adv; T('q-r-adventure', (P ? 'Adventure+: ' : '') + advMap(P, D).filter(q => D[q.id]).length + ' of ' + advMap(P, D).length + ' won'); }
   } else if (screen === 'settings') {   // M3-UI-02: the m- buttons were set by refreshMenu, the n- ones show what their twins on the Keys screen show
     refreshMenu(); refreshControls(); SETTING_TABS.forEach(([k]) => { show('n-list-' + k, k === settingTab); mark('n-tab-' + k, 'cur', k === settingTab); }); ['paddz', 'shieldT', 'chargeT', 'autoLC', 'quality', 'say'].forEach(k => T('n-' + k, $('c-' + k).textContent));
-    T('n-master', 'Volume: ' + S.vol.master + '%'); T('n-tracks', 'Hear the music'); T('n-voice', 'Announcer volume: ' + S.vol.voice + '%'); T('n-tap', 'Tap jump: ' + (S.tapJump === false ? 'Off' : 'On')); T('n-dmg', 'Damage numbers: ' + (S.dmgNumbers === true ? 'On' : S.dmgNumbers === false ? 'Off' : 'Training')); T('n-stick', 'Touch stick: ' + (S.touchStick === 'fixed' ? 'Fixed' : 'Floating')); T('n-size', 'Stick travel: ' + (TRAVEL[S.touchRadius || 48] || 'Normal')); T('n-save', 'Save to a file'); T('n-load', 'Load a file'); T('n-fresh', 'Reset the settings'); T('n-open', saveData.openAll ? 'Everything is open' : 'Open everything'); showApp();
+    T('n-master', 'Volume: ' + S.vol.master + '%'); T('n-tracks', 'Hear the music'); T('n-voice', 'Announcer volume: ' + S.vol.voice + '%'); T('n-tap', 'Tap jump: ' + (S.tapJump === false ? 'Off' : 'On')); T('n-dmg', 'Damage numbers: ' + (S.dmgNumbers === true ? 'On' : S.dmgNumbers === false ? 'Off' : 'Training')); T('n-hud', 'HUD: ' + (S.hudPos === 'bottom' ? 'Bottom' : 'Top')); T('n-hsize', 'HUD size: ' + (S.hudSize || 100) + '%'); T('n-ui', 'Menu size: ' + (S.uiScale || 100) + '%'); T('n-stick', 'Touch stick: ' + (S.touchStick === 'fixed' ? 'Fixed' : 'Floating')); T('n-size', 'Stick travel: ' + (TRAVEL[S.touchRadius || 48] || 'Normal')); T('n-save', 'Save to a file'); T('n-load', 'Load a file'); T('n-fresh', 'Reset the settings'); T('n-open', saveData.openAll ? 'Everything is open' : 'Open everything'); showApp();
   } else if (screen === 'records') {   // M3-STAT-01, M3-STAT-03
     const D = saveData, f = recordOf, nm = k => FIGHTERS[k].name, H = (id, title, rows, none) => { const e = $(id); if (e) e.innerHTML = `<h3>${title}</h3>` + (rows.length ? rows.map(([l, v]) => (v === undefined ? `<h3>${l}</h3>` : `<span>${l}</span><b>${v}</b>`)).join('') : `<span class="none">${none}</span>`); }, played = f === 'all' ? stageRows(D, STAGE_KEYS).map(([k, n]) => [STAGES[k].name, n + (n === 1 ? ' match' : ' matches')]) : [];
     ['all', ...FIGHTER_KEYS].forEach(k => mark('h-f-' + k, 'cur', k === f)); FIGHTER_KEYS.forEach(k => { show('h-f-' + k, isOpen(k)); fighterPic('h-i-' + k, k, 0, 0, true); }); { const n = UNLOCKS.filter(u => isOpen(u.id)).length; T('h-unlocks', challenger() ? 'Somebody is waiting!' : `Unlocks ${n} / ${UNLOCKS.length}`); }
@@ -5515,11 +5584,14 @@ const setWithout = L => { settings.rules = Object.assign({}, settings.rules, { w
 DROPS.forEach(k => bindTap('i-' + k, () => { const L = matchRules().without.split(',').filter(Boolean); setWithout(L.includes(k) ? L.filter(q => q !== k) : L.length < DROPS.length - 1 ? L.concat(k) : L); }));
 bindTap('i-all', () => setWithout([])); bindTap('i-none', () => setWithout(DROPS.slice(1))); bindTap('i-back', () => openScreen('rules')); bindTap('i-freq', () => { const K = Object.keys(ITEM_FREQ); settings.items = K[(K.indexOf(settings.items || 'off') + 1) % K.length]; refreshScreen(); });
 // M2-ENG-01ap: TRAVEL lives in src/data/menus.js
-bindTap('m-settings', () => openScreen('settings')); bindTap('m-records', () => openScreen('records')); bindTap('m-credits', () => openScreen('credits')); ['n-back', 'h-back', 'k-back'].forEach(id => bindTap(id, () => openScreen(null))); wireUnlocks(); wireOnline();   // M3-UI-03
+bindTap('m-settings', () => openScreen('settings')); bindTap('m-records', () => openScreen('records')); bindTap('m-credits', () => openScreen('credits')); ['n-back', 'h-back', 'k-back'].forEach(id => bindTap(id, () => openScreen(null))); wireUnlocks(); wireOnline(); wireLearn();   // M3-UI-03
 SETTING_TABS.forEach(([k]) => bindTap('n-tab-' + k, () => { settingTab = k; refreshScreen(); })); ['all', ...FIGHTER_KEYS].forEach(k => bindTap('h-f-' + k, () => { recordOf = k; refreshScreen(); }));
 ['paddz', 'shieldT', 'chargeT', 'autoLC', 'quality', 'say', 'save', 'load'].forEach(k => bindTap('n-' + k, () => { ACT['c-' + k](); refreshScreen(); }));
 bindTap('n-master', () => { settings.vol.master = cycle(VOL_STEPS, settings.vol.master); refreshScreen(); }); bindTap('n-voice', () => { settings.vol.voice = cycle(VOL_STEPS, settings.vol.voice); refreshScreen(); say('Ready'); });   // M3-AUD-04c
-bindTap('n-tap', () => { settings.tapJump = settings.tapJump === false; refreshScreen(); }); bindTap('n-dmg', () => { if (settings.dmgNumbers === undefined) settings.dmgNumbers = true; else if (settings.dmgNumbers) settings.dmgNumbers = false; else delete settings.dmgNumbers; refreshScreen(); }); bindTap('n-stick', () => { settings.touchStick = settings.touchStick === 'fixed' ? 'floating' : 'fixed'; refreshScreen(); }); bindTap('n-size', () => { settings.touchRadius = cycle(Object.keys(TRAVEL).map(Number), settings.touchRadius || 48); refreshScreen(); });
+bindTap('n-tap', () => { settings.tapJump = settings.tapJump === false; refreshScreen(); }); bindTap('n-dmg', () => { if (settings.dmgNumbers === undefined) settings.dmgNumbers = true; else if (settings.dmgNumbers) settings.dmgNumbers = false; else delete settings.dmgNumbers; refreshScreen(); }); bindTap('n-hud', () => { if (settings.hudPos === 'bottom') delete settings.hudPos; else settings.hudPos = 'bottom'; refreshScreen(); });   // M3-HUD-01c
+  bindTap('n-hsize', () => { const v = settings.hudSize || 100, nx = v >= 130 ? 80 : v + 10; if (nx === 100) delete settings.hudSize; else settings.hudSize = nx; refreshScreen(); });   // M3-HUD-01d
+  bindTap('n-ui', () => { const v = settings.uiScale || 100, nx = v === 100 ? 120 : v === 120 ? 150 : v === 150 ? 80 : 100; if (nx === 100) delete settings.uiScale; else settings.uiScale = nx; refreshScreen(); });   // M3-A11Y-03a
+  bindTap('n-stick', () => { settings.touchStick = settings.touchStick === 'fixed' ? 'floating' : 'fixed'; refreshScreen(); }); bindTap('n-size', () => { settings.touchRadius = cycle(Object.keys(TRAVEL).map(Number), settings.touchRadius || 48); refreshScreen(); });
 bindTap('n-fresh', () => { if (!confirm('Reset all settings? Your records stay.')) return; for (const k of Object.keys(settings)) delete settings[k]; Object.assign(settings, sanitizeSettings({})); resize(); refreshScreen(); });
 bindTap('m-solo', () => openScreen('solo')); bindTap('q-back', () => openScreen(null));   // M3-UI-03: the solo modes; a tap on one starts it with the marked fighter
 FIGHTER_KEYS.forEach(k => bindTap('q-f-' + k, () => { if (!isOpen(k)) return; pickFighter(settings, 1, k, openKeys()); refreshScreen(); say(FIGHTERS[k].name); }));
@@ -5543,12 +5615,13 @@ const ySel = { who: null, where: null, kept: false, id: null, note: '' };   // t
 function pickReplay(id) { ySel.id = id; ySel.note = ''; if (screen === 'replays') refreshScreen(); }
 function shownReplays() { return replayList(shelfOf || [], ySel); }
 function chosenReplay() { const L = shownReplays(); return L.find(R => R.id === ySel.id) || L[0] || null; }
-function replayTitle(R) { return replayWho(R, k => FIGHTERS[k].name); }
+const whoName = k => (FIGHTERS[k] || { name: 'Straw dummy' }).name;   // the Home-Run Contest is played against somebody who is no fighter
+function replayTitle(R) { return replayWho(R, whoName); }
 function showReplays() {   // (exact name) refreshScreen's part for this screen
-  if (!shelfOf) readShelf(); const L = shownReplays(), R = chosenReplay(), T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, nm = k => FIGHTERS[k].name, now = Date.now(); T('y-who', 'Fighter: ' + (ySel.who ? nm(ySel.who) : 'All')); T('y-where', 'Stage: ' + (ySel.where ? STAGES[ySel.where].name : 'All')); T('y-kept', 'Show: ' + (ySel.kept ? 'saved' : 'all')); T('y-note', ySel.note);
+  if (!shelfOf) readShelf(); const L = shownReplays(), R = chosenReplay(), T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, nm = whoName, now = Date.now(); T('y-who', 'Fighter: ' + (ySel.who ? nm(ySel.who) : 'All')); T('y-where', 'Stage: ' + (ySel.where ? STAGES[ySel.where].name : 'All')); T('y-kept', 'Show: ' + (ySel.kept ? 'saved' : 'all')); T('y-note', ySel.note);
   T('y-none', !shelfOf ? 'Reading ...' : shelfOf.length ? 'Nothing here with these filters.' : 'No replays yet. The last 10 matches show up here by themselves.'); show('y-none', !L.length);
   for (let i = 0; i < REPLAY_ROWS; i++) { const Q = L[i], e = $('y-' + i); show('y-' + i, !!Q); if (!Q) continue; T('y-t' + i, (Q.keep ? '\u2605 ' : '') + (Q.name || replayTitle(Q))); T('y-l' + i, replayClock(Q.len)); T('y-w' + i, (Q.name ? replayTitle(Q) + ', ' : '') + (Q.mode === 'versus' ? '' : SOLO_MODES[Q.mode].name + ', ') + STAGES[Q.stage].name + ', ' + replayDay(Q.at, now)); if (e && e.classList) e.classList.toggle('cur', Q === R); }
-  show('y-side', !!R); if (!R) return; for (let i = 0; i < 4; i++) { const w = R.who[i]; show('y-f' + i, !!w); if (w) fighterPic('y-f' + i, w.f, w.alt, w.id, true); }
+  show('y-side', !!R); if (!R) return; for (let i = 0; i < 4; i++) { const w = R.who[i], on = !!w && !!FIGHTERS[w.f]; show('y-f' + i, on); if (on) fighterPic('y-f' + i, w.f, w.alt, w.id, true); }
   const W = R.who.filter(w => R.won.includes(w.id)); T('y-info', W.length ? W.map(w => nm(w.f)).join(' and ') + (W.length > 1 ? ' win' : ' wins') : R.mode === 'versus' ? '' : SOLO_MODES[R.mode].name); T('y-keep', R.keep ? '\u2605 Saved' : 'Save');
 }
 function shareReplay(R) {   // (exact name) a file: through the phone's share sheet, or as a download
@@ -5648,7 +5721,7 @@ canvas.addEventListener('pointerdown', () => { if (entrance && matchState === 'p
 
 // M2-ENG-01ah: GAME_KEYS lives in src/data/input.js
 document.addEventListener('keydown', e => {
-  SFX.unlock(); MUSIC.unlock();
+  SFX.unlock(); MUSIC.unlock(); hand = 'keys';
   if (controlsOpen) {
     if (!bindCapture && e.code !== 'Escape') { keys[e.code] = true; showKeyTest(); }   // M3-UI-08c: the keyboard tester sees held keys (not a key being captured, never Escape)
     if (bindCapture && bindSet === 'pad') { if (e.code === 'Escape') { bindCapture = null; refreshControls(); } }   // M1-INP-02e: a pad row waits for a pad button; only Escape cancels
@@ -5669,7 +5742,7 @@ document.addEventListener('keydown', e => {
     const [op, slot] = SAVESTATE_KEYS[e.code]; if (op === 'save') saveState(slot); else loadState(slot); return;
   }
   if (e.code === 'KeyF' && gameMode === 'training' && matchState === 'paused') { stepFrame(); return; }   // M3-REP-05c
-  if (e.code === 'KeyH' && !e.repeat) debugHitboxes = !debugHitboxes;
+  if (e.code === 'KeyH' && !e.repeat) { debugHitboxes = !debugHitboxes; boxesLabel(); }   // M3-REP-05f: the pause button's label follows
   if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
   keys[e.code] = true;
   if (GAME_KEYS.has(e.code)) e.preventDefault();

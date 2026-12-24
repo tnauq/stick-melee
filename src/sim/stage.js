@@ -1,7 +1,17 @@
 import { STAGES } from '../data/stages.js';
+import { WORLD_W, WORLD_H, STAGE_DEPTH } from '../data/const.js';
 export function arenaForm(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return t < C.base ? 'base' : C.forms[Math.floor(mf / per) % C.forms.length]; }   // M2-STG-05b (exact name): the active form, a pure function of matchFrames
 export function arenaWarn(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return (t >= C.base - C.warn && t < C.base) || t >= per - C.warn; }   // M2-STG-05b (exact name): true in the warn updates before each change
 export function surfaceY(s, x) { return s.slope ? s.y + Math.max(0, Math.min(s.w, x - s.x)) * s.slope : s.y; }   // M2-STG-08b (exact name): a surface's height at x (flat: s.y)
+export function stageFormAt(key, mf) { const S = STAGES[key] || STAGES.battlefield; return S.cycle ? arenaForm(mf) : 'base'; }   // M2-ENG-01ak (exact name): the form whose platforms are out at update mf
+export function isleTo(q) { const A = isleAt(STAGES.isles.isles, q.set, 0); q.x = q.x0 + A.dx; q.away = A.away; return q; }   // M2-STG-10 (exact name): puts a piece of the Floating Isles where a match begins; stepPlatforms takes it from there
+export function stagePlatforms(key, mf) {   // M2-ENG-01ak (exact name): the platform list of stage key at update mf (was getPlatforms' body; pure)
+  const S = STAGES[key] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
+  const mainX = (WORLD_W - mainW) / 2, mainY = WORLD_H * 0.68;
+  const form = stageFormAt(key, mf);   // M2-STG-05c: only the current form's platforms
+  return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }].concat((S.bodies || []).filter(b => !b.form || b.form === form).map(b => ({ x: mainX + b.dx, y: mainY - b.dy, w: b.w, h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true], track: b.track || 0, motion: b.motion || null, set: b.set, x0: mainX + b.dx, y0: mainY - b.dy })))   // M2-STG-08c: S.bodies [{ dx, dy, w, depth, ledges }] = more solid bodies, offsets like plats
+    .concat((S.plats || []).filter(q => !q.form || q.form === form).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, slope: q.slope || 0, motion: q.motion || null, set: q.set, x0: mainX + q.dx, y0: mainY - q.dy }))).map((q, i) => (S.isles ? isleTo(Object.assign(q, { motion: { isle: true } }, i ? {} : { set: 0, x0: mainX, y0: mainY })) : q));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
+}
 export function lavaLevel(mf) {   // M2-STG-09 (exact name): how high Lava Temple's lava stands above the floor (negative: below it), a pure function of matchFrames
   const L = STAGES.lavatemple.lava, t = mf % L.every - L.start, peak = L.peaks[Math.floor(mf / L.every) % L.peaks.length], ease = k => k * k * (3 - 2 * k);
   if (t < 0 || t >= L.rise + L.hold + L.fall) return L.low; const k = t < L.rise ? ease(t / L.rise) : t < L.rise + L.hold ? 1 : 1 - ease((t - L.rise - L.hold) / L.fall); return L.low + (peak - L.low) * k;
