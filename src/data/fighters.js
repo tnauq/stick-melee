@@ -29,6 +29,11 @@ import { KIT_GUST } from '../fighters/gust.js';
 import { KIT_DYNO } from '../fighters/dyno.js';
 import { KIT_BROLLY } from '../fighters/brolly.js';
 import { KIT_BURROW } from '../fighters/burrow.js';
+import { KIT_STRINGS } from '../fighters/strings.js';
+import { KIT_RIBBON } from '../fighters/ribbon.js';
+import { KIT_FLAMBE } from '../fighters/flambe.js';
+import { KIT_ORBIT } from '../fighters/orbit.js';
+import { KIT_MAGNUS } from '../fighters/magnus.js';
 // A kit that extends another one (`extends`): its own fields on top, moves, throws and actions field by field, words by word.
 function extendKit(base, own) {
   const each = (a, b) => { const o = Object.assign({}, a); for (const k in b) o[k] = Object.assign({}, a && a[k], b[k]); return o; }, info = Object.assign({}, base.info, own.info);
@@ -37,4 +42,5 @@ function extendKit(base, own) {
 export const FIGHTERS = { stick: KIT_STICK, brick: KIT_BRICK, zip: KIT_ZIP, volt: VOLT, blade: KIT_BLADE, puff: KIT_PUFF, ogre: KIT_OGRE, slick: KIT_SLICK, lancer: KIT_LANCER, golem: KIT_GOLEM, shade: KIT_SHADE, hook: KIT_HOOK, mimic: KIT_MIMIC, twins: KIT_TWINS,
   boing: KIT_BOING, rook: KIT_ROOK, mop: KIT_MOP, snowball: KIT_SNOWBALL, doodle: KIT_DOODLE, hive: KIT_HIVE,
   rikishi: KIT_RIKISHI, hose: KIT_HOSE, gust: KIT_GUST, dyno: KIT_DYNO, brolly: KIT_BROLLY, burrow: KIT_BURROW,
+  strings: KIT_STRINGS, ribbon: KIT_RIBBON, flambe: KIT_FLAMBE, orbit: KIT_ORBIT, magnus: KIT_MAGNUS,
   echo: extendKit(KIT_STICK, KIT_ECHO), glitch: KIT_GLITCH, shroom: KIT_SHROOM };

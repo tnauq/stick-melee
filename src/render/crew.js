@@ -2,7 +2,7 @@ import { fiPoly, fiPart, fiEyes } from './ink.js';
 import { lkTurn, lkBall, lkFill, lkLine, lkDot, lkMix, lkSpring } from './look-kit.js';
 import { rookWall } from './looks-a.js';
 import { CREW_ART_B, LINE_ART_B, BACK_ART_B, SHOT_ART_B } from './crew-b.js';
-import { CREW_ART_C, LINE_ART_C, BACK_ART_C } from './crew-c.js';
+import { CREW_ART_C, LINE_ART_C, BACK_ART_C, SHOT_ART_C } from './crew-c.js';
 // How the companions, the things left lying about and the thrown things of src/sim/crew.js look (ROADMAP M2-FTR-MORE), in world units. q = the entry of `projectiles`; L = crewLook(q) of index.html: p (whose it is), his colours (col, far, dark, cl), t (updates, for what only moves), mf (the clock of the match).
 export const crewPen = (L, ink) => ({ ink, sil: null, grow: 0, rimX: -1, rimY: -1, cl: L.cl, col: L.col, far: L.far, dark: L.dark, t: L.t, mood: 'calm' });
 function crSwarm(c, q, L, F) {   // a cloud of bees; before it hits it closes to a fist
@@ -35,7 +35,7 @@ export const SHOT_ART = {
     const r = q.r, d = Math.sign(q.vx) || 1, t = L.t * 0.3; c.save(); c.translate(q.x, q.y); c.scale(d, 1); c.rotate(Math.atan2(q.vy, Math.abs(q.vx)) * 0.7); const body = s => { c.beginPath(); for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI * 2, z = r * s * (1 + 0.13 * Math.sin(a * 5 + t)); const x = Math.cos(a) * z * (Math.cos(a) < 0 ? 1.7 : 1), y = Math.sin(a) * z; if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.closePath(); };
     body(1); c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = '#3fb4f0'; c.fill(); body(0.76); c.fillStyle = '#7fd4ff'; c.fill(); body(0.42); c.fillStyle = '#e6f8ff'; c.fill(); for (let i = 0; i < 4; i++) lkDot(c, F, -r * (1.4 + 0.4 * i), Math.sin(t + i * 2) * r * 0.8, 2.4 + r * 0.06, '#7fd4ff', 1.8); c.restore();
   },
-  ...SHOT_ART_B,
+  ...SHOT_ART_B, ...SHOT_ART_C,
 };
 // A line somebody has out (lineOut of index.html) from his hand h to its end e, for the looks that have one of their own.
 export const LINE_ART = {

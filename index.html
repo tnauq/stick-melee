@@ -525,6 +525,7 @@ import { drawMindRing, drawFlyingCap, drawSpores, drawDizzy, smColor } from './s
 import { drawHookShot, drawAnchor, hookTip } from './src/render/hook.js';
 import { stepCrew, stepTrait, traitGuard, traitTold } from './src/sim/crew.js';
 import { drawCrew, drawCrewLines, drawShotMore, drawLineMore, PROP_ART } from './src/render/crew.js';
+import { poleRing } from './src/render/crew-c.js';
 import { drawHump } from './src/render/crew-b.js';
 import { drawLick, drawCoins, drawBreath } from './src/render/mimic.js';
 import { COPIES } from './src/data/copies.js';
@@ -993,11 +994,12 @@ function sized(p, q) { const k = p.s && p.s.scale; return k && k !== 1 ? { x: p.
 function ballBody(p) { const b = p.s.ball, drop = p.leg ? p.leg.drop : 0, sq = Math.max(0.7, Math.min(1.12, 1 - drop * 0.013)); return { x: p.x, y: p.y + b.y + drop * 0.3 + b.r * (1 - sq) * 0.8, r: b.r, sq, th: bodyPose(p).tilt * Math.PI / 180 }; }   // (exact name)
 function ballPoint(p, x, y, k) { const B = ballBody(p), e = ballEnd(p.s.ball, x, y, k), lx = e.x * p.facing, c = Math.cos(B.th), s = Math.sin(B.th); return { x: B.x + lx * c - e.y * s, y: B.y + lx * s + e.y * c }; }   // (exact name)
 // World position of the near hand.
-function reachOf(p, limb) {   // M2-FTR-MORE (exact name): how much longer than it is a limb is just now: what a behaviour says (p.sp.len, p.sp.limb), or the move's own `reach: { limb, len }`: out with the blow, back afterwards
-  if (!p.s || !p.s.springy) return 0; if (p.sp && p.sp.len !== undefined) return p.sp.limb === limb || p.sp.limb === limb + 's' ? p.sp.len : 0; const m = p.attackFrame > 0 && p.attackType ? ownMove(p) : null, R = m && m.reach; if (!R || (R.limb !== limb && R.limb !== limb + 's')) return 0;
-  const f = p.attackFrame - heavyShift(p, m), s = m.startup, e = s + m.active; return R.len * (f < s ? 0 : f <= e + 1 ? Math.min(1, (f - s + 1) / 2) : Math.max(0, 1 - (f - e - 1) / Math.max(1, m.recovery * 0.6)));
+const LIMB_OF = { hand: 'hand', hands: 'hand', foot: 'foot', feet: 'foot' };   // `reach`: which limb a name means; the plural = both of them
+function reachOf(p, limb) {   // M2-FTR-MORE (exact name): how much longer than it is a limb is just now: what a behaviour says (p.sp.len, p.sp.limb), or the move's own `reach: { limb, len, more }`: out with the blow, back afterwards; `more` = that much on top with the whole charge, or as a heavy blow
+  if (!p.s || !p.s.springy) return 0; if (p.sp && p.sp.len !== undefined) return LIMB_OF[p.sp.limb] === limb ? p.sp.len : 0; const m = p.attackFrame > 0 && p.attackType ? ownMove(p) : null, R = m && m.reach; if (!R || LIMB_OF[R.limb] !== limb) return 0;
+  const f = p.attackFrame - heavyShift(p, m), s = m.startup, e = s + m.active, k = p.heavy ? 1 : Math.max(0, Math.min(1, ((p.chargeMult || 1) - 1) / CHARGE_BONUS)); return (R.len + (R.more || 0) * k) * (f < s ? 0 : f <= e + 1 ? Math.min(1, (f - s + 1) / 2) : Math.max(0, 1 - (f - e - 1) / Math.max(1, m.recovery * 0.6)));
 }
-function longer(p, j, limb, far) { const L = far && !((p.sp && p.sp.limb) || ((ownMove(p) || {}).reach || {}).limb || '').endsWith('s') ? 0 : reachOf(p, limb); if (!L) return j; const x = limb === 'hand' ? 'hx' : 'fx', y = limb === 'hand' ? 'hy' : 'fy', d = Math.hypot(j[x], j[y]) || 1; return Object.assign({}, j, { [x]: j[x] * (1 + L / d), [y]: j[y] * (1 + L / d) }); }   // (exact name) the limb with that added, along its own line; far = the other one, which only goes along with 'hands' and 'feet'
+function longer(p, j, limb, far) { const n = (p.sp && p.sp.limb) || ((ownMove(p) || {}).reach || {}).limb || '', L = far && n !== 'hands' && n !== 'feet' ? 0 : reachOf(p, limb); if (!L) return j; const x = limb === 'hand' ? 'hx' : 'fx', y = limb === 'hand' ? 'hy' : 'fy', d = Math.hypot(j[x], j[y]) || 1; return Object.assign({}, j, { [x]: j[x] * (1 + L / d), [y]: j[y] * (1 + L / d) }); }   // (exact name) the limb with that added, along its own line; far = the other one, which only goes along with 'hands' and 'feet'
 function handWorld(p) {
   if (p.s && p.s.ball) { const a = p.arm || { nS: 15, nE: 30 }, j = armJoints(a.nS, a.nE); return sized(p, ballPoint(p, j.hx, j.hy, p.s.ball.arm)); }
   const bp = bodyPose(p), arm = p.arm || { nS: 15, nE: 30 }, drop = p.leg ? p.leg.drop : 0;
@@ -1249,7 +1251,10 @@ function drawProps(p) {   // M2-FTR-GLITCH (exact name): what a move of his hold
   const now = K.at ? [{ x: p.x + K.at[0] * p.facing, y: p.y + K.at[1], r: K.at[2] }] : activeHitboxes(p); if (now.length) FL.prop = (K.all ? now : now.slice(0, 1)).map(h => [h.x - p.x, h.y - p.y, h.r]);
   (FL.prop || []).forEach(([dx, dy, r]) => { const o = { f: K.back ? -p.facing : p.facing, t: f0, n: p.variant, held, side: Math.sign(dx) * p.facing || 1 }, f = PROP_ART[K.kind]; if (f) f(ctx, p.x + dx, p.y + dy, r, o); else drawProp(ctx, K.kind, p.x + dx, p.y + dy, r, o); });
 }
-function crewLook(q) { const p = players[q.owner], c = p ? bodyColor(p) : '#ffffff', L = palette(c); return { p, col: c, far: L.far, dark: L.dark, cl: p ? clothOf(altOf(p).cloth) : clothOf(''), t: scenery.t ? Math.floor(scenery.t * 60) : matchFrames, mf: matchFrames, hand: p && p.hand ? p.hand : p, glow: p ? glowOf(p.fighter) : '#fff', calm: flashMode() !== 'normal' }; }   // (exact name) M2-FTR-MORE: whose it is, in his colours
+function stringPoints(p) {   // M2-FTR-MORE (exact name): where the strings of a puppet are tied: near hand, far hand, near knee, far knee, top of the head
+  const bp = bodyPose(p), th = bp.tilt * Math.PI / 180, arm = p.arm || { fS: 15, fE: 30 }, leg = p.leg || { nH: 15, nK: 5, fH: -15, fK: 5, drop: 0 }, at = (x, y) => sized(p, { x: p.x + x * p.facing * Math.cos(th) - y * Math.sin(th), y: p.y + leg.drop + x * p.facing * Math.sin(th) + y * Math.cos(th) }), f = longer(p, armJoints(arm.fS, arm.fE), 'hand', true), a = legJoints(leg.nH, leg.nK), b = legJoints(leg.fH, leg.fK); return [handWorld(p), at(f.hx, bp.headY + 28 + f.hy), at(a.kx, a.ky), at(b.kx, b.ky), at(0, bp.headY - p.s.head * 1.4)];
+}
+function crewLook(q) { const p = players[q.owner], c = p ? bodyColor(p) : '#ffffff', L = palette(c); return { p, col: c, far: L.far, dark: L.dark, cl: p ? clothOf(altOf(p).cloth) : clothOf(''), t: scenery.t ? Math.floor(scenery.t * 60) : matchFrames, mf: matchFrames, hand: p && p.hand ? p.hand : p, pts: p && q.kind === 'bar' ? stringPoints(p) : null, glow: p ? glowOf(p.fighter) : '#fff', calm: flashMode() !== 'normal' }; }   // (exact name) M2-FTR-MORE: whose it is, in his colours
 function drawSized(p) {
   const k = p.s && p.s.scale; if (!k || k === 1) { drawBody(p); return; }
   ctx.save(); ctx.translate(p.x, p.y + 40); ctx.scale(k, k); ctx.translate(-p.x, -p.y - 40); drawBody(p); ctx.restore();
@@ -1916,7 +1921,7 @@ const gadgetApi = {
 };
 // M2-FTR-MORE: what the companions, traits and behaviours of the seventeen fighters of owner decision 47 may ask for on top (src/sim/crew.js).
 const crewApi = Object.assign({}, gadgetApi, {
-  shots: () => projectiles, body: i => players[i] || null, mf: () => matchFrames, zone: () => blastZone(), box: () => stageBox(), dim: p => p.hitstop > 0, over: (p, o) => addOverride(p, o), undo: (p, id) => dropOverride(p, id), holed: (s, x) => holed(s, x), team: (a, q) => allied(a, q.id), feet: p => p.y + 40,
+  shots: () => projectiles, body: i => players[i] || null, mf: () => matchFrames, zone: () => blastZone(), box: () => stageBox(), dim: p => p.hitstop > 0, over: (p, o) => addOverride(p, o), undo: (p, id) => dropOverride(p, id), holed: (s, x) => holed(s, x), team: (a, q) => allied(a, q.id), feet: p => p.y + 40, cpu: p => isCpu(p),
   // Gust's wind: is v in the triangle between her hand, the kite and the ground under it?
   inWind(p, q, v) { const ax = p.x, ay = p.y - 24, bx = q.x + p.facing * 24, by = q.y - 10, cx = bx, cy = p.y + 46, f = (x0, y0, x1, y1) => (x1 - x0) * (v.y - 12 - y0) - (y1 - y0) * (v.x - x0), s0 = f(ax, ay, bx, by), s1 = f(bx, by, cx, cy), s2 = f(cx, cy, ax, ay); return (s0 >= 0 && s1 >= 0 && s2 >= 0) || (s0 <= 0 && s1 <= 0 && s2 <= 0); },
   gone(q) { projectiles = projectiles.filter(o => o !== q); }, crew: (p, kind) => projectiles.find(q => q.crew && q.owner === p.id && q.kind === kind) || null,
@@ -4483,6 +4488,7 @@ function render() {
   const wb = wreckingBall(matchFrames); if (wb && !deep) { const m0 = platforms[0], B = STAGES.craneyard.ball; ctx.strokeStyle = '#888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m0.x + m0.w / 2, m0.y - B.pivot); ctx.lineTo(wb.x, wb.y); ctx.stroke(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2); ctx.fill(); }   // M2-STG-06b: cable and ball
   drawShots(); projectiles.forEach(q => { if (q.crew) { drawCrew(ctx, q, crewLook(q), INK); return; } if (q.kind && !q.item && drawShotMore(ctx, q, crewLook, INK)) return; if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'pearl') { drawPearl(ctx, q, INK); return; } if (q.kind === 'dart') { drawDart(ctx, q); return; } if (q.kind === 'mindring') { drawMindRing(ctx, q, scenery.t * 60); return; } if (q.kind === 'cap') { const o = players[q.owner], A = o && o.s.look === 'shroom' ? o.s.alts[o.alt || 0] : null; drawFlyingCap(ctx, q, scenery.t * 60, clothOf(A && A.cloth)); return; } if (q.kind === 'spores') { drawSpores(ctx, q, scenery.t * 60); return; } if (q.kind === 'puff') return; if (q.kind === 'needle') { drawNeedle(ctx, q); return; } if (q.kind === 'coins') { drawCoins(ctx, q); return; } if (q.kind === 'plane') { drawPlane(ctx, q); return; } if (q.kind === 'hook') { drawHookShot(ctx, q); return; } if (q.kind === 'anchor') { drawAnchor(ctx, q); return; } if (q.kind === 'slug') { drawSlug(ctx, q); return; } if (q.kind === 'spike') { drawSpike(ctx, q); return; } if (q.kind === 'spark') { drawSpark(ctx, q); return; } if (q.kind === 'pixel') { drawProp(ctx, 'pixel', q.x, q.y, q.r, { f: 1 }); return; } if (q.kind === 'ping') { drawPing(ctx, q, players[q.owner] ? bodyColor(players[q.owner]) : '#ffffff'); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
   if (!lowQuality()) { drawPuffs(); players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawAura(p); }); }
+  players.forEach(p => { if (p.pole && p.stocks > 0 && !unseen(p)) poleRing(ctx, p, matchFrames, INK); });   // M2-FTR-MORE: the charge Magnus left on somebody
   if (!lowQuality()) players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawTrail(p); });   // M3-ART-04a: no trails in low quality
   particles.forEach(pt => {
     ctx.fillStyle = pt.color;
