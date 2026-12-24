@@ -43,6 +43,17 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 .overlay button.sel, .overlay button:focus-visible { background: var(--sun); color: var(--ink); outline: none; }   /* gamepad / keyboard highlight */
 .desc { font-size: 14px; color: #c3c9e6; min-height: 17px; }
 .hint { font-size: 13px; color: #aeb6da; max-width: 980px; text-align: center; line-height: 1.45; }
+/* The start screen (M3-UI-14): the name over the brawl on the game canvas; the whole screen is one button. */
+#start { justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; background: linear-gradient(180deg, rgba(8, 10, 28, 0.78), rgba(8, 10, 28, 0.2) 38%, rgba(8, 10, 28, 0) 58%, rgba(8, 10, 28, 0.82)); }
+.st-logo { position: relative; z-index: 1; pointer-events: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6vh 3.4%; width: min(84vw, 138vh); margin-top: max(5.5vh, env(safe-area-inset-top, 0px)); line-height: 0; } .st-logo svg { width: 48%; height: auto; overflow: visible; fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.st-logo .st-ink { stroke: #0b0e22; stroke-width: 20; } .st-logo .st-lit { stroke: rgba(255, 255, 255, 0.85); stroke-width: 1.8; transform: translate(-1.2px, -1.8px); }
+.st-logo svg:first-child { animation: st-l 0.42s 0.06s cubic-bezier(0.5, 0, 0.9, 0.6) both; } .st-logo svg:last-child { animation: st-r 0.42s 0.06s cubic-bezier(0.5, 0, 0.9, 0.6) both; } @keyframes st-l { from { transform: translateX(-130vw); } } @keyframes st-r { from { transform: translateX(130vw); } }
+#start.blow .st-logo { animation: st-blow 0.42s cubic-bezier(0.2, 0.8, 0.3, 1); } @keyframes st-blow { 0% { transform: scale(1.09) rotate(-1.2deg); } 28% { transform: scale(0.985) rotate(0.6deg); } 60% { transform: scale(1.01) rotate(-0.2deg); } 100% { transform: none; } }
+#start #st-go { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0 16px max(4.5vh, env(safe-area-inset-bottom, 0px)); clip-path: none; background: none; box-shadow: none; transform: none; display: flex; align-items: flex-end; justify-content: center; color: #fff; }
+#start #st-go:hover, #start #st-go.sel, #start #st-go:focus-visible { background: none; color: #fff; } #st-go.sel #st-word { color: var(--sun); }
+#st-word { display: block; font-size: clamp(20px, 5.4vh, 38px); line-height: 1; font-weight: 800; font-style: italic; padding: 0.42em 1.5em 0.48em; background: linear-gradient(90deg, rgba(8, 10, 28, 0), rgba(8, 10, 28, 0.86) 22%, rgba(8, 10, 28, 0.86) 78%, rgba(8, 10, 28, 0)); } #start.ready #st-word { animation: st-beat 1.7s ease-in-out infinite; } @keyframes st-beat { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@media (max-width: 720px) and (orientation: portrait) { .st-logo { width: 78vw; margin-top: max(8vh, env(safe-area-inset-top, 0px)); } .st-logo svg { width: 100%; } .st-logo svg:last-child { margin-left: 7vw; } #st-word { font-size: 25px; } }
+@media (prefers-reduced-motion: reduce) { .st-logo, .st-logo svg, #start.blow .st-logo, #start.ready #st-word { animation: none !important; } }
 /* The main menu (M3-UI-03): a slanted panel with the list on the left; on the right the match one tap away: its fighters on its stage (drawn by the game canvas in #t-ring) over their cards. */
 #menu { display: grid; grid-template-columns: minmax(390px, 36%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0 34px; align-items: stretch; justify-content: stretch; padding: 22px max(26px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(34px, env(safe-area-inset-left, 0px)); overflow-x: hidden;
   background: linear-gradient(0deg, rgba(8, 10, 28, 0.9) 0, rgba(8, 10, 28, 0.55) 20%, rgba(8, 10, 28, 0) 40%); }
@@ -197,7 +208,11 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 <canvas id="c"></canvas>
 <div id="msg"></div>
 <div id="pausebtn" class="hidden">II</div>
-<div id="menu" class="overlay">
+<div id="start" class="overlay">
+  <div class="st-logo" role="img" aria-label="Stick Melee"><svg viewBox="-9 -7 226 76" aria-hidden="true"><g transform="skewX(-8) translate(9 0)"><use href="#lg-a" class="st-ink"/><use href="#lg-a" stroke="#1578c2" transform="translate(-1.5 3.5)"/><use href="#lg-a" stroke="#33ccff"/><use href="#lg-a" class="st-lit"/></g></svg><svg viewBox="-9 -7 226 76" aria-hidden="true"><g transform="skewX(-8) translate(-241 0)"><use href="#lg-b" class="st-ink"/><use href="#lg-b" stroke="#b3232c" transform="translate(-1.5 3.5)"/><use href="#lg-b" stroke="#ff5a5a"/><use href="#lg-b" class="st-lit"/></g></svg></div>
+  <button id="st-go"><b id="st-word">Loading</b></button>
+</div>
+<div id="menu" class="overlay hidden">
   <div class="m-side">
   <div class="logo"><svg viewBox="-6 -2 475 64" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="skewX(-8) translate(6 0)">
     <g stroke="#0b0e22" stroke-width="17"><g id="lg-a"><path transform="translate(0 0)" d="M34 7H13L5 15V21L12 28H27L34 35V43L26 51H4"/><path transform="translate(46 0)" d="M2 7H38M20 7V52"/><path transform="translate(92 0)" d="M13 18V35M1 21L13 27L26 15M13 35L3 52M13 35L23 52"/><circle cx="105" cy="9" r="4.5"/><path transform="translate(126 0)" d="M36 7H15L5 17V41L15 51H36"/><path transform="translate(172 0)" d="M6 6V52M35 6L8 30L36 52"/></g><g id="lg-b"><path transform="translate(244 0)" d="M4 52V7L22 31L40 7V52"/><path transform="translate(298 0)" d="M35 7H6V51H35M6 29H29"/><path transform="translate(341 0)" d="M6 6V51H33"/><path transform="translate(381 0)" d="M35 7H6V51H35M6 29H29"/><path transform="translate(424 0)" d="M35 7H6V51H35M6 29H29"/></g></g><use href="#lg-a" stroke="#33ccff" stroke-width="9"/><use href="#lg-b" stroke="#ff5a5a" stroke-width="9"/></g></svg><h1>STICK MELEE <small id="m-ver"></small></h1></div>
@@ -341,6 +356,8 @@ import { MELEE_SCALE, KB_SPEED, KB_DECAY, WEIGHT, SDI_DIST, ASDI_DIST, AMSAH_MAX
 import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
 import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
+import { DISCS } from './src/data/discs.js';
+import { openDisc } from './src/audio/disc.js';
 import { TRACKS, compose } from './src/data/tracks.js';
 import { voiceOf } from './src/data/voices.js';
 import { TRAINING_PCTS, TRAINING_SPEEDS, TRAINING_RECOVER, TRAINING_OOS, TRAINING_DI, TRAINING_TECH } from './src/data/training.js';
@@ -361,6 +378,7 @@ import { STAGES } from './src/data/stages.js';
 import { ITEM_FREQ, ITEM_TYPES } from './src/data/items.js';
 import { ITEM_KINDS, ITEM_WEIGHT, ITEM_CONTAINERS, ITEM_BOOM, ITEM_SIZE, ITEM_LOOT_MAX, PEBBLE, FAN_LIMIT } from './src/data/item-kinds.js';
 import { MAX_SLOTS, SLOT_COLORS, SLOT_SHAPES, TEAMS, cleanSlots, seatsOf, teamsOn } from './src/sim/lineup.js';
+import { CREW, startUnit, roundAt, crewAt, drawClash, drawSplinters, drawStreaks } from './src/ui/start.js';
 import { SCREENS, SCREEN_BACK, LEGAL_STAGES, RULE_ROWS, setupHtml, stagesHtml, rulesHtml, itemsHtml, soloHtml, eventsHtml, screenItems, slotInfo, nextControl, pickFighter, stepFighter, nextOutfit, nextLevel, nextHandicap, nextTeam, stepRule, randomStages } from './src/ui/screens.js';
 import { SETTING_TABS, MOVE_NAMES, settingsHtml, settingItems, recordsHtml, creditsHtml, recordRows, versusRows, stageRows } from './src/ui/home.js';
 import { tapes } from './src/sim/tape.js';

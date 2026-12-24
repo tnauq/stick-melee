@@ -1,3 +1,33 @@
+function placePartners() {   // M2-ENG-04 (exact name): at the start of a match the second bodies stand beside the first
+  players.forEach(q => { if (q.lead === undefined) return; const p = players[q.lead]; q.stocks = p.stocks > 0 && p.s.partner ? 1 : 0; q.facing = p.facing; q.x = p.x - 34 * p.facing; q.y = p.y; q.color = p.color; });
+}
+function matchRules() { return cleanRules(Object.assign({}, settings.rules, { items: settings.items || 'off', hazards: settings.hazards === true, teams: settings.teams === true, ff: settings.ff === true }), Object.keys(ITEM_FREQ)); }   // M3-RULE-01 (exact name): the rule set the menus ask for; items, hazards and teams have buttons of their own
+function startMatch(opts = {}) {
+  const R = opts.replay || null; if (!R) closeCinema(); if (!opts.cup && cupNow) endCupMatch(); reel = R || opts.mode === 'training' || (opts.cup && opts.cup.sim) ? null : { seeds: [], prints: [], tapes: [], t: 0, frame };   // M3-REP-01: every match is recorded, training is not
+  dare = opts.dare || null; gameMode = opts.mode || 'versus'; solo = SOLO_MODES[gameMode] ? { key: gameMode, M: opts.tour ? classicMatch(opts.tour) : opts.adv ? advMode(opts.adv.id, opts.adv.plus) : SOLO_MODES[gameMode], f: SOLO_MODES[gameMode].f || (FIGHTER_KEYS.includes(opts.f) ? opts.f : settings.p1), alt: opts.alt === undefined ? settings.alt1 || 0 : opts.alt, S: {}, best: false, tour: opts.tour || null, adv: opts.adv || null } : null;
+  trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
+  show('p-save', gameMode === 'training'); show('p-load', gameMode === 'training');   // M3-REP-05b
+  show('p-step', gameMode === 'training');   // M3-REP-05c
+  show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;
+  show('p-di', gameMode === 'training'); training.di = 'cpu'; { const b = document.getElementById('p-di'); if (b) b.textContent = 'DI: cpu'; }   // M1-CPU-10b
+  show('p-oos', gameMode === 'training'); training.oos = 'none'; { const b = document.getElementById('p-oos'); if (b) b.textContent = 'OoS: none'; }   // M1-CPU-10c
+  show('p-rec', gameMode === 'training'); training.recover = 'none'; { const b = document.getElementById('p-rec'); if (b) b.textContent = 'Recover: none'; }   // M1-CPU-10e
+  show('p-tech', gameMode === 'training'); training.tech = 'cpu'; { const b = document.getElementById('p-tech'); if (b) b.textContent = 'Tech: cpu'; }   // M1-CPU-10a
+  show('p-input', gameMode === 'training'); { const b = document.getElementById('p-input'); if (b) b.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off'); }   // M1-HUD-04d
+  Object.assign(settings, opts.settings || {});
+  rules = R ? JSON.parse(JSON.stringify(R.rules)) : gameMode === 'versus' ? cleanRules(Object.assign(matchRules(), opts.rules), Object.keys(ITEM_FREQ)) : Object.assign({}, RULES, solo ? { time: 0, stocks: 1 } : {});
+  if (!R && rules.handicap !== 'off') rules.hc = opts.handicaps || [1, 2, 3, 4].filter(n => settings['p' + n]).map(n => settings['hc' + n] || 5);   // M3-RULE-07: by player
+  setLineup(R && !solo ? R.slots : gameMode === 'versus' ? cleanSlots(opts.slots, FIGHTER_KEYS) || matchSlots(true) : solo ? solo.M.slots(solo.f, solo.alt).map(q => Object.assign({ alt: 0, cpu: true, lv: 0, team: -1 }, q)) : null, solo ? false : R ? R.ff : opts.ff);
+  currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (settings.rndStage && !(opts.settings && opts.settings.stage) && gameMode === 'versus') { const L = randomStages(settings, openStages(), presetOf(rules) === 'competitive'); currentStage = L[Math.floor(Math.random() * L.length)]; }   // M2-STG-11
+  if (R || opts.stage) currentStage = R ? R.stage : opts.stage; if (solo) currentStage = solo.M.stage(solo.f); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; show('p-restart', !(solo && solo.tour)); }   // M3-UI-04
+  if (!(opts.cup && opts.cup.sim)) MUSIC.start((solo && solo.M.music) || (gameMode === 'training' ? 'training' : STAGES[currentStage].music || currentStage));   // M3-AUD-02
+  restartMatch();
+  countdown = opts.countdown !== undefined ? opts.countdown : 180; entrance = null; const enter = !!(solo && solo.M.entrance && countdown > 0 && !R && !entranceSeen && PRESENT.on); if (enter) countdown = 60;   // M3-BOSS-02
+  goShown = countdown === 0;
+  matchState = 'playing'; { const q = players.find(p => !isCpu(p)); players.forEach(p => { p.hat = p === q && !R ? hatFor(p.fighter) : null; p.trailSet = q && leadOf(p) === q && !R ? trailFor(p.fighter) : null; }); }   // M2-COS-02
+  if (reel) loadReel(); if (opts.cup && opts.cup.sim) return;   // nobody watches: the screen of the tournament stays open
+  closeScreen(); show('menu', false); show('pause', false); show('over', false); show('ui', isTouch && !padConnected); show('pausebtn', true); wipe(); if (enter) beginEntrance();
+}
 function openMenu() {
   entrance = null; closeCinema(); if (cupNow) endCupMatch(); dare = null; reel = null; matchState = 'menu'; solo = null; closeScreen(); refreshMenu(); menuSelState = null; wipe();
   MUSIC.start('title');
@@ -224,35 +254,3 @@ refreshMenu();
 MUSIC.start('title');
 
 // Mobile controls
-const stick = document.getElementById('stick');
-const joy = document.getElementById('joystick');
-joy.addEventListener('touchstart', e => {
-  e.preventDefault();
-  if (joyId !== null) return;
-  const t = e.changedTouches[0];
-  joyId = t.identifier;
-  joyActive = true;
-  if (settings.touchStick === 'fixed') {
-    const r = joy.getBoundingClientRect();
-    joyOrigin = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  } else {
-    joyOrigin = { x: t.clientX, y: t.clientY };
-  }
-}, { passive: false });
-joy.addEventListener('touchmove', e => {
-  e.preventDefault();
-  if (joyId === null) return;
-  let t = null;
-  for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === joyId) t = e.touches[i];
-  if (!t) return;
-  const dx = t.clientX - joyOrigin.x;
-  const dy = t.clientY - joyOrigin.y;
-  const R = settings.touchRadius || 48;
-  const dist = Math.min(R, Math.hypot(dx, dy));
-  const ang = Math.atan2(dy, dx);
-  const knob = dist * 48 / R;
-  stick.style.left = (36 + Math.cos(ang) * knob) + 'px';
-  stick.style.top = (36 + Math.sin(ang) * knob) + 'px'; if (joy.style.setProperty) { joy.style.setProperty('--a', ang + 'rad'); joy.style.setProperty('--k', dist / R > 0.35 ? dist / R : 0); }
-  joyDx = (dist / R) * Math.cos(ang);
-  joyDy = (dist / R) * Math.sin(ang);
-}, { passive: false });

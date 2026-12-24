@@ -17,8 +17,12 @@ const AUDIO = (() => {
   }
   return { ctx, buses };
 })();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
+function musicHeat(calm) {   // (exact name) M3-AUD-05: 2 = the end is near (somebody's last stock, the last 30 s, sudden death, the boss at half his health); 0 = nobody has hit anybody for 8 s (calm = updates since); 1 = a fight
+  if (matchState !== 'playing' || gameMode === 'training' || countdown > 0 || entrance) return 1; const B = solo && solo.S && solo.S.boss, live = players.filter(p => p.stocks > 0 && !slotOf(p).idle && !slotOf(p).wire);
+  if (B ? B.hp <= B.max / 2 : suddenDeathOn || (rules.time > 0 && rules.time * 3600 - matchFrames <= 1800) || (rules.stocks > 1 && live.some(p => p.stocks === 1))) return 2; return calm > 480 ? 0 : 1;
+}
 const MUSIC = (() => {
-  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0, tune = null, hiss = null;   // tune = a track of src/data/tracks.js (M3-AUD-02), song = a 16-step loop (the title's)
+  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0, tune = null, hiss = null, disc = null, discOut = null, want = null, asked = 0, ticked = 0, calm = 0;   // disc = recorded music (src/audio/disc.js), want = whose, asked = since when (s), calm = updates since the last hit   // tune = a track of src/data/tracks.js (M3-AUD-02), song = a 16-step loop (the title's)
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
   function ensure() {
     if (!MUSIC_VOLS[settings.music]) return null;
@@ -27,7 +31,7 @@ const MUSIC = (() => {
       out = ac.createGain(); out.connect(AUDIO.buses.music);
     }
     AUDIO.ctx();   // resumes the context and applies settings.vol
-    out.gain.value = MUSIC_VOLS[settings.music] * 0.25 * (duckT > 0 ? 0.4 : 1);
+    out.gain.value = MUSIC_VOLS[settings.music] * 0.25 * (duckT > 0 ? 0.4 : 1); if (disc) discOut.gain.value = MUSIC_VOLS[settings.music] * DISCS[want].gain * (duckT > 0 ? 0.4 : 1);
     return ac;
   }
   function note(n, t, dur, type, vol) {
@@ -47,11 +51,14 @@ const MUSIC = (() => {
   }
   return {
     unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
-    start(stage) { tune = compose(stage); song = tune || SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; },
+    start(stage) { tune = compose(stage); song = tune || SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; calm = 0; if (disc) disc.stop(0.4); disc = null; want = DISCS[stage] ? stage : null; },
+    rest() { if (disc && ac.currentTime - ticked > 0.2) disc.hush(); },   // the game stands still: so does the recording
     playing: () => (tune ? Object.keys(TRACKS).find(k => compose(k) === tune) : Object.keys(SONGS).find(k => SONGS[k] === song) || null),
     tick() {
       if (duckT > 0) duckT--;
-      if (!song) return; const a = ensure(); if (!a) return;
+      if (!song) return; const a = ensure(); if (!a) return; ticked = a.currentTime; calm = players.some(p => p.hitstun > 0 || p.shieldStun > 0) ? 0 : calm + 1;
+      if (want && !disc) { if (!discOut) { discOut = ac.createGain(); discOut.connect(AUDIO.buses.music); } asked = a.currentTime; disc = openDisc(want, DISCS[want], ac, discOut, url => fetch(url).then(q => { if (!q.ok) throw new Error(url); return q.arrayBuffer(); })); ensure(); }
+      if (disc) { disc.tick(musicHeat(calm)); if (disc.part() || (!disc.broken() && a.currentTime - asked < 4)) { nextT = 0; return; } }   // on its way: a little silence, then the old track until it is there
       const sp = 60 / song.bpm / 4;
       if (nextT < a.currentTime) nextT = a.currentTime + 0.05;   // first note, or we fell behind (tab hidden, pause)
       while (nextT < a.currentTime + 0.2) {
@@ -247,4 +254,3 @@ function presentEvents() {
     else if (type === 'fx') effects.push(Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}));   // M3-ART-02a
   }
 }
-function cpuBlankInput() { return { stickX: 0, stickY: 0, analog: true, move: 0, dash: false, up: false, down: false, dropFlick: false, jump: false, jumpPressed: false, attackHeld: false, specialHeld: false, attackPressed: false, specialPressed: false, smashFlick: false, shield: false, shieldPressed: false, grabPressed: false, cstick: null, cstickHeld: null, sideEdge: 0, downEdge: false, sdi: null }; }

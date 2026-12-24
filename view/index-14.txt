@@ -8,7 +8,7 @@ function stepFollow() { if (scenery.cut > 0) scenery.cut--; if (entrance) { cons
   followStep(follow, followTarget(boxes, stageView(), cssW / cssH));
 }
 function viewCamera() {   // the 2D transform of this frame: { s, ox, oy } as getCamera()
-  if (matchState === 'menu') return menuCamera();
+  if (matchState === 'menu') return screen === 'start' ? startCamera() : menuCamera();
   if (cinema.on && cinema.cam) { const C = cinema.cam, s = cssH / C.h; return { s, ox: cssW / 2 - C.x * s, oy: cssH / 2 - C.y * s }; }   // M3-REP-02: the free camera of a replay
   if ((settings.fixedCam || (gameMode === 'versus' && hasSpecial(rules, 'fixed'))) && !soloView()) return getCamera();
   const s = cssH / follow.h; return { s, ox: cssW / 2 - follow.x * s, oy: cssH / 2 - follow.y * s };
@@ -30,6 +30,7 @@ function drawScenery(cam, sx, sy) {
   }
   S.excite = Math.max(hype, S.excite - dt * 0.55);
   let lines = 0, punch = 0; if (!menu) for (const e of effects) { const k = { koblast: 1.1, boom: 0.9, rays: 0.95 }[e.kind]; if (!k) continue; const q = e.kind === 'koblast' ? edgeBlast(e) : e, a = k * Math.max(0, 1 - e.t / (e.kind === 'koblast' ? 26 : 15)); if (a > lines) { lines = a; S.focus = { x: (q.x * cam.s + cam.ox) / cssW, y: 1 - (q.y * cam.s + cam.oy) / cssH }; } }
+  if (screen === 'start') { const q = roundAt(startT); lines = q.hit < 0 ? 0.5 : 0.22 + 0.8 * Math.exp(-q.hit * 0.07); S.focus = { x: 0.5, y: 1 - START_Y }; }
   S.lines = lines * (calm ? 0.35 : 1); S.punch = S.lines; const look = settings.look || 'anime';
   const who = menu ? (screen ? [] : dolls) : players.filter(p => p.stocks > 0), view = { x: (cssW / 2 - cam.ox - sx) / cam.s, y: (cssH / 2 - cam.oy - sy) / cam.s, h: cssH / cam.s };
   return backdrop.draw({ key: st.scene || (currentStage in STAGES ? currentStage : 'battlefield'), w: platforms[0].w, cssW, cssH, scale: Math.min(dpr, 1.5) * S.scale, view, time: S.t, wind: S.wind, spin: S.spin, excite: S.excite, pulse: S.excite * (calm ? 0 : 0.8), form, formK: S.formK, formLift: S.lift,
@@ -134,6 +135,36 @@ function menuCamera() {   // stands the two fighters inside the title's free mid
   return { s, ox: q.left + q.width / 2 - (800 + Math.sin(t * 0.21) * 16) * s, oy: foot - (612 + Math.sin(t * 0.16) * 5) * s };
 }
 function drawDolls() { if (!lowQuality()) dolls.forEach(d => drawTrail(d)); dolls.forEach(d => drawStick(d)); }
+// ---- the start screen (M3-UI-14): the two fighters picked last run into each other in front of the others, who are pictures made once. src/ui/start.js knows who stands where.
+let startT = 0, startHeld = true; const START_Y = 0.63, crew = { key: '', pics: [] };   // START_Y: how far down the screen they meet
+const duel = [0, 1].map(i => Object.assign(JSON.parse(PLAYER_INIT[i]), { x: 0, y: 0, facing: i ? -1 : 1, onGround: false, wasGround: false, trail: [], rx: 0, ry: 0 }));   // rx, ry: his fist, foot or blade in the blow, seen from him
+function duelPose(d, at) { d.attackType = 'fsmash'; d.attackFrame = at; if (!at) d.attackType = null; updateArms(d); updateLegs(d); stepFlair([d]); }
+function blowAt(d) { d.attackType = 'fsmash'; const a = atkData(d); return a.startup + Math.ceil(a.active / 2); }
+function openStart() {   // (exact name) from the beginning: they run in again
+  startT = 0; startHeld = true; const alts = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0);
+  duel.forEach((d, i) => { setFighter(d, i ? settings.p2 : settings.p1); d.alt = alts[i]; d.hat = i ? null : hatFor(d.fighter); const mid = blowAt(d); for (let n = 0; n < 24; n++) duelPose(d, mid); const h = [handWorld(d), ...feetWorld(d), ...(d.s.weapon ? [weaponAt(d, 0.72)] : [])].sort((a, b) => (b.x - a.x) * d.facing)[0]; d.rx = h.x + 7 * d.facing; d.ry = Math.min(h.y, 10); });   // a kick lands lower: his head stays under the name
+}
+function stepStart() {
+  startT++; const R = roundAt(startT), e = $('start'); if (R.hit === 0 && e && e.classList) { e.classList.remove('blow'); void e.offsetWidth; e.classList.add('blow'); }
+  duel.forEach(d => { const mid = blowAt(d); duelPose(d, R.k < 0.2 ? mid : R.hit > 236 && R.hit < 266 ? 0 : Math.max(1, atkData(d).startup - 2)); });
+}
+function startCamera() {   // low over the stage's ground, with a slow drift
+  const m = platforms[0], s = cssH / (cssW < cssH ? 640 : 470), t = scenery.t; return { s, ox: cssW / 2 - (m.x + m.w / 2 + Math.sin(t * 0.13) * 30) * s, oy: cssH * 0.965 - (m.y + Math.sin(t * 0.09) * 5) * s };
+}
+function castPic(q, w) {   // (exact name) one of the others in the middle of his move on a canvas of his own, w = its side on the screen (240 units); who is not won yet is a shadow
+  const n = Math.min(Math.ceil(w * Math.min(dpr, 2)), canvas.width, canvas.height), cv = document.createElement('canvas'), c = cv.getContext('2d'), k = n / 240, i = q[3] < 0 ? 0 : 1, d = Object.assign(JSON.parse(PLAYER_INIT[i]), { x: 0, y: 0, facing: i ? -1 : 1, onGround: false, wasGround: false, trail: [] }); cv.width = cv.height = n;
+  setFighter(d, q[0]); d.attackType = q[1]; for (let t = 1; t < 44; t++) { d.attackFrame = Math.min(t, q[2]); updateArms(d); updateLegs(d); stepFlair([d]); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, n, n); ctx.setTransform(k, 0, 0, k, n / 2, n / 2); picture = true; silhouette = isOpen(q[0]) ? null : i ? '#3a1030' : '#101a4a'; drawStick(d); silhouette = null; picture = false; ctx.restore();
+  c.drawImage(canvas, 0, 0, n, n, 0, 0, n, n); if (q[6] < 0.4) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(38, 26, 74, 0.36)'; c.fillRect(0, 0, n, n); } ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, n, n); ctx.restore(); return cv;
+}
+function drawStart() {   // (exact name)
+  const W = cssW, H = cssH, u = startUnit(W, H), R = roundAt(startT), calm = flashMode() !== 'normal', jolt = R.hit >= 0 && R.hit < 24 ? Math.exp(-R.hit * 0.2) * u * 0.024 * (settings.shake == null ? 100 : settings.shake) / 100 : 0, x = W / 2 + Math.sin(R.hit * 2.3) * jolt, y = H * START_Y + Math.cos(R.hit * 1.7) * jolt, K = u * 0.62 / 100;
+  const key = [Math.round(u), dpr, duel.map(d => d.fighter), openKeys().length].join(); if (crew.key !== key) { crew.key = key; let idle = !duel.some(d => d.fighter === 'stick'); crew.pics = CREW.map(q => { if (!duel.some(d => d.fighter === q[0])) return q; if (!idle) return null; idle = false; return ['stick', 'nair', 14, ...q.slice(3)]; }).filter(q => q && (isOpen(q[0]) || !FIGHTERS[q[0]].secret)).map(q => { const w = u * q[5] * 1.7; return { q, w, cv: castPic(q, w) }; }); }
+  const flat = () => ctx.setTransform(dpr, 0, 0, dpr, 0, 0), put = far => { crew.pics.forEach(({ q, w, cv }, i) => { if (q[6] < 0.4 !== far) return; const at = crewAt(q, startT, i, W / H); if (!at.a) return; ctx.setTransform(dpr, 0, 0, dpr, dpr * (x + at.x * u), dpr * (y + at.y * u)); ctx.rotate(at.turn * Math.PI / 180); ctx.drawImage(cv, -w / 2, -w / 2, w, w); }); flat(); };
+  ctx.save(); flat(); put(true); drawStreaks(ctx, x, y, u, startT); put(false); drawClash(ctx, x, y, u, startT, calm, INK);
+  duel.forEach((d, i) => { const side = i ? 1 : -1, push = R.k === 0 && !calm ? Math.sin(startT * 1.9 + i) * 0.5 * R.press : 0; ctx.setTransform(dpr * K, 0, 0, dpr * K, dpr * (x + side * R.k * u * 1.15 + push), dpr * (y - R.k * u * 0.05)); ctx.rotate(side * -0.16); ctx.translate(-d.rx, -d.ry); drawStick(d); });
+  flat(); drawSplinters(ctx, x, y, u, startT); ctx.restore();
+}
 
 function drawStar(x, y, r, rot, color, alpha) {
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = color;
@@ -216,37 +247,4 @@ function hudSpots(n) {   // M3-ENG-03 (exact name): the centre, top and half wid
   if (cssW < 520) return [0, 1, 2, 3].slice(0, n).map(i => ({ x: cssW * (i % 2 ? 0.76 : 0.24), y: i < 2 ? 12 : 84, w: 58 }));
   const mid = 52, edge = 16, pitch = Math.min(188, (cssW / 2 - mid - edge) / 2), hw = Math.min(w, pitch / 2 - 5);
   return [-1.5, -0.5, 0.5, 1.5].slice(0, n).map(k => ({ x: cssW / 2 + Math.sign(k) * (mid + pitch * Math.abs(k)), y: 12, w: hw }));
-}
-function drawHudPanel(p, cx, top, wide) {
-  const sh = p.hudShake > 0 ? (fxRandom() - 0.5) * p.hudShake * 0.8 : 0;
-  ctx.save();
-  ctx.textAlign = 'center';
-  const small = cssH < 460 || cssW < 520, hw = wide || (small ? 66 : 82), ht = small ? 58 : 72, k = 9;   // a dark slanted plate: readable in front of any stage
-  ctx.fillStyle = 'rgba(11, 14, 34, 0.72)'; ctx.beginPath(); ctx.moveTo(cx - hw + k, top - 6); ctx.lineTo(cx + hw + k, top - 6); ctx.lineTo(cx + hw - k, top + ht); ctx.lineTo(cx - hw - k, top + ht); ctx.closePath(); ctx.fill();
-  if (lineup && p.stocks <= 0) ctx.globalAlpha = 0.55;
-  ctx.fillStyle = sideColor(p); ctx.beginPath(); ctx.moveTo(cx - hw + k, top - 6); ctx.lineTo(cx - hw + k + 5, top - 6); ctx.lineTo(cx - hw - k + 5, top + ht); ctx.lineTo(cx - hw - k, top + ht); ctx.closePath(); ctx.fill();
-  ctx.font = '700 13px ' + HUD_FACE; ctx.fillStyle = tint(sideColor(p), lineup ? 0.35 : 0); const tag = (slotOf(p).idle ? '' : slotName(p) + ' ') + (stranger(p) ? '???' : p.s.name.toUpperCase()); ctx.fillText(tag, cx + (lineup ? 7 : 0), top + 10, hw * 2 - (lineup ? 32 : 14));
-  if (lineup) { slotShape(p.id, cx - Math.min(hw - 12, (ctx.measureText(tag) || { width: tag.length * 7 }).width / 2 + 6), top + 5.5, 4.6); ctx.fill(); }
-  ctx.font = '800 ' + (small ? 32 : 40) + 'px ' + HUD_FACE; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b0e22';
-  const shown = p.hpShown === undefined ? p.hp : p.hpShown, base = top + (small ? 39 : 47);
-  const out = !!lineup && p.stocks <= 0, hpLeft = rules.mode === 'stamina' && gameMode === 'versus' ? Math.max(0, Math.ceil(rules.hp - shown)) : -1, txt = out ? 'OUT' : hpLeft >= 0 ? String(hpLeft) : Math.floor(shown) + '%';
-  ctx.strokeText(txt, cx + sh, base + sh); ctx.fillStyle = out ? '#8d93b5' : pctColor(hpLeft >= 0 ? shown / rules.hp * 150 : shown); ctx.fillText(txt, cx + sh, base + sh);
-  const n2 = partnerOf(p); if (n2 && !out) { const on = n2.stocks > 0, X = cx + hw - (small ? 23 : 28), Y = top + ht - 5; ctx.font = '800 ' + (small ? 15 : 18) + 'px ' + HUD_FACE; ctx.lineWidth = 3; const t2 = on ? Math.floor(n2.hpShown === undefined ? n2.hp : n2.hpShown) + '%' : '-'; ctx.strokeText(t2, X, Y); ctx.fillStyle = on ? pctColor(n2.hp) : '#8d93b5'; ctx.fillText(t2, X, Y); }   // M2-ENG-04
-  ctx.fillStyle = sideColor(p); if (rules.mode === 'time' && gameMode === 'versus' && !suddenDeathOn) { const n = points(p, rules); ctx.font = '700 14px ' + HUD_FACE; ctx.fillStyle = '#fff'; ctx.fillText((n > 0 ? '+' : '') + n, cx, top + ht - 6); }
-  else if (solo && !solo.M.event) ; else if (p.stocks > 5) { ctx.beginPath(); ctx.arc(cx - 14 - (n2 ? hw * 0.26 : 0), top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.font = '700 13px ' + HUD_FACE; ctx.fillText('x' + p.stocks, cx + 6 - (n2 ? hw * 0.26 : 0), top + ht - 6); }
-  else for (let i = 0; i < Math.max(0, p.stocks); i++) { ctx.beginPath(); ctx.arc(cx - (n2 ? hw * 0.26 : 0) - (p.stocks - 1) * 8 + i * 16, top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); }
-  ctx.restore();
-}
-let goFlash = 0;
-// M2-ENG-01ag: TIME_LIMIT lives in src/data/const.js
-let matchFrames = 0;
-
-function update() { const live = matchState === 'playing'; if (entrance && live) stepEntrance(); else { simStep(); if (live) tapeTick(); } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { stepDolls(); stepFlair(dolls); } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
-
-function fmtClock(frames) {
-  const f = Math.max(0, frames);
-  const mm = Math.floor(f / 3600);
-  const ss = Math.floor((f % 3600) / 60);
-  const cc = Math.floor((f % 60) * 100 / 60);
-  return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0') + '.' + String(cc).padStart(2, '0');
 }

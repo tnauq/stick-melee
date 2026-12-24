@@ -1,3 +1,35 @@
+const stick = document.getElementById('stick');
+const joy = document.getElementById('joystick');
+joy.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (joyId !== null) return;
+  const t = e.changedTouches[0];
+  joyId = t.identifier;
+  joyActive = true;
+  if (settings.touchStick === 'fixed') {
+    const r = joy.getBoundingClientRect();
+    joyOrigin = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  } else {
+    joyOrigin = { x: t.clientX, y: t.clientY };
+  }
+}, { passive: false });
+joy.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (joyId === null) return;
+  let t = null;
+  for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === joyId) t = e.touches[i];
+  if (!t) return;
+  const dx = t.clientX - joyOrigin.x;
+  const dy = t.clientY - joyOrigin.y;
+  const R = settings.touchRadius || 48;
+  const dist = Math.min(R, Math.hypot(dx, dy));
+  const ang = Math.atan2(dy, dx);
+  const knob = dist * 48 / R;
+  stick.style.left = (36 + Math.cos(ang) * knob) + 'px';
+  stick.style.top = (36 + Math.sin(ang) * knob) + 'px'; if (joy.style.setProperty) { joy.style.setProperty('--a', ang + 'rad'); joy.style.setProperty('--k', dist / R > 0.35 ? dist / R : 0); }
+  joyDx = (dist / R) * Math.cos(ang);
+  joyDy = (dist / R) * Math.sin(ang);
+}, { passive: false });
 function endJoy(e) {
   if (joyId === null) return;
   for (let i = 0; i < e.changedTouches.length; i++) {
@@ -221,31 +253,4 @@ function showAdv() {   // (exact name) the end of a fight on the map: the stars 
   const row = (n, l) => [l, stars & n ? '\u2605' : was.s & n ? '\u2606' : '\u2013'], rows = [row(1, 'Win'), row(2, 'Lose no stock'), row(4, advParWords(q, plus)), ['Time', soloTime(matchFrames)]]; if (O && O.style) { O.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; O.innerHTML = rows.map(([l, v]) => `<span class="l">${l}</span><span>${v}</span>`).join(''); }
   winners = W.won ? [me].map(poser) : []; { const e = $('o-pic'), c = e && e.getContext && !winners.length ? e.getContext('2d') : null; if (c && c.clearRect) c.clearRect(0, 0, e.width, e.height); }
   overButtons(); { const a = $('o-rematch'), b = $('o-modes'); if (a) a.textContent = W.won ? 'Map' : 'Retry'; if (b) b.textContent = W.won ? 'Retry' : 'Map'; } if (W.won && first && id === ADV_LAST && !plus) { const e = $('o-news'); if (e) e.textContent = 'Adventure+ is open. ' + e.textContent; } show('over', true); show('pausebtn', false); show('ui', false);
-}
-function refreshAdv() {
-  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, cls = (id, c, on) => { const e = $(id); if (e) e.classList.toggle(c, !!on); }, D = advDone(), nm = k => FIGHTERS[k].name; if (advPlus && !plusOpen()) advPlus = false; let q = advPlace(advAt); if (!q || !advOpen(q, D, advPlus)) { q = ADVENTURE[0]; advAt = q.id; }
-  const reach = Math.max(...advMap(advPlus).filter(k => advOpen(k, D, advPlus)).map(advPage)); advLook = Math.min(advLook, reach); ADV_PAGES.forEach((n, i) => show('x-p' + i, i === advLook)); T('x-page', ADV_PAGES[advLook]); show('x-prev', advLook > 0); show('x-next', advLook < reach);
-  for (const k of ADVENTURE) { const open = advOpen(k, D, advPlus), r = D[k.id], n = 'x-' + k.id; show(n, advPlus || !k.plus); cls(n, 'shut', !open); cls(n, 'done', r); cls(n, 'cur', k.id === advAt); T('x-s-' + k.id, r ? [1, 2, 4].map(b => (r.s & b ? '\u2605' : '\u2606')).join('') : ''); for (const a of k.from || []) { cls('x-w-' + a + '-' + k.id, 'done', open && D[a]); cls('x-w-' + a + '-' + k.id, 'none', k.plus && !advPlus); } }
-  const r = D[q.id], g = advGift(q.id, advPlus), known = g && isOpen(g.id); T('x-name', q.name); T('x-words', q.words); T('x-who', advWho(q, advPlus, nm, k => STAGES[k].name)); [1, 2, 4].forEach((b, i) => cls('x-g' + (i + 1), 'on', r && r.s & b)); T('x-g3', advParWords(q, advPlus)); T('x-gift', g ? (known ? 'Won here: ' + g.name : 'To win here: ' + { hat: 'a hat', stage: 'a stage', fighter: 'a fighter' }[g.kind]) : ''); show('x-gift', !!g);
-  T('x-sum', '\u2605 ' + advStars(D, advPlus) + ' / ' + advMap(advPlus).length * 3); show('x-plus', plusOpen()); cls('x-plus', 'cur', advPlus); cls('adv', 'plus', advPlus); const E = q.boss ? [null] : q.foes; [0, 1, 2].forEach(i => { const k = E[i]; show('x-e' + i, i < E.length); if (i < E.length) tourPic('x-e' + i, k ? k.f : 'boss', 0, i + 1, k ? (k.giant ? 'giant' : k.metal ? 'metal' : q.tiny || E.length > 1 ? 'small' : '') : ''); }); T('x-f', '< ' + nm(settings.p1) + ' >'); fighterPic('x-pic', settings.p1, settings.alt1 || 0, 0);
-}
-
-// ======================= The versus screens: characters, stages, rules, items (M3-UI-01, M2-STG-11, M3-RULE-01, M2-ITM-01) =======================
-// Markup, walking order and the functions that change the settings: src/ui/screens.js. Here: what the buttons say, the pictures, the taps.
-let seatSel = 1, listEdit = false; const shown = {};   // the slot a tapped fighter goes to; stage taps edit Random's list; what each picture shows (canvas id -> key)
-const DROPS = Object.keys(ITEM_TYPES).filter(k => drops(k) > 0);
-$('setup').innerHTML = setupHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('stages').innerHTML = stagesHtml(STAGE_KEYS, STAGE_KEYS.map(k => STAGES[k].name)); $('rules').innerHTML = rulesHtml(); $('itemlist').innerHTML = itemsHtml(DROPS); $('solo').innerHTML = soloHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name), SOLO_MODES); $('events').innerHTML = eventsHtml(EVENTS); $('tour').innerHTML = tourHtml(); $('adv').innerHTML = advHtml();
-function wipe() {   // (exact name) M3-UI-12: a dark sheet with two stripes sweeps off the new screen (10 frames, only a picture: taps go through it)
-  const e = $('wipe'); if (!e || !e.classList || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go');
-}
-function openScreen(k) {   // (exact name) k = one of SCREENS, null = the title
-  if (k !== screen) wipe();
-  const from = screen; screen = k; SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from)); menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
-}
-function closeScreen() { if (!screen) return; screen = null; SCREENS.forEach(id => show(id, false)); }
-function saveNow() { refreshScreen(); saveSettings(); }
-function ruleWords(r) { return r.mode === 'time' ? r.time + ' min, points' : (r.mode === 'stamina' ? r.hp + ' HP, ' : '') + r.stocks + (r.stocks === 1 ? ' stock' : ' stocks') + (r.time ? ', ' + r.time + ' min' : ''); }
-function ruleName(r) { const k = presetOf(r), own = (settings.ruleSets || []).find(q => sameRules(q.set, r)); return k ? RULE_PRESETS[k].name : own ? own.name : 'Custom'; }
-function setRules(r) {   // a whole set into the settings; items, hazards, teams and friendly fire keep the fields they always had
-  const { items: it, hazards, teams, ff, ...rest } = r; settings.rules = rest; settings.items = it; settings.hazards = hazards; settings.ff = ff; if (teams) settings.teams = true;
 }

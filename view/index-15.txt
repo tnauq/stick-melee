@@ -1,3 +1,36 @@
+function drawHudPanel(p, cx, top, wide) {
+  const sh = p.hudShake > 0 ? (fxRandom() - 0.5) * p.hudShake * 0.8 : 0;
+  ctx.save();
+  ctx.textAlign = 'center';
+  const small = cssH < 460 || cssW < 520, hw = wide || (small ? 66 : 82), ht = small ? 58 : 72, k = 9;   // a dark slanted plate: readable in front of any stage
+  ctx.fillStyle = 'rgba(11, 14, 34, 0.72)'; ctx.beginPath(); ctx.moveTo(cx - hw + k, top - 6); ctx.lineTo(cx + hw + k, top - 6); ctx.lineTo(cx + hw - k, top + ht); ctx.lineTo(cx - hw - k, top + ht); ctx.closePath(); ctx.fill();
+  if (lineup && p.stocks <= 0) ctx.globalAlpha = 0.55;
+  ctx.fillStyle = sideColor(p); ctx.beginPath(); ctx.moveTo(cx - hw + k, top - 6); ctx.lineTo(cx - hw + k + 5, top - 6); ctx.lineTo(cx - hw - k + 5, top + ht); ctx.lineTo(cx - hw - k, top + ht); ctx.closePath(); ctx.fill();
+  ctx.font = '700 13px ' + HUD_FACE; ctx.fillStyle = tint(sideColor(p), lineup ? 0.35 : 0); const tag = (slotOf(p).idle ? '' : slotName(p) + ' ') + (stranger(p) ? '???' : p.s.name.toUpperCase()); ctx.fillText(tag, cx + (lineup ? 7 : 0), top + 10, hw * 2 - (lineup ? 32 : 14));
+  if (lineup) { slotShape(p.id, cx - Math.min(hw - 12, (ctx.measureText(tag) || { width: tag.length * 7 }).width / 2 + 6), top + 5.5, 4.6); ctx.fill(); }
+  ctx.font = '800 ' + (small ? 32 : 40) + 'px ' + HUD_FACE; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b0e22';
+  const shown = p.hpShown === undefined ? p.hp : p.hpShown, base = top + (small ? 39 : 47);
+  const out = !!lineup && p.stocks <= 0, hpLeft = rules.mode === 'stamina' && gameMode === 'versus' ? Math.max(0, Math.ceil(rules.hp - shown)) : -1, txt = out ? 'OUT' : hpLeft >= 0 ? String(hpLeft) : Math.floor(shown) + '%';
+  ctx.strokeText(txt, cx + sh, base + sh); ctx.fillStyle = out ? '#8d93b5' : pctColor(hpLeft >= 0 ? shown / rules.hp * 150 : shown); ctx.fillText(txt, cx + sh, base + sh);
+  const n2 = partnerOf(p); if (n2 && !out) { const on = n2.stocks > 0, X = cx + hw - (small ? 23 : 28), Y = top + ht - 5; ctx.font = '800 ' + (small ? 15 : 18) + 'px ' + HUD_FACE; ctx.lineWidth = 3; const t2 = on ? Math.floor(n2.hpShown === undefined ? n2.hp : n2.hpShown) + '%' : '-'; ctx.strokeText(t2, X, Y); ctx.fillStyle = on ? pctColor(n2.hp) : '#8d93b5'; ctx.fillText(t2, X, Y); }   // M2-ENG-04
+  ctx.fillStyle = sideColor(p); if (rules.mode === 'time' && gameMode === 'versus' && !suddenDeathOn) { const n = points(p, rules); ctx.font = '700 14px ' + HUD_FACE; ctx.fillStyle = '#fff'; ctx.fillText((n > 0 ? '+' : '') + n, cx, top + ht - 6); }
+  else if (solo && !solo.M.event) ; else if (p.stocks > 5) { ctx.beginPath(); ctx.arc(cx - 14 - (n2 ? hw * 0.26 : 0), top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.font = '700 13px ' + HUD_FACE; ctx.fillText('x' + p.stocks, cx + 6 - (n2 ? hw * 0.26 : 0), top + ht - 6); }
+  else for (let i = 0; i < Math.max(0, p.stocks); i++) { ctx.beginPath(); ctx.arc(cx - (n2 ? hw * 0.26 : 0) - (p.stocks - 1) * 8 + i * 16, top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+let goFlash = 0;
+// M2-ENG-01ag: TIME_LIMIT lives in src/data/const.js
+let matchFrames = 0;
+
+function update() { const live = matchState === 'playing'; if (entrance && live) stepEntrance(); else { simStep(); if (live) tapeTick(); } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { if (screen === 'start') stepStart(); else { stepDolls(); stepFlair(dolls); } } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
+
+function fmtClock(frames) {
+  const f = Math.max(0, frames);
+  const mm = Math.floor(f / 3600);
+  const ss = Math.floor((f % 3600) / 60);
+  const cc = Math.floor((f % 60) * 100 / 60);
+  return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0') + '.' + String(cc).padStart(2, '0');
+}
 function drawLava(cam) {   // M2-STG-09 (exact name): the lava in front of the fighters: how deep they stand in it is plain to see, in 3D and on the flat stage
   const y = lavaTop(), x0 = -cam.ox / cam.s, x1 = (cssW - cam.ox) / cam.s, y1 = (cssH - cam.oy) / cam.s; if (y > y1 + 30) return; const t = scenery.t || matchFrames / 60, wave = (x, k) => y + Math.sin(x * 0.021 + t * 1.7 + k) * 4 + Math.sin(x * 0.053 - t * 2.3 + k * 2) * 2.4;
   const edge = k => { ctx.beginPath(); for (let x = x0 - 12; x <= x1 + 12; x += 12) ctx.lineTo(x, wave(x, k)); }; ctx.save(); edge(0); ctx.lineTo(x1 + 12, y1 + 40); ctx.lineTo(x0 - 12, y1 + 40); ctx.closePath(); ctx.fillStyle = 'rgba(255, 92, 24, 0.62)'; ctx.fill(); ctx.lineJoin = 'round'; edge(0); ctx.strokeStyle = '#7c1a0a'; ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 4.5; ctx.stroke();
@@ -41,7 +74,7 @@ function render() {
   if (deep) ctx.clearRect(0, 0, canvas.width, canvas.height);
   else { ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (cam.ox + sxh), dpr * (cam.oy + syh));
-  markS = cam.s; if (menu) { if (!screen) drawDolls(); return; }
+  markS = cam.s; if (menu) { if (screen === 'start') drawStart(); else if (!screen) drawDolls(); return; }
   if (!deep) platforms.forEach(plat => {
     if (plat.depth) { ctx.fillStyle = '#26262f'; ctx.fillRect(plat.x, plat.y + plat.h, plat.w, plat.depth - plat.h); }
     ctx.fillStyle = plat.main ? '#3a3a4a' : '#5a5a6a';
@@ -222,34 +255,4 @@ function restoreFrom(i) {   // M4-DET-03b (exact name)
   touch.attackQueued = S.touchA; touch.specialQueued = S.touchB;
   rules = S.rules || rules; winSide = S.winSide === undefined ? null : S.winSide; if (solo && S.solo) copyInto(solo.S, S.solo);   // M4-DET-03c
   simEvents = []; hitEvents.length = 0;
-}
-const HASH_F64 = new Float64Array(1), HASH_U32 = new Uint32Array(HASH_F64.buffer);   // M4-DET-07a: a number's bits, no allocation per call
-let hashH = 0;
-function hashW(w) { hashH = Math.imul(hashH ^ w, 16777619) >>> 0; }
-function hashVal(v, skip) {
-  if (typeof v === 'number') {
-    if (!Number.isFinite(v)) hashW(5);
-    else { hashW(1); HASH_F64[0] = v === 0 ? 0 : v; hashW(HASH_U32[0]); hashW(HASH_U32[1]); }
-  } else if (typeof v === 'string') { hashW(2); hashW(v.length); for (let i = 0; i < v.length; i++) hashW(v.charCodeAt(i)); }
-  else if (v === true) hashW(3);
-  else if (v === false) hashW(4);
-  else if (v === null) hashW(5);
-  else if (Array.isArray(v)) { hashW(6); hashW(v.length); for (const e of v) e === undefined || typeof e === 'function' ? hashW(5) : hashVal(e); }
-  else if (v && typeof v === 'object') {
-    hashW(7);
-    for (const k in v) if (k !== skip && v[k] !== undefined && typeof v[k] !== 'function') { hashVal(k); hashVal(v[k]); }
-    hashW(8);
-  }
-}
-function stateHash() {
-  hashH = 2166136261;
-  hashW(6); hashW(players.length);
-  for (const p of players) hashVal(p, 's');
-  hashVal(projectiles); hashVal(items); hashVal(platforms);
-  hashVal(stageForm); hashVal(matchFrames); hashVal(frame); hashVal(slowmo); hashVal(countdown); hashVal(matchState); hashVal(suddenDeathOn); hashVal(suddenDeathMsgT);
-  hashW(6); hashW(cpuRng.length);
-  for (const r of cpuRng) hashVal(r.s);
-  hashVal(itemRng.s); hashVal(itemLastF); hashVal(training); hashVal(inState); hashVal(touch.attackQueued); hashVal(touch.specialQueued);
-  hashVal(rules); hashVal(winSide); hashVal(solo ? solo.S : null);
-  return hashH;
 }

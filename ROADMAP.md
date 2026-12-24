@@ -3170,7 +3170,7 @@ spec: Melee's pause camera rotates and zooms in 3D. Ours is 2D: in Casual, while
 done when: browser-check: pan and zoom change the view; the screenshot downloads a PNG.
 
 ### M3-UI-14 Start screen
-status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+status: DONE 86287a7 (src/ui/start.js, section 484)
 area: ui   deps: M3-UI-03   size: S
 why: The owner wants a start screen before the main menu (2026-12-23).
 spec: The page opens with the name of the game, large, over a brawl: the two fighters picked last run into each other in front of the rest of the cast; fighters still to be won are shadows, secret ones are missing. "Tap to start", "Press any key" or "Press any button", whatever fits the device; any of them opens the main menu, Escape or B there goes back. The page shows the name while it loads. Reduced motion and the shake setting hold here too.
@@ -3189,7 +3189,7 @@ spec: When any player is on their last stock (or the last 30 s of a timed match)
 done when: a test detects the drum layer after the trigger.
 
 ### M3-AUD-06 Recorded music, and the first two pieces
-status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (part a DONE 86287a7: tools/music, src/audio/disc.js, the recording for mainframe, section 485; left: the one for Secret Forest; not for the lanes, not for drafts)
 area: audio   deps: M3-AUD-02   size: L
 why: Owner decision 45: what a phone can compute while it runs a fight is not enough for music like this.
 spec: `tools/music/` renders a score into parts (intro, groove, break ...), masters them and writes `app/music/<stage>/<part>.mp3`; the player loads them when the stage is chosen, joins them without a gap, and lets the match pick the next part (M3-AUD-05); until they are there, or without a network, the old track plays. First pieces: hardstyle for CPU's stage `mainframe`; a psychedelic, slow one for Secret Forest.
