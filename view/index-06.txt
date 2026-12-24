@@ -117,7 +117,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
       emit('sfx', 'lcancel'); emit('fx', 'ring', victim.x, victim.y - 20, { dur: 14, color: '#ffffff', r: 64 }); return;
     } }
   if (victim.s && victim.s.trait && !opts.poke) { acting = victim.fighter; if (traitGuard(victim, attacker, dmg, opts, simApi)) { const lag = Math.min(8, hitlagFrames(dmg)); victim.hitstop = Math.max(victim.hitstop || 0, lag); attacker.hitstop = Math.max(attacker.hitstop || 0, lag); return; } }   // M2-FTR-MORE: a shield as big as its knight
-  if (gameMode === 'training' && !isCpu(attacker)) training.adv = { a: attacker.id, v: victim.id, fa: -1, fv: -1, t: 0, val: null };
+  if (gameMode === 'training' && byPerson(attacker)) training.adv = { a: attacker.id, v: victim.id, fa: -1, fv: -1, t: 0, val: null };
   victim.diPending = false; victim.dashT = 0; victim.running = false;
   victim.asdiPending = false;
   if ((victim.shielding || victim.shieldStun > 0) && !opts.poke) {   // M1-DEF-02a: a shield poke skips the block and hits normally
@@ -168,7 +168,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   const wt = victim.s ? victim.s.weight : WEIGHT;
   let kb = (opts.setKB != null ? setKB(opts.setKB, bkb, kbg, wt) : meleeKB(rules.mode === 'stamina' ? 20 : victim.hp, dmg, bkb, kbg, wt)) * rules.launch * ((victim.s && victim.s.takes) || 1) * (rules.hc && attacker.id >= 0 && attacker.id !== victim.id ? handicapFactor(rules.hc[attacker.id], rules.hc[victim.id]) : 1);   // M3-RULE-03: in stamina a hit launches as at 20 % (Melee)
   // Training mode: combo counter and lastMove
-  if (gameMode === 'training' && !isCpu(attacker)) {
+  if (gameMode === 'training' && byPerson(attacker)) {
     if (victim.hitstun > 0) { training.combo++; training.comboDmg += dealt; } else { training.combo = 1; training.comboDmg = dealt; }
     const live = attacker.attackFrame > 0 && attacks[attacker.attackType];
     const atk = live ? atkData(attacker) : null;
