@@ -147,7 +147,7 @@ function projGround(q, py) {   // M2-ENG-03d (exact name): stage contact after t
     if (s.soft) { if (!above || q.ground === 'destroy') continue; }   // soft platforms catch only 'stop' / 'bounce', from above
     else if (!above) { if (q.y + q.r > s.y && q.y - q.r < s.y + s.depth) { if (q.ground !== 'slide') return false; q.slide = -q.slide; q.vx = -q.vx; q.x += q.vx * 2; } continue; }   // M2-ITM-10: a sliding item bounces off a wall   // the main body's side or underside
     if (q.ground === 'destroy') return false;
-    q.y = sy - q.r; if (q.ground === 'slide') { q.vy = 0; q.vx = q.slide; } else if (q.ground === 'stop') { q.vx = 0; q.vy = 0; q.rest = true; } else { if (q.hops !== undefined && --q.hops < 0) return false; q.vy = -q.vy * PROJ_BOUNCE; }
+    q.y = sy - q.r; if (q.ground === 'slide') { q.vy = 0; q.vx = q.slide; } else if (q.ground === 'stop') { q.vx = 0; q.vy = 0; q.rest = true; } else if (q.hopper) { const K = ITEM_KINDS[q.item]; if (q.hops <= 1) { itemBlast(q.x, q.y, -1, K.burst); return false; } hop(q, K); q.vy = -Math.max(7.4, Math.min(12, q.vy)); if (q.hops < K.hops - 1) q.owner = -1; emit('sfx', 'key', 2.6 - q.hops * 0.2); } else { if (q.hops !== undefined && --q.hops < 0) return false; q.vy = -q.vy * PROJ_BOUNCE; }
   }
   return true;
 }
@@ -217,8 +217,9 @@ function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits t
       if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;
       if (q.reflectable && op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
       if (q.item && ITEM_TYPES[q.item].blast) { itemBlast(q.x, q.y, q.owner, ITEM_TYPES[q.item]); return false; }
-      queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg, q.flinch === false ? { noFlinch: true } : {}); if (q.dose && !op.shielding && !(op.trip > 0)) { op.dose = (op.dose || 0) + q.dose; if (op.dose >= SPORES.dose) trip(op); }   // M2-FTR-SHROOM
+      queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg, q.flinch === false ? { noFlinch: true } : q.item && (ITEM_KINDS[q.item] || {}).hat ? { cone: ITEM_KINDS[q.item].hat } : {}); if (q.dose && !op.shielding && !(op.trip > 0)) { op.dose = (op.dose || 0) + q.dose; if (op.dose >= SPORES.dose) trip(op); }   // M2-FTR-SHROOM
       { const K = q.item && ITEM_KINDS[q.item]; if (K && (K.critters || (K.open && (!K.hp || q.hard)))) { openItem(q.item, q.x, q.y, q.owner); return false; } }   // M2-ITM-02 / 03 / 17: contact opens it
+      if (q.kind === 'pearl' && !op.shielding) stickPearl(op, gadgetApi);
       if (q.pierce) { q.hit.push(op.id); continue; }   // M2-ENG-03e: a piercing projectile flies on and never touches this player again
       return false;
     }
@@ -234,11 +235,12 @@ function throwItem(p, inp) {   // M2-ITM-00c (exact name): the held item leaves 
   items = items.filter(o => o !== it); const K = ITEM_KINDS[it.type] || {};
   const k = T.speed || 1, o = { x: it.x, y: it.y, vx: v[0] * p.facing * k, vy: v[1] * k, g: ITEM_GRAV, life: 600, r: T.r, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, angle: 361, ground: 'stop' };
   if (T.slice) Object.assign(o, { vx: inp.up || inp.down ? 0 : (inp.smashFlick ? 17 : 12) * p.facing, vy: inp.up ? -13 : inp.down ? 13 : 0, g: 0, life: 62, pierce: true, ground: 'destroy' });
+  if (K.hops) Object.assign(o, { ground: 'bounce', hops: K.hops, life: 900, pierce: true });
   if (K.slide) Object.assign(o, { ground: 'slide', life: 360, slide: (inp.smashFlick ? 1.25 : 1) * K.slide * p.facing });   // M2-ITM-10
-  const q = spawnProjectile(p, o); if (q) { q.item = it.type; if (inp.smashFlick) q.hard = true; if (K.slide) { q.slide = o.slide; q.age = 0; q.any = true; q.pierce = true; } for (const f of ['n', 'hp']) if (it[f] !== undefined) q[f] = it[f]; }
+  const q = spawnProjectile(p, o); if (q) { q.item = it.type; if (K.hops) q.hopper = true; if (K.wakes) q.face = Math.sign(o.vx) || p.facing; if (inp.smashFlick) q.hard = true; if (K.slide) { q.slide = o.slide; q.age = 0; q.any = true; q.pierce = true; } for (const f of ['n', 'hp']) if (it[f] !== undefined) q[f] = it[f]; }
 }
 // ---- Items, part 2 (ROADMAP M2-ITM-02 .. 17): what a type does besides being thrown is data in src/data/item-kinds.js (ITEM_KINDS) ----
-function holdsTool(p) { const h = heldItem(p), K = h && ITEM_KINDS[h.type]; return K && K.tool && (!K.shots || h.n > 0) ? K.tool : null; }   // (exact name): the tool p's A moves use; an empty slingshot is just something to throw
+function holdsTool(p) { const h = heldItem(p), K = h && ITEM_KINDS[h.type]; return K && K.tool && (!K.shots || h.n > 0 || (p.attackFrame > 0 && (ownMove(p) || {}).tool === K.tool)) ? K.tool : null; }   // (exact name): the tool p's A moves use; an empty slingshot is just something to throw
 function syncTools() { players.forEach(p => { const k = holdsTool(p), o = (p.overs || []).find(q => q.id === 'tool'); if (o && o.use !== 'tool:' + k) dropOverride(p, 'tool'); if (k && (!o || o.use !== 'tool:' + k)) addOverride(p, { id: 'tool', use: 'tool:' + k }); }); }   // (exact name): the held tool's moves are on exactly while it is held
 function drops(k) { return ITEM_WEIGHT[k] === undefined ? 1 : ITEM_WEIGHT[k]; }   // how often a kind falls, next to 1 (creatures: never)
 function drawnItem(loot) {   // (exact name): the type of the next item, by weight, one draw of itemRng; loot = out of a container, so no container
@@ -249,5 +251,5 @@ function openItem(type, x, y, owner) {   // (exact name): a container opens: loo
   const K = ITEM_KINDS[type]; if (K.boom && itemRng() * K.boom < 1) { itemBlast(x, y, owner, ITEM_BOOM); return 'boom'; }
   emit('fx', 'ring', x, y, { dur: 16, color: '#ffd23f', r: 46 }); emit('sfx', 'twinkle');
   if (K.critters) { const c = spawnItem(K.critters[Math.floor(itemRng() * K.critters.length)], x, y - 6, true); if (c) { c.live = { owner }; c.age = 0; c.vy = -5; } return 'critter'; }
-  const n = 1 + Math.floor(itemRng() * K.open); for (let i = 0; i < n; i++) { const kind = drawnItem(true), it = kind && spawnItem(kind, x + (i - (n - 1) / 2) * 18, y - 12, true); if (it) { it.vy = -5; it.vx = (i - (n - 1) / 2) * 1.7; } } return 'loot';
+  const n = K.all ? K.open : 1 + Math.floor(itemRng() * K.open); for (let i = 0; i < n; i++) { const kind = drawnItem(true), it = kind && spawnItem(kind, x + (i - (n - 1) / 2) * 18, y - 12, true); if (it) { it.vy = -5; it.vx = (i - (n - 1) / 2) * 1.7; } } return 'loot';
 }

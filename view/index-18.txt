@@ -1,8 +1,8 @@
 function countMatch(S, q) {   // (exact name) what q did in this match, into the numbers S (everybody's, or those of his name tag)
   S.played[q.fighter]++; if (hasWon(q)) S.wins[q.fighter]++; if (!q.stats) return; for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) S[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) S.moves[q.fighter][k] = (S.moves[q.fighter][k] || 0) + q.stats.moves[k]; S.secs[q.fighter] += Math.round(matchFrames / 60);
 }
-function again() { if (net.me >= 0) { netReady(); return; } if (dare) { startDare(dare); return; } if (solo && solo.tour) { nextTour(); return; } if (solo && solo.adv) { if (solo.won) toMap(); else goAdv(); return; } if (cupNow) { if (cupNow.done) leaveCupMatch(); else playCup(cupNow.id); return; } startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt, lesson: solo.S.i } : {}); }   // (exact name) the same once more
-bindTap('p-restart', () => (cupNow ? playCup(cupNow.id) : solo ? again() : startMatch({ mode: gameMode })));
+function again() { if (net.me >= 0) { netReady(); return; } if (series) { if (seriesOver(series.S) < 0) showSeries(series); else openSeries(); return; } if (dare) { startDare(dare); return; } if (solo && solo.tour) { nextTour(); return; } if (solo && solo.adv) { if (solo.won) toMap(); else goAdv(); return; } if (cupNow) { if (cupNow.done) leaveCupMatch(); else playCup(cupNow.id); return; } startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt, lesson: solo.S.i } : {}); }   // (exact name) the same once more
+bindTap('p-restart', () => (cupNow ? playCup(cupNow.id) : solo ? again() : series ? seriesPlay() : startMatch({ mode: gameMode })));
 bindTap('p-reset', () => { if (gameMode === 'training') { trainingReset(); togglePause(); } });
 bindTap('p-pct', () => {
   if (gameMode !== 'training') return;

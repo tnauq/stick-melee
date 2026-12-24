@@ -63,7 +63,7 @@ function desyncFile(d) {   // M4-DET-07b (exact name): the report as JSON text, 
 }
 function restartMatch() {
   resetFollow();
-  matchFrames = 0; projectiles = []; items = []; itemRng = mulberry32(3); itemLastF = 0;   // M2-ENG-03a M2-ITM-00a: the same item stream every match until M4-DET-03 makes the seed a match input; M2-ITM-00h
+  snapped = null; snapDue = false; matchFrames = 0; projectiles = []; items = []; itemRng = mulberry32(3); itemLastF = 0;   // M2-ENG-03a M2-ITM-00a: the same item stream every match until M4-DET-03 makes the seed a match input; M2-ITM-00h
   cpuRng = players.map(() => mulberry32(newSeed()));   // M4-DET-01a: new seeds each match (the one Math.random left in the sim; M4-DET-03 makes the seed a match input)
   players.forEach((p, i) => { const f = p.fighter, alt = p.alt, hat = p.hat, set = p.trailSet, lead = p.lead; for (const k of Object.keys(p)) delete p[k]; Object.assign(p, freshBody(i)); if (lead !== undefined) p.lead = lead; if (alt) p.alt = alt; if (hat) p.hat = hat; if (set) p.trailSet = set; setFighter(p, f); });
   shake = 0;
@@ -191,7 +191,7 @@ let screen = null, kbNav = false, settingTab = 'controls', recordOf = 'all', rec
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
   if (cinema.on) return CINEMA_ITEMS; if (helpFor) return helpItems();
-  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'tags' ? tagItems() : screen === 'crash' ? crashItems() : screen === 'gallery' ? galleryItems(FIGHTER_KEYS) : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screen === 'learn' ? learnItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'tags' ? tagItems() : screen === 'series' ? seriesItems(FIGHTER_KEYS) : screen === 'crash' ? crashItems() : screen === 'gallery' ? galleryItems(FIGHTER_KEYS) : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screen === 'learn' ? learnItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
@@ -216,7 +216,7 @@ function loop(now) {   // M4-REL-03: a fault ends the match, not the game
 }
 function loopStep(now) {
   const t0 = performance.now();   // M3-ART-04b: work time of this frame
-  if (screen === 'stages') stagePic('g-i-', STAGE_KEYS); else if (screen === 'tracks') { stagePic('z-i-', openStages()); roomNow(); } else if (screen === 'lobby') lobbyFrame();
+  if (screen === 'stages') stagePic('g-i-', STAGE_KEYS); else if (screen === 'series') stagePic('sr-i-', SERIES_STAGES); else if (screen === 'tracks') { stagePic('z-i-', openStages()); roomNow(); } else if (screen === 'lobby') lobbyFrame();
   pollPadButtons();
   if (!lastTime) lastTime = now;
   let delta = now - lastTime;

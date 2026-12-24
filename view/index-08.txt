@@ -7,7 +7,7 @@ function airJumpVel(p) {   // M1-MOV-13: s.airJumpHeights[i] = rise (units) of t
 }
 function featherJump(p) { const h = heldItem(p); if (!h || !(ITEM_KINDS[h.type] || {}).jumps || !(h.n > 0) || p.helpless || p.hitstun > 0) return false; h.n--; p.jumps = 1; if (h.n <= 0) items = items.filter(o => o !== h); emit('fx', 'ring', p.x, p.y + 30, { dur: 12, color: '#fff', r: 26 }); return true; }   // (exact name) M2-ITM-16: one of the held feather's jumps, once the fighter's own are gone
 function hitSound(a, opts) {   // M3-AUD-01 (exact name): a held tool, an electric move, else the attacker's own way of hitting; a shot has none
-  if (opts.electric || opts.effect === 'electric') return 'zap'; if (!a.attackType || !a.s) return undefined; const m = ownMove(a), T = m && m.tool; return T ? { bat: 'slab', neon: 'zap' }[T] || 'snap' : voiceOf(a.fighter).hit;
+  if (opts.electric || opts.effect === 'electric') return 'zap'; if (!a.attackType || !a.s) return undefined; const m = ownMove(a), T = m && m.tool; return T ? { bat: 'slab', neon: 'zap', pan: 'bell' }[T] || 'snap' : voiceOf(a.fighter).hit;
 }
 function airJump(p) { p.djRise = true; emit('sfx', 'jump', p.fighter, true); p.vy = airJumpVel(p); p.jumps--; p.fastFalling = false; }
 function wallJump(p) {
@@ -121,7 +121,7 @@ function controlPlayer(p, inp) {
   }
 
   if (inp.attackPressed && p.onGround && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && !heldItem(p)) { const it = items.find(o => o.holder < 0 && !o.live && o.state === 'ground' && Math.abs(o.x - p.x) < ITEM_PICK_R && Math.abs(o.y - (p.y + 40)) < 30); if (it) { if (useItem(p, it)) return; it.holder = p.id; it.state = 'held'; it.timer = 0; it.vx = 0; it.vy = 0; return; } }   // M2-ITM-00b: A beside a ground item picks it up instead of attacking
-  if (inp.attackPressed && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && heldItem(p) && !holdsTool(p)) { throwItem(p, inp); return; }   // M2-ITM-00c: A while holding an item throws it (ground or air)
+  if (inp.attackPressed && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && heldItem(p) && !holdsTool(p)) { const it = heldItem(p), K = ITEM_KINDS[it.type] || {}; if (K.hat && Math.abs(inp.stickX || 0) < 0.3 && Math.abs(inp.stickY || 0) < 0.3) { gadgetApi.drop(it); p.cone = K.hat; emit('sfx', 'land'); return; } throwItem(p, inp); return; }   // M2-ITM-00c: A while holding an item throws it (ground or air)
   if (inp.attackPressed && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && !heldItem(p)) { const q = projectiles.find(o => o.item && o.owner !== p.id && Math.hypot(o.x - p.x, o.y - (p.y - 10)) < ITEM_CATCH_R); if (q) { projectiles = projectiles.filter(o => o !== q); const it = spawnItem(q.item, p.x, p.y); if (it) { it.holder = p.id; it.state = 'held'; } return; } }   // M2-ITM-00d: A catches another player's thrown item
   // Attack / special press: start deciding light vs heavy. Cancels jumpsquat (up-tilt/up-smash/up-B
   // out of tap-jump) and refunds an air jump done in the last DJ_CANCEL frames (tap-jump up-air).

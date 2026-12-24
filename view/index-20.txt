@@ -1,3 +1,70 @@
+function tellCup() {   // (exact name) the game is over: into the bracket
+  const seat = hasWon(players[0]) ? 0 : 1, over = cupGame(cup, cupNow.id, seat), set = cup.matches[cupNow.id].set; if (set && set.stage) seriesWon(set, seat); cupNow.done = over; if (over) cupSet.pick = null; const best = cupDone(cup); if (best && over && !best.cpu) { saveData.cups++; openNews(); writeSave(); }   // M3-UNL-01
+  if (best && over) { cupSet.past.unshift({ name: best.name, f: best.f, n: cup.who.length, at: Date.now() }); cupSet.past.length = Math.min(5, cupSet.past.length); } saveCup();
+}
+function endCupMatch() { cupNow = null; PRESENT.on = true; stepBack(); }
+function leaveCupMatch() { openMenu(); openScreen('cup'); }
+function stopCupSim() { if (!cupNow || !cupNow.sim) return; endCupMatch(); matchState = 'menu'; refreshScreen(); }
+function cupFrame() {   // (exact name) once per picture: 24 ms of the match behind the screen
+  const t0 = performance.now(); PRESENT.on = false; while (matchState === 'playing' && performance.now() - t0 < 24) update(); PRESENT.on = true; MUSIC.tick(); if (matchState === 'playing') { if (frame % 30 < 8) refreshScreen(); return true; }
+  const all = cupNow.all; tellCup(); const more = all || !cupNow.done ? cupReady(cup).find(m => (cupNow.done ? true : m.id === cupNow.id) && m.p.every(p => cup.who[p].cpu)) : null; endCupMatch(); matchState = 'menu'; if (more) playCup(more.id, true, all); refreshScreen(); return true;
+}
+
+// ======================= A set of games (M4-NET-08, M5-MODE-01) =======================
+// Two of them, best of 3 or 5, and the stages struck in turns: src/modes/series.js has the rules, src/ui/series.js the screen. The same for two on this device, for a match of the tournament and for two online.
+function seriesSeats() {   // (exact name) what the two are called
+  if (series.how === 'net') { const far = farName().split(' ').pop(); return lobby.host ? ['You', far] : [far, 'You']; }
+  return series.how === 'cup' ? cup.matches[series.id].p.map(e => cup.who[e].name) : [1, 2].map(n => (slotInfo(settings, n).ctl === 'cpu' ? 'CPU ' + n : settings['tag' + n] || 'P' + n));
+}
+function seriesMe() { return series.how === 'net' ? (lobby.host ? 0 : 1) : -1; }   // (exact name) the seat of this device, -1 = both
+function seriesIsCpu(seat) { return series.how === 'cup' ? cup.who[cup.matches[series.id].p[seat]].cpu : series.how === 'local' && slotInfo(settings, seat + 1).ctl === 'cpu'; }   // (exact name)
+function seriesFits() { const S = settings; return S.best > 1 && !S.p3 && !S.p4 && !S.teams; }   // (exact name) a set is for exactly two
+function openSeries() { showSeries({ how: 'local', S: newSeries({ best: settings.best, first: Math.floor(Math.random() * 2), stages: openStages() }) }); }   // (exact name)
+function showSeries(Q) { if (matchState !== 'menu') openMenu(); series = Q; Q.t = 0; openScreen('series'); }   // (exact name)
+function seriesName(seat, k) {   // (exact name) seat names a stage, or a fighter -> true when he may
+  const S = series.S, i = S.turn; if (!seriesTake(S, seat, k)) return false; series.t = 0; if (series.how === 'net' && seat === seriesMe()) tellFar({ t: 'take', g: S.games.length, i, k }); refreshScreen(); return true;
+}
+function seriesTap(k) {   // (exact name) somebody at this device presses a stage, a fighter or "Keep"
+  const q = series && seriesTurn(series.S); if (!q || seriesIsCpu(q.seat) || (series.how === 'net' && q.seat !== seriesMe()) || (q.what === 'fighter') === SERIES_STAGES.includes(k)) return;
+  if (q.what === 'fighter' && k !== 'keep') { if (!isOpen(k)) return; const n = series.how === 'net' ? 1 : q.seat + 1; settings['p' + n] = k; delete settings['alt' + n]; delete settings['rnd' + n]; tagWears(n); say(FIGHTERS[k].name); if (series.how === 'net') { lobby.mine = netPick(); tellFar({ t: 'pick', p: lobby.mine }); } }
+  seriesName(q.seat, k);
+}
+function stepSeries() {   // (exact name) once per update while the screen is open: a CPU takes its time, and at the end everybody sees for a moment what came out
+  if (!series) return; const q = seriesTurn(series.S); series.t++; if (q) { if (series.t > 45 && seriesIsCpu(q.seat)) seriesName(q.seat, q.what === 'fighter' ? 'keep' : pickOne(q.list)); return; } if (series.t !== 70) return;
+  const Q = series; if (Q.how === 'net') netStart(); else if (Q.how === 'cup') playCup(Q.id); else seriesPlay();
+}
+function seriesPlay() { const Q = series; startMatch({ stage: Q.S.stage }); series = Q; }   // (exact name) the next game of the set, or the same one again
+function seriesEnd() {   // (exact name) a game of the set is over: the score, and what the button under the results does
+  const w = seriesOver(series.S), [head, line] = seriesAfter(series.S, seriesSeats()); if (head) $('over-title').textContent = head; $('over-sub').textContent = line; if (net.me >= 0) return; $('o-rematch').textContent = w < 0 ? 'Next game' : 'New set'; show('o-stage', false);
+}
+function refreshSeries() {   // (exact name)
+  if (!series) return; const S = series.S, N = seriesSeats(), q = seriesTurn(S), me = seriesMe(), [a, b] = seriesWords(S, N, me), T = (id, t) => { const e = $(id); if (e && e.textContent !== t) e.textContent = t; }, mark = (id, c, on) => { const e = $(id); if (e && e.classList) e.classList.toggle(c, !!on); }, here = !!q && !seriesIsCpu(q.seat) && (me < 0 || q.seat === me), who = here && q.what === 'fighter';
+  T('sr-title', SERIES_NAMES[S.best]); T('sr-score', seriesScore(S, N)); T('sr-say', a); T('sr-more', b); { const e = $('sr-say'); if (e && e.style) e.style.color = q ? SLOT_COLORS[q.seat] : '#ffd23f'; } show('sr-grid', !who); show('sr-who', who); mark('series', 'wait', !!q && !here);
+  SERIES_STAGES.forEach(k => { const off = S.gone.includes(k); show('sr-' + k, (S.games.length ? S.all : S.start).includes(k)); mark('sr-' + k, 'out', off || (q && q.list.length ? !q.list.includes(k) : k !== S.stage)); mark('sr-' + k, 'cur', k === S.stage); T('sr-w-' + k, off ? (S.games.length ? 'banned' : 'struck') : k === S.stage ? 'Here!' : ''); });
+  if (!who) return; const n = me < 0 ? q.seat + 1 : 1, now = settings['p' + n]; FIGHTER_KEYS.forEach(k => { show('sr-f-' + k, isOpen(k)); fighterPic('sr-j-' + k, k, 0, q.seat, true); mark('sr-f-' + k, 'cur', k === now); }); T('sr-keep', 'Keep ' + FIGHTERS[now].name);
+}
+$('series').innerHTML = seriesHtml(SERIES_STAGES.map(k => STAGES[k].name), FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name));
+function wireSeries() {
+  bindTap('sr-back', () => openScreen(backFrom())); SERIES_STAGES.forEach(k => bindTap('sr-' + k, () => seriesTap(k))); FIGHTER_KEYS.forEach(k => bindTap('sr-f-' + k, () => seriesTap(k))); bindTap('sr-keep', () => seriesTap('keep'));
+  bindTap('s-best', () => { const b = cycle(SERIES_BEST, settings.best || 1); if (b > 1) settings.best = b; else delete settings.best; refreshScreen(); });
+  bindTap('b-best', () => { if (lobby.state !== 'room' || !lobby.host) return; lobby.best = cycle(SERIES_BEST, lobby.best); series = null; lobby.ready[0] = false; tellFar({ t: 'ready', on: false }); netSet(); refreshScreen(); });
+}
+
+// ======================= Classic (M3-MODE-01) =======================
+// A tour of eleven stages: src/modes/classic.js; its screen: src/ui/classic.js. The tour that is going on is saved between the stages, so a phone may close the page.
+let tour = null, tourDiff = 3;   // (exact names) the tour that is going on (null = none); how hard the next one will be
+// M2-ENG-01at: TOUR_KEY lives in src/data/save.js
+function saveTour() { try { if (tour && tour.over !== 'won') localStorage.setItem(TOUR_KEY, JSON.stringify(tour)); else localStorage.removeItem(TOUR_KEY); } catch (e) {} }
+try { tour = cleanTour(JSON.parse(localStorage.getItem(TOUR_KEY) || 'null'), FIGHTER_KEYS, STAGE_KEYS); } catch (e) {}
+function nextTour() { openMenu(); openScreen('tour'); }   // (exact name) from the results back to the screen between the stages
+function goTour() {   // (exact name) the big button: a new tour, the next stage, a continue, or done
+  if (tour && tour.over === 'won') { tour = null; saveTour(); openScreen('solo'); return; } if (!tour) tour = newTour({ f: settings.p1, alt: settings.alt1 || 0, diff: tourDiff, keys: openKeys(), stages: openStages(), rnd: Math.random }); else if (tour.over === 'lost') tourAgain(tour);
+  saveTour(); startMatch({ mode: 'classic', f: tour.f, alt: tour.alt, tour });
+}
+function dropTour() { if (!tour) return; if (tour.score > 0) keepTour(); tour = null; saveTour(); refreshScreen(); }   // (exact name) given up: the points still count
+function keepTour() {   // (exact name) a tour is over: its points and how far it went into the records; true = a new best
+  const all = saveData.solo.classic || (saveData.solo.classic = {}), best = betterScore(SOLO_MODES.classic, tour.score, all[tour.f]); if (best) all[tour.f] = tour.score; if (tour.over === 'won') tourRecord(saveData.tour, tour); writeSave(); return best;
+}
 function showTour() {   // (exact name) the end of a stage: what it was worth; the last one closes the tour
   const T = solo.tour, S = solo.S, me = players[0], q = T.list[T.at], at = T.at, st = me.stats, W = { kind: q.kind, won: q.kind === 'targets' || !S.done.lost, s: matchFrames / 60, given: st.dealt, taken: st.taken, falls: q.kind === 'targets' ? 0 : T.stocks - Math.max(0, me.stocks), stocks: me.stocks, sds: st.sds, peak: me.tally.peak, combo: me.tally.combo, comboDmg: me.tally.comboDmg, shield: me.tally.shield, moves: st.moves, broken: S.targets ? S.targets.filter(k => !k.on).length : 0, mate: q.kind === 'team' && players[1].stocks > 0, snap: (S.snapAt || 0) / 60 };
   const P = tourStep(T, W), plus = v => (v < 0 ? '\u2212' : '+') + Math.abs(v).toLocaleString('en-US'), rows = P.rows.map(([l, v]) => [l, plus(v)]).concat(P.x > 1 && P.rows.length ? [[TOUR_LEVELS[T.diff - 1].name, '\u00d7 ' + P.x]] : [], (P.end || []).map(([l, v]) => [l, plus(v)]), [['Score', T.score.toLocaleString('en-US')]]), O = $('o-table'); overT = 0;
@@ -60,9 +127,10 @@ function wipe() {   // (exact name) M3-UI-12: a dark sheet with two stripes swee
 }
 function openScreen(k) {   // (exact name) k = one of SCREENS, null = the title
   if (k !== screen) wipe();
-  const from = screen; if (from === 'tracks' && k !== from) leaveRoom(); if (hall && (k === 'online' || !k || k === 'start')) leaveLobby(k); screen = k; if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from)); menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
+  const from = screen; if (from === 'tracks' && k !== from) leaveRoom(); if (from === 'series' && k !== from) leaveSeries(); if (hall && (k === 'online' || !k || k === 'start')) leaveLobby(k); screen = k; if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from)); menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
 }
-function backFrom() { return screen === 'letters' ? word.back : screen === 'shoot' ? shotFrom : screen === 'crash' && crashAsk ? null : screen === 'stages' && lobby.state === 'room' ? 'lobby' : SCREEN_BACK[screen]; }   // (exact name) where Back leads
+function backFrom() { return screen === 'letters' ? word.back : screen === 'series' ? (series && series.how === 'net' ? 'lobby' : series && series.how === 'cup' ? 'cup' : 'setup') : screen === 'shoot' ? shotFrom : screen === 'crash' && crashAsk ? null : screen === 'stages' && lobby.state === 'room' ? 'lobby' : SCREEN_BACK[screen]; }   // (exact name) where Back leads
+function leaveSeries() { if (!series) return; if (series.how !== 'net') { series = null; return; } if (lobby.state !== 'room') return; lobby.ready = [false, false]; tellFar({ t: 'ready', on: false }); }   // (exact name) Back on the screen of a set: online both are in the room again, and what has been struck stays struck
 function closeScreen() { if (!screen) return; screen = roomTrack = null; SCREENS.forEach(id => show(id, false)); }
 bindTap('st-go', () => { if (lobby.invited) openHall(); else openScreen(null); say('Stick Melee!'); });   // M3-UI-14
 function saveNow() { refreshScreen(); saveSettings(); }
@@ -141,7 +209,7 @@ function refreshScreen() { redrawScreen(); labelScreen(); }   // (exact name) th
 function redrawScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow settings.uiScale on every redraw (a tap, a loaded file, a reset)
   if (!screen) { if (matchState === 'menu') refreshMenu(); return; } const S = settings, T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, mark = (id, c, on) => { const e = $(id); if (e && e.classList) e.classList[on ? 'add' : 'remove'](c); }, R = matchRules();
   if (screen === 'start') T('st-word', padConnected ? 'Press any button' : isTouch ? 'Tap to start' : 'Press any key'); else if (screen === 'setup') {
-    T('s-rules', 'Rules: ' + ruleName(R)); T('s-teams', 'Teams: ' + (S.teams ? 'On' : 'Off')); T('s-ff', 'Friendly fire: ' + (S.ff ? 'On' : 'Off')); show('s-ff', !!S.teams); T('s-stage', 'Stage: ' + (S.rndStage ? 'Random' : (STAGES[S.stage] || STAGES.battlefield).name));
+    T('s-rules', 'Rules: ' + ruleName(R)); T('s-teams', 'Teams: ' + (S.teams ? 'On' : 'Off')); T('s-ff', 'Friendly fire: ' + (S.ff ? 'On' : 'Off')); show('s-ff', !!S.teams); T('s-stage', 'Stage: ' + (S.rndStage ? 'Random' : (STAGES[S.stage] || STAGES.battlefield).name)); show('s-stage', !seriesFits()); show('s-best', !S.p3 && !S.p4 && !S.teams); T('s-best', SERIES_NAMES[S.best || 1]);
     for (let n = 1; n <= MAX_SLOTS; n++) {
       const q = slotInfo(S, n), on = q.ctl !== 'off', e = $('s-slot' + n), col = S.teams ? TEAMS[q.team].color : SLOT_COLORS[n - 1]; if (e && e.style && e.style.setProperty) e.style.setProperty('--c', tint(col, 0.25)); mark('s-slot' + n, 'on', seatSel === n); mark('s-slot' + n, 'off', !on);
       T('s-c' + n, { human: 'P' + n, cpu: 'CPU ' + n, off: 'Add' }[q.ctl]); T('s-n' + n, !on ? '' : q.rnd ? 'Random' : FIGHTERS[q.f].name); T('s-o' + n, 'Outfit ' + (q.alt + 1)); T('s-l' + n, 'Lv ' + q.lv); T('s-h' + n, 'HC ' + q.hc); show('s-h' + n, on && R.handicap !== 'off'); T('s-t' + n, TEAMS[q.team].name); show('s-o' + n, on && !q.rnd); show('s-l' + n, q.ctl === 'cpu'); show('s-t' + n, on && !!S.teams); show('s-w' + n, q.ctl === 'human'); T('s-w' + n, S['tag' + n] || 'Name'); mark('s-w' + n, 'on', !!S['tag' + n]);
@@ -160,7 +228,7 @@ function redrawScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow set
     show('r-save', !k && mine < 0 && own.length < RULE_SETS_MAX); show('r-forget', mine >= 0); T('r-note', ruleName(R) + ': ' + ruleWords(R));
   } else if (screen === 'itemlist') {
     const off = R.without.split(','); T('i-freq', 'How often: ' + itemWord(R.items)); DROPS.forEach(k => { mark('i-' + k, 'out', off.includes(k)); itemPic(k); });
-  } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv(); else if (screen === 'online') refreshOnline(); else if (screen === 'lobby') refreshLobby(); else if (screen === 'tags') refreshTags(); else if (screen === 'crash') refreshCrash(); else if (screen === 'gallery') refreshGallery(); else if (screen === 'letters') refreshLetters(); else if (screen === 'learn') refreshLearn();
+  } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv(); else if (screen === 'online') refreshOnline(); else if (screen === 'lobby') refreshLobby(); else if (screen === 'series') refreshSeries(); else if (screen === 'tags') refreshTags(); else if (screen === 'crash') refreshCrash(); else if (screen === 'gallery') refreshGallery(); else if (screen === 'letters') refreshLetters(); else if (screen === 'learn') refreshLearn();
   else if (screen === 'solo') {
     FIGHTER_KEYS.forEach(k => { show('q-f-' + k, isOpen(k)); fighterPic('q-i-' + k, k, k === S.p1 ? S.alt1 || 0 : 0, 0, true); mark('q-f-' + k, 'cur', k === S.p1); }); for (const k of Object.keys(SOLO_MODES)) { const v = (saveData.solo[k] || {})[S.p1]; T('q-r-' + k, v === undefined ? 'No record yet' : 'Record: ' + SOLO_MODES[k].show(v)); }
     T('q-r-events', EVENTS.filter((e, i) => eventDone(i, saveData.solo)).length + ' of ' + EVENTS.length + ' done');
@@ -180,90 +248,3 @@ function redrawScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow set
   else if (screen === 'events') EVENTS.forEach((e, i) => { const who = !e.needs || isOpen(e.needs), open = who && eventOpen(i, saveData.solo), done = eventDone(i, saveData.solo), all = Object.values(saveData.solo['ev' + (i + 1)] || {}); T('e-n' + i, open ? e.name : 'Locked'); T('e-w' + i, open ? e.words : who ? 'Finish the five before' : 'Somebody is missing'); T('e-r' + i, done ? e.show(Math.min(...all)) : ''); mark('e-' + i, 'out', !open); mark('e-' + i, 'cur', done); });
 }
 // The sound room (M3-UI-09): a tap plays, a second one stops. What a player has not found yet can be heard, not seen.
-let roomTrack = null, roomMood = 0;   // what plays there (null = nothing was picked), which of ROOM_MOODS it follows
-function showRoom() {   // (exact name) refreshScreen's part for this screen
-  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, on = (id, k) => { const e = $(id); if (e && e.classList) e.classList[k === roomTrack ? 'add' : 'remove']('cur'); }; T('z-mood', ROOM_MOODS[roomMood][0]); T('z-vol', 'Music: ' + (MUSIC_NAMES[settings.music] || 'Off'));
-  STAGE_KEYS.forEach(k => { if (!isOpen(k)) fighterPic('z-i-' + k, '?', 0, 1); T('z-n-' + k, isOpen(k) ? STAGES[k].name : '???'); T('z-w-' + k, DISCS[k] ? DISCS[k].words : ''); on('z-' + k, k); }); Object.keys(SIDE_TRACKS).forEach(k => on('z-' + k, k)); roomNow();
-}
-function roomNow() {   // (exact name) the line that says what plays; every frame
-  const k = roomTrack, D = k && DISCS[k], p = MUSIC.part(), e = $('z-now'), t = !settings.music ? 'The music is off.' : !k ? 'Tap a stage to hear its music, once more to stop it. It follows the fight: try the other moods.' : (SIDE_TRACKS[k] || (isOpen(k) ? STAGES[k].name : '???')) + (!D ? '' : p ? `: ${D.words}, ${D.bpm < 90 ? D.bpm * 2 : D.bpm} beats a minute. Now ${partWords(D, p)}.` : p === '' ? ': on its way ...' : ': the recording is out of reach, this is the old track.'); if (e && e.textContent !== t) e.textContent = t;
-}
-function playRoom(k) { roomTrack = roomTrack === k ? null : k; if (roomTrack) MUSIC.start(k); else MUSIC.stop(); refreshScreen(); }   // (exact name)
-function leaveRoom() { roomMood = 0; if (roomTrack === null) return; roomTrack = null; MUSIC.start('title'); }   // (exact name)
-bindTap('n-tracks', () => openScreen('tracks')); bindTap('z-back', () => openScreen('settings')); bindTap('z-mood', () => { roomMood = (roomMood + 1) % ROOM_MOODS.length; refreshScreen(); }); bindTap('z-vol', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; refreshScreen(); });
-[...STAGE_KEYS, ...Object.keys(SIDE_TRACKS)].forEach(k => bindTap('z-' + k, () => playRoom(k))); NOISES.forEach(([, k, ...how], i) => bindTap('z-x' + i, () => SFX[k](...how)));
-// The unlocks (M3-UNL-01, M2-COS-02): a tap on a hat puts it on or takes it off, a tap on somebody who is waiting starts the fight.
-function showUnlocks() {   // (exact name)
-  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, S = settings, wait = challenger(), who = wearer && isOpen(wearer) ? wearer : S.p1, own = (S.wear || {})[who], worn = own && isOpen(own) ? own : null, wears = u => (u.kind === 'trail' ? trailFor(u.f) === u.f : hatFor(who) === u.id), thing = u => u.kind === 'hat' || u.kind === 'trail';
-  const row = (id, u) => { const q = unlockState(u, saveData, FIGHTER_KEYS), e = $('v-' + id), b = $('v-b-' + id), L = e && e.classList, on = thing(u) && wears(u); T('v-n-' + id, q.open || thing(u) ? u.name + (on ? ' (on)' : '') : '???'); T('v-h-' + id, q.open ? (u.kind === 'hat' ? 'Tap to put it on or take it off' : u.kind === 'trail' ? 'The colors of every swing. Tap for on or off' : FIGHTERS[u.id].desc) : wait === u.id ? 'Is waiting for you. Tap to fight!' : `${u.hint} (${u.any[0][1] === 'homerun' ? (q.have / 10).toFixed(0) + ' / ' + q.need / 10 + ' m' : u.any[0][0] === 'tour' && u.f ? (saveData.tour[u.f] ? 'so far: ' + TOUR_LEVELS[saveData.tour[u.f].diff - 1].name : 'not yet') : q.have + ' / ' + q.need})`);
-    if (b && b.style) b.style.width = Math.round(100 * (q.open ? 1 : q.have / q.need)) + '%'; if (L) { L[q.open ? 'remove' : 'add']('out'); L[on || wait === u.id ? 'add' : 'remove']('cur'); } unlockPic('v-i-' + id, u, q.open); };
-  UNLOCKS.filter(u => u.f === who).forEach((u, i) => row('own' + i, u)); UNLOCKS.filter(u => !u.f).forEach(u => row(u.id, u)); T('v-who', FIGHTERS[who].name); T('v-only', 'Only for ' + FIGHTERS[who].name);
-  T('v-count', UNLOCKS.filter(u => isOpen(u.id)).length + ' of ' + UNLOCKS.length + ' open'); hatPic(who, worn || hatFor(who));
-}
-function unlockPic(id, u, open) {
-  const c = picTo(id, [u.id, open, settings.p1].join()); if (!c) return; const cv = $(id), W = cv.width, H = cv.height;
-  if (u.kind === 'fighter') { const d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [] }); setFighter(d, u.id); for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); } const k = H / 84, was = silhouette; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.5 + 44 * k); ctx.scale(k, k); picture = true; if (!open) silhouette = '#2d356b'; drawStick(d); silhouette = was; picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H); return; }
-  if (u.kind === 'stage') { c.save(); c.translate(W / 2, H / 2); c.rotate(-0.08); c.lineJoin = 'round'; c.beginPath(); c.rect(-34, -26, 68, 52); c.strokeStyle = INK; c.lineWidth = 7; c.stroke(); c.fillStyle = open ? '#f6f0e0' : '#2d356b'; c.fill(); if (open) { c.fillStyle = '#9fb7e6'; for (const y of [-14, -2, 10]) c.fillRect(-28, y, 56, 3); c.fillStyle = '#ffb52e'; c.rotate(-0.7); c.fillRect(-4, -5, 34, 10); } c.restore(); return; }
-  if (u.kind === 'trail') { swingPic(c, u.f, W / 2, H * 0.74, W * 0.4, open); return; }
-  const k = u.f ? 1.28 : 1.5; c.save(); c.translate(W / 2, H * (u.f ? 0.92 : 0.86)); c.scale(k, k); c.lineJoin = 'round'; hatOn(c, u.id, { t: 9, ink: INK, sil: open ? null : '#2d356b', grow: 0 }, 16); c.restore();
-}
-function swingPic(c, f, x, y, r, open = true) {   // (exact name) M2-COS-02: a swing in the colours of f's own trail; open = false: only its outline
-  const T = Array.from({ length: 10 }, (_, i) => { const a = Math.PI * (1.02 + 0.88 * i / 9); return { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.9 }; }), S = TRAILS[f]; drawSwing(c, T, r * 0.52, open ? swingFill(c, T, S.body) : '#2d356b', open ? S.hot : '#2d356b'); if (open) drawBits(c, T, S, 9);
-}
-function hatPic(who, hat) {   // you, in your outfit, with the hat and the trail
-  const set = trailFor(who), c = picTo('v-pic', [who, settings.alt1, hat, set].join()); if (!c) return; const cv = $('v-pic'), W = cv.width, H = cv.height, d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt: settings.alt1 || 0, hat }); setFighter(d, who); for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); }
-  const k = H / 190; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2 - 6, H * 0.9 - 40 * k); ctx.scale(k, k); if (set) swingPic(ctx, set, 0, -2, 66); picture = true; drawStick(d); picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H);
-}
-function wireUnlocks() {
-  bindTap('h-unlocks', () => { wearer = null; openScreen('unlocks'); }); const whose = () => (wearer && isOpen(wearer) ? wearer : settings.p1), turn = d => { const K = openKeys(); wearer = K[(K.indexOf(whose()) + d + K.length) % K.length]; refreshScreen(); }, take = (k, f, id) => { const o = settings[k] = Object.assign({}, settings[k]); if (o[f] === id) delete o[f]; else o[f] = id; if (!Object.keys(o).length) delete settings[k]; }; bindTap('v-prev', () => turn(-1)); bindTap('v-next', () => turn(1));
-  for (const i of [0, 1, 2]) bindTap('v-own' + i, () => { const f = whose(), u = UNLOCKS.filter(q => q.f === f)[i]; if (!u || !isOpen(u.id)) return; take(u.kind === 'trail' ? 'trail' : 'wear', f, u.id); refreshScreen(); }); bindTap('v-back', () => openScreen('records')); bindTap('o-dare', () => { const id = challenger(); if (id) startDare(id); });
-  UNLOCKS.filter(u => !u.f).forEach(u => bindTap('v-' + u.id, () => { if (u.kind === 'fighter') { if (challenger() === u.id) startDare(u.id); return; } if (!isOpen(u.id)) return; if (u.kind === 'stage') { delete settings.rndStage; settings.stage = u.id; openScreen('stages'); return; } const own = (settings.wear || {})[whose()]; if (own) take('wear', whose(), own); if (settings.hat === u.id && !own) delete settings.hat; else settings.hat = u.id; refreshScreen(); }));
-  bindTap('n-open', () => { if (saveData.openAll || !confirm('Open every secret fighter and every hat? This cannot be taken back.')) return; saveData.openAll = true; writeSave(); refreshScreen(); });
-}
-function itemWord(k) { return { off: 'Off', verylow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', veryhigh: 'Very high' }[k] || 'Off'; }
-// Pictures: the fighters are drawn by the game itself on its own canvas and copied over, all within one frame.
-function picTo(id, key) { const cv = $(id), c = cv && cv.getContext && shown[id] !== key ? cv.getContext('2d') : null; if (!c || !c.clearRect) return null; shown[id] = key; c.clearRect(0, 0, cv.width, cv.height); return c; }
-function fighterPic(id, f, alt, slot, bust) {
-  const c = picTo(id, [f, alt, slot].join()); if (!c) return; const cv = $(id), W = cv.width, H = cv.height;
-  if (!FIGHTERS[f]) { c.font = '800 ' + Math.round(H * 0.62) + 'px ' + HUD_FACE; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = f === '+' ? '#7d87bd' : '#ffd23f'; c.fillText(f, W / 2, H * 0.52); return; }
-  const d = Object.assign(JSON.parse(PLAYER_INIT[slot]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt }); setFighter(d, f); for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); }
-  const k = bust ? H / 78 : H / 168; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2 - (bust ? 0 : 6), bust ? (d.s.ball ? H * 0.5 - 8 * k : H * 0.5 + 44 * k) : H * 0.84 - 40 * k); ctx.scale(k, k); picture = true; drawStick(d); picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H);
-}
-function itemPic(k) { const c = picTo('i-i-' + k, k); if (!c) return; const r = ITEM_TYPES[k].r, z = 1.35 * Math.min(1, 15 / r); c.save(); c.scale(z, z); itemIcon(c, k, 48 / z, 37 / z, r, 0.4, INK); c.restore(); }
-function stagePic(id, keys) {   // one stage per call (a new 3D scene takes a moment to build); false = all are there
-  const k = keys.find(q => shown[id + q] !== stageLook()), c = k && picTo(id + k, stageLook()); if (!c) return false; if (id !== 'g-i-' && shown['g-i-' + k] === stageLook()) { c.drawImage($('g-i-' + k), 0, 0); return true; } const keep = [currentStage, platforms, stageForm], W = 320, H = 180, bg = $('bg'); currentStage = k; platforms = getPlatforms(); const V = stageView(), h = Math.max(V.h * 0.86, V.w * 0.8 * H / W), view = { x: V.x + V.w / 2, y: platforms[0].y - h * 0.16, h };
-  const on = !!backdrop && backdrop.ok() && !settings.flatStage && !lowQuality() && backdrop.draw({ key: k, w: platforms[0].w, cssW: W, cssH: H, scale: 1, view, time: 4, wind: 0, spin: 0.6, excite: 0, pulse: 0, form: 'base', formK: 0, formLift: { fire: 0, grass: 0, rock: 0, water: 0 }, platforms, lights: [], mf: 0, hazards: false, BALL: STAGES.craneyard.ball, gust: 0, warn: false, look: settings.look || 'anime', focus: { x: 0.5, y: 0.5 }, lines: 0, punch: 0, impact: 0, props: [], figures: [], shadows: true, board: k === 'arena' ? scoreboard(true) : null });
-  if (on) c.drawImage(bg, 0, 0, bg.width, bg.height, 0, 0, W, H);
-  else { const s = H / h; c.fillStyle = '#1a1a2e'; c.fillRect(0, 0, W, H); platforms.forEach(q => { c.fillStyle = q.main ? '#8d93b5' : '#c9d2e8'; c.fillRect(W / 2 + (q.x - view.x) * s, H / 2 + (q.y - view.y) * s, q.w * s, Math.max(3, (q.main ? q.depth || 40 : q.h) * s)); }); }
-  [currentStage, platforms, stageForm] = keep; return true;
-}
-function stageLook() { return [settings.look, settings.flatStage, lowQuality()].join(); }
-bindTap('m-setup', () => openScreen('setup')); bindTap('o-chars', () => { const k = net.me < 0 ? 'setup' : hall && hall.line ? 'lobby' : 'online'; openMenu(); openScreen(k); }); bindTap('o-stage', () => { openMenu(); openScreen('stages'); });
-bindTap('s-back', () => openScreen(null)); bindTap('s-rules', () => openScreen('rules')); bindTap('s-stage', () => openScreen('stages')); bindTap('s-go', () => startMatch());
-bindTap('s-teams', () => { settings.teams = !settings.teams; refreshScreen(); }); bindTap('s-ff', () => { settings.ff = !settings.ff; refreshScreen(); });
-for (let n = 1; n <= MAX_SLOTS; n++) {
-  const act = f => () => { seatSel = n; f(settings, n, openKeys()); tagWears(n); refreshScreen(); }; bindTap('s-c' + n, act(nextControl)); bindTap('s-o' + n, act(nextOutfit)); bindTap('s-l' + n, act(nextLevel)); bindTap('s-t' + n, act(nextTeam)); bindTap('s-h' + n, act(nextHandicap)); bindTap('s-w' + n, () => { seatSel = tagSlot = n; tagGoing = ''; openScreen('tags'); });
-  bindTap('s-p' + n, act((S, i, K) => { if (slotInfo(S, i).ctl === 'off') nextControl(S, i, K); }));   // the picture: pick for this slot; an empty one is filled
-}
-for (let i = 0; i < PROFILE_MAX; i++) bindTap('nt-' + i, () => { if (!profiles[i]) return; putTag(profiles[i].name); openScreen('setup'); });
-bindTap('cr-back', () => { const k = backFrom(); crashAsk = false; openScreen(k); }); bindTap('cr-keep', () => { keepCrashes(settings.crashLog !== true); refreshScreen(); }); bindTap('cr-del', () => { if (crashAsk && !settings.crashLog) { keepCrashes(false); crashAsk = false; openScreen(null); return; } crashList = []; crashShelf.clear(); refreshScreen(); }); bindTap('cr-save', () => { if (crashAsk && !settings.crashLog) { keepCrashes(true); refreshScreen(); return; } saveCrashes(); }); bindTap('n-crash', openCrash); bindTap('n-privacy', () => openScreen('privacy')); bindTap('k-privacy', () => openScreen('privacy')); bindTap('pv-back', () => openScreen('settings'));   // M4-REL-03, M4-REL-07
-bindTap('h-fighters', openGallery); bindTap('ga-back', () => openScreen('records')); bindTap('ga-prev', () => flipPose(-1)); bindTap('ga-next', () => flipPose(1)); bindTap('ga-out', () => { showFighter(gal.f, (gal.alt + 1) % (FIGHTERS[gal.f].alts || [1]).length); refreshScreen(); }); FIGHTER_KEYS.forEach(k => bindTap('ga-f-' + k, () => { showFighter(k); refreshScreen(); }));
-bindTap('ga-pick', () => { settings.p1 = gal.f; settings.alt1 = gal.alt; saveSettings(); openScreen('setup'); });   // M3-MODE-08
-bindTap('k-run', () => openShoot('credits')); bindTap('j-run', () => openShoot('tour')); bindTap('sh-back', closeShoot); bindTap('sh-again', () => openShoot(shotFrom));
-for (const k of ['pointermove', 'pointerdown']) canvas.addEventListener(k, e => { if (screen !== 'shoot') return; trigger.aim = [(e.clientX - cssW / 2) / (cssH / 2), (e.clientY - cssH / 2) / (cssH / 2)]; if (k === 'pointerdown') trigger.fire = true; });   // M3-MODE-09
-document.addEventListener('keyup', e => { delete trigger.keys[e.code]; });
-bindTap('p-help', openHelp); bindTap('hp-back', closeHelp); bindTap('hp-who', helpWho); bindTap('p-photo', openPhoto); bindTap('ph-back', closePhoto); bindTap('ph-home', homePhoto); bindTap('ph-hud', () => { photo.hud = !photo.hud; refreshPhoto(); }); bindTap('ph-save', savePhoto);   // M3-UI-13
-bindTap('nt-back', () => openScreen('setup')); bindTap('nt-none', () => { putTag(''); openScreen('setup'); }); bindTap('nt-new', () => askWord({ title: 'New name', note: 'Up to eight letters or numbers.', size: TAG_SIZE, set: TAG_LETTERS, back: 'tags', done: newTag }));
-bindTap('nt-del', () => { const now = settings['tag' + tagSlot]; if (tagGoing !== now) { tagGoing = now; refreshScreen(); return; } putTag(''); profiles = profiles.filter(q => q.name !== now); writeProfiles(); refreshScreen(); });   // M3-UI-10: a second press deletes
-FIGHTER_KEYS.concat('random').forEach(k => bindTap('s-f-' + k, () => { if (!isOpen(k)) return; pickFighter(settings, seatSel, k, openKeys()); tagWears(seatSel); refreshScreen(); say(k === 'random' ? 'Random' : FIGHTERS[k].name); }));
-STAGE_KEYS.forEach(k => bindTap('g-' + k, () => { if (!isOpen(k)) return; if (lobby.state === 'room') { netStage(k); return; }
-  if (listEdit) { const L = randomStages(settings, openStages(), false).slice(), i = L.indexOf(k); if (i < 0) L.push(k); else if (L.length > 1) L.splice(i, 1); settings.stageList = STAGE_KEYS.filter(q => L.includes(q)); if (settings.stageList.length === STAGE_KEYS.length) delete settings.stageList; refreshScreen(); return; }
-  settings.stage = k; delete settings.rndStage; openScreen('setup');
-}));
-bindTap('g-random', () => { if (lobby.state === 'room') { netStage('random'); return; } settings.rndStage = true; openScreen('setup'); }); bindTap('g-back', () => openScreen(backFrom())); bindTap('g-hazards', () => { settings.hazards = !settings.hazards; refreshScreen(); }); bindTap('g-list', () => { listEdit = !listEdit; refreshScreen(); });
-bindTap('r-back', () => openScreen('setup')); bindTap('r-items', () => openScreen('itemlist')); bindTap('r-hazards', () => { settings.hazards = !settings.hazards; refreshScreen(); });
-Object.keys(RULE_PRESETS).forEach(k => bindTap('r-set-' + k, () => { setRules(presetRules(k)); refreshScreen(); }));
-for (let i = 0; i < RULE_SETS_MAX; i++) bindTap('r-own' + (i + 1), () => { const q = (settings.ruleSets || [])[i]; if (q) setRules(q.set); refreshScreen(); });
-RULE_ROWS.forEach(([k]) => bindTap('r-' + k, () => { const R = matchRules(); R[k] = stepRule(RULE_STEPS[k], R[k]); setRules(cleanRules(R, Object.keys(ITEM_FREQ))); refreshScreen(); }));
-bindTap('r-save', () => { const L = settings.ruleSets || (settings.ruleSets = []); let n = 1; while (L.some(q => q.name === 'My set ' + n)) n++; if (L.length < RULE_SETS_MAX) L.push({ name: 'My set ' + n, set: matchRules() }); refreshScreen(); });
-bindTap('r-forget', () => { const R = matchRules(); settings.ruleSets = (settings.ruleSets || []).filter(q => !sameRules(q.set, R)); refreshScreen(); });

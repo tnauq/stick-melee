@@ -1,3 +1,23 @@
+function startAttack(p, type, heavy = false, chargeMult = 1) {
+  if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless || p.action) return; // commit through startup/recovery; no attacking out of shield
+  if (p.airOnce && !p.onGround && (haveMove(p, type) || {}).oncePerAir) return;   // M2-FTR-GLITCH: once per trip off the ground (his up B leaves him free to act)
+
+  p.attackType = type;
+  if (p.stats && p.stats.moves) p.stats.moves[type] = (p.stats.moves[type] || 0) + 1;   // M3-STAT-01e: move use counts
+  p.heavy = !!heavy && (haveMove(p, type) || {}).heavy !== false;   // M2-ENG-02: `heavy: false` = the move has no heavy version
+  p.chargeMult = chargeMult; p.sp = null; p.variant = pickVariant(p, type);
+  p.attackAir = !p.onGround;
+  if (!p.onGround && p.s && p.s.djc && p.djRise && p.vy < 0) p.vy = 0;
+  p.djRise = false;
+  p.stepIn = !!(p.input && p.input.move && Math.sign(p.input.move) === p.facing);
+  p.attackFrame = 1;
+  p.hitThisMove = false; /* isolation */
+  p.jabNext = false;   // M1-ATK-02a: a new move clears a pending jab-2 press
+  p.staleHit = false;
+  p.hitLog = {};
+  endLedge(p);
+  const B = specialOf(p); if (B && B.onStart) B.onStart(p, atkData(p), simApi);
+}
 function pickVariant(p, type) {   // M2-FTR-STICK: an angled tilt / smash: the stick (or C-stick) held forward and a little up or down at the press; the kit has `variants: { up, down }`
   const V = (haveMove(p, type) || {}).variants, i = p.input; if (!V || !(V.up || V.down) || !i) return null;
   const c = i.cstick, x = c ? c.x : i.stickX, y = c ? c.y : i.stickY; if (!(c || i.analog) || Math.abs(y) < 0.25 || Math.abs(y) > Math.abs(x) * 1.2) return null;
@@ -23,7 +43,14 @@ function letCopyGo(p) { dropOverride(p, 'copy'); p.stored = null; p.storedCharge
 function copyLook(p) { const k = copyOf(p), a = k && FIGHTERS[k]; return a ? { look: a.look, head: a.ball ? 13 : Math.min(17, a.head), cl: clothOf(null) } : null; }   // (exact name) whose head looks out of him
 function inside(v) { const by = v.action && v.action.type === 'grabbed' ? players[v.action.by] : null; return !!by && !!(ownMove(by) || {}).inside && !!by.grabInfo; }   // M2-FTR-MIMIC (exact name): in somebody's mouth: not to be seen
 function roll(p, n) { if (n === 9 && solo && solo.M.nines) return 8; return Math.floor(mulberry32((matchFrames + 1) * 7919 + p.id * 104729)() * n); }   // M2-FTR-SLICK (exact name): a die with n sides for a behaviour, 0 to n - 1. It hangs on the match's clock and the player alone, so replays and rollback throw the same
-const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, gust, ledgeNear, suck, copy: copyFrom, partner: partnerNear, pull: pullPartner, body: i => players[i] || null, mine: (p, kind) => projectiles.find(q => q.owner === p.id && q.kind === kind) || null, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], get pink() { return glowOf(acting); }, get hot() { return hotOf(glowOf(acting)); }, dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
+// The thirteen items of 2026-12-24 (owner decision 47): what they do is src/sim/gadgets.js, their numbers src/data/gadgets.js, their looks src/render/gadgets.js. This is what they may ask the game for.
+const gadgetApi = {
+  emit, players: () => players, items: () => items, platforms: () => platforms, foes: p => foesOf(p), held: p => heldItem(p), floor: (s, x) => surfaceY(s, x), near: (x, y, r, q) => circleHitsCapsule(x, y, r, hurtCapsule(q)),
+  free: q => q.stocks > 0 && !isIntangible(q) && !(q.action && /^(respawn|grabbed)$/.test(q.action.type)), hit(owner, q, H, x, y) { queueHit(projHitter({ owner, x, y, vx: q.x - x || 1 }), q, H.dmg, H.bkb, H.angle, H.kbg, H.effect ? { effect: H.effect, stun: H.stun } : {}); },
+  blast: (x, y, owner, B) => itemBlast(x, y, owner, B), drop(it) { items = items.filter(o => o !== it); }, shot: (p, o) => spawnProjectile(p, o), line(q) { platforms.push(q); }, stop: p => endAttack(p), wear(p, id, use) { if (use) addOverride(p, { id, use }); else dropOverride(p, id); },
+  thin() { platforms = platforms.filter(q => !(q.ink <= 0)); players.forEach(p => { p.onPlat = -1; }); },
+};
+const simApi = { gadget: (p, f, m) => useGadget(p, f, m, gadgetApi), gadgetEnd: p => letGadgetGo(p, gadgetApi), emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, gust, ledgeNear, suck, copy: copyFrom, partner: partnerNear, pull: pullPartner, body: i => players[i] || null, mine: (p, kind) => projectiles.find(q => q.owner === p.id && q.kind === kind) || null, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], get pink() { return glowOf(acting); }, get hot() { return hotOf(glowOf(acting)); }, dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).

@@ -1,3 +1,7 @@
+function bombRain() {   // M3-RULE-04 (exact name): 20 s into a sudden death boomboxes start to fall, faster and faster (Melee: Bob-ombs); in a Super sudden death from the start
+  const t = suddenDeathOn ? matchFrames - Math.max(...players.map(p => p.sdAt || 0)) : matchFrames + 1200; if (t < 1200 || t % Math.max(18, 75 - Math.floor((t - 1200) / 300) * 12) !== 0) return; const m = stageBox(), T = ITEM_TYPES.boombox;
+  const q = spawnProjectile({ id: -1 }, { x: m.x + 20 + itemRng() * (m.w - 40), y: m.y - 430, vx: 0, vy: 3, g: 0.22, life: 400, r: T.r, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, angle: 55, ground: 'stop' }); q.item = 'boombox'; q.any = true; q.age = 0;
+}
 function suddenDeath(who = mains) {
   suddenDeathOn = true; who.forEach(q => { q.sdAt = matchFrames; });
   who.forEach(q => { q.stocks = 1; respawn(q); q.hp = rules.mode === 'stamina' ? rules.hp - 1 : 300; const n = partnerOf(q); if (n) n.hp = q.hp; });
@@ -10,12 +14,14 @@ const PRESENT = { on: true };
 function emit(type, ...args) { simEvents.push([type, args]); }
 // M2-ENG-01n: FX_KINDS lives in src/data/fx.js
 function dmgNumbersOn() { return settings.dmgNumbers === true || (settings.dmgNumbers !== false && gameMode === 'training'); }   // M3-HUD-01a (exact name): absent = in training only (the default), true = every mode, false = never
+const echoes = new WeakMap();   // (exact name) an event of an online match -> what it started: the volumes of a sound, or a flash on the screen
+function takeBack(L) { for (const [type, args] of L) { const w = echoes.get(args); if (!w) continue; echoes.delete(args); if (type === 'sfx') SFX.cut(w); else effects = effects.filter(e => e !== w); } }   // (exact name) it was only guessed
 function presentEvents() {
   const ev = simEvents; simEvents = [];
   if (!PRESENT.on) return;
   if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); effects.forEach(e => { if (e.doll) stepSky(e); }); if (shake > 0) shake--; if (screenFlash > 0) screenFlash--; if (impactT > 0) impactT--; updateBlood(); players.forEach(q => { if (q.hudShake > 0) q.hudShake--; }); }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
   for (const [type, args] of ev) {
-    if (type === 'sfx') SFX[args[0]](...args.slice(1));
+    if (type === 'sfx') { if (net.live) echoes.set(args, SFX.hold(() => SFX[args[0]](...args.slice(1)))); else SFX[args[0]](...args.slice(1)); }
     else if (type === 'music') MUSIC[args[0]](...args.slice(1));
     else if (type === 'say') say(args[0]);   // M3-AUD-03
     else if (type === 'lesson') { if (!saveData.learned[args[0]]) { saveData.learned[args[0]] = 1; writeSave(); } }   // M3-UI-06
@@ -26,11 +32,17 @@ function presentEvents() {
     else if (type === 'hudshake') players[args[0]].hudShake = args[1];   // M4-DET-02f
     else if (type === 'hud') players.forEach(q => { const s0 = q.hpShown || 0; if (q.hp <= s0) { q.hpShown = q.hp; q.hpTarget = q.hp; } else { if (q.hpTarget !== q.hp) { q.hpRoll = (q.hp - s0) / 6; q.hpTarget = q.hp; } q.hpShown = Math.min(q.hp, s0 + q.hpRoll); } });   // M4-DET-02f: the HUD percent roll-up
     else if (type === 'flash') { const fm = flashMode(), ok = fm !== 'off' && !(fm === 'reduced' && frame - lastFlashF < 20); if (args[0] === 'screen') screenFlash = ok ? 12 : 0; else if (ok) { impactT = 2; scenery.cut = 4; } if (ok) lastFlashF = frame; }   // M4-DET-02e: full-screen flashes are presentation (M3-A11Y-02a rules)
+    else if (type === 'photo') { snapDue = true; screenFlash = flashMode() === 'off' ? 0 : 9; SFX.twinkle(); }
     else if (type === 'use') { const q = players[args[0]]; if (args[1] === 'mixtape') flairOf(q).star = true; const food = !!ITEM_TYPES[args[1]].heal; for (let i = 0; i < 14; i++) particles.push({ x: q.x + (fxRandom() - 0.5) * 30, y: q.y + 20 - fxRandom() * 60, vx: (fxRandom() - 0.5) * 2, vy: -1 - fxRandom() * 2.4, life: 24 + fxRandom() * 16, color: food ? '#5dff9a' : ['#ffd23f', '#ff4f8b', '#2de2ff'][i % 3] }); }
     else if (type === 'fx' && args[0] === 'puff') { const r = args[3].r; for (let i = 0; i < 9; i++) { const a = i * 2.4 + 0.3, d = r * (i ? 0.62 : 0); puff(args[1] + Math.cos(a) * d * 0.5, args[2] + Math.sin(a) * d * 0.4, r * (i ? 0.4 + 0.1 * (i % 3) : 0.62), Math.cos(a) * r * 0.05, Math.sin(a) * r * 0.035 - 0.4, args[3].dur + i, 0); } }   // M2-FTR-SHADE: a cloud
-    else if (type === 'fx') { const e = Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}); effects.push(e); if (SKY[e.ko] && e.who) toSky(e); }   // M3-ART-02a
+    else if (type === 'fx') { const e = Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}); effects.push(e); if (net.live) echoes.set(args, e); if (SKY[e.ko] && e.who) toSky(e); }   // M3-ART-02a
   }
 }
+let snapDue = false, snapped = null;   // a camera has flashed: the next picture is kept for the results
+function keepSnap(c, cam) {   // (exact name) called with the finished picture: whoever took it and whoever stood in front, both layers, small
+  snapDue = false; const el = document.createElement && document.createElement('canvas'), g = el && el.getContext ? el.getContext('2d') : null; if (!g || !g.drawImage) return; el.width = 320; el.height = 180; const L0 = players.filter(p => p.stocks > 0), mid = f => L0.reduce((n, p) => n + f(p), 0) / (L0.length || 1), far = Math.max(...L0.map(p => Math.abs(p.x - mid(q => q.x)))) * 2 + 260, k = Math.min(canvas.width / 320, canvas.height / 180, far * cam.s * dpr / 320), sx = Math.max(0, Math.min(canvas.width - 320 * k, (mid(p => p.x) * cam.s + cam.ox) * dpr - 160 * k)), sy = Math.max(0, Math.min(canvas.height - 180 * k, (mid(p => p.y) * cam.s + cam.oy) * dpr - 104 * k)), bg = $('bg'); for (const L of [bg, c]) if (L && L.width) { const z = L.width / canvas.width; g.drawImage(L, sx * z, sy * z, 320 * k * z, 180 * k * z, 0, 0, 320, 180); } snapped = el;
+}
+function showSnap() { const e = $('o-snap'), g = e && e.getContext ? e.getContext('2d') : null; show('o-snap', !!snapped); if (g && snapped) g.drawImage(snapped, 0, 0, e.width, e.height); }   // (exact name)
 function toSky(e) {   // (exact name) M3-ART-03b: whoever leaves over the top tumbles into the sky or against the glass: his figure, and where on the screen he went over the edge
   const [id, f, alt, hat, lead] = e.who, cam = viewCamera(), d = Object.assign(JSON.parse(PLAYER_INIT[id] || PLAYER_INIT[0]), { id, x: 0, y: 0, facing: 1, onGround: false, wasGround: false, hitstun: 99, tumble: true, trail: [], alt, hat }, lead === undefined ? {} : { lead }); if (!FIGHTERS[f]) return; setFighter(d, f);
   e.doll = d; e.dur = SKY[e.ko]; e.sx = e.x * cam.s + cam.ox; if (e.ko === 'star') SFX.fall();
@@ -97,18 +109,29 @@ function cpuPress(c, inp, mv, dir) {   // (exact name): the stick and button of 
   cpuStick(inp, x * d, y); if (b === 'a') inp.attackPressed = true; else inp.specialPressed = true;
 }
 function cpuWants(c, o) {   // (exact name) M2-ITM-18: is a free item worth the walk?
-  const T = ITEM_TYPES[o.type], K = ITEM_KINDS[o.type] || {}; if (o.holder >= 0 || o.live || o.walk || K.critter) return false;
+  const T = ITEM_TYPES[o.type], K = ITEM_KINDS[o.type] || {}; if (o.holder >= 0 || o.live || o.walk || K.critter || K.stuck || K.hang) return false;
   if (T.heal) return c.hp > 80 || (c.hp >= T.heal && Math.abs(o.x - c.x) < 70); if (T.size) return T.size === 'big' && !(c.overs || []).some(q => q.use === 'size:big'); return true;   // the espresso only helps somebody else
 }
+function cpuGadget(c, t, M, inp, tool, lv) {   // (exact name) a CPU with one of the thirteen in its hand: it uses it from a distance, throws it at whoever comes near, and does not carry it about for long; null = it is swung like any other tool
+  const h = heldItem(c), ad = Math.abs(t.x - c.x), dy = Math.abs(t.y - c.y), dir = Math.sign(t.x - c.x) || 1, main = cpuMain(c), edge = dir > 0 ? main.x + main.w - t.x : t.x - main.x, looks = (c.x - t.x) * t.facing > 0; if (M.gad !== h.type) { M.gad = h.type; M.gadF = matchFrames; }
+  if (tool === 'marker' && !c.onGround && h.n > 0 && (c.x < main.x - 6 || c.x > main.x + main.w + 6)) { if (c.vy < 3 || c.jumps > 0 || c.y < main.y - 40 || cpuRand(c) > 0.3) return false; cpuStick(inp, 0, 1); inp.attackPressed = true; return true; }   // ground under his own feet
+  const [lo, hi, up, p] = { boba: [96, 430, 70, 0.06], camera: [200, 600, 200, looks ? 0.05 : 0], magnet: [120, 285, 60, 0.03], mega: [96, 250, 66, edge < 190 ? 0.06 : 0.03], rocket: [170, 900, 400, 0.03], marker: [150, 2000, 900, 0.005] }[tool] || []; if (lo === undefined) return null; if (!c.onGround && tool !== 'boba') return false;
+  if (t.attackFrame > 0 && ad < 130 && dy < 90) return false;   // he strikes: that comes first
+  if ((ad < lo && dy < 70) || matchFrames - M.gadF > 420) { if (c.facing !== dir && c.onGround) { cpuStick(inp, dir * 0.5, 0); return true; } if (cpuRand(c) < 0.07 * lv) { cpuStick(inp, dir, 0); inp.smashFlick = ad > 110; inp.grabPressed = true; } return true; }
+  if (ad < lo || ad > hi || dy > up) return false; if (c.facing !== dir && c.onGround) { cpuStick(inp, dir * 0.5, 0); return true; } if (cpuRand(c) < p * lv) { inp.attackPressed = true; return true; } return false;
+}
 function cpuItem(c, t, M, inp) {   // (exact name) M2-ITM-18: what a CPU of level 3 and up does about items; writes only the input and its memory; true = this update is spent on it
-  const lv = cpuLevelNum(); if (lv < 3 || c.ledge || c.action || c.pending || c.jumpsquat > 0 || c.stocks <= 0 || t.stocks <= 0 || c.hitstop > 0 || c.hitstun > 0 || c.attackFrame > 0 || c.shieldStun > 0 || c.helpless) return false;
+  const lv = cpuLevelNum(); { const m = c.attackFrame > 0 ? ownMove(c) : null, dx = t.x - c.x, dy0 = t.y - 10 - c.y, d = Math.hypot(dx, dy0) || 1; if (m && m.use === 'ride') { cpuStick(inp, dx / d, dy0 / d); if (d < 84 && c.sp && c.sp.rode) inp.jump = inp.jumpPressed = true; return true; } }
+  if (lv < 3 || c.ledge || c.action || c.pending || c.jumpsquat > 0 || c.stocks <= 0 || t.stocks <= 0 || c.hitstop > 0 || c.hitstun > 0 || c.attackFrame > 0 || c.shieldStun > 0 || c.helpless) return false;
   const main = cpuMain(c), h = heldItem(c), dir = Math.sign(t.x - c.x) || 1, ad = Math.abs(t.x - c.x), dy = Math.abs(t.y - c.y), turn = () => { if (c.facing !== dir && c.onGround) { cpuStick(inp, dir * 0.5, 0); return true; } return false; };
-  const bad = lv >= 5 && c.onGround ? items.find(o => o.holder < 0 && ((o.live && (ITEM_TYPES[o.type].mine || (ITEM_KINDS[o.type].critter && o.live.owner !== c.id && o.type !== 'flamer'))) || o.walk) && Math.abs(o.x - c.x) < 96 && Math.abs(o.y - c.y - 30) < 70) : null;
+  { const hot = items.find(o => o.on !== undefined); if (hot && c.onGround && (hot.on === c.id || (hot.on === t.id && ad < 150))) { const to = hot.on === c.id ? dir : (c.x < main.x + 70 || c.x > main.x + main.w - 70 ? dir : -dir); cpuStick(inp, to, 0); if (hot.on === c.id ? t.y < c.y - 50 && ad < 90 : to === dir) { inp.jump = inp.jumpPressed = true; M.jumpHold = c.s.jumpsquat + 3; } return true; } }   // the hot potato: to him with it, or away from him
+  const bad = lv >= 5 && c.onGround ? items.find(o => o.holder < 0 && ((o.live && (ITEM_TYPES[o.type].mine || (ITEM_KINDS[o.type].wakes && o.live.owner !== c.id) || (ITEM_KINDS[o.type].critter && o.live.owner !== c.id && o.type !== 'flamer'))) || o.walk) && Math.abs(o.x - c.x) < 96 && Math.abs(o.y - c.y - 30) < 70) : null;
   if (bad) { const away = Math.sign(c.x - bad.x) || 1, room = away > 0 ? main.x + main.w - c.x : c.x - main.x; if (room > 50) cpuStick(inp, away, 0); else { cpuStick(inp, -away, 0); inp.jump = inp.jumpPressed = true; M.jumpHold = c.s.jumpsquat + 2; } return true; }   // mines, walking bombs, somebody else's creature: out of there
   if (h) {
     const K = ITEM_KINDS[h.type] || {}, tool = holdsTool(c); if (K.jumps) return false;
     if (tool === 'sling') { if (ad < 80 || ad > 480 || dy > 70) return false; if (turn()) return true; if (cpuRand(c) < 0.03 * lv) inp.attackPressed = true; return true; }
-    if (tool) { const reach = tool === 'fan' ? 62 : 104; if (!c.onGround || ad > reach || dy > 60) return false; if (turn()) return true; if (cpuRand(c) < 0.03 * lv) { if (tool !== 'fan' && t.hp > 40 && cpuRand(c) < 0.45) inp.cstick = { x: dir, y: 0 }; else { cpuStick(inp, dir * 0.5, 0); inp.attackPressed = true; } } return true; }
+    if (tool) { const g = cpuGadget(c, t, M, inp, tool, lv); if (g !== null) return g; } if (K.hat) { inp.attackPressed = c.onGround; return c.onGround; }
+    if (tool) { const reach = { fan: 62, umbrella: 88, pan: 92 }[tool] || 104; if (!c.onGround || ad > reach || dy > 60 || (t.attackFrame > 0 && cpuRand(c) < 0.8)) return false; if (turn()) return true; if (cpuRand(c) < 0.08 * lv) { if (tool !== 'fan' && t.hp > 40 && (t.action || t.landT > 0 || cpuRand(c) < 0.25)) inp.cstick = { x: dir, y: 0 }; else { cpuStick(inp, dir * 0.5, 0); inp.attackPressed = true; } } return true; }
     if (ad < 46 || ad > 430 || dy > 90) return false; if (turn()) return true; if (cpuRand(c) < 0.02 * lv) { cpuStick(inp, dir, 0); inp.smashFlick = ad > 120; inp.attackPressed = true; } return true;   // anything else is thrown at the opponent
   }
   if (!c.onGround || (ad < 70 && dy < 60)) return false;   // the fight comes first
