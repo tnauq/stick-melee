@@ -1,3 +1,8 @@
+## 2026-12-24T17:00:00-06:00 [MANUAL] 1.0.3: a page that comes back when a part of it is lost (Claude, at the owner's request)
+- Seen on the live page a minute after the deploy of 1.0.2: "Loading", for ever. The game is about 180 files; when one request fails, or a new page meets an old module in some cache, the browser starts nothing and says nothing.
+- tools/rescue.js, a plain script that tools/preload.js writes into the head of the deployed page (index.html in the repo keeps its one script): it notices, fetches every file past all caches and starts again, twice by itself, then when somebody taps; after 40 seconds without a start it offers the same.
+- tools/package.sh packs that page too, and the zip knows its commit. tools/browser-check.js loses a part in three ways and expects the game to come back.
+
 ## 2026-12-24T16:15:00-06:00 [MANUAL] 1.0.2: the stages live from the start (Claude, at the owner's request)
 - Hazards are on for a new player, and once for whoever comes with settings from before (settingsVersion 2); Standard, 2-minute and Stamina bring them along like Casual, Competitive has none; the name of a rule set does not depend on them (`presetOf`), only Competitive insists. Why: about half of the 23 living stages stand still without them, and nobody who picked one would have known.
 - The menu says "New here?" on Learn until the first lesson or the third match. The unlocks show a photograph of every stage that is open (`unlockShots`), and round fighters whole.

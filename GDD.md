@@ -659,6 +659,8 @@ An online match that goes back as far as it ever does:
 <!-- perf-back:end -->
 
 The first visit, without the service worker that keeps everything afterwards. Measured once more by hand on 2026-12-24 over HTTP/2, which is how GitHub Pages sends it: the game can be played after 6 s over Fast 3G, 1 s over 4G, half a second over Wi-Fi; naming every module in the page's head (`tools/preload.js`, at the deploy) saves the first of these a second.
+
+The game is about 180 files, and a browser starts none of it when one is missing or when two versions have met in a cache. `tools/rescue.js` (1.0.3), written into the head of the deployed page and of the zip by `tools/preload.js`, notices, fetches everything past all caches and starts again: twice by itself (about a second each on a good line), after that when somebody taps.
 <!-- perf-load:start -->
 | First visit | |
 |---|---|
