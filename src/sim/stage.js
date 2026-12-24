@@ -22,3 +22,5 @@ export function leaksAt(mf, L, every) {
   if (a >= 14 && a < end + 40) { const r = L.poolW / 2 * Math.min(1, (a - 14) / 50) * (a < end ? 1 : 1 - (a - end) / 40), near = !!out.wire && Math.abs(X - x) < L.poolW / 2 + L.wireR + 12; out.pool = { x, r, live: near && b >= 0 && a < end, soon: near && b < 0 && a - b < end }; }
   return out;
 }
+// M2-STG-12 (exact name): which of the Secret Forest's three caps has swallowed a spring at update mf. C = STAGES.forest.caps. i = its place in the stage's plats, t = updates since it went off (negative: it is still warning); null = none of them.
+export function capsAt(mf, C) { const n = Math.floor(mf / C.every), t = mf % C.every - C.start; return t < -C.warn || t >= C.on ? null : { i: C.order[n % C.order.length], t }; }

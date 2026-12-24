@@ -9,16 +9,17 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Set up** on the title: character select, stage select, rule sets (stock, time, stamina, handicap, five presets, five of your own), special matches (Giant, Tiny, Invisible, Super sudden death, Slow motion, Lightning, Fixed camera, Single button).
 - **Results screen** with places, statistics and victory poses.
 - **Solo** on the title: Target Test (a course per fighter), Home-Run Contest, Multi-Man (7 variants), 30 events; records per fighter.
-- **Lava Temple**, **Floating Isles** and **Mainframe** (the last two are won in Adventure), hazard stages.
+- **Lava Temple**, **Floating Isles**, **Mainframe** and **Secret Forest** (the last three are won in Adventure), hazard stages.
+- **Secret boss:** behind Glitch in Adventure+ Shroom waits in the Secret Forest: three fights in one (`src/modes/wood.js`); he and the stage are the prize.
 - **Start screen:** the name over the whole cast in a brawl; any key, tap or button goes on.
 - **Main menu** with settings, records and credits; FIGHT! starts the match beside it in one tap.
 - **Replays:** every match is recorded; watch, wind, keep, name and share them. They play the same in every browser (M4-DET-04).
 - **Tournaments:** 3 to 32 people and CPUs, single or double elimination, CPU matches watched or skipped.
 - **Classic:** eleven stages and a boss (CPU, a floating mechanical head with a cutscene and a stage of his own), five difficulties, saved between the stages, an ending per fighter (Solo > Classic).
 - **Adventure and Adventure+:** a map of fights that opens fighters, three stages and hats, then the same map harder, where the two secret fighters hide (Solo > Adventure). New fighters and stages are to be won there (owner decision 42).
-- **Unlocks:** two secret fighters (Echo, Glitch) who have to be beaten, three stages, 13 hats, and for every fighter two pieces of headgear and a trail of his own (Records > Unlocks); Settings opens everything at once.
+- **Unlocks:** three secret fighters (Echo, Glitch, Shroom) who have to be beaten, four stages, 13 hats, and for every fighter two pieces of headgear and a trail of his own (Records > Unlocks); Settings opens everything at once.
 - **Colours:** the specials of every fighter have a colour of their own; ordinary swings stay white.
-- **Balance:** every pair of fighters is measured: at which percentage smashes take a stock, who wins between two CPUs, which throws lead into the next grab (GDD.md "The roster in numbers", `node tools/balance.js`). Between CPUs everybody wins between 27 and 73 % of the matches; Golem, Hook, Shade, Glitch and Mimic are still the weakest.
+- **Balance:** every pair of fighters is measured: at which percentage smashes take a stock, who wins between two CPUs, which throws lead into the next grab (GDD.md "The roster in numbers", `node tools/balance.js`). Between CPUs everybody wins between 28 and 75 % of the matches; Golem, Hook, Shade, Glitch and Mimic are still the weakest.
 - **An app:** the game can be installed on phones and computers, fills the screen and plays without a network.
 - **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes. CPU's stage has the first recorded one, hardstyle (`tools/music`, `src/audio/disc.js`); the match leads it.
 - **Sounds:** a voice per fighter, and blades, fists, electricity and kicks hit differently.

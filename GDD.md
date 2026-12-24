@@ -73,7 +73,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 60 frames `CHARGE
 - Landing lag + L-cancel (7-frame window, halves lag), techs (20-frame window), tech roll, knockdown, getup, jab reset.
 - Hit physics: Melee KB, DI (victim-only, up to 18 degrees, `applyDI` rotates the current knockback vector on the last hitlag frame, `97daeb3` / `862be91`; no DI when the hit keeps a grounded victim grounded (`diPending = !(onGround && kbVy >= 0)`), so crouch-cancelled weak hits and grounded 0-deg hits stay down), Sakurai angle 361 (`fd0148e`), SDI 31.56 units per flick (6 Melee units) and ASDI 15.78 (3), with floorhug (`f9d65d6`); both move in <= 4-unit steps and stop at the main stage body (`hitlagNudge`, `f18fa77`), crouch cancel (2/3 KB), hitstop, tumble.
 - Ledge: intangible 37 frames (`LEDGE_INV`) on every grab, regrab locked 29 frames (`LEDGE_REGRAB_LOCK`) after a drop, one player per ledge, get up / roll / attack / jump / drop.
-- Fighters: Stick (balanced), Brick (heavy), Zip (light), Volt (fast-faller, M2-FTR-VOLT), Blade (sword, M2-FTR-BLADE), Puff (floaty, M2-FTR-PUFF), Ogre (slow powerhouse, M2-FTR-OGRE), Slick (a skater without a grip, won in Adventure, M2-FTR-SLICK), Lancer (a pole with two blades, strongest close to his hands, won in Adventure, M2-FTR-LANCER), Golem (super heavy, carries people off, won in Adventure, M2-FTR-GOLEM), Shade (a ninja: needles that keep, a chain that follows the stick, a vanish, won in Adventure, M2-FTR-SHADE), Hook (a deep-sea diver: a thrown grab, a chain that catches ledges, an anchor, won in Adventure, M2-FTR-HOOK), Mimic (a treasure chest: swallows people and has their neutral B from then on, won in Adventure, M2-FTR-MIMIC), Twins (two paper dolls with half a pair of scissors each: one player, two bodies, won in Adventure, M2-FTR-TWINS), and two secrets, Echo (Stick's clone, M2-FTR-ECHO) and Glitch (a drawing that never finished loading, M2-FTR-GLITCH). The roster grows without waiting for the module split (owner decision 40). Outfits (M2-COS-01): six per fighter, `settings.alt1` / `alt2`, `p.alt`; the body takes the outfit's colour, `p.color` (HUD, outline, marker, effects) stays the player's. A fighter is a kit: one entry of `FIGHTERS` with its stats and only what differs from the shared tables (`src/sim/kit.js`, format in DEV_RULES "Fighter kits"); what a special does besides its hitboxes is a behaviour in `src/sim/specials.js` (M2-ENG-02).
+- Fighters: Stick (balanced), Brick (heavy), Zip (light), Volt (fast-faller, M2-FTR-VOLT), Blade (sword, M2-FTR-BLADE), Puff (floaty, M2-FTR-PUFF), Ogre (slow powerhouse, M2-FTR-OGRE), Slick (a skater without a grip, won in Adventure, M2-FTR-SLICK), Lancer (a pole with two blades, strongest close to his hands, won in Adventure, M2-FTR-LANCER), Golem (super heavy, carries people off, won in Adventure, M2-FTR-GOLEM), Shade (a ninja: needles that keep, a chain that follows the stick, a vanish, won in Adventure, M2-FTR-SHADE), Hook (a deep-sea diver: a thrown grab, a chain that catches ledges, an anchor, won in Adventure, M2-FTR-HOOK), Mimic (a treasure chest: swallows people and has their neutral B from then on, won in Adventure, M2-FTR-MIMIC), Twins (two paper dolls with half a pair of scissors each: one player, two bodies, won in Adventure, M2-FTR-TWINS), and three secrets, Echo (Stick's clone, M2-FTR-ECHO), Glitch (a drawing that never finished loading, M2-FTR-GLITCH) and Shroom (a mushroom: a ring of thought, a hat that comes back, a glide under it, a cloud of spores in which left becomes right, M2-FTR-SHROOM). The roster grows without waiting for the module split (owner decision 40). Outfits (M2-COS-01): six per fighter, `settings.alt1` / `alt2`, `p.alt`; the body takes the outfit's colour, `p.color` (HUD, outline, marker, effects) stays the player's. A fighter is a kit: one entry of `FIGHTERS` with its stats and only what differs from the shared tables (`src/sim/kit.js`, format in DEV_RULES "Fighter kits"); what a special does besides its hitboxes is a behaviour in `src/sim/specials.js` (M2-ENG-02).
 - Input: keyboard, touch, and gamepad (GameCube layout, C-stick smashes/aerials, Start polled every rAF so it works on menus).
 - CPU moves (M2-CPU-*, 2026-12-22): `cpuPick(c, t)` measures every move's circles once per fighter from its poses, works out where both bodies will be and picks, weighted by damage per speed, KO chance and staleness, a move that will connect; `CPU_EYE` by level = how often it does that instead of the old blind jab / tilt / aerial. `CPU_COMBO` = follows its victim during hitstun, `CPU_OUT` = its own special out of shield, `CPU_READ` = a counter ready for an attack. Specials, throws, spacing: the kit's `cpu`.
 - Taunt (M3-ART-06): T or D-pad up on the ground, one per fighter, 60-84 frames, cancelled by nothing.
@@ -160,6 +160,8 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 60 frames `CHARGE
 - The boss (M3-BOSS-02, owner decision 43, 2026-12-23): CPU, a floating computer who has been playing every opponent; rules in `src/modes/boss.js`, drawing in `src/render/boss.js`. He is a colossal Olmec head, all of it machine (the owner's picture of 2026-12-23): `src/render/olmec.js` is a 3D model written as code (a sculpted surface, steel plates laid over it with gaps, lamps and vents set into them, gears, a jaw and brows that move, eyes that follow you), standing in the scene of his stage under the same lamps, about 27000 triangles; `paintOlmec` paints the same model flat for the menus and for where the 3D scenery is off. `bossPose` turns the fight's numbers into his pose, so the drawing decides nothing. What he strikes with is steel and red heat: a ram out of the mouth, slugs, spikes, falling presses, clamps on cables, two outlines forged from the floor up. No text in the fight but his name. Health instead of a percentage (165 to 490), nothing launches him; eleven attacks as lists of phases (warning, blow, rest; no warning under 30 updates). At half health he overheats, falls, starts again and is 14 % faster. All numbers are estimates. He replaces the giant pencil of 2026-12-22 (M3-BOSS-01), whose stage `page` stays as a versus stage.
 - CPU's entrance (M3-BOSS-02): `sceneAt(t)` says where he is in 312 updates: a dark part of the back wall, his eyes light up, the wall cracks around him, he tears loose, roars (name card) and floats to his place. No words but his name. It runs once per visit to the page, before the countdown, and any key, tap or pad button ends it. It stands outside the match (`entrance`, `stepEntrance` in index.html): no clock, no frame counter, no recording and no snapshot knows it, so replays start with the countdown.
 - The Mainframe's hazards (M3-BOSS-02): `leaksAt(matchFrames, STAGES.mainframe.leaks, every)`, a pure function: once per round a joint of the overhead pipe bursts (8 damage, thrown aside) and leaves a pool (1.5 every half second), and a cut cable goes live (11, electric); a pool next to a live cable is under current. In CPU's own fight they are always on and `every` follows the difficulty (1500 to 860 updates); in a versus match they need Hazards: On (1080).
+- The secret boss (M3-BOSS-03, owner decision 44, 2026-12-23): Shroom, in the Secret Forest; the place `x3` of Adventure+, on no map before Glitch is beaten there (`hide`). `src/modes/wood.js`, plain numbers in `S.wood`. Three fights, each with a bar: **(1) he himself** (120): what he takes comes off the bar, being knocked out of the picture costs him 30, and he grows out of the ground again. **(2) The forest** (190): the middle cap of the stage was the top of its head; it sinks, and a face as wide as the stage stands behind it. It lets roots shoot up in four of seven places (then in the other three), sends rings of thought with an opening (three, four when angry), sneezes six clouds of spores and leaves one place free, throws four hats high and low; after two of these its own hat falls on you, and while it bends down for it (three seconds) it can be hit, at no other time. Warnings: 34 updates or more, also below half its bar, where it is 16 % faster. **(3) Three of him** (130): two are not there: they flicker, hurt nobody and burst into spores; after 42 damage to the real one all of them change places. A ramen falls after the first and the second fight. Winning opens Shroom and the stage.
+- Spores (M2-FTR-SHROOM): `SPORES` in index.html. A cloud (`q.cloud`) gives everybody in it but its owner a dose; 55 updates in it, and `p.trip` runs for 180: stick and C-stick are turned left for right (`dizzy`), a CPU from level 7 on is over it after 45. 1 % for every 24 updates in it, no flinch. Fire or electricity (a hitbox or a flame, dart or spark) sets a cloud off: 15 damage, radius 18 more than the cloud, for everybody but whoever lit it. The full ring of his neutral B goes straight to the head.
 - Versus screens (M3-UI-01, M2-STG-11, M2-ITM-01, M3-UI-05, 2026-12-22): `screen` = 'setup' | 'stages' | 'rules' | 'itemlist' | 'solo' | null while `matchState` is 'menu'. `src/ui/screens.js` = markup, walking order for pads and arrow keys, pure functions on the settings (`slotInfo`, `nextControl`, `pickFighter` ...); `src/ui/results.js` = places and table. index.html: `openScreen`, `refreshScreen` (texts), `fighterPic` / `stagePic` / `itemPic` (pictures: the game draws them itself, stages in 3D, one per frame), `moveSel` (nearest button in a direction), `showResults` / `drawWinners`.
 - Recorded music (M3-AUD-06, 2026-12-23): a stage with an entry in `DISCS` (`src/data/discs.js`) plays a recording instead of its old track. It is made by `node tools/music/press.js <stage>`: a score becomes parts (start, groove, break, build, climax, second, out, rush), each rendered with the echo after it, all mastered alike, as `app/music/<stage>/<part>.mp3`. `src/audio/disc.js` plays them: files are fetched when the match starts, one after the other, only what plays now or next is unpacked, and parts join on the beat. The match leads it (`musicHeat`, M3-AUD-05): 2 = a last stock, the last 30 s, sudden death, a boss at half his health: at the next bar line two bars of rush, then the climax and the second tune in turns; 0 = nobody hit anybody for 8 s: the break goes round. A pause fades it out (`MUSIC.rest` from `loop`), it goes on from the start of the bar. It has 4 s to arrive; until then, without a network or without the file the old track plays. `sw.js` keeps what was heard once. First one: `mainframe`, CPU's stage: hardstyle, 153 bpm, F minor with the flat second (the score written for Lava Temple on 2026-12-22; its band is in `tools/music/hard`).
 - Music (M3-AUD-02, 2026-12-22): `TRACKS` in `src/data/tracks.js` = one small score per stage and mode, unrolled by `compose` into 256 steps with bass, lead, pad, kick, snare and hats; `MUSIC.start(key)` plays a track, else a 16-step loop of `SONGS` (the title's); `MUSIC.playing()` names it. Everything is synthesized. Still missing: menu, Classic, boss, credits (those screens do not exist yet).
@@ -192,50 +194,53 @@ Written by `node tools/balance.js <table | ko | robin | chains> --write` between
 | twins | 88 | 0.9 | 4.6 | 8.6 | 7.9 | 0.93 | 0.74 | 12.2 | 15.6 | 3.9 | 0.44 | 3 | 79 | 201 | 157 | 1 |
 | echo | 100 | 1 | 5.2 | 10 | 8.8 | 0.78 | 0.72 | 14.5 | 18 | 4.5 | 0.6 | 4 | 91 | 197 | 149 | 1 |
 | glitch | 60 | 1 | 4.8 | 10 | 8.6 | 0.78 | 0.7 | 12.8 | 17.4 | 5.2 | 0.56 | 4 | 78 | 184 | 141 | 1 |
+| shroom | 94 | 1 | 4.7 | 9.8 | 8 | 0.78 | 0.6 | 11 | 16.4 | 5.7 | 0.5 | 5 | 75 | 175 | 161 | 1 |
 <!-- roster:end -->
 
 **When a smash takes a stock:** the percentage from which on forward / up smash, uncharged, from the middle of the Battlefield layout, takes a stock from a level 9 CPU that does all it can to come back (attacker in rows; - = not below 240 %). Measured like the tuning targets above: hit where it hurts most (Blade's tip, both of the Twins), the launch is not steered; with survival DI the numbers are about 45 % higher. Targets: the median of the forward smashes 90 to 110 %, no pair under 50 or over 160 %. Ogre's crushing punch and Puff's Rest are specials with targets of their own.
 <!-- ko:start -->
-| attacker \ victim | stick | brick | zip | volt | blade | puff | ogre | slick | lancer | golem | shade | hook | mimic | twins | echo | glitch | median |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| stick | 103/139 | 112/165 | 103/119 | 96/130 | 86/132 | 89/89 | 77/155 | 114/130 | 103/148 | 103/167 | 84/146 | 117/130 | 96/100 | 98/121 | 93/139 | 89/103 | 97/131 |
-| brick | 66/105 | 75/127 | 66/89 | 62/98 | 55/100 | 57/64 | 77/117 | 75/96 | 69/112 | 69/127 | 52/110 | 79/98 | 62/72 | 64/91 | 59/105 | 57/75 | 65/99 |
-| zip | 114/96 | 127/117 | 114/82 | 110/89 | 96/91 | 100/59 | 107/107 | 127/89 | 114/103 | 117/117 | 93/100 | 130/89 | 107/69 | 110/84 | 103/96 | 100/69 | 110/90 |
-| volt | 112/100 | 124/121 | 112/86 | 107/96 | 96/96 | 98/62 | 127/112 | 127/93 | 114/107 | 114/124 | 93/105 | 130/93 | 107/72 | 107/86 | 103/100 | 98/72 | 109.5/96 |
-| blade | 89/132 | 105/158 | 98/112 | 89/124 | 77/127 | 86/82 | 75/148 | 110/124 | 96/141 | 96/160 | 75/139 | 112/124 | 93/91 | 89/114 | 82/132 | 84/96 | 89/125.5 |
-| puff | 121/144 | 137/167 | 117/121 | 114/132 | 107/137 | 103/91 | 137/158 | 132/130 | 124/151 | 124/169 | 100/148 | 134/132 | 112/103 | 117/124 | 110/144 | 103/105 | 117/134.5 |
-| ogre | 72/105 | 82/127 | 72/89 | 69/98 | 59/100 | 62/64 | 66/119 | 82/96 | 72/112 | 75/130 | 57/110 | 84/98 | 69/72 | 69/91 | 64/105 | 62/75 | 69/99 |
-| slick | 96/121 | 110/144 | 93/105 | 89/114 | 84/117 | 82/77 | 107/137 | 103/112 | 98/130 | 98/146 | 79/127 | 107/114 | 89/86 | 91/105 | 86/121 | 82/89 | 92/115.5 |
-| lancer | 98/127 | 110/151 | 103/107 | 96/117 | 82/119 | 89/79 | 79/141 | 114/117 | 100/134 | 100/151 | 79/132 | 117/117 | 96/89 | 93/110 | 86/127 | 89/91 | 96/118 |
-| golem | 77/96 | 86/117 | 77/82 | 72/89 | 62/91 | 66/59 | 55/110 | 86/89 | 77/103 | 79/117 | 62/103 | 89/89 | 72/66 | 72/82 | 69/96 | 66/69 | 72/90 |
-| shade | 96/93 | 107/112 | 98/79 | 91/89 | 79/89 | 86/55 | 75/105 | 110/86 | 98/100 | 96/114 | 75/98 | 114/86 | 93/62 | 91/82 | 82/93 | 86/66 | 92/89 |
-| hook | 98/103 | 112/124 | 96/86 | 91/96 | 86/96 | 82/59 | 110/114 | 107/91 | 100/110 | 103/127 | 82/107 | 110/93 | 89/69 | 96/86 | 89/103 | 82/72 | 96/96 |
-| mimic | 100/107 | 110/127 | 100/91 | 96/100 | 82/103 | 86/66 | 75/119 | 112/98 | 100/114 | 103/130 | 82/112 | 114/100 | 93/75 | 96/93 | 89/107 | 86/77 | 96/101.5 |
-| twins | 112/121 | 130/146 | 110/103 | 105/112 | 96/117 | 93/75 | 127/137 | 121/110 | 117/130 | 117/148 | 91/127 | 127/112 | 103/84 | 107/110 | 100/121 | 93/86 | 108.5/114.5 |
-| echo | 84/117 | 96/139 | 84/100 | 82/110 | 72/112 | 75/75 | 79/130 | 96/107 | 84/124 | 86/141 | 69/121 | 98/110 | 82/82 | 82/103 | 77/117 | 75/86 | 82/111 |
-| glitch | 93/112 | 107/134 | 91/96 | 86/105 | 82/107 | 77/69 | 105/127 | 103/103 | 96/119 | 96/137 | 75/117 | 105/105 | 84/79 | 89/96 | 84/112 | 77/82 | 90/106 |
+| attacker \ victim | stick | brick | zip | volt | blade | puff | ogre | slick | lancer | golem | shade | hook | mimic | twins | echo | glitch | shroom | median |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| stick | 103/139 | 112/165 | 103/119 | 96/130 | 86/132 | 89/89 | 77/155 | 114/130 | 103/148 | 103/167 | 84/146 | 117/130 | 96/100 | 98/121 | 93/139 | 89/103 | 110/119 | 98/130 |
+| brick | 66/105 | 75/127 | 66/89 | 62/98 | 55/100 | 57/64 | 77/117 | 75/96 | 69/112 | 69/127 | 52/110 | 79/98 | 62/72 | 64/91 | 59/105 | 57/75 | 75/89 | 66/98 |
+| zip | 114/96 | 127/117 | 114/82 | 110/89 | 96/91 | 100/59 | 107/107 | 127/89 | 114/103 | 117/117 | 93/100 | 130/89 | 107/69 | 110/84 | 103/96 | 100/69 | 124/82 | 110/89 |
+| volt | 112/100 | 124/121 | 112/86 | 107/96 | 96/96 | 98/62 | 127/112 | 127/93 | 114/107 | 114/124 | 93/105 | 130/93 | 107/72 | 107/86 | 103/100 | 98/72 | 124/84 | 112/96 |
+| blade | 89/132 | 105/158 | 98/112 | 89/124 | 77/127 | 86/82 | 75/148 | 110/124 | 96/141 | 96/160 | 75/139 | 112/124 | 93/91 | 89/114 | 82/132 | 84/96 | 105/112 | 89/124 |
+| puff | 121/144 | 137/167 | 117/121 | 114/132 | 107/137 | 103/91 | 137/158 | 132/130 | 124/151 | 124/169 | 100/148 | 134/132 | 112/103 | 117/124 | 110/144 | 103/105 | 127/121 | 117/132 |
+| ogre | 72/105 | 82/127 | 72/89 | 69/98 | 59/100 | 62/64 | 66/119 | 82/96 | 72/112 | 75/130 | 57/110 | 84/98 | 69/72 | 69/91 | 64/105 | 62/75 | 79/89 | 69/98 |
+| slick | 96/121 | 110/144 | 93/105 | 89/114 | 84/117 | 82/77 | 107/137 | 103/112 | 98/130 | 98/146 | 79/127 | 107/114 | 89/86 | 91/105 | 86/121 | 82/89 | 100/103 | 93/114 |
+| lancer | 98/127 | 110/151 | 103/107 | 96/117 | 82/119 | 89/79 | 79/141 | 114/117 | 100/134 | 100/151 | 79/132 | 117/117 | 96/89 | 93/110 | 86/127 | 89/91 | 110/107 | 96/117 |
+| golem | 77/96 | 86/117 | 77/82 | 72/89 | 62/91 | 66/59 | 55/110 | 86/89 | 77/103 | 79/117 | 62/103 | 89/89 | 72/66 | 72/82 | 69/96 | 66/69 | 84/82 | 72/89 |
+| shade | 96/93 | 107/112 | 98/79 | 91/89 | 79/89 | 86/55 | 75/105 | 110/86 | 98/100 | 96/114 | 75/98 | 114/86 | 93/62 | 91/82 | 82/93 | 86/66 | 107/79 | 93/89 |
+| hook | 98/103 | 112/124 | 96/86 | 91/96 | 86/96 | 82/59 | 110/114 | 107/91 | 100/110 | 103/127 | 82/107 | 110/93 | 89/69 | 96/86 | 89/103 | 82/72 | 103/84 | 96/96 |
+| mimic | 100/107 | 110/127 | 100/91 | 96/100 | 82/103 | 86/66 | 75/119 | 112/98 | 100/114 | 103/130 | 82/112 | 114/100 | 93/75 | 96/93 | 89/107 | 86/77 | 110/91 | 96/100 |
+| twins | 112/121 | 130/146 | 110/103 | 105/112 | 96/117 | 93/75 | 127/137 | 121/110 | 117/130 | 117/148 | 91/127 | 127/112 | 103/84 | 107/110 | 100/121 | 93/86 | 119/103 | 110/112 |
+| echo | 84/117 | 96/139 | 84/100 | 82/110 | 72/112 | 75/75 | 79/130 | 96/107 | 84/124 | 86/141 | 69/121 | 98/110 | 82/82 | 82/103 | 77/117 | 75/86 | 93/100 | 82/110 |
+| glitch | 93/112 | 107/134 | 91/96 | 86/105 | 82/107 | 77/69 | 105/127 | 103/103 | 96/119 | 96/137 | 75/117 | 105/105 | 84/79 | 89/96 | 84/112 | 77/82 | 98/96 | 91/105 |
+| shroom | 89/96 | 103/117 | 86/82 | 82/89 | 77/91 | 75/57 | 100/110 | 96/89 | 91/103 | 91/117 | 72/100 | 100/89 | 79/66 | 86/82 | 82/96 | 75/69 | 93/82 | 86/89 |
 <!-- ko:end -->
 
 **Level 9 against level 9:** all 120 pairs, three matches on each of two stages (Battlefield layout, Final Destination), four stocks, no items. It says how well the CPU plays them, not how strong they are in somebody's hands; under 25 or over 75 % of the matches is a finding.
 <!-- robin:start -->
 | Fighter | matches won | stocks | 
 |---|---|---|
-| blade | 73 % of 90 | +70 |
-| zip | 72 % of 90 | +79 |
-| volt | 70 % of 90 | +79 |
-| echo | 69 % of 90 | +75 |
-| brick | 68 % of 90 | +69 |
-| stick | 63 % of 90 | +57 |
-| puff | 59 % of 90 | +40 |
-| ogre | 57 % of 90 | +12 |
-| twins | 52 % of 90 | +15 |
-| lancer | 42 % of 90 | -34 |
-| slick | 34 % of 90 | -58 |
-| mimic | 29 % of 90 | -74 |
-| glitch | 29 % of 90 | -79 |
-| shade | 28 % of 90 | -87 |
-| hook | 28 % of 90 | -69 |
-| golem | 27 % of 90 | -95 |
+| blade | 75 % of 96 | +79 |
+| zip | 72 % of 96 | +84 |
+| brick | 69 % of 96 | +76 |
+| volt | 69 % of 96 | +82 |
+| echo | 69 % of 96 | +77 |
+| stick | 64 % of 96 | +59 |
+| puff | 59 % of 96 | +43 |
+| ogre | 56 % of 96 | +10 |
+| twins | 50 % of 96 | +10 |
+| shroom | 49 % of 96 | +3 |
+| lancer | 43 % of 96 | -36 |
+| slick | 34 % of 96 | -63 |
+| mimic | 29 % of 96 | -78 |
+| golem | 28 % of 96 | -96 |
+| shade | 28 % of 96 | -91 |
+| hook | 28 % of 96 | -72 |
+| glitch | 28 % of 96 | -87 |
 <!-- robin:end -->
 No finding: nobody is under 25 or over 75 %.
 
@@ -290,6 +295,7 @@ Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.
 | Mechanic | Melee | Ours (at `0d66a98`) | Reason | Approved | Item |
 |---|---|---|---|---|---|
 | Lava Temple (hazard stage) | Brinstar: acid rises, burns and pops you up; breakable tissue | original stage: lava once in 40 s, 5 s up, 5 s there, 5 s down, to 22 / 70 / 178 units above the floor in turn; 12 damage, fixed knockback 117 straight up, 18 updates of hitstun and a jump back; two pillars of 30 damage hold the side platforms, back after 20 s | no public numbers; it must never take a stock by itself | pending | M2-STG-09, `estimate` |
+| Secret Forest (hazard stage) | none: the secret boss's home | original stage: three mushroom caps rise and sink by 10 to 13 units; with hazards on one of them (never the same twice running) becomes a springboard once in 19 s for 5.5 s, warning 1.25 s: whoever lands on it is thrown up at 20.5 with every jump back, unhurt | nothing on it takes damage or a stock | pending | M2-STG-12, `estimate` |
 | Mainframe (hazard stage) | none: the last boss's own hall | original stage: once in 18 s a pipe bursts for 1.8 s (warning 1.3 s, 8 damage) and leaves a pool of 186 units for 5.5 s (1.5 damage per half second); a cable goes live for 1.1 s (warning 1.3 s, 11 damage), also through a pool next to it; at least 400 of 760 units stay free | no public numbers | pending | M3-BOSS-02, `estimate` |
 | Floating Isles (hazard stage) | Poke Floats: the ground scrolls by and never comes back | original stage: five sets of islands; each rests 20 s, then all change places in 5.5 s (980 units apart, 60 to 340 to jump); hazards off: the first set stays | no public numbers; everybody must be able to cross | pending | M2-STG-10, `estimate` |
 | Home-Run Contest | 10 s, the barrier goes down with the last second, distance in feet or metres | barrier for the full 10 s, then 5 s to launch; 10 world units = 1 m; falls at 0.5 per update, weight 100 | the conversion and the dummy's fall speed are not published | pending | M3-MODE-04, `estimate` |
@@ -526,7 +532,7 @@ Wishes for later, written down so that none is lost. They are not work for the l
 | Monetizing | MIT license; one optional cosmetic on Steam (owner decision 38) | a lawyer's check before anything is sold, below |
 | Tournament mode | built on 2026-12-22 (M5-MODE-01): brackets for 3 to 32 people and CPUs, single or double elimination | striking stages by hand; online with M4 |
 | More fighters | all 16 planned ones exist (2026-12-23) and are in the balance tables; after 1.0: M5-FTR-01 | the owner's ideas |
-| More stages | 12 exist, Floating Isles (M2-STG-10) and the Mainframe (M3-BOSS-02) since 2026-12-23; a stage builder (M5-STG-01) is planned | the owner's ideas |
+| More stages | 13 exist, the Secret Forest (M2-STG-12) since the evening of 2026-12-23, Floating Isles (M2-STG-10) and the Mainframe (M3-BOSS-02) since 2026-12-23; a stage builder (M5-STG-01) is planned | the owner's ideas |
 | Secrets | built: two hidden fighters who wait in Adventure+, 13 hats, three stages, and for every fighter two pieces of headgear and a trail of his own (M3-UNL-01, M2-COS-02) | the owner's ideas |
 
 ### Audio references

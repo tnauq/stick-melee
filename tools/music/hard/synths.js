@@ -14,7 +14,7 @@ export const synths = (() => {
     const A = loopTone(hz, saw, { voices: spread(9), size, seed, wide: 1 }), B = loopTone(hz / 2, saw, { voices: [-9, 1, 10], size, seed: seed + 1, wide: 0.4 }), C = loopTone(hz * 2, saw, { voices: spread(5).map(c => c * 0.8), size, seed: seed + 2, wide: 1 }), n = noise(size / S, seed + 3, S), m = noise(size / S, seed + 4, S);
     const L = [[A.l, B.l, C.l, n], [A.r, B.r, C.r, m]].map(([a, b, c, w]) => { const k = [a, b, c].map(q => 0.2 / rms(q)), y = new Float64Array(size); for (let i = 0; i < size; i++) y[i] = a[i] * k[0] + b[i] * k[1] * below + c[i] * k[2] * above + w[i] * air; return y; });
     const D = L.map((c, k) => { const x = new Float64Array(2 * size); x.set(c); x.set(c, size); E(x, 'hp', Math.min(170, hz * 0.45), 0.7); return x; });   // twice round; the second round is kept
-    squash(D, 0.62); D.forEach((x, k) => { crush(x, push, 2.5); dc(x, S); const w = chorus(x, size, k, 0.0021, 0.012, [2, 3, 2], k * 0.25); for (let i = 0; i < x.length; i++) x[i] = x[i] * 0.78 + w[i] * 0.5; E(x, 'bell', 480, 0.9, -2.5); E(x, 'bell', 2600, 0.7, 3.5); E(x, 'hi', 7500, 0.7, 1.5); E(x, 'hp', Math.min(200, hz * 0.45), 0.7); }); squash(D, 0.4, 0.03);
+    squash(D, 0.62); D.forEach((x, k) => { crush(x, push, 2.5); dc(x, S); const w = chorus(x, size, k, 0.0021, 0.012, [2, 3, 2], k * 0.25); for (let i = 0; i < x.length; i++) x[i] = x[i] * 0.78 + w[i] * 0.5; E(x, 'bell', 480, 0.9, -2.5); E(x, 'bell', 2300, 0.7, 3); E(x, 'bell', 3700, 0.8, -3.5); E(x, 'hi', 7500, 0.7, 1); E(x, 'hp', Math.min(200, hz * 0.45), 0.7); }); squash(D, 0.4, 0.03);
     const out = D.map(x => x.slice(size)), p = Math.max(...out.map(peak)); return { ch: out.map(c => Float32Array.from(c, v => v / p * 0.95)), hz: A.hz };
   }
   // ---- the screech: a hollow, buzzing wave whose resonance is dragged up and down through every note, overdriven afterwards; one hit per call
@@ -22,7 +22,7 @@ export const synths = (() => {
     const f = t => hz * Math.pow(2, bend / 12 * Math.exp(-t / 0.028)), saw = p => 2 * ((p / TAU) % 1) - 1, sq = p => ((p / TAU) % 1 < 0.32 ? 1 : -1), C = [0, 1].map(c => {
       const x = tone(len, t => f(t) * (1 + (c ? 0.004 : -0.004)), saw); mix(x, tone(len, t => f(t) * (c ? 0.994 : 1.007), sq), 0.55); mix(x, tone(len, t => f(t) * 0.5, sq), 0.4); crush(x, 1.6, 2.5); const F = sweep(), G = sweep();
       map(x, (v, i) => { const t = i / R4, u = t < 0.07 ? t / 0.07 : 1, d = Math.max(0, t - 0.07), cut = d > 0 ? to + (top - to) * Math.exp(-d / 0.12) : from + (top - from) * u * u * (3 - 2 * u); return F(v, cut, q, 'bp') * 2.6 + G(v, cut * 0.8, 1.2, 'lp') * 0.16; });
-      eq(x, 'hp', 330, 0.7); crush(x, 6, 3); dc(x); eq(x, 'hp', 380, 0.7); eq(x, 'bell', 2300, 0.7, 4); eq(x, 'bell', 5600, 1, -2); eq(x, 'lp', 10500, 0.7); crush(x, 1.6, 3); env(x, t => Math.min(1, t / 0.003)); fade(x, 0.02); return down(x); });
+      eq(x, 'hp', 330, 0.7); crush(x, 6, 3); dc(x); eq(x, 'hp', 380, 0.7); eq(x, 'bell', 1350, 0.7, 4.5); eq(x, 'bell', 4300, 0.7, -6); eq(x, 'lp', 7600, 0.7); crush(x, 1.6, 3); env(x, t => Math.min(1, t / 0.003)); fade(x, 0.02); return down(x); });
     return norm(C, 0.95);
   }
   // ---- the pluck of the quiet part: the same saws, but the filter snaps shut
@@ -30,5 +30,11 @@ export const synths = (() => {
     const n = Math.round(len * S), T = loopTone(hz, (k, f) => Math.pow(k, -0.9) / Math.sqrt(1 + Math.pow(f / 12000, 4)), { voices: [-8, -4, -1, 2, 5, 9], size: 32768, seed, wide: 0.9 }), C = [T.l, T.r].map((w, c) => { const x = new Float64Array(n), F = sweep(S), tick = grain(seed + c); let lp = 0; for (let i = 0; i < n; i++) { const t = i / S, cut = hz * 1.1 + bright * Math.exp(-t / 0.045) + 900 * Math.exp(-t / 0.2); x[i] = F(w[i % w.length] + tick() * 0.25 * Math.exp(-t / 0.004), cut, 1.1, 'lp') * Math.min(1, t / 0.0012) * Math.exp(-t / (len * 0.27)); } crush(x, 1.6, 2.5); E(x, 'hp', hz * 0.6, 0.7); return Float32Array.from(fade(x, 0.03, S)); });
     const p = Math.max(...C.map(peak)); C.forEach(c => map(c, v => v / p * 0.95)); return { ch: C, hz: T.hz };
   }
-  return { lead, screech, pluck };
+  // ---- an engine under the floor: a low saw that beats against itself, overdriven, with the breath of a fan in it; loops
+  function drone(hz, { size = 131072, seed = 7 } = {}) {
+    const T = loopTone(hz, (k, f) => Math.pow(k, -0.8) * (0.5 + 1.4 * Math.exp(-(((f - 118) / 70) ** 2)) + 0.5 * Math.exp(-(((f - 520) / 260) ** 2))) / Math.sqrt(1 + Math.pow(f / 1500, 4)), { voices: [-7, 0, 5], size, seed, wide: 0.5 }), turns = Math.round(size / S * 3.2);
+    const C = settled([T.l, T.r], (x, k) => { const p = 0.3 / rms(x), n = noise(x.length / S, seed + 3 + k, S), m = x.length / 2; E(n, 'bp', 620, 0.8); for (let i = 0; i < x.length; i++) { const w = 0.72 + 0.28 * Math.sin(TAU * turns * i / m); x[i] = (x[i] * p + n[i % m] * 0.05) * w; } crush(x, 3.4, 2.5, 0.08); dc(x, S); E(x, 'hp', 48, 0.7); E(x, 'bell', 100, 0.9, 3); E(x, 'lp', 2600, 0.7); return x; });
+    const p = Math.max(...C.map(peak)); return { ch: C.map(c => Float32Array.from(c, v => v / p * 0.9)), hz: T.hz };
+  }
+  return { lead, screech, pluck, drone };
 })();

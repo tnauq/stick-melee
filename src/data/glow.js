@@ -2,7 +2,7 @@
 // and no two of them are the same. What darkness, fire or electricity does keeps its own colours.
 export const GLOW = {
   stick: '#ff4fd8', brick: '#ff7a1f', zip: '#f2b800', volt: '#8fdc00', blade: '#2f8dff', puff: '#ff8fb1', ogre: '#9a5cff', slick: '#00b4d0', lancer: '#12874a', golem: '#a9742b',
-  shade: '#5b3fd0', hook: '#0f7d99', mimic: '#d4213d', twins: '#ff5f4a', echo: '#a3298c', glitch: '#00cf90',
+  shade: '#5b3fd0', hook: '#0f7d99', mimic: '#d4213d', twins: '#ff5f4a', echo: '#a3298c', glitch: '#00cf90', shroom: '#c888f8',
 };
 export function glowOf(f) { return GLOW[f] || GLOW.stick; }
 const hot = {};
@@ -26,4 +26,5 @@ export const TRAILS = {
   twins: { body: ['#2f7be8', '#3ddc6a'], hot: '#ffffff', bit: 'scrap', bits: ['#ffd23f', '#ff8ad0', '#ffffff', '#7fd0ff'] },
   echo: { body: ['#aab4c6', '#f2f6fb'], hot: '#ffffff', bit: 'dust', bits: ['#ffffff', '#dfe6f2'] },
   glitch: { body: ['#ff2fd0', '#00d8ff'], hot: '#ffffff', bit: 'pixel', bits: ['#ff2fd0', '#00e5ff', '#ffffff'] },
+  shroom: { body: ['#d4145a', '#ff8a1f', '#ffd93d'], hot: '#fffbe8', bit: 'bubble', bits: ['#ff8a1f', '#ffd93d', '#ff5a8a'] },
 };

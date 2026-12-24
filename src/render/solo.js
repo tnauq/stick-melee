@@ -1,4 +1,5 @@
 import { drawFighter, INK } from './fighters.js';
+import { drawWood } from './wood.js';
 import { drawBoss } from './boss.js';
 // Drawings of the solo modes (src/modes/solo.js), all on the 2D canvas: the straw dummy, the outline enemies, and what a mode puts into the world (barrier, distance signs, targets).
 // Presentation only. The figures are drawn in the fighter's own frame like fighters.js does it (facing right, hips at 0, 0; feet at y = 40).
@@ -38,6 +39,7 @@ export function drawWire(c, F, col) {   // an outline enemy (M3-MODE-05): the fi
 export function drawSoloWorld(c, key, S, V) {
   if (key === 'homerun') { hrField(c, S, V); hrBarrier(c, S, V); }
   if (S.targets) S.targets.forEach((q, i) => { if (q.on) bullseye(c, q, V.t + i * 13); });
+  if (S.wood) drawWood(c, S.wood, { me: V.me, t: V.t, calm: V.calm, deep: V.deep, y: V.platforms[0].y, w: V.platforms[0].w, x0: V.platforms[0].x });
   if (S.boss) drawBoss(c, S.boss, { me: V.me, t: V.t, face: V.face, calm: V.calm, deep: V.deep, y: V.platforms[0].y, w: V.platforms[0].w, x0: V.platforms[0].x });
 }
 function bullseye(c, q, t) {   // a tough target wears a steel rim with rivets, and rattles when a hit was too weak

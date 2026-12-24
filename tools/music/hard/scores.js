@@ -54,3 +54,4 @@ export const TRACKS = {
     A: ['f5:2 f5:1 f5:2 gb5:1 f5:2 db5:3 eb5:3 f5:2', 'bb4:6 c5:2 db5:4 eb5:4', 'db5:2 db5:1 db5:2 eb5:1 db5:2 bb4:3 c5:3 db5:2', 'gb5:6 f5:2 db5:4 bb4:4', 'ab5:2 ab5:1 ab5:2 bb5:1 ab5:2 f5:3 gb5:3 ab5:2', 'db6:6 c6:2 ab5:4 f5:4', 'eb5:2 eb5:1 eb5:2 f5:1 eb5:2 c5:3 db5:3 eb5:2', 'f5:6 gb5:2 a5:4 c6:4'],
     B: ['bb5:6 ab5:2 f5:5 db5:3', 'gb5:6 f5:2 db5:5 bb4:3', 'ab5:3 ab5:3 db6:2 c6:5 ab5:3', 'eb5:6 ab5:2 c6:4 eb6:4', 'db6:6 c6:2 bb5:5 f5:3', 'bb5:3 db6:3 bb5:2 gb5:5 bb5:3', 'eb5:3 gb5:3 bb5:2 eb6:5 bb5:3', 'a5:4 f5:4 c5:4 a5:4'] } },
 };
+TRACKS.machine = Object.assign({}, TRACKS.lavatemple, { steel: true });   // the CPU boss: the same tune, and in the break the machine keeps hammering

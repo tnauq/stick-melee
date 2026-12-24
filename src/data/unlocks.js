@@ -3,7 +3,7 @@ const OWN = {
   stick: ['Samurai helmet', 'Bird\'s nest', 'Gold leaf'], brick: ['Hard hat', 'Chimney', 'Red-hot'], zip: ['Pilot\'s cap', 'Winged helmet', 'Neon'], volt: ['Light bulb', 'Tesla coil', 'Static'],
   blade: ['Musketeer\'s hat', 'Rose', 'Hoarfrost'], puff: ['Cherry on top', 'Nightcap', 'Candy floss'], ogre: ['Flower wreath', 'Skull of something', 'Swamp gas'], slick: ['Disco ball', 'Star glasses', 'Rainbow'],
   lancer: ['Dragon\'s head', 'Barber\'s basin', 'Autumn leaves'], golem: ['Summit', 'Toadstools', 'Magma'], shade: ['Fox mask', 'Sleeping cat', 'Shadow'], hook: ['Octopus', 'Pirate hat', 'Deep-sea glow'],
-  mimic: ['Jester\'s cap', 'Lampshade', 'Loose change'], twins: ['Paper crane', 'Crayon crown', 'Confetti'], echo: ['Graduation cap', 'Spare brain', 'Chalk'], glitch: ['Mouse pointer', 'Please wait', 'Scan lines'],
+  mimic: ['Jester\'s cap', 'Lampshade', 'Loose change'], twins: ['Paper crane', 'Crayon crown', 'Confetti'], echo: ['Graduation cap', 'Spare brain', 'Chalk'], glitch: ['Mouse pointer', 'Please wait', 'Scan lines'], shroom: ['Gnome\'s hat', 'Snail', 'Lava lamp'],
 };
 // What play opens up (ROADMAP M3-UNL-01, M2-COS-02, owner decision 8). id = its key in the save file (`open`), kind = 'fighter' (has to be beaten once its condition is met; a win on the Adventure map is that fight), 'hat' or 'stage'
 // (open by themselves at the end of a match) or 'trail', f = whose it is (nobody else can wear it), hint = how to get it, any = its conditions, one of them is enough: [counter, who, how much], read by unlockValue (src/ui/unlocks.js).
@@ -17,9 +17,11 @@ export const UNLOCKS = [
   { id: 'shade', kind: 'fighter', name: 'Shade', hint: 'Win "Under the hat" on the last page of Adventure', any: [['adv', 'c8', 1]] },
   { id: 'echo', kind: 'fighter', name: 'Echo', hint: 'Somewhere on the map of Adventure+, or after 100 versus matches as Stick', any: [['advp', 'x1', 1], ['played', 'stick', 100]] },
   { id: 'glitch', kind: 'fighter', name: 'Glitch', hint: 'Behind the very last fight of Adventure+, or after the Target Test with 9 fighters', any: [['advp', 'x2', 1], ['done', 'targets', 9]] },
+  { id: 'shroom', kind: 'fighter', name: 'Shroom', hint: 'Find the end of Adventure+. The real one', any: [['advp', 'x3', 1]] },
   { id: 'page', kind: 'stage', name: 'The Blank Page', hint: 'Win "Crowded page" in Adventure', any: [['adv', 'c4', 1]] },
   { id: 'mainframe', kind: 'stage', name: 'Mainframe', hint: 'Shut CPU down in Adventure', any: [['adv', 'c6', 1]] },
   { id: 'isles', kind: 'stage', name: 'Floating Isles', hint: 'Win "Adrift" in Adventure', any: [['adv', 'b8', 1]] },
+  { id: 'forest', kind: 'stage', name: 'Secret Forest', hint: 'It is not on any map. Adventure+ comes close', any: [['advp', 'x3', 1]] },
   { id: 'paper', kind: 'hat', name: 'Paper hat', hint: 'Win "The big eraser" in Adventure', any: [['adv', 'a6', 1]] },
   { id: 'party', kind: 'hat', name: 'Party hat', hint: 'Play 5 matches', any: [['played', 'all', 5]] },
   { id: 'propeller', kind: 'hat', name: 'Propeller cap', hint: 'Win 10 matches', any: [['wins', 'all', 10]] },

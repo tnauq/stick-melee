@@ -1,9 +1,11 @@
 import { event } from './events.js';
 import { SOLO_MODES } from './solo.js';
 import { bossMode } from './classic.js';
+import { WOOD_MODE } from './wood.js';
 // Adventure (ROADMAP M5-MODE-02, the owner's idea of 2026-12-23): a map of fights to work through over time; every place on it is a fight with an idea of its own, and some of them open a fighter, a stage or a hat
 // for good (src/data/unlocks.js: ['adv', place, stars]). Adventure+ opens when CPU at the end is shut down: the same map, harder, with the secrets on it (['advp', place, stars]).
 // A place: id (page letter and number), at = [x, y] on its page in per cent, from = the places that open it (one is enough, none = open at once), plus = only on the map of Adventure+; then the fight:
+//   hide = nobody sees it before it opens; boss = CPU at this level, or 'wood' = Shroom (src/modes/wood.js), who = whose picture stands there then; or
 //   the options of `event` (src/modes/events.js), foes and mates with the levels of the first round, stocks = yours, par = what the third star asks for (seconds; 'survive': per cent taken at most; 'points': points ahead).
 const advFoe = (f, lv, o) => Object.assign({ f, lv }, o), advThin = (f, lv) => advFoe(f, lv, { wire: true, thin: true }), ADV_AIR = ['nair', 'fair', 'bair', 'uair', 'dair'];
 export const ADV_PAGES = ['The Margin', 'The Middle', 'The Last Page'];
@@ -35,19 +37,20 @@ export const ADVENTURE = [
   { id: 'c8', from: ['c4'], at: [90, 84], name: 'Under the hat', words: 'You can see the hat. Watch the rest of him', stage: 'storyheights', foes: [advFoe('shade', 7)], stocks: 3, foeStocks: 2, par: 90 },
   { id: 'x1', from: ['c4'], plus: true, at: [68, 14], name: 'Traced', words: 'Somebody has copied Stick, line for line', stage: 'battlefield', foes: [advFoe('echo', 5)], stocks: 3, foeStocks: 3, par: 120 },
   { id: 'x2', from: ['c6'], plus: true, at: [90, 14], name: 'Not responding', words: 'Something is wrong with this corner of the page', stage: 'page', foes: [advFoe('glitch', 6)], stocks: 3, foeStocks: 3, par: 120 },
+  { id: 'x3', from: ['x2'], plus: true, hide: true, at: [77, 33], name: 'Secret Forest', words: 'Behind the paper something has been growing', stage: 'forest', boss: 'wood', who: 'shroom', stocks: 4, par: 200 },
   { id: 'c6', from: ['c4'], at: [88, 46], name: 'CPU', words: 'Every opponent you ever beat was him', stage: 'mainframe', boss: 3, stocks: 3, par: 150 },
 ];
 export const ADV_LAST = 'c6';
 export function advPlace(id) { return ADVENTURE.find(q => q.id === id) || null; }
 export function advPage(q) { return Math.min(2, 'abcx'.indexOf(q.id[0])); }   // x = the hidden places, all on the last page
-export function advMap(plus) { return ADVENTURE.filter(q => plus || !q.plus); }
+export function advMap(plus, done) { return ADVENTURE.filter(q => (plus || !q.plus) && (!q.hide || (!!done && advOpen(q, done, plus)))); }   // the places there are, as far as anybody knows
 export function advOpen(q, done, plus) { return (plus || !q.plus) && (!q.from || q.from.some(k => done[k])); }   // done = saveData.adv or .advp: { place: { s (stars: 1 won, 2 no stock lost, 4 par), t (best time, in updates) } }
-export function advStars(done, plus) { return advMap(plus).reduce((a, q) => { const s = (done[q.id] || {}).s || 0; return a + (s & 1) + (s >> 1 & 1) + (s >> 2 & 1); }, 0); }
+export function advStars(done, plus) { return advMap(plus, done).reduce((a, q) => { const s = (done[q.id] || {}).s || 0; return a + (s & 1) + (s >> 1 & 1) + (s >> 2 & 1); }, 0); }
 export function advPar(q, plus) { return q.goal === 'points' ? q.par : Math.round(q.par * (plus ? 1.2 : 1)); }
 export function cleanAdv(raw) { const out = {}; for (const q of ADVENTURE) { const r = raw && typeof raw === 'object' ? raw[q.id] : null; if (r && typeof r === 'object' && (r.s & 1)) out[q.id] = { s: r.s & 7, t: typeof r.t === 'number' && r.t > 0 && r.t < 1e9 ? Math.floor(r.t) : 0 }; } return out; }
 export function advMode(id, plus) {   // the fight at a place as a solo mode of its own; in Adventure+: levels up (3 for a single opponent, 1 for several), a stock less for you (never fewer than two; not where you only have to last), one more for a single opponent, the stages' own dangers on
   const q = advPlace(id), N = q.foes ? q.foes.length : 1, up = L => (L || []).map(k => Object.assign({}, k, { lv: Math.min(9, k.lv + (plus ? (N > 1 ? 1 : 3) : 0)) })), own = q.stocks || 3, stocks = plus && q.goal !== 'survive' ? Math.min(own, Math.max(2, own - 1)) : own, extra = { adv: true, name: q.name, words: q.words, more: 'low' };
-  if (q.boss) { const M = bossMode(plus ? 5 : q.boss); return Object.assign({}, M, extra, { start(S, G) { M.start.call(M, S, G); G.players[0].stocks = stocks; }, step(S, G) { if (G.players[0].stocks <= 0) S.done = { score: null, lost: true }; else M.step.call(M, S, G); }, ko(S, G, p) { if (p.id > 0) { G.leave(p); return; } p.stocks--; if (p.stocks > 0) G.back(p); else G.leave(p); } }); }
+  if (q.boss) { const M = q.boss === 'wood' ? WOOD_MODE : bossMode(plus ? 5 : q.boss); return Object.assign({}, M, extra, { start(S, G) { M.start.call(M, S, G); G.players[0].stocks = stocks; }, step(S, G) { if (G.players[0].stocks <= 0) S.done = { score: null, lost: true }; else M.step.call(M, S, G); }, ko(S, G, p) { if (p.id > 0) { M.ko.call(M, S, G, p); return; } p.stocks--; if (p.stocks > 0) G.back(p); else G.leave(p); } }); }
   return Object.assign(event(q.name, q.words, Object.assign({}, q, { foes: up(q.foes), mates: q.mates && up(q.mates), stocks, foeStocks: (q.foeStocks || 1) + (plus && !q.goal && N === 1 ? 1 : 0), hazards: !!(q.hazards || plus) })), extra);
 }
 SOLO_MODES.adventure = { name: 'Adventure', words: 'A map of fights: win fighters, stages and secrets', plates: 1, more: 'high', show: v => String(v), rows: () => [], adv: true };

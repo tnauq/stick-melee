@@ -67,5 +67,18 @@ export const drums = (() => {
   function snap() { const x = A(0.2), y = N(0.2, 45); E(y, 'hp', 900, 0.7); E(y, 'bell', 2100, 1, 6); V(y, t => (t < 0.0006 ? t / 0.0006 : 0.8 * Math.exp(-t / 0.006) + 0.32 * Math.exp(-t / 0.03))); M(x, y, 1); crush(x, 2, 3); return done(booth(x, { sec: 0.16, wet: 0.2, seed: 9 }), 0.97, 0.03); }   // one tight clap
   function shaker() { const C = [0, 1].map(c => { const y = E(E(N(0.09, 46 + c), 'hp', 4600, 0.8), 'lp', 13000, 0.7); return V(y, t => (t < 0.018 ? Math.pow(t / 0.018, 1.5) : Math.exp(-(t - 0.018) / 0.016))); }); return done(C, 0.97, 0.01); }
   function tom({ hz = 92 } = {}) { const x = V(T(0.42, t => hz * (1 + 1.3 * Math.exp(-t / 0.012) + 0.3 * Math.exp(-t / 0.07))), dec(0.0005, 0.02, 0.38)); M(x, V(E(N(0.05, 47), 'lp', 2600, 0.7), dec(0.0002, 0.002, 0.03)), 0.5); crush(x, 1.8, 2.5, 0.06); return done(booth(x, { sec: 0.25, wet: 0.16, lo: 200, seed: 10 }), 0.97, 0.05); }
-  return { clap, snare, hat, ride, crash, rim, snap, shaker, tom, plate };
+  // a plate of steel the size of a door is struck in a hall: the blow, forty crooked overtones that die from the top down, the floor under it
+  function anvil({ hz = 178, seed = 81 } = {}) {
+    const L = 2.6, ring = plate(L, { from: 340, to: 7200, gap: 74, slope: -2.4, seed }), low = plate(L, { from: 90, to: 420, gap: 38, slope: -1, seed: seed + 1 }), C = [0, 1].map(c => { const y = A(L); M(y, V(ring[c], t => 0.75 * Math.exp(-t / 0.09) + 0.34 * Math.exp(-t / 0.62)), 1); M(y, V(low[c], t => Math.min(1, t / 0.003) * (0.6 * Math.exp(-t / 0.2) + 0.4 * Math.exp(-t / 0.9))), 0.9);
+      [[1, 0.5, 0.9], [2.76, 0.32, 0.6], [5.4, 0.2, 0.34], [8.93, 0.12, 0.2]].forEach(([k, g, d]) => M(y, V(T(L, () => hz * k * (c ? 1.003 : 0.998)), t => Math.exp(-t / d)), g)); M(y, V(E(N(0.04, seed + 3 + c), 'bp', 2400, 0.6), dec(0.0001, 0.001, 0.022)), 0.9); return y; });
+    M(C[0], V(T(0.5, t => 46 + 60 * Math.exp(-t / 0.03)), dec(0.001, 0.03, 0.4)), 0.8); M(C[1], V(T(0.5, t => 46 + 60 * Math.exp(-t / 0.03)), dec(0.001, 0.03, 0.4)), 0.8); together(C, 1.7, 2.5); return done(C, 0.97, 0.5);
+  }
+  function piston() {   // a valve opens, something heavy falls into place
+    const L = 0.5, x = A(L); M(x, V(T(0.3, t => 52 + 70 * Math.exp(-t / 0.016)), dec(0.001, 0.02, 0.24)), 1); M(x, V(E(N(0.2, 91), 'bp', 420, 0.8), dec(0.001, 0.008, 0.07)), 0.7); M(x, V(E(N(0.22, 92), 'bp', 3400, 0.7), t => (t < 0.05 ? t / 0.05 : Math.exp(-(t - 0.05) / 0.035))), 0.16, 0.16); crush(x, 1.8, 2.5, 0.05); return done(booth(x, { sec: 0.3, wet: 0.25, lo: 200, seed: 12 }), 0.97, 0.05);
+  }
+  function clank() {   // steel on steel, short and dry, pushed until it barks
+    const L = 0.22, ring = plate(L, { from: 260, to: 6000, gap: 90, slope: -1.6, seed: 95 }), C = [0, 1].map(c => { const y = A(L); M(y, V(ring[c], t => Math.exp(-t / 0.035)), 1); M(y, V(T(L, t => 96 + 190 * Math.exp(-t / 0.006)), dec(0.0003, 0.004, 0.08)), 0.9); M(y, V(E(N(0.02, 96 + c), 'bp', 2600, 0.6), dec(0.0001, 0.0008, 0.012)), 0.8); return y; });
+    together(C, 4, 2.5); return done(C, 0.97, 0.05);
+  }
+  return { clap, snare, hat, ride, crash, rim, snap, shaker, tom, plate, anvil, piston, clank };
 })();

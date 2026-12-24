@@ -113,6 +113,38 @@ export const SPECIALS = {
     if (f <= m.startup + 12 && f % 2 === 0) S.emit('particles', p.x, p.y + 34, 2, 0, [S.pink, S.hot, '#fff']);
   } },
 
+  // ---- Shroom (M2-FTR-SHROOM) ----
+  // Held at m.holdAt the ring grows in his hands (up to m.holdMax updates); let go it flies, waving up and down, and grows on its way. A full one goes straight to the head (`dose`).
+  mindring: { onFrame(p, f, m, S) {
+    if (f === 1) p.sp = { c: 0 }; if (!p.sp) return; const q = m.shot; if (f <= m.startup) { if (p.onGround) p.vx *= 0.8; else { p.vy = Math.min(p.vy, 2.2); p.vx *= 0.96; } }
+    if (f === m.holdAt && p.input && p.input.specialHeld && p.sp.c < m.holdMax) { p.sp.c++; p.attackFrame--; if (p.sp.c % 10 === 0) S.emit('fx', 'ring', p.x, p.y - 74, { dur: 16, color: S.pink, r: 18 + p.sp.c * 0.7 }); if (p.sp.c === m.holdMax) { p.twinkle = 30; S.emit('sfx', 'twinkle'); } }
+    if (f === m.startup + 1) { const k = p.sp.c / m.holdMax, r = q.r + q.big * k; S.spawnProjectile(p, { kind: 'mindring', x: p.x + p.facing * 34, y: p.y - 26, vx: p.facing * (q.speed + q.fast * k), sway: q.sway, grow: q.grow, most: r * 2.1, r, life: q.life, dmg: m.dmg + q.more * k, bkb: m.bkb + 10 * k, kbg: m.kbg, angle: m.angle, pierce: true, dose: k >= 1 ? 60 : 0 }); S.emit('sfx', 'throw'); }
+  } },
+  // The cap flies out, slower and slower, turns after q.turn updates and comes home (flyBack in index.html). While it is away he only has his forehead (variant `bare`).
+  captoss: { onStart(p, m, S) { if (S.mine(p, 'cap')) p.variant = 'bare'; }, onFrame(p, f, m, S) {
+    if (p.variant) return; if (!p.onGround && f <= m.startup) p.vy = Math.min(p.vy, 2.4);
+    if (f === m.startup + 1) { const q = m.shot; S.spawnProjectile(p, { kind: 'cap', x: p.x + p.facing * 24, y: p.y - 38, vx: p.facing * q.speed, vy: (p.input ? p.input.stickY || 0 : 0) * q.rise, r: q.r, life: q.life, back: { at: q.life - q.turn, v: q.speed }, dmg: m.dmg, bkb: m.bkb, kbg: m.kbg, angle: m.angle, pierce: true, ground: 'pass' }); S.emit('sfx', 'throw'); }
+  } },
+  butt: {},   // his forehead, nothing more
+  // Up on a puff, then down slowly under the open cap for up to m.glide updates; down, shield or A closes it.
+  parasol: { onFrame(p, f, m, S) {
+    const i = p.input || {}, x = i.stickX || 0; if (f === 1) { p.sp = { n: 0 }; p.fastFalling = false; } if (!p.sp) return; if (f <= m.startup) { p.vx *= 0.8; if (!p.onGround) p.vy = Math.min(p.vy, 1.4); return; }
+    if (f === m.startup + 1) { p.vy = -m.rise; p.vx = x * 3.6; p.onGround = false; S.emit('fx', 'puff', p.x, p.y + 44, { dur: 26, r: 36 }); S.emit('sfx', 'throw'); }
+    if (f < m.glideAt) { p.vx = Math.max(-m.drift, Math.min(m.drift, p.vx + x * 0.3)); if (f % 3 === 0) S.emit('particles', p.x, p.y + 40, 2, 0, [S.pink, S.hot, '#fff']); return; }
+    if (f !== m.glideAt) return; p.fastFalling = false; p.vy = Math.min(p.vy, m.fall); p.vx = Math.max(-m.drift, Math.min(m.drift, p.vx + x * 0.36));
+    if (p.sp.n > 8 && (i.stickY > 0.6 || i.shieldPressed || i.attackPressed)) { S.endAttack(p); p.helpless = true; return; } if (++p.sp.n < m.glide) p.attackFrame--;
+  }, onLand(p, m, S) { if (p.attackFrame <= m.startup) return true; S.endAttack(p); S.startAction(p, 'landing', { dur: m.landingLag }); return true; } },
+  // One cloud at a time: a new one lets the old one fade.
+  spores: { onFrame(p, f, m, S) {
+    if (!p.onGround && f <= m.startup) p.vy = Math.min(p.vy, 1.8); if (f !== m.startup + 1) return; const q = m.shot, old = S.mine(p, 'spores'); if (old) old.life = Math.min(old.life, 24);
+    S.spawnProjectile(p, { kind: 'spores', cloud: true, x: p.x + p.facing * 30, y: p.y - 38, vx: p.facing * q.vx, vy: q.vy, drag: q.drag, grow: q.grow, most: q.big, r: q.r, life: q.life, dmg: m.dmg, ground: 'pass', clanks: false, reflectable: false, absorbable: false, pierce: true }); S.emit('fx', 'puff', p.x + p.facing * 20, p.y - 50, { dur: 22, r: 30 }); S.emit('sfx', 'puff');
+  } },
+  // Down air: turns over, hangs for a moment, and comes down on his cap; whoever is under it is a springboard.
+  capdrop: { onFrame(p, f, m, S) {
+    if (f === 1) p.fastFalling = false; if (f <= m.startup) { p.vy = Math.min(p.vy, f < 8 ? -1.2 : 0.3); p.vx *= 0.94; } else if (f <= m.startup + m.active) { p.vy = 13.4; p.vx *= 0.97; if (f % 3 === 0) S.emit('particles', p.x, p.y - 30, 1, 0, [S.pink, S.hot]); }
+  }, onHit(p, v, m, S) { S.endAttack(p); p.onGround = false; p.vy = -12.6; p.fastFalling = false; S.emit('fx', 'ring', p.x, p.y + 34, { dur: 14, color: S.pink, r: 44 }); },
+  onLand(p, m, S) { if (p.attackFrame <= m.startup) return true; S.endAttack(p); S.emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: S.pink, r: 60 }); S.startAction(p, 'landing', { dur: m.landingLag }); return true; } },
+
   // ---- Golem (M2-FTR-GOLEM) ----
   // Somebody lies on his hands. He walks (m.speed), jumps once (m.hop), and A, B or grab throws: forward, back, up or down as the stick points (variants f b u d; in the air down is straight down, m.airAngle).
   cargo: { onStart(p) { p.sp = { back: 0 }; }, onFrame(p, f, m, S) {
