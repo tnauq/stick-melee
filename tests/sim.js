@@ -11874,7 +11874,8 @@ function hitsOf(f, mv, o = {}) {
 // ---------- 472. ROADMAP M2-ENG-01ak: the platform list is built by src/sim/stage.js, stagePlatforms(key, mf) (spec run 2026-12-23 14:30; Harper's draft proposals/done/M2-ENG-01ak.md, rewritten) ----------
 // Measured at 7f302bd: getPlatforms() (index.html) reads currentStage and matchFrames itself and writes stageForm; isleTo beside it. Spec: stage.js exports
 // stageFormAt(key, mf) and stagePlatforms(key, mf) (exact names, pure: arguments only), isleTo moves with them; getPlatforms() stays in index.html as one line
-// that sets stageForm and returns stagePlatforms(currentStage, matchFrames), so its 5 callers do not change. Golden = the platform lists of every stage at
+// that sets stageForm and returns stagePlatforms(currentStage, mf), so its 5 callers do not change. Spec run b0e0abe: mf = matchFrames only when the stage has a cycle,
+// else 0 (`let platforms = getPlatforms();` runs before `let matchFrames = 0;` is declared: reading it there throws, which is what rejected edit 20261223-221714 did). Golden = the platform lists of every stage at
 // 7 matchFrames (Arena Shift's 5 forms), motion.swap left out (M2-STG-07d adds it).
 const platGold = list => dataHash(JSON.parse(JSON.stringify(list, (k, x) => (k === 'swap' ? undefined : x))));
 const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
@@ -11887,15 +11888,15 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
     const text = tryVal(() => fs.readFileSync(path.join(__dirname, '..', 'src/sim/stage.js'), 'utf8')) || '';
     o.exported = /^export function stagePlatforms\(key, mf\) \{/m.test(text) && /^export function stageFormAt\(key, mf\) \{/m.test(text) && /^export function isleTo\(q\) \{/m.test(text);
     o.pure = !/currentStage|matchFrames|stageForm/.test(text.replace(/\/\/.*$/gm, ''));
-    o.oneLine = /^function getPlatforms\(\) \{ stageForm = stageFormAt\(currentStage, matchFrames\); return stagePlatforms\(currentStage, matchFrames\); \}/m.test(html) && !/^function isleTo\(/m.test(html);
+    o.oneLine = html.split('\n').some(l => l.startsWith('function getPlatforms() { const mf = (STAGES[currentStage] || STAGES.battlefield).cycle ? matchFrames : 0; stageForm = stageFormAt(currentStage, mf); return stagePlatforms(currentStage, mf); }')) && !/^function isleTo\(/m.test(html);
     o.imported = html.split('\n').includes("import { stagePlatforms, stageFormAt } from './src/sim/stage.js';");
     o.errors = GS.errors.length;
     { const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'arena', cpuLevel: 9 } }); h.setCpu(true); h.opt('(matchFrames = 14390, 0)'); let bad = 0, forms = new Set();
       for (let i = 0; i < 600; i++) { h.update(); forms.add(h.opt('stageForm')); if (h.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y))) bad++; } o.arena = { bad, forms: [...forms].join() }; }
     return o;
   });
-  const G = '540e988abe5d805e';   // platGold at 7f302bd
-  todo('M2-ENG-01ak: src/sim/stage.js exports stageFormAt(key, mf), stagePlatforms(key, mf) and isleTo(q) and reads no currentStage / matchFrames / stageForm; index.html imports the first two on their own line, keeps getPlatforms() as the one line that sets stageForm and returns stagePlatforms(currentStage, matchFrames), and declares no isleTo; every stage\'s platform list and form at matchFrames 0 / 3600 / 5400 / 9000 / 12600 / 14400 / 19800 is unchanged through both getPlatforms() and the module (golden ' + G + '); an Arena Shift CPU match through the base -> rock form change stays finite',
+  const G = 'f2b64e07742dff29';   // platGold at b0e0abe (spec run; was 540e988abe5d805e at 7f302bd, before the owner's Secret Forest stage joined STAGES)
+  todo('M2-ENG-01ak: src/sim/stage.js exports stageFormAt(key, mf), stagePlatforms(key, mf) and isleTo(q) and reads no currentStage / matchFrames / stageForm; index.html imports the first two on their own line, keeps getPlatforms() as the one line that reads matchFrames only on a stage with a cycle (the first call runs before `let matchFrames`), sets stageForm and returns stagePlatforms(currentStage, mf), and declares no isleTo; every stage\'s platform list and form at matchFrames 0 / 3600 / 5400 / 9000 / 12600 / 14400 / 19800 is unchanged through both getPlatforms() and the module (golden ' + G + '); an Arena Shift CPU match through the base -> rock form change stays finite',
     !!R && R.game === G && R.mod === G && R.exported && R.pure && R.oneLine && R.imported && R.errors === 0 && R.arena.bad === 0, JSON.stringify(R));
 }
 
@@ -12112,6 +12113,84 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
   todo('M3-HUD-01d: at 1280x720 with hudSize absent the percent text stays at 384 / 896, y 59 with no plate translate; with 120 each plate is drawn through translate(384 | 896, 12) with its percent at (0, 47); 120 at the bottom translates to y 621.6 (720 - 12 - 72 x 1.2), 80 at the bottom to y 650.4; sanitizeSettings keeps 120 and 130 and drops 135, 70, "110" and absent; Settings > Picture n-hsize right after n-hud reads "HUD size: 100%" and cycles 110 / 120 / 130 / 80 / 90 / 100 (hudSize 110 .. 90, then absent); hudScale and hudPanelAt are functions',
     !!R && R.plain.pct === '384:59,896:59' && R.plain.tr === '' && R.big.tr === '384:12,896:12' && R.big.pct === '0:47,0:47' && R.bigBot.tr === '384:621.6,896:621.6' && R.small.tr === '384:650.4,896:650.4'
       && R.san === '120,130,undefined,undefined,undefined,undefined' && R.L === 'HUD size: 100%|110%|120%|130%|80%|90%|100%' && R.V === 'undefined,110,120,130,80,90,undefined' && R.row && R.pad && R.fn === 'function,function', JSON.stringify(R));
+}
+
+// ---------- 489. ROADMAP M2-ENG-01au: PARTNER_DELAY, PARTNER_FAR and PARTNER_NEAR join src/data/const.js (spec run 2026-12-23 20:30) ----------
+// Measured at b0e0abe: `const PARTNER_DELAY = 6, PARTNER_FAR = [170, 190], PARTNER_NEAR = [64, 90];` (M2-ENG-04, the second body of Twins; read by the
+// partner step, never assigned) is a constant line in index.html.
+{
+  const R = dataMoveL('src/data/const.js', ['PARTNER_DELAY', 'PARTNER_FAR', 'PARTNER_NEAR'], '79802f815338db1f');
+  const tw = tryVal(() => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'twins', p2: 'stick', stage: 'battlefield', cpuLevel: 9 } }); g.setCpu(true); g.players[0].cpu = true; steps(g, 600);
+    return { n: g.players.length, bad: g.players.filter(q => !Number.isFinite(q.x) || !Number.isFinite(q.y)).length }; });
+  todo('M2-ENG-01au: PARTNER_DELAY, PARTNER_FAR and PARTNER_NEAR are in src/data/const.js (one export line), imported on their own line from it, declared nowhere in index.html; the data is unchanged (golden 79802f815338db1f); a 600-update CPU match and a 600-update Twins CPU match stay finite',
+    dataMoveOk(R) && !!tw && tw.n >= 3 && tw.bad === 0, JSON.stringify(Object.assign({ tw }, R)));
+}
+
+// ---------- 490. ROADMAP M2-ENG-01av: SPORES joins src/data/moves.js (spec run 2026-12-23 20:30) ----------
+// Measured at b0e0abe: `const SPORES = { dose: 55, trip: 180, bite: 24, blast: { r: 18, dmg: 15, bkb: 44, kbg: 66 } };` (M2-FTR-SHROOM's cloud, read by
+// dizzy / the cloud step / trip, never written) is a constant in index.html.
+{
+  const R = dataMoveL('src/data/moves.js', ['SPORES'], '964bcc73b5185e60');
+  todo('M2-ENG-01av: SPORES is in src/data/moves.js, imported on its own line from it, declared nowhere in index.html; the data is unchanged (golden 964bcc73b5185e60); a 600-update CPU match stays finite; section 486 (Shroom) keeps passing',
+    dataMoveOk(R), JSON.stringify(R));
+}
+
+// ---------- 491. ROADMAP M2-ENG-01aw: NO_KEYS joins src/data/input.js (spec run 2026-12-23 20:30) ----------
+// Measured at b0e0abe: `const NO_KEYS = Object.fromEntries(BIND_ACTIONS.concat(Object.keys(KEYMAP_1P)).map(a => [a, []]));` (M3-ENG-01: the keymap of a
+// third or fourth person, who has a pad only) is built in index.html from two names that already live in src/data/input.js.
+{
+  const R = dataMoveL('src/data/input.js', ['NO_KEYS'], '5f5f444b27d5a078');
+  const four = tryVal(() => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, slots: ['stick', 'brick', 'zip', 'puff'].map(f => ({ f, cpu: true, lv: 9 })), settings: { stage: 'battlefield' } }); steps(g, 300);
+    return g.players.filter(q => !Number.isFinite(q.x) || !Number.isFinite(q.y)).length; });
+  todo('M2-ENG-01aw: NO_KEYS is in src/data/input.js (after BIND_ACTIONS and KEYMAP_1P, which it reads), imported on its own line from it, declared nowhere in index.html; the data is unchanged (golden 5f5f444b27d5a078); a 600-update CPU match and a 300-update 4-slot match stay finite',
+    dataMoveOk(R) && four === 0, JSON.stringify(Object.assign({ four }, R)));
+}
+
+// ---------- 492. ROADMAP M3-ART-03a: the kind of a KO: blast, star or screen, chosen without touching the sim (spec run 2026-12-23 20:30) ----------
+// Measured at b0e0abe: koEffects(p) always emits fx 'koblast' with no kind; Melee: side / bottom = blast, top = star KO (most) or screen KO.
+// Spec: koKind(p) (exact) = 'blast' unless p.y < blastZone().top; above the top: (matchFrames + p.id) % 4 === 3 ? 'screen' : 'star'. koEffects passes it as
+// `ko` in the koblast opts. The stock is lost on the same update whatever the kind (the done-when of ROADMAP M3-ART-03).
+{
+  const R = tryVal(() => { const o = {};
+    const run = (mf0, how) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'fd' } }); g.setCpu(false); steps(g, 2);
+      g.opt(`(matchFrames = ${mf0}, 0)`); const p = g.players[0], bz = g.opt('blastZone()'), s0 = p.stocks;
+      if (how === 'top') { p.x = (bz.left + bz.right) / 2; p.y = bz.top + 60; p.vy = -14; p.vx = 0; p.onGround = false; }
+      else if (how === 'side') { p.x = bz.right - 60; p.y = bz.top + 200; p.vx = 14; p.vy = 0; p.onGround = false; }
+      else { p.x = (bz.left + bz.right) / 2 + 900; p.y = bz.bottom - 60; p.vy = 12; p.vx = 0; p.onGround = false; }
+      let n = 0; while (p.stocks === s0 && n < 120) { g.update(); n++; }
+      const ko = (g.opt('effects') || []).filter(e => e.kind === 'koblast').map(e => String(e.ko));
+      return { n, ko: ko.join('/'), lost: s0 - p.stocks }; };
+    o.top = [0, 1, 2, 3].map(m => run(m, 'top')); o.side = run(0, 'side'); o.low = run(5, 'low');
+    const g = boot(1280, 720, { noStart: true }), f = g.opt('typeof koKind === "function" ? koKind : null'); o.fn = !!f;
+    o.pure = f ? !/Math\.random|Date\.now|performance\.now/.test(String(f)) : false;
+    return o; });
+  const tops = R ? R.top.map(t => t.ko).sort().join() : '';
+  todo('M3-ART-03a: koKind(p) is a function with no Math.random / Date.now; a KO over the top blast line on fd, started at matchFrames 0 / 1 / 2 / 3, emits koblast with ko = \'star\' three times and \'screen\' once, each losing 1 stock after the same number of updates; a side KO and a bottom KO emit ko = \'blast\'',
+    !!R && R.fn && R.pure && tops === 'screen,star,star,star' && R.top.every(t => t.lost === 1 && t.n === R.top[0].n && t.n < 120) && R.side.ko === 'blast' && R.side.lost === 1 && R.low.ko === 'blast' && R.low.lost === 1, JSON.stringify(R));
+}
+
+// ---------- 493. ROADMAP M3-A11Y-03a: settings.uiScale, the menus' size as one CSS variable --ui (spec run 2026-12-23 20:30; Harper's drafts M3-A11Y-03 / 03a, rewritten; after M3-HUD-01d) ----------
+// Measured at b0e0abe: no uiScale setting; the menu buttons are `.overlay button { ... font-size: 17px` and `.overlay button.big { ... font-size: 26px`.
+// Spec: sanitizeSettings keeps multiples of 10 from 80 to 150 (absent = 100); applyUiScale() (exact) sets document.documentElement.style --ui to
+// uiScale / 100 (1 when absent), runs at load and at the top of refreshScreen; the two button rules read calc(<px> * var(--ui, 1)); Settings > Picture
+// button n-ui right after n-hsize: "Menu size: 100%" -> 120 -> 150 -> 80 -> 100 (absent again).
+{
+  const R = tryVal(() => { const o = {};
+    const mk = props => ({ documentElement: { style: { setProperty(k, v) { props[k] = String(v); } } } });
+    { const store = { 'sm.settings': JSON.stringify({ uiScale: 120 }) }, prevLS = globalThis.localStorage; globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+      try { const P = {}; boot(1280, 720, { noStart: true, document: mk(P) }); o.load = P['--ui']; } finally { globalThis.localStorage = prevLS; } }
+    { const P = {}, g = boot(1280, 720, { noStart: true, document: mk(P) }); o.plain = P['--ui']; g.opt('openScreen')('settings'); g.opt("(settingTab = 'picture', refreshScreen(), 0)");
+      const lab = () => (g.el('n-ui').textContent || ''), L = [lab()], V = [String(g.settings.uiScale)], U = [P['--ui']];
+      for (let i = 0; i < 4; i++) { g.tapBtn('n-ui'); L.push(lab().replace('Menu size: ', '')); V.push(String(g.settings.uiScale)); U.push(P['--ui']); }
+      const row = (g.opt('SETTING_TABS').find(t => t[0] === 'picture') || [])[2] || []; o.L = L.join('|'); o.V = V.join(); o.U = U.join();
+      o.row = row.length > 0 && row.findIndex(r => r[0] === 'n-ui') === row.findIndex(r => r[0] === 'n-hsize') + 1; o.pad = (g.opt("settingItems('picture')") || []).includes('n-ui'); }
+    const sf = boot().opt('sanitizeSettings'); o.san = [sf({ uiScale: 80 }).uiScale, sf({ uiScale: 150 }).uiScale, sf({ uiScale: 155 }).uiScale, sf({ uiScale: 70 }).uiScale, sf({ uiScale: 125 }).uiScale, sf({ uiScale: '120' }).uiScale, sf({}).uiScale].map(String).join();
+    o.css = html.includes('.overlay button { font-family: inherit; font-size: calc(17px * var(--ui, 1));') && html.includes('.overlay button.big { background: #e8443f; font-size: calc(26px * var(--ui, 1));');
+    o.fn = typeof boot().opt('applyUiScale');
+    return o; });
+  todo('M3-A11Y-03a: with uiScale 120 saved, the page sets --ui to 1.2 at load (1 without it); Settings > Picture n-ui right after n-hsize reads "Menu size: 100%" and cycles 120 / 150 / 80 / 100 (uiScale 120, 150, 80, then absent) with --ui 1.2 / 1.5 / 0.8 / 1; sanitizeSettings keeps 80 and 150 and drops 155, 70, 125, "120" and absent; the two .overlay button rules read calc(17px | 26px * var(--ui, 1)); applyUiScale is a function',
+    !!R && R.load === '1.2' && R.plain === '1' && R.L === 'Menu size: 100%|120%|150%|80%|100%' && R.V === 'undefined,120,150,80,undefined' && R.U === '1,1.2,1.5,0.8,1' && R.row && R.pad
+      && R.san === '80,150,undefined,undefined,undefined,undefined,undefined' && R.css && R.fn === 'function', JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

@@ -1,3 +1,13 @@
+## 2026-12-23T20:55:00-06:00 [REVIEW] spec run, reviewed b0e0abe
+- Health OK (`REVIEWER=1 bash tools/check.sh` exit 0); tests 1225/1225 (node tests/sim.js); todo 0/16 (11 + 5 new, all TODO-FAIL). Violations: none ("Other commits" none; only apply-edits, state, reviews and [MANUAL] owner commits touched index.html / CHANGELOG.md).
+- Verified: nothing new landed since the verify run c5a6cf2 (M2-STG-07d already DONE 2013b28).
+- Rejected edit edits/rejected/20261223-221714-M2-ENG-01ak.md: SPEC fault, measured by applying it to a scratch copy: the spec's one-line getPlatforms() read matchFrames at the first call (`let platforms = getPlatforms();`, before `let matchFrames` is declared) -> ReferenceError, every section "did not run". Block 3 now reads matchFrames only on a stage with a cycle; section 472 checks the new line. Its golden (540e988abe5d805e) predated the owner's Secret Forest: re-measured f2b64e07742dff29. Other rejections since 7f302bd (01af markers, 07d x2 test fault) were already handled and applied.
+- Drafts: none waiting with CI OK. Harper's CI-rejected M3-A11Y-03a (anchor in the wrong chunk) taken over as [READY] 260.
+- Seams: owner landings (Twins, Shroom, Secret Forest, start screen, music) left PARTNER_*, SPORES in index.html and NO_KEYS is still built there -> [READY] 256-258; every other open / [READY] golden equals the live data; HUD baselines unchanged; fuzzes clean.
+- Roadmap: M2-ENG-01 ASSIGNED b0e0abe (ak, ar, as); M3-HUD-01 ASSIGNED b0e0abe (c, d); M3-ART-03 part a and M3-A11Y-03 part a [READY]. GDD deviations: top KO kind 75 / 25 (estimate).
+- Lanes: Benjamin = 247 M2-ENG-01ak (resubmit), 249 M3-HUD-01c, 255 M3-HUD-01d (chain); Lucas = 248 M3-REP-05f, 250 M2-ENG-01ar, 251 M2-ENG-01as (independent); Harper = drafting (M3-ART-03b, M3-A11Y-03b, M3-ART-07b, M3-UI-10a).
+- [READY] 10/10, new this run 5: 256 M2-ENG-01au (489), 257 M2-ENG-01av (490), 258 M2-ENG-01aw (491), 259 M3-ART-03a (492), 260 M3-A11Y-03a (493).
+
 ## 2026-12-23T20:05:00-06:00 [REVIEW] verify run, reviewed c5a6cf2
 - Health OK; tests 1211/1211 (node tests/sim.js; no violations, "Other commits" none). check.sh's sim step exceeds 5 min here, run directly instead.
 - VERIFIED M2-STG-07d (2013b28): diff matches spec, section 471 promoted to check(), pass-order line dropped, ROADMAP M2-STG-07 DONE 2013b28.
