@@ -2982,7 +2982,7 @@ function musicHeat(calm) {   // (exact name) M3-AUD-05: 2 = the end is near (som
   if (B ? (B.part ? B.part === 'three' : B.hp <= B.max / 2) : suddenDeathOn || (rules.time > 0 && rules.time * 3600 - matchFrames <= 1800) || (rules.stocks > 1 && live.some(p => p.stocks === 1)) || (solo && solo.S.targets && solo.S.left <= 3)) return 2; return calm > 480 ? 0 : 1;
 }
 const MUSIC = (() => {
-  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0, tune = null, hiss = null, disc = null, discOut = null, want = null, asked = 0, ticked = 0, calm = 0;   // disc = recorded music (src/audio/disc.js), want = whose, asked = since when (s), calm = updates since the last hit   // tune = a track of src/data/tracks.js (M3-AUD-02), song = a 16-step loop (the title's)
+  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0, tune = null, hiss = null, disc = null, discOut = null, want = null, asked = 0, ticked = 0, calm = 0, now = null;   // now = the name of what was asked for; disc = recorded music (src/audio/disc.js), want = whose, asked = since when (s), calm = updates since the last hit   // tune = a track of src/data/tracks.js (M3-AUD-02), song = a 16-step loop (the title's)
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
   function ensure() {
     if (!MUSIC_VOLS[settings.music]) return null;
@@ -3011,11 +3011,11 @@ const MUSIC = (() => {
   }
   return {
     unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
-    start(stage) { tune = compose(stage); song = tune || SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; calm = 0; if (disc) disc.stop(0.4); disc = null; want = DISCS[stage] ? stage : null; },
+    start(stage) { tune = compose(stage); song = tune || SONGS[stage] || SONGS.battlefield; now = tune || SONGS[stage] ? stage : 'battlefield'; step = 0; nextT = 0; calm = 0; if (disc) disc.stop(0.4); disc = null; want = DISCS[stage] ? stage : null; },
     stop() { if (disc) disc.stop(0.4); disc = want = song = tune = null; },
     part: () => (want && disc && !disc.broken() ? disc.part() || '' : null),   // which part of a recording plays; '' = it is on its way; null = no recording
     rest() { if (disc && ac.currentTime - ticked > 0.2) disc.hush(); },   // the game stands still: so does the recording
-    playing: () => (tune ? Object.keys(TRACKS).find(k => compose(k) === tune) : Object.keys(SONGS).find(k => SONGS[k] === song) || null),
+    playing: () => (song ? now : null),
     tick() {
       if (duckT > 0) duckT--;
       if (!song) return; const a = ensure(); if (!a) return; ticked = a.currentTime; calm = players.some(p => p.hitstun > 0 || p.shieldStun > 0) ? 0 : calm + 1;

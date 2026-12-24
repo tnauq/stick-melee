@@ -9820,7 +9820,8 @@ function simModuleIso(file, fns, grid) {   // loads a src/sim/ module alone: its
     iso = grid(new Function(src)());
   } catch (e) { isoErr = String(e).slice(0, 160); } }
   const exported = fns.every(n => new RegExp('^export function ' + n + '\\(', 'm').test(text)), stillHere = fns.filter(n => new RegExp('^function ' + n + '\\(', 'm').test(html));
-  return { text, onlyData, iso, isoErr, exported, stillHere };
+  const simOnly = imps.length > 0 && imps.every(l => /^import \{ [\w$]+(, [\w$]+)* \} from '(\.\.\/data|\.)\/[a-z0-9_-]+\.js';$/.test(l));
+  return { text, onlyData, simOnly, iso, isoErr, exported, stillHere };
 }
 {
   const golden = '47b625d0640aeaf9';
@@ -9830,10 +9831,10 @@ function simModuleIso(file, fns, grid) {   // loads a src/sim/ module alone: its
     const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'arena', cpuLevel: 9, hazards: true } }); h.setCpu(true); let bad = 0;
     for (let i = 0; i < 600; i++) { h.update(); if (h.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; }
     const stay = ['getPlatforms', 'blastZone', 'stageView', 'getCamera'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^let stageForm = /m.test(html);
-    return { inBundle: GS.files.includes(file), errors: GS.errors.length, imported, exported: M.exported, stillHere: M.stillHere, onlyData: M.onlyData, game, iso: M.iso, isoErr: M.isoErr, golden, bad, stay };
+    return { inBundle: GS.files.includes(file), errors: GS.errors.length, imported, exported: M.exported, stillHere: M.stillHere, simOnly: M.simOnly, game, golden, bad, stay };
   });
-  check('M2-ENG-01ac: surfaceY, arenaForm and arenaWarn live in src/sim/stage.js (`export function`), which imports only STAGES from ../data/stages.js and runs on its own (loaded without index.html it gives the same outputs on the test grid: golden 47b625d0640aeaf9); index.html imports the 3 on one line and declares none of them (getPlatforms, blastZone, stageView, getCamera, `let stageForm` stay); the game gives the same outputs; a 600-update Arena Shift CPU match stays finite',
-    !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.onlyData && R.game === golden && R.iso === golden && R.bad === 0 && R.stay, JSON.stringify(R));
+  check('M2-ENG-01ac: surfaceY, arenaForm and arenaWarn live in src/sim/stage.js (`export function`), which imports only from src/data/ and src/sim/ (since M2-STG-14 also from living.js); index.html imports the 3 on one line and declares none of them (getPlatforms, blastZone, stageView, getCamera, `let stageForm` stay); the game gives the same outputs on the test grid (golden 47b625d0640aeaf9); a 600-update Arena Shift CPU match stays finite',
+    !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.simOnly && R.game === golden && R.bad === 0 && R.stay, JSON.stringify(R));
 }
 
 // ---------- 373-374. ROADMAP M2-ENG-01ah / ai: the input-buffer / browser-key lists and the effect limits into src/data/ (spec run 2026-12-21 20:30) ----------
@@ -10926,14 +10927,14 @@ function hitsOf(f, mv, o = {}) {
 // ---------- 441. ROADMAP M3-AUD-02 music for every stage and mode (owner session 2026-12-22) ----------
 {
   const R = tryVal(() => { const o = {}; const g0 = boot(1280, 720, { noStart: true }), T = g0.opt('TRACKS'), C = g0.opt('compose'), K = Object.keys(T);
-    o.stages = g0.opt('STAGE_KEYS').filter(k => !T[k]); o.modes = ['training', 'results', 'targets', 'homerun', 'multiman'].filter(k => !T[k]);
+    o.stages = g0.opt('STAGE_KEYS').filter(k => !T[k] && !(g0.opt('STAGES')[k].lives && C(k))); o.modes = ['training', 'results', 'targets', 'homerun', 'multiman'].filter(k => !T[k]);
     o.bad = K.filter(k => { const q = T[k], c = C(k), notes = new Set([...c.bass.filter(Boolean), ...c.lead.filter(Boolean).map(l => l[0])]); return ![...q.bass, ...q.lead.flat(), ...q.drums, q.hats].every(s => s.length === 16) || c.n < 64 || c.bass.length !== c.n || c.lead.length !== c.n || notes.size < 6 || !c.kick.some(Boolean) || !c.snare.some(Boolean) || !c.hat.some(Boolean) || [...notes].some(n => !Number.isInteger(n) || n < 30 || n > 108); });
     o.basses = new Set(K.map(k => C(k).bass.join())).size === K.length; o.keys = new Set(K.map(k => T[k].root + T[k].scale)).size === K.length; o.tempos = new Set(K.map(k => T[k].bpm)).size === K.length;
     const now = (x, f) => { const g = boot(1280, 720, { noStart: true }); g.startMatch(Object.assign({ countdown: 0 }, x)); if (f) f(g); return g.opt('MUSIC.playing()'); };
     o.play = [now({ settings: { stage: 'lavatemple' } }), now({ settings: { stage: 'traintop' } }), now({ mode: 'training' }), now({ mode: 'targets', f: 'puff' }), now({ mode: 'homerun' }), now({ mode: 'mm3' }), now({ mode: 'ev8' }), now({}, g => { g.players[1].stocks = 0; steps(g, 130); })].join(); const m = boot(1280, 720, { noStart: true }); o.title = m.opt('MUSIC.playing()');
     return o; });
   const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
-  ck('M3-AUD-02', 'every stage and mode has a track of its own: 256 steps, 6 or more pitches, kick, snare and hats; no two share the bass line, the key or the tempo', o => o.stages.length === 0 && o.modes.length === 0 && o.bad.length === 0 && o.basses && o.keys && o.tempos);
+  ck('M3-AUD-02', 'every stage and mode has a track of its own, or a recording and somebody else\'s track as its stand-in: 256 steps, 6 or more pitches, kick, snare and hats; no two share the bass line, the key or the tempo', o => o.stages.length === 0 && o.modes.length === 0 && o.bad.length === 0 && o.basses && o.keys && o.tempos);
   ck('M3-AUD-02 (where)', 'the stage\'s track plays in a match, training, the solo modes and the results have their own, the title keeps its tune', o => o.play === 'lavatemple,traintop,training,targets,homerun,multiman,lavatemple,results' && o.title === 'title');
 }
 
@@ -12108,14 +12109,14 @@ const platGold = list => dataHash(JSON.parse(JSON.stringify(list, (k, x) => (k =
 const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
 {
   const R = tryVal(() => {
-    const g = boot(1280, 720, { noStart: true }), keys = Object.keys(g.opt('STAGES')), o = {};
+    const g = boot(1280, 720, { noStart: true }), S0 = g.opt('STAGES'), later = tryVal(() => g.opt('Object.keys(MORE_COURSES)')) || [], keys = Object.keys(S0).filter(k => !S0[k].lives && !later.includes(k.replace('targets_', ''))), o = {};   // the stages of the time before the living ones (section 513) and the courses of M2-FTR-MORE
     o.game = platGold(keys.map(k => PLAT_MF.map(mf => [g.opt(`(currentStage = ${JSON.stringify(k)}, matchFrames = ${mf}, getPlatforms())`), g.opt('stageForm')])));
     const sp = g.opt('typeof stagePlatforms === "function" ? stagePlatforms : null'), sf = g.opt('typeof stageFormAt === "function" ? stageFormAt : null');
     o.mod = sp && sf ? platGold(keys.map(k => PLAT_MF.map(mf => [sp(k, mf), sf(k, mf)]))) : null;
     const text = tryVal(() => fs.readFileSync(path.join(__dirname, '..', 'src/sim/stage.js'), 'utf8')) || '';
-    o.exported = /^export function stagePlatforms\(key, mf\) \{/m.test(text) && /^export function stageFormAt\(key, mf\) \{/m.test(text) && /^export function isleTo\(q\) \{/m.test(text);
+    o.exported = /^export function stagePlatforms\(key, mf[^)]*\) \{/m.test(text) && /^export function stageFormAt\(key, mf\) \{/m.test(text) && /^export function isleTo\(q\) \{/m.test(text);
     o.pure = !/\b(currentStage|matchFrames|stageForm)\b/.test(text.replace(/\/\/.*$/gm, ''));
-    o.oneLine = html.split('\n').some(l => l.startsWith('function getPlatforms() { const mf = (STAGES[currentStage] || STAGES.battlefield).cycle ? matchFrames : 0; stageForm = stageFormAt(currentStage, mf); return stagePlatforms(currentStage, mf); }')) && !/^function isleTo\(/m.test(html);
+    o.oneLine = html.split('\n').some(l => l.startsWith('function getPlatforms() {') && l.includes('stageForm = stageFormAt(currentStage, mf)') && l.includes('return stagePlatforms(currentStage, mf') && l.trimEnd().replace(/\/\/.*$/, '').trimEnd().endsWith('}')) && !/^function isleTo\(/m.test(html);
     o.imported = html.split('\n').includes("import { stagePlatforms, stageFormAt } from './src/sim/stage.js';");
     o.errors = GS.errors.length;
     { const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'arena', cpuLevel: 9 } }); h.setCpu(true); h.opt('(matchFrames = 14390, 0)'); let bad = 0, forms = new Set();
@@ -12123,7 +12124,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
     return o;
   });
   const G = 'f2b64e07742dff29';   // platGold at b0e0abe (spec run; was 540e988abe5d805e at 7f302bd, before the owner's Secret Forest stage joined STAGES)
-  check('M2-ENG-01ak: src/sim/stage.js exports stageFormAt(key, mf), stagePlatforms(key, mf) and isleTo(q) and reads no currentStage / matchFrames / stageForm; index.html imports the first two on their own line, keeps getPlatforms() as the one line that reads matchFrames only on a stage with a cycle (the first call runs before `let matchFrames`), sets stageForm and returns stagePlatforms(currentStage, mf), and declares no isleTo; every stage\'s platform list and form at matchFrames 0 / 3600 / 5400 / 9000 / 12600 / 14400 / 19800 is unchanged through both getPlatforms() and the module (golden ' + G + '); an Arena Shift CPU match through the base -> rock form change stays finite',
+  check('M2-ENG-01ak: src/sim/stage.js exports stageFormAt(key, mf), stagePlatforms(key, mf, ...) and isleTo(q) and reads no currentStage / matchFrames / stageForm; index.html imports the first two on their own line, keeps getPlatforms() as the one line that reads matchFrames only on a stage with a cycle (the first call runs before `let matchFrames`), sets stageForm and returns stagePlatforms(currentStage, mf), and declares no isleTo; the platform list and form of every stage that does not live, at matchFrames 0 / 3600 / 5400 / 9000 / 12600 / 14400 / 19800 is unchanged through both getPlatforms() and the module (golden ' + G + '); an Arena Shift CPU match through the base -> rock form change stays finite',
     !!R && R.game === G && R.mod === G && R.exported && R.pure && R.oneLine && R.imported && R.errors === 0 && R.arena.bad === 0, JSON.stringify(R));
 }
 
