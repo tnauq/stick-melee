@@ -1,3 +1,8 @@
+## 2026-12-23T19:18:00-06:00 [IMPLEMENT] M2-STG-07d
+- Train Top side cars slide out and swap sides every 1500 updates when hazards on
+- TODO: M2-STG-07d: x at mf 0 / 1319 / 1320 / 1379 / 1380 / 1439 / 1440 / 1499 / 1500 / 2999 = 230 / 202.5 / 202.62 / 210.58 / 210.73 / -1255.11 / 2560.05 / 1094.83 / 1070 / 204.83 and 1070 / 1097.5 / 1097.38 / 1089.42 / 1089.27 / 2555.11 / -1320.05 / 145.17 / 170 / 1095.17; warn 60 / 1 / 0; hazards off unchanged; a rider loses a stock; 3000-update CPU match finite
+- Deviation: none
+
 ## 2026-12-23T18:30:00-06:00 [MANUAL] CPU fights to hardstyle: recorded music (Claude, at the owner's request)
 - M3-AUD-06, first half: music can be recorded now. `tools/music/press.js` renders a score into parts, masters them and writes them as mp3; `src/audio/disc.js` joins the parts on the beat while the match picks the next one (M3-AUD-05): CPU at half his health or a last stock pulls the climax in, eight quiet seconds the break.
 - The first recording is one of the 16 hardstyle themes of 2026-12-22 (153 bpm, F minor with the flat second), for CPU's stage. About 3.7 MB, fetched when the fight begins, never at the start of the page; without a network the old track plays, or the recording if it was heard before (`sw.js`).
