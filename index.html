@@ -5572,7 +5572,7 @@ function netSeen(o) {   // (exact name) the one who watches: what the host tells
 }
 function leaveWatch() { const L = lobby.state; lobby.state = ''; if (L && hall) hall.stop('left'); openMenu(); openScreen('online'); }   // (exact name)
 function openHall() {   // (exact name) the list of open games. The first time the player is told what a direct connection means, and nothing connects before he has said yes
-  lobby.state = ''; openScreen('online'); if (!settings.netOk) return; lobby.mine = netPick();
+  openScreen('online'); lobby.state = ''; if (!settings.netOk) return; lobby.mine = netPick();   // (whoever still had a line to somebody leaves him properly first)
   if (!hall) hall = newHall({ relays: net.relays || RELAYS, stuns: net.stuns || STUNS, open: url => new WebSocket(url, 'mqtt'), facts: () => ({ v: netVersion(), f: lobby.mine.f, r: rulesShort(netRules(), NET_KNOWN.items) }), region: HERE, now: () => performance.now(), later: (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); }, change: () => { if (screen === 'online' || screen === 'lobby') refreshScreen(); }, line: netLine, room: n => lobby.state === 'room' && lobby.host && mayWatch() && n < WATCHERS, guest: netGuest, sure: netWord, fast: B => { if (net.duel && net.duel.take(B)) net.heardAt = performance.now(); }, shut: netGone, fail: netFailed });
   hall.look(); refreshScreen(); if (lobby.invited) { const c = lobby.invited; lobby.invited = ''; enterCode(c); }
 }
