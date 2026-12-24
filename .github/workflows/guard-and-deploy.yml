@@ -70,12 +70,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           now=$(TZ=America/Chicago date -Iseconds)
           {
-            head -n 2 CHANGELOG.md
             echo "## $now [GUARD] restored index.html and src/ from ${good:0:7} (check failed at $bad)"
             echo "- tools/check.sh failed on $bad: $(grep -m1 -E '^FAIL' /tmp/check.log || echo 'see the guard-and-deploy run log')."
             echo "- Restored the newest passing version (${good:0:7}, $(wc -l < index.html) lines). Live site was not updated with the broken commit."
             echo
-            tail -n +3 CHANGELOG.md
+            cat CHANGELOG.md
           } > /tmp/CHANGELOG.md && mv /tmp/CHANGELOG.md CHANGELOG.md
           git add -A index.html CHANGELOG.md
           git add -A src 2>/dev/null || true

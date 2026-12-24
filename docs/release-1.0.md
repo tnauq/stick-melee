@@ -16,6 +16,6 @@ Done on 2026-12-24 in the owner session, on the commit that became 1.0.0. Everyt
 | The same match in every browser | `.github/workflows/same-match.yml` after every push: Node, Chromium, Firefox, WebKit | the same to the last digit |
 | The numbers of the roster | `node tests/slow.js table ko robin chains` | everybody wins between 28 and 74 % of 198 matches; a strong attack forward takes a stock at 93 % in the middle, never under 50 or over 160; no throw leads into the next for ever |
 | Speed | `node tools/perf.js` (GDD.md, "How fast it is") | within the budget on all 36 stages |
-| A broken commit never reaches the players | the guard's own steps on a scratch copy whose newest commit had emptied a module | GUARD |
+| A broken commit never reaches the players | the guard's own steps on a scratch copy whose newest commit had emptied a module | the check stopped it after 6 seconds, the newest good version came back with a commit of its own after 7 minutes |
 
 Not done by anybody yet: the game on real phones with four players and many items (the list is in GDD.md, "How fast it is"), and the owner's verdict on the music (M3-AUD-07).
