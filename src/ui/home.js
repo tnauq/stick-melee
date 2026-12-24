@@ -22,7 +22,7 @@ export function creditsHtml(version) {
   return screenHead('k-back', 'Credits') + `<div class="k-text"><h3>Stick Melee <small>v${version}</small></h3>
 <p><b>Idea, direction and last word</b>tnauq</p>
 <p><b>Code, drawings, music and sounds</b>Claude, an AI by Anthropic, working for tnauq by the hour, day and night</p>
-<p><b>No recordings, no pictures</b>Every figure, stage and sound is computed by the game itself.</p>
+<p><b>No samples, no pictures</b>Every figure, stage and sound is computed by the game itself. So is the music, only not while you play: it was computed beforehand, down to the strings and throats, and a second AI, one that can hear, said what to change.</p>
 <p><b>Free and open</b>MIT license, <a href="https://github.com/tnauq/stick-melee" target="_blank" rel="noopener">github.com/tnauq/stick-melee</a></p>
 <p class="small">Inspired by Super Smash Bros. Melee and Stick Arena. An independent fan-made game: not made, endorsed or supported by Nintendo, HAL Laboratory or anyone else behind those games.</p></div>`;
 }
