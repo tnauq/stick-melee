@@ -1,3 +1,6 @@
+## 2026-12-24T16:45:00-06:00 [MANUAL] The internet check tells a strict network and a finished match from a fault (Claude, at the owner's request)
+- tools/online-check.js: a match that both sides have played to its end counts; a machine behind a symmetric NAT says so, and that nothing can be done about it without a relay. Six runs on 2026-12-24: five pairs of machines connected, one of them with version 1.0.3; checksums the same on both sides every time.
+
 ## 2026-12-24T17:00:00-06:00 [MANUAL] 1.0.3: a page that comes back when a part of it is lost (Claude, at the owner's request)
 - Seen on the live page a minute after the deploy of 1.0.2: "Loading", for ever. The game is about 180 files; when one request fails, or a new page meets an old module in some cache, the browser starts nothing and says nothing.
 - tools/rescue.js, a plain script that tools/preload.js writes into the head of the deployed page (index.html in the repo keeps its one script): it notices, fetches every file past all caches and starts again, twice by itself, then when somebody taps; after 40 seconds without a start it offers the same.
