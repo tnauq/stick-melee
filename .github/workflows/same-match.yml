@@ -1,0 +1,21 @@
+# The same match everywhere (ROADMAP M4-DET-06): tools/same-match.js plays three seeded matches in Node, Chromium, Firefox and WebKit and compares every ten seconds. A difference would let the two players of one online match see two matches.
+# On every push to main that touches the game. It does not hold up the deploy; the run turns red and names the match, the browser and the second. By hand (Run workflow), or a push to a check/same branch, to try a change out first.
+name: same-match
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'check/same**']
+    paths: ['index.html', 'src/**', 'tools/same-match.js', '.github/workflows/same-match.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save --no-package-lock playwright > /dev/null && npx playwright install --with-deps chromium firefox webkit > /dev/null
+      - run: node tools/same-match.js
