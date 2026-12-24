@@ -523,8 +523,12 @@ import { TOUR_LEVELS, classicMatch, newTour, cleanTour, tourKind, tourLevel, tou
 import { drawNeedle, drawChain } from './src/render/shade.js';
 import { drawMindRing, drawFlyingCap, drawSpores, drawDizzy, smColor } from './src/render/shroom.js';
 import { drawHookShot, drawAnchor, hookTip } from './src/render/hook.js';
+import { stepCrew, stepTrait, traitGuard, traitTold } from './src/sim/crew.js';
+import { drawCrew, drawCrewLines, drawShotMore, drawLineMore, PROP_ART } from './src/render/crew.js';
+import { drawHump } from './src/render/crew-b.js';
 import { drawLick, drawCoins, drawBreath } from './src/render/mimic.js';
 import { COPIES } from './src/data/copies.js';
+import { STANCES } from './src/data/stances.js';
 import { GLOW, glowOf, hotOf, TRAILS } from './src/data/glow.js';
 import { drawSwing, swingFill, drawBits } from './src/render/trail.js';
 import { SKY, skyAt, crackLines } from './src/render/sky.js';
@@ -989,10 +993,15 @@ function sized(p, q) { const k = p.s && p.s.scale; return k && k !== 1 ? { x: p.
 function ballBody(p) { const b = p.s.ball, drop = p.leg ? p.leg.drop : 0, sq = Math.max(0.7, Math.min(1.12, 1 - drop * 0.013)); return { x: p.x, y: p.y + b.y + drop * 0.3 + b.r * (1 - sq) * 0.8, r: b.r, sq, th: bodyPose(p).tilt * Math.PI / 180 }; }   // (exact name)
 function ballPoint(p, x, y, k) { const B = ballBody(p), e = ballEnd(p.s.ball, x, y, k), lx = e.x * p.facing, c = Math.cos(B.th), s = Math.sin(B.th); return { x: B.x + lx * c - e.y * s, y: B.y + lx * s + e.y * c }; }   // (exact name)
 // World position of the near hand.
+function reachOf(p, limb) {   // M2-FTR-MORE (exact name): how much longer than it is a limb is just now: what a behaviour says (p.sp.len, p.sp.limb), or the move's own `reach: { limb, len }`: out with the blow, back afterwards
+  if (!p.s || !p.s.springy) return 0; if (p.sp && p.sp.len !== undefined) return p.sp.limb === limb || p.sp.limb === limb + 's' ? p.sp.len : 0; const m = p.attackFrame > 0 && p.attackType ? ownMove(p) : null, R = m && m.reach; if (!R || (R.limb !== limb && R.limb !== limb + 's')) return 0;
+  const f = p.attackFrame - heavyShift(p, m), s = m.startup, e = s + m.active; return R.len * (f < s ? 0 : f <= e + 1 ? Math.min(1, (f - s + 1) / 2) : Math.max(0, 1 - (f - e - 1) / Math.max(1, m.recovery * 0.6)));
+}
+function longer(p, j, limb, far) { const L = far && !((p.sp && p.sp.limb) || ((ownMove(p) || {}).reach || {}).limb || '').endsWith('s') ? 0 : reachOf(p, limb); if (!L) return j; const x = limb === 'hand' ? 'hx' : 'fx', y = limb === 'hand' ? 'hy' : 'fy', d = Math.hypot(j[x], j[y]) || 1; return Object.assign({}, j, { [x]: j[x] * (1 + L / d), [y]: j[y] * (1 + L / d) }); }   // (exact name) the limb with that added, along its own line; far = the other one, which only goes along with 'hands' and 'feet'
 function handWorld(p) {
   if (p.s && p.s.ball) { const a = p.arm || { nS: 15, nE: 30 }, j = armJoints(a.nS, a.nE); return sized(p, ballPoint(p, j.hx, j.hy, p.s.ball.arm)); }
   const bp = bodyPose(p), arm = p.arm || { nS: 15, nE: 30 }, drop = p.leg ? p.leg.drop : 0;
-  const j = armJoints(arm.nS, arm.nE), sy = bp.headY + 28;
+  const j = longer(p, armJoints(arm.nS, arm.nE), 'hand'), sy = bp.headY + 28;
   const lx = j.hx * p.facing, ly = sy + j.hy, th = bp.tilt * Math.PI / 180;
   return sized(p, { x: p.x + lx * Math.cos(th) - ly * Math.sin(th), y: p.y + drop + lx * Math.sin(th) + ly * Math.cos(th) });
 }
@@ -1040,8 +1049,8 @@ function feetWorld(p) {
   const leg = p.leg || { nH: 15, nK: 5, fH: -15, fK: 5, drop: 0 };   // standing: a move that is active on the very first update of a match comes before the first pose
   if (p.s && p.s.ball) return [[leg.nH, leg.nK], [leg.fH, leg.fK]].map(([H, K]) => { const j = legJoints(H, K); return sized(p, ballPoint(p, j.fx, j.fy, p.s.ball.leg)); });
   const bp = bodyPose(p), th = bp.tilt * Math.PI / 180;
-  return [[leg.nH, leg.nK], [leg.fH, leg.fK]].map(([H, K]) => {
-    const j = legJoints(H, K); const lx = j.fx * p.facing, ly = j.fy;
+  return [[leg.nH, leg.nK], [leg.fH, leg.fK]].map(([H, K], i) => {
+    const j = longer(p, legJoints(H, K), 'foot', i > 0); const lx = j.fx * p.facing, ly = j.fy;
     return sized(p, { x: p.x + lx * Math.cos(th) - ly * Math.sin(th), y: p.y + leg.drop + lx * Math.sin(th) + ly * Math.cos(th) });
   });
 }
@@ -1214,31 +1223,33 @@ function drawMarker(p) {   // M3-ENG-04: whose fighter this is: its slot's shape
 }
 function unseen(p) { return !!(p.sp && p.sp.gone) || inside(p) || gameMode === 'versus' && matchState === 'playing' && !picture && hasSpecial(rules, 'invisible') && !(p.hitstop > 0) && !(p.hitstun > 0) && !(p.action && p.action.type === 'respawn'); }   // M3-MODE-07 (exact name)
 function drawStick(p) {   // M2-ITM-14: another size is drawn about the feet
+  if (p.s && p.s.look === 'mole' && p.sp && p.sp.gone && p.attackType === 'dspecial' && !silhouette && !picture) drawHump(ctx, p, crewLook({ owner: p.id }), INK);   // M2-FTR-MORE: he is under the floor
   if (((p.sp && p.sp.gone) || inside(p)) && !silhouette && !picture) return;   // M2-FTR-SHADE: nobody is there; M2-FTR-MIMIC: he is in there
   if (unseen(p)) { const k = matchFrames % 120; if (k >= 14) return; ctx.save(); ctx.globalAlpha = 0.3 * Math.sin(Math.PI * (k + 1) / 15); const keep = silhouette; silhouette = '#ffffff'; drawSized(p); silhouette = keep; ctx.restore(); return; }   // a faint outline every two seconds
   const alone = (picture || matchState === 'menu') && p.lead === undefined && p.s && p.s.partner; if (alone) { if (picture) { ctx.save(); ctx.translate(15 * p.facing, 0); } drawSized(Object.assign({}, p, { lead: p.id, hat: null, x: p.x - (picture ? 30 : 36) * p.facing })); }   // M2-ENG-04: in the menus and on pictures nobody plays the second body: it stands beside the first
   if (p.trip > 0 && !silhouette && !picture) for (const d of [-1, 1]) { ctx.save(); ctx.globalAlpha *= 0.34; ctx.translate(d * (7 + 3 * Math.sin(p.animT * 0.07)), Math.sin(p.animT * 0.05 + d) * 3); silhouette = smColor('#d04fe8', p.animT * 0.03 + d * 2, 62); drawSized(p); silhouette = null; ctx.restore(); }   // M2-FTR-SHROOM: he sees himself three times
-  const out = stranger(p) && !silhouette && !picture; if (out) silhouette = '#070816'; drawSized(p); if (alone && picture) ctx.restore(); if (!silhouette && !picture && p.s && (p.s.snap || p.s.look === 'shroom')) drawProps(p); if (p.trip > 0 && !silhouette && !picture) drawDizzy(ctx, p.x, p.y - 104, p.animT, p.trip / SPORES.trip); const out1 = !silhouette && !picture ? lineOut(p) : null; if (p.s && p.s.look === 'chest' && !silhouette && !picture && p.attackType === 'nspecial' && !p.variant && !copyOf(p)) { const m = atkData(p), f = p.attackFrame - m.startup; if (f > 0 && f <= m.active + 2) drawBreath(ctx, p.x + p.facing * 20, p.y + 6, p.facing, m.reach, p.animT); }
+  const out = stranger(p) && !silhouette && !picture; if (out) silhouette = '#070816'; drawSized(p); if (alone && picture) ctx.restore(); if (!silhouette && !picture && p.s && (p.s.snap || p.s.look === 'shroom' || p.s.props)) drawProps(p); if (p.trip > 0 && !silhouette && !picture) drawDizzy(ctx, p.x, p.y - 104, p.animT, p.trip / SPORES.trip); const out1 = !silhouette && !picture ? lineOut(p) : null; if (p.s && p.s.look === 'chest' && !silhouette && !picture && p.attackType === 'nspecial' && !p.variant && !copyOf(p)) { const m = atkData(p), f = p.attackFrame - m.startup; if (f > 0 && f <= m.active + 2) drawBreath(ctx, p.x + p.facing * 20, p.y + 6, p.facing, m.reach, p.animT); }
   if (!silhouette && !picture && p.s && p.s.partner && p.lead === undefined && p.attackType === 'uspecial' && p.sp && p.sp.n !== undefined) { const m = atkData(p), o = players[p.sp.n]; if (o && p.attackFrame > m.startup + 1 && o.variant === 'up') drawUnfold(ctx, p.x, p.y - 42, o.x, o.y + 18, p.color); }
-  if (out1 && p.s.look === 'chest') { const a = p.attackType, h = a === 'sspecial' ? handWorld(p) : null; drawLick(ctx, h ? 'key' : a === 'usmash' ? 'spring' : 'tongue', h ? h.x : p.x + p.facing * (a === 'usmash' ? -2 : 14), h ? h.y : p.y + (a === 'usmash' ? -6 : 10), out1.x, out1.y); } else if (out1) { const h = handWorld(p); drawChain(ctx, h.x, h.y, out1.x, out1.y, p.s.look === 'dive' ? hookTip : null); } if (out) silhouette = null;   // M3-UNL-01: only an outline until the match begins
+  if (out1 && p.s.look === 'chest') { const a = p.attackType, h = a === 'sspecial' ? handWorld(p) : null; drawLick(ctx, h ? 'key' : a === 'usmash' ? 'spring' : 'tongue', h ? h.x : p.x + p.facing * (a === 'usmash' ? -2 : 14), h ? h.y : p.y + (a === 'usmash' ? -6 : 10), out1.x, out1.y); } else if (out1 && drawLineMore(ctx, p.s.look, handWorld(p), out1, crewLook({ owner: p.id }), INK)) { /* src/render/crew.js */ } else if (out1) { const h = handWorld(p); drawChain(ctx, h.x, h.y, out1.x, out1.y, p.s.look === 'dive' ? hookTip : null); } if (out) silhouette = null;   // M3-UNL-01: only an outline until the match begins
 }
 function lineOut(p) {   // M2-FTR-HOOK (exact name): the end of the chain he has out, or null
   const d = p.action ? chainGrab(p) : 0; if (d > 34) return { x: p.x + p.facing * d, y: p.y - 20 }; const b = p.sp && p.sp.x !== undefined && p.attackType ? moveBoxes(p)[0] : null; return b && b.joint === 'tip' ? p.sp : null;
 }
 function gadgetPart(p) { const m = p.attackFrame > 0 ? ownMove(p) : null; return m && m.use ? p.attackFrame / (m.startup + m.active + m.recovery) : 0; }   // (exact name) how far the move with a tool is
 function drawGadgets() {   // (exact name) what the thirteen items do to the picture besides their models: before the fighters
-  platforms.forEach(q => { if (q.ink) drawInk(ctx, q, matchFrames, INK); }); items.forEach(it => { if (it.holder < 0 && (it.live || it.x0 !== undefined)) drawLoose(ctx, it, matchFrames, INK, HUD_FACE); });
+  projectiles.forEach(q => { if (q.crew) drawCrewLines(ctx, q, crewLook(q), INK); }); platforms.forEach(q => { if (q.ink) drawInk(ctx, q, matchFrames, INK); }); items.forEach(it => { if (it.holder < 0 && (it.live || it.x0 !== undefined)) drawLoose(ctx, it, matchFrames, INK, HUD_FACE); });
   players.forEach(p => { if (p.stocks <= 0) return; const k = (p.s && p.s.scale) || 1; if (canopy(p, gadgetApi)) drawCanopy(ctx, p.x + p.facing * 8, p.y - 58 * k, INK); const m = p.attackFrame > 0 ? ownMove(p) : null; if (!m || !m.use) return; const f = p.attackFrame, end = m.startup + m.active;
     if (m.use === 'pull' && f > m.startup && f <= end + 6) drawField(ctx, p.x, p.y - 14, p.facing, ITEM_KINDS.magnet.pull.reach, f / 40, f > end - 16, INK); if (m.use === 'shout' && f > m.startup) drawShout(ctx, p.x + p.facing * 24, p.y - 18, p.facing, ITEM_KINDS.mega.shout.reach, (f - m.startup) / 24); });
 }
 function drawProps(p) {   // M2-FTR-GLITCH (exact name): what a move of his holds up, at its first live circle and two updates longer than it hits; `prop` = a kind of src/render/glitch.js or { kind, at: [dx, dy, r], all (one per circle), back }
   const FL = flairOf(p), m = p.attackFrame > 0 && p.attackType ? atkData(p) : null, held = p.stored ? p.stored.n : 0, K = m && m.prop ? (typeof m.prop === 'string' ? { kind: m.prop } : m.prop) : null, f0 = p.attackFrame - (m ? m.startup : 0);
-  if (held && !p.action) drawProp(ctx, 'cells', p.x, p.y - 104, 7, { f: 1, t: p.animT, held });
-  if (p.attackType === 'uspecial' && p.sp && p.sp.y) drawProp(ctx, 'arrow', p.sp.x, p.sp.y, 17, { f: 1 });
+  if (held && !p.action && !p.s.props) drawProp(ctx, 'cells', p.x, p.y - 104, 7, { f: 1, t: p.animT, held });
+  if (p.attackType === 'uspecial' && p.sp && p.sp.y && !p.s.props) drawProp(ctx, 'arrow', p.sp.x, p.sp.y, 17, { f: 1 });
   if (!K || f0 < 1 || f0 > m.active + 2) { FL.prop = null; return; }
   const now = K.at ? [{ x: p.x + K.at[0] * p.facing, y: p.y + K.at[1], r: K.at[2] }] : activeHitboxes(p); if (now.length) FL.prop = (K.all ? now : now.slice(0, 1)).map(h => [h.x - p.x, h.y - p.y, h.r]);
-  (FL.prop || []).forEach(([dx, dy, r]) => drawProp(ctx, K.kind, p.x + dx, p.y + dy, r, { f: K.back ? -p.facing : p.facing, t: f0, n: p.variant, held, side: Math.sign(dx) * p.facing || 1 }));
+  (FL.prop || []).forEach(([dx, dy, r]) => { const o = { f: K.back ? -p.facing : p.facing, t: f0, n: p.variant, held, side: Math.sign(dx) * p.facing || 1 }, f = PROP_ART[K.kind]; if (f) f(ctx, p.x + dx, p.y + dy, r, o); else drawProp(ctx, K.kind, p.x + dx, p.y + dy, r, o); });
 }
+function crewLook(q) { const p = players[q.owner], c = p ? bodyColor(p) : '#ffffff', L = palette(c); return { p, col: c, far: L.far, dark: L.dark, cl: p ? clothOf(altOf(p).cloth) : clothOf(''), t: scenery.t ? Math.floor(scenery.t * 60) : matchFrames, mf: matchFrames, hand: p && p.hand ? p.hand : p, glow: p ? glowOf(p.fighter) : '#fff', calm: flashMode() !== 'normal' }; }   // (exact name) M2-FTR-MORE: whose it is, in his colours
 function drawSized(p) {
   const k = p.s && p.s.scale; if (!k || k === 1) { drawBody(p); return; }
   ctx.save(); ctx.translate(p.x, p.y + 40); ctx.scale(k, k); ctx.translate(-p.x, -p.y - 40); drawBody(p); ctx.restore();
@@ -1259,8 +1270,8 @@ function drawBody(p) {
   const shakeX = (p.pending && p.pending.charging ? (fxRandom() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0) + (p.struggleT > 0 ? (fxRandom() - 0.5) * 4 : 0) + hitlagShake(p);
   if (FL.star && !(p.invincible > 0)) FL.star = false; const star = FL.star && !white;
   const LW = p.s ? p.s.line : 3.2, HR = p.s ? p.s.head : 15, look = p.s ? p.s.look : 'round';
-  const pal = palette(star ? ['#ff4f8b', '#ffd23f', '#5dff9a', '#2de2ff'][Math.floor(t / 5) % 4] : bodyColor(p)), alt = altOf(p), cl = clothOf(alt.cloth), nA = armJoints(arm.nS, arm.nE), fA = armJoints(arm.fS, arm.fE), nL = legJoints(leg.nH, leg.nK), fL = legJoints(leg.fH, leg.fK);
-  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, gad: gadgetPart(p), gn: (heldItem(p) || {}).n || 0, weapon: p.s && p.s.weapon ? { a: weaponAngle(p), len: weaponLen(p), grip: weaponGrip(p), style: p.s.weapon.style, two: !!p.s.weapon.two && !(p.action && !/^(taunt|landing|ledgeattack|getupattack)$/.test(p.action.type)) } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette, out: !!lineOut(p), stored: p.stored ? Math.min(1, p.stored.n / ((haveMove(p, 'nspecial') || {}).turns || (haveMove(p, 'nspecial') || {}).most || 3)) : 0, lid: p.lid, bare: look === 'shroom' && !picture && matchState !== 'menu' && capAway(p), full: look === 'chest' && !!p.grabInfo && p.attackFrame > 0, copy: copyLook(p), second: p.lead !== undefined };
+  const pal = palette(star ? ['#ff4f8b', '#ffd23f', '#5dff9a', '#2de2ff'][Math.floor(t / 5) % 4] : bodyColor(p)), alt = altOf(p), cl = clothOf(alt.cloth), nA = longer(p, armJoints(arm.nS, arm.nE), 'hand'), fA = longer(p, armJoints(arm.fS, arm.fE), 'hand', true), nL = longer(p, legJoints(leg.nH, leg.nK), 'foot'), fL = longer(p, legJoints(leg.fH, leg.fK), 'foot', true);
+  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, gad: gadgetPart(p), gn: (heldItem(p) || {}).n || 0, weapon: p.s && p.s.weapon ? { a: weaponAngle(p), len: weaponLen(p), grip: weaponGrip(p), style: p.s.weapon.style, two: !!p.s.weapon.two && !(p.action && !/^(taunt|landing|ledgeattack|getupattack)$/.test(p.action.type)) } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette, out: !!lineOut(p), stored: p.stored ? Math.min(1, p.stored.n / ((haveMove(p, 'nspecial') || {}).turns || (haveMove(p, 'nspecial') || {}).most || 3)) : 0, lid: p.lid, bare: look === 'shroom' && !picture && matchState !== 'menu' && capAway(p), full: look === 'chest' && !!p.grabInfo && p.attackFrame > 0, copy: copyLook(p), second: p.lead !== undefined, own: p.own || null, sp: p.sp || null, at: p.attackFrame, open: !!(p.attackFrame > 0 && p.s.props && ((ownMove(p) || {}).open || [99])[0] <= p.attackFrame && ((ownMove(p) || {}).open || [99, 0])[1] >= p.attackFrame), flat: !!(p.overs && p.overs.some(q => q.use === 'hose:flat')), under: p.attackType === 'dspecial' && !!(p.sp && p.sp.gone), move: p.attackFrame > 0 ? p.attackType : null, variant: p.variant || null, air: !p.onGround && matchState !== 'menu', vx: (p.vx || 0) * p.facing, vy: p.vy || 0, act: p.action ? p.action.type : null, face: p.facing };
   const wire = !!slotOf(p).wire && matchState !== 'menu', figure = look === 'straw' ? drawStraw : wire && !silhouette ? (c, f) => drawWire(c, f, white ? '#ffffff' : WIRE_COL) : drawFighter;
   if (!silhouette && !lowQuality() && !wire) FL.ghosts.forEach((g, k) => { const n = FL.ghosts.length; if (k % 2) return; ctx.save(); ctx.globalAlpha = 0.07 + 0.26 * k / n; const gc = Math.cos(g.tilt * Math.PI / 180), gs = Math.sin(g.tilt * Math.PI / 180); ctx.transform(gc * g.facing, gs * g.facing, -gs, gc, g.x, g.y + g.drop); (look === 'straw' ? drawStraw : drawFighter)(ctx, Object.assign({}, F, { headY: BB ? headY : g.headY, shoulderY: g.headY + 28, nArm: g.nA, fArm: g.fA, nLeg: g.nL, fLeg: g.fL, weapon: null, sil: p.color })); ctx.restore(); });
   ctx.save();
@@ -1475,10 +1486,11 @@ function queueHit(attacker, victim, ...rest) { hitEvents.push({ attacker, victim
 let projectiles = [];   // M2-ENG-03a (exact name): live projectiles (sim state)
 // M2-ENG-01y: PROJ_MAX lives in src/data/const.js
 function spawnProjectile(owner, o) {   // M2-ENG-03a (exact name): o = { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }; null when PROJ_MAX are live
-  if (projectiles.length >= PROJ_MAX) return null;
+  if (projectiles.length >= PROJ_MAX && !o.crew) return null;
   const q = { owner: owner.id, x: o.x, y: o.y, vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, life: o.life || 60, r: o.r || 6, dmg: o.dmg || 0, bkb: o.bkb || 0, kbg: o.kbg == null ? 100 : o.kbg, angle: o.angle == null ? 361 : o.angle, ground: o.ground || 'destroy', clanks: o.clanks !== false, reflectable: o.reflectable !== false, absorbable: o.absorbable !== false, pierce: !!o.pierce, hit: [] };
   if (q.ground === 'slide') q.slide = q.vx; if (o.blast) q.blast = o.blast;   // M2-FTR-HOOK: { at, r }: for its last `at` updates it is a blast of radius r
   if (o.grow) { q.grow = o.grow; q.most = o.most; } if (o.sway) q.sway = o.sway; if (o.drag) q.drag = o.drag; if (o.back) q.back = o.back; if (o.cloud) q.cloud = true; if (o.dose) q.dose = o.dose;   // M2-FTR-SHROOM: grows to `most`, waves up and down, slows down, comes back to its owner ({ at: life left when it turns, v: speed }), a cloud (stepSpores), what a hit adds to the dose
+  if (o.crew) { q.crew = true; q.calm = !!o.calm; Object.assign(q, o.more); }   // M2-FTR-MORE: a companion or something left behind: src/sim/crew.js moves it; calm = it hurts nobody by itself
   if (o.flinch === false) q.flinch = false; if (o.kind) q.kind = o.kind; if (o.hops !== undefined) q.hops = o.hops;   // M2-FTR-VOLT: flinch false = damage only; kind = how it is drawn; M2-FTR-SLICK: hops = how often a 'bounce' one bounces
   projectiles.push(q); return q;
 }
@@ -1499,8 +1511,9 @@ function stepProjectiles() {   // M2-ENG-03a (exact name): gravity, move, age; r
   const bz = blastZone();
   projectiles.forEach(q => { if (!q.blast || q.life !== q.blast.at + 1) return; q.r = q.blast.r; q.vx = q.vy = q.g = 0; q.y -= 8; q.hit = []; q.clanks = false; emit('fx', 'ring', q.x, q.y, { dur: 16, color: '#ffcf5a', r: q.r + 14 }); emit('fx', 'puff', q.x, q.y, { dur: 22, r: q.r * 0.8 }); emit('sfx', 'boom'); emit('shake', 4);
     const p = players[q.owner]; if (p && p.stocks > 0 && !p.action && !(p.hitstun > 0) && Math.hypot(p.x - q.x, p.y + 20 - q.y) < q.r + 26) { p.vy = -11; p.onGround = false; p.fastFalling = false; } });   // M2-FTR-HOOK: it goes off; its owner is only lifted
+  stepCrew(simApi);   // M2-FTR-MORE: a moon, a kite, a shield on the floor ...
   projectiles.forEach(q => { if (q.grow) q.r = Math.min(q.most, q.r + q.grow); if (q.drag) { q.vx *= q.drag; q.vy *= q.drag; } if (q.sway) q.vy = q.sway * Math.cos(q.life * 0.16); if (q.back) flyBack(q); });
-  projectiles = projectiles.filter(q => { const py = q.y; q.vy += q.g; q.x += q.vx; q.y += q.vy; q.life--; return q.life > 0 && q.x > bz.left && q.x < bz.right && q.y > bz.top && q.y < bz.bottom && ((q.blast && q.life <= q.blast.at) || projGround(q, py)); });
+  projectiles = projectiles.filter(q => { if (q.crew) return --q.life > 0; const py = q.y; q.vy += q.g; q.x += q.vx; q.y += q.vy; q.life--; return q.life > 0 && q.x > bz.left && q.x < bz.right && q.y > bz.top && q.y < bz.bottom && ((q.blast && q.life <= q.blast.at) || projGround(q, py)); });
 }
 function flyBack(q) {   // M2-FTR-SHROOM (exact name): his cap: slower and slower, then home, wherever he is by then; it hits on both ways, and on the way home towards him
   const B = q.back, o = players[q.owner]; if (q.life > B.at) { q.vx *= 0.955; q.vy *= 0.955; return; } if (q.life === B.at) { q.hit = []; q.dmg *= 0.8; } if (!o || o.stocks <= 0) { q.life = Math.min(q.life, 12); return; }
@@ -1557,7 +1570,7 @@ function projectileClanks() {   // M2-ENG-03c (exact name): two projectiles of d
 function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits the first other player its circle touches, then is destroyed
   projectiles = projectiles.filter(q => {
     for (const op of players) {
-      if (q.cloud || (op.id === q.owner && !(q.any && q.age > 24)) || q.hit.includes(op.id) || op.stocks <= 0 || !mayHit(q.owner, op) || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
+      if (q.cloud || q.calm || (op.id === q.owner && !(q.any && q.age > 24)) || q.hit.includes(op.id) || op.stocks <= 0 || !mayHit(q.owner, op) || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
       if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;
       if (q.reflectable && op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
       if (q.item && ITEM_TYPES[q.item].blast) { itemBlast(q.x, q.y, q.owner, ITEM_TYPES[q.item]); return false; }
@@ -1709,6 +1722,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
       victim.vx = 0; victim.intangible = Math.max(victim.intangible, C.inv || 12); victim.hitstop = lag; attacker.hitstop = Math.max(attacker.hitstop || 0, lag); victim.flash = 6;
       emit('sfx', 'lcancel'); emit('fx', 'ring', victim.x, victim.y - 20, { dur: 14, color: '#ffffff', r: 64 }); return;
     } }
+  if (victim.s && victim.s.trait && !opts.poke) { acting = victim.fighter; if (traitGuard(victim, attacker, dmg, opts, simApi)) { const lag = Math.min(8, hitlagFrames(dmg)); victim.hitstop = Math.max(victim.hitstop || 0, lag); attacker.hitstop = Math.max(attacker.hitstop || 0, lag); return; } }   // M2-FTR-MORE: a shield as big as its knight
   if (gameMode === 'training' && !isCpu(attacker)) training.adv = { a: attacker.id, v: victim.id, fa: -1, fv: -1, t: 0, val: null };
   victim.diPending = false; victim.dashT = 0; victim.running = false;
   victim.asdiPending = false;
@@ -1742,6 +1756,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     dealt = dmg * attacker.staleMult;
   }
   const hp0 = victim.hp; victim.hp = Math.min(999, victim.hp + dealt); creditHit(attacker, victim, victim.hp - hp0);   // M3-STAT-01a
+  if ((victim.s && victim.s.trait) || (attacker.id >= 0 && players[attacker.id] && players[attacker.id].s.trait)) { if (traitTold(players[attacker.id], victim, dealt, opts, simApi)) { const lag = hitlagFrames(dealt); victim.hitstop = lag; attacker.hitstop = Math.max(attacker.hitstop || 0, lag); victim.flash = 4; emit('particles', victim.x, victim.y - 20, 4, 0); return; } }   // M2-FTR-MORE: somebody who walks on through it
   emit('dmgnum', victim.x, victim.y - 75, victim.hp - hp0);   // M3-HUD-01a: the percent this hit added, for the optional popup (presentation decides)
   if (victim.overs && victim.overs.length) { const L = victim.overs.filter(q => q.until !== 'hit' && !(q.until === 'hard' && dmg >= 30)); if (L.length !== victim.overs.length) { victim.overs = L; setFighter(victim, victim.fighter); } }   // M2-ENG-05
   if (opts.noFlinch) { emit('particles', victim.x, victim.y - 20, 4, Math.sign(victim.x - attacker.x)); emit('hudshake', victim.id, 4); return; }   // M2-FTR-VOLT: damage only, the victim keeps acting (Fox's laser)
@@ -1899,7 +1914,23 @@ const gadgetApi = {
   blast: (x, y, owner, B) => itemBlast(x, y, owner, B), drop(it) { items = items.filter(o => o !== it); }, shot: (p, o) => spawnProjectile(p, o), line(q) { platforms.push(q); }, stop: p => endAttack(p), wear(p, id, use) { if (use) addOverride(p, { id, use }); else dropOverride(p, id); },
   thin() { platforms = platforms.filter(q => !(q.ink <= 0)); players.forEach(p => { p.onPlat = -1; }); },
 };
-const simApi = { gadget: (p, f, m) => useGadget(p, f, m, gadgetApi), gadgetEnd: p => letGadgetGo(p, gadgetApi), emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, gust, ledgeNear, suck, copy: copyFrom, partner: partnerNear, pull: pullPartner, body: i => players[i] || null, mine: (p, kind) => projectiles.find(q => q.owner === p.id && q.kind === kind) || null, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], get pink() { return glowOf(acting); }, get hot() { return hotOf(glowOf(acting)); }, dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
+// M2-FTR-MORE: what the companions, traits and behaviours of the seventeen fighters of owner decision 47 may ask for on top (src/sim/crew.js).
+const crewApi = Object.assign({}, gadgetApi, {
+  shots: () => projectiles, body: i => players[i] || null, mf: () => matchFrames, zone: () => blastZone(), box: () => stageBox(), dim: p => p.hitstop > 0, over: (p, o) => addOverride(p, o), undo: (p, id) => dropOverride(p, id), holed: (s, x) => holed(s, x), team: (a, q) => allied(a, q.id), feet: p => p.y + 40,
+  // Gust's wind: is v in the triangle between her hand, the kite and the ground under it?
+  inWind(p, q, v) { const ax = p.x, ay = p.y - 24, bx = q.x + p.facing * 24, by = q.y - 10, cx = bx, cy = p.y + 46, f = (x0, y0, x1, y1) => (x1 - x0) * (v.y - 12 - y0) - (y1 - y0) * (v.x - x0), s0 = f(ax, ay, bx, by), s1 = f(bx, by, cx, cy), s2 = f(cx, cy, ax, ay); return (s0 >= 0 && s1 >= 0 && s2 >= 0) || (s0 <= 0 && s1 <= 0 && s2 <= 0); },
+  gone(q) { projectiles = projectiles.filter(o => o !== q); }, crew: (p, kind) => projectiles.find(q => q.crew && q.owner === p.id && q.kind === kind) || null,
+  // H = { dmg, bkb, kbg, angle, electric, effect, stun, setKB, quiet (damage only) }; (x, y) = where it comes from, dir = which way it sends you (else away from x)
+  strike(owner, q, H, x, y, dir) { queueHit(projHitter({ owner, x: dir ? q.x - dir * 8 : x, y, vx: dir || q.x - x || 1 }), q, H.dmg, H.bkb || 0, H.angle === undefined ? 361 : H.angle, H.kbg === undefined ? 100 : H.kbg, Object.assign({ electric: !!H.electric }, H.effect ? { effect: H.effect, stun: H.stun } : null, H.quiet ? { noFlinch: true } : null, H.setKB ? { setKB: H.setKB } : null)); },
+  // Whose swing has just met this thing: { p, dmg, dir, type } or null, once per swing.
+  blow(q, r, tag = q.kind) {
+    for (const p of players) {
+      if (p.id === q.owner || p.stocks <= 0 || allied(q.owner, p.id) || !p.hitSnap) continue; const H = p.hitSnap, key = H.grp + ':' + tag + q.owner; if (p.hitLog && p.hitLog[key]) continue; const i = H.list.findIndex((h, j) => !H.ahs[j].grab && Math.hypot(h.x - q.x, h.y - q.y) < h.r + r); if (i < 0) continue;
+      const d = H.ahs[i].dmg; p.hitLog = Object.assign(p.hitLog || {}, { [key]: true }); p.hitstop = Math.max(p.hitstop || 0, Math.min(7, hitlagFrames(d))); emit('fx', 'star', q.x, q.y, { r: Math.min(26, 10 + d) }); emit('sfx', 'hit', d, false, hitSound(p, H.ahs[i])); return { p, dmg: d, dir: Math.sign(q.x - p.x) || p.facing, type: H.type };
+    } return null;
+  },
+});
+const simApi = { gadget: (p, f, m) => useGadget(p, f, m, gadgetApi), gadgetEnd: p => letGadgetGo(p, gadgetApi), emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, gust, ledgeNear, suck, copy: copyFrom, partner: partnerNear, pull: pullPartner, body: i => players[i] || null, mine: (p, kind) => projectiles.find(q => q.owner === p.id && q.kind === kind) || null, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], get pink() { return glowOf(acting); }, get hot() { return hotOf(glowOf(acting)); }, dark: '#9a5cff', darkPal: DARK_PAL, get G() { return crewApi; } };   // what a behaviour may call
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
@@ -3163,7 +3194,7 @@ function respawn(p) {
   p.hitstun = 0;
   p.tumble = false;
   p.fastFalling = false;
-  p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null; p.airOnce = false; p.stored = null; p.trip = 0; p.dose = 0; p.cone = 0; p.pearls = null; p.actT = p.bumpT = 0; p.wet = false;
+  p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null; p.airOnce = false; p.stored = null; p.own = null; p.pole = null; projectiles = projectiles.filter(q => !(q.crew && q.owner === p.id && !q.stays)); p.trip = 0; p.dose = 0; p.cone = 0; p.pearls = null; p.actT = p.bumpT = 0; p.wet = false;
   p.action = null; endLedge(p); p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
   if (p.grabInfo) releaseGrab(p, false);
   startAction(p, 'respawn'); specialStart(p);
@@ -3888,7 +3919,7 @@ function simStep() {
     if (p.flash > 0) p.flash--;
     if (p.powershieldT > 0) p.powershieldT--;
     if (p.twinkle > 0) p.twinkle--;
-    p.noGrav = false;
+    p.noGrav = false; if (p.s.trait) stepTrait(p, simApi);   // M2-FTR-MORE: what a fighter is all the time (src/sim/crew.js)
 
     // Shield health: drains while held, regenerates otherwise, breaks at 0.
     if (p.shielding) { p.shieldHP -= SHIELD_DRAIN * (1 - 0.94 * shieldLight(p)); if (p.shieldHP <= 0) shieldBreak(p); }
@@ -4450,7 +4481,7 @@ function render() {
   drawEffects();
   drawGadgets(); if (!deep) shownProps().forEach(q => itemIcon(ctx, q.type, q.x, q.y - (q.state === 'live' ? q.r - q.base : 0), q.r, scenery.t + matchFrames / 60, INK));
   const wb = wreckingBall(matchFrames); if (wb && !deep) { const m0 = platforms[0], B = STAGES.craneyard.ball; ctx.strokeStyle = '#888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m0.x + m0.w / 2, m0.y - B.pivot); ctx.lineTo(wb.x, wb.y); ctx.stroke(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2); ctx.fill(); }   // M2-STG-06b: cable and ball
-  drawShots(); projectiles.forEach(q => { if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'pearl') { drawPearl(ctx, q, INK); return; } if (q.kind === 'dart') { drawDart(ctx, q); return; } if (q.kind === 'mindring') { drawMindRing(ctx, q, scenery.t * 60); return; } if (q.kind === 'cap') { const o = players[q.owner], A = o && o.s.look === 'shroom' ? o.s.alts[o.alt || 0] : null; drawFlyingCap(ctx, q, scenery.t * 60, clothOf(A && A.cloth)); return; } if (q.kind === 'spores') { drawSpores(ctx, q, scenery.t * 60); return; } if (q.kind === 'puff') return; if (q.kind === 'needle') { drawNeedle(ctx, q); return; } if (q.kind === 'coins') { drawCoins(ctx, q); return; } if (q.kind === 'plane') { drawPlane(ctx, q); return; } if (q.kind === 'hook') { drawHookShot(ctx, q); return; } if (q.kind === 'anchor') { drawAnchor(ctx, q); return; } if (q.kind === 'slug') { drawSlug(ctx, q); return; } if (q.kind === 'spike') { drawSpike(ctx, q); return; } if (q.kind === 'spark') { drawSpark(ctx, q); return; } if (q.kind === 'pixel') { drawProp(ctx, 'pixel', q.x, q.y, q.r, { f: 1 }); return; } if (q.kind === 'ping') { drawPing(ctx, q, players[q.owner] ? bodyColor(players[q.owner]) : '#ffffff'); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
+  drawShots(); projectiles.forEach(q => { if (q.crew) { drawCrew(ctx, q, crewLook(q), INK); return; } if (q.kind && !q.item && drawShotMore(ctx, q, crewLook, INK)) return; if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'pearl') { drawPearl(ctx, q, INK); return; } if (q.kind === 'dart') { drawDart(ctx, q); return; } if (q.kind === 'mindring') { drawMindRing(ctx, q, scenery.t * 60); return; } if (q.kind === 'cap') { const o = players[q.owner], A = o && o.s.look === 'shroom' ? o.s.alts[o.alt || 0] : null; drawFlyingCap(ctx, q, scenery.t * 60, clothOf(A && A.cloth)); return; } if (q.kind === 'spores') { drawSpores(ctx, q, scenery.t * 60); return; } if (q.kind === 'puff') return; if (q.kind === 'needle') { drawNeedle(ctx, q); return; } if (q.kind === 'coins') { drawCoins(ctx, q); return; } if (q.kind === 'plane') { drawPlane(ctx, q); return; } if (q.kind === 'hook') { drawHookShot(ctx, q); return; } if (q.kind === 'anchor') { drawAnchor(ctx, q); return; } if (q.kind === 'slug') { drawSlug(ctx, q); return; } if (q.kind === 'spike') { drawSpike(ctx, q); return; } if (q.kind === 'spark') { drawSpark(ctx, q); return; } if (q.kind === 'pixel') { drawProp(ctx, 'pixel', q.x, q.y, q.r, { f: 1 }); return; } if (q.kind === 'ping') { drawPing(ctx, q, players[q.owner] ? bodyColor(players[q.owner]) : '#ffffff'); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
   if (!lowQuality()) { drawPuffs(); players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawAura(p); }); }
   if (!lowQuality()) players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawTrail(p); });   // M3-ART-04a: no trails in low quality
   particles.forEach(pt => {

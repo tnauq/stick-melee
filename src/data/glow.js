@@ -1,9 +1,11 @@
+import { CAST } from './cast.js';
 // The colour of every fighter's special moves (ROADMAP M2-ART-FTR-02): the trail, the light in the hand, rings and streaks. The trails of ordinary attacks are white-hot for everybody, so each of these is more than 30 (CIEDE2000) away from white,
 // and no two of them are the same. What darkness, fire or electricity does keeps its own colours.
 export const GLOW = {
   stick: '#ff4fd8', brick: '#ff7a1f', zip: '#f2b800', volt: '#8fdc00', blade: '#2f8dff', puff: '#ff8fb1', ogre: '#9a5cff', slick: '#00b4d0', lancer: '#12874a', golem: '#a9742b',
   shade: '#5b3fd0', hook: '#0f7d99', mimic: '#d4213d', twins: '#ff5f4a', echo: '#a3298c', glitch: '#00cf90', shroom: '#c888f8',
 };
+for (const k in CAST) GLOW[k] = CAST[k].glow;
 export function glowOf(f) { return GLOW[f] || GLOW.stick; }
 const hot = {};
 export function hotOf(c) { return hot[c] || (hot[c] = '#' + [1, 3, 5].map(i => Math.round(255 - (255 - parseInt(c.slice(i, i + 2), 16)) * 0.24).toString(16).padStart(2, '0')).join('')); }   // the light in the middle of it
@@ -28,3 +30,4 @@ export const TRAILS = {
   glitch: { body: ['#ff2fd0', '#00d8ff'], hot: '#ffffff', bit: 'pixel', bits: ['#ff2fd0', '#00e5ff', '#ffffff'] },
   shroom: { body: ['#d4145a', '#ff8a1f', '#ffd93d'], hot: '#fffbe8', bit: 'bubble', bits: ['#ff8a1f', '#ffd93d', '#ff5a8a'] },
 };
+for (const k in CAST) TRAILS[k] = CAST[k].trail;

@@ -1,4 +1,5 @@
 import { btn, screenHead } from './screens.js';
+import { CAST } from '../data/cast.js';
 import { TOUR_KINDS, TOUR_LEVELS, tourKind } from '../modes/classic.js';
 // The screen of Classic (ROADMAP M3-MODE-01, M3-MODE-09): choose how hard, see who is next and how far it still is, and at the very end what became of the fighter. Markup and words; index.html wires the buttons and draws the pictures.
 const man = (x, k, w = 2.4) => `<g transform="translate(${x} ${12 - 12 * k}) scale(${k})" stroke-width="${w / k}"><circle cx="0" cy="5" r="3.4"/><path d="M0 8.6v7M0 10.6l-4.4 3.6M0 10.6l4.4 3.6M0 15.6l-3.4 6M0 15.6l3.4 6"/></g>`;
@@ -37,4 +38,5 @@ export const ENDINGS = {
   shroom: 'Shroom has not noticed that it is over. Something green is growing out of the keyboard.',
   echo: 'Traced, copied, crossed out. And then, at last, a line that nobody had drawn before.',
 };
+for (const k in CAST) ENDINGS[k] = CAST[k].end;
 export function endingOf(f) { return ENDINGS[f] || 'The screen is dark. From here on everybody plays for themselves.'; }

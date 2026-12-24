@@ -1,0 +1,37 @@
+import { kitOf } from './workshop.js';
+// Hose (ROADMAP M2-FTR-MORE, owner decision 47): a fire hydrant out of a cartoon of 1930, on limbs of rubber hose. They are as long as he wants them to be (`springy`, `reach` with `more` for a charge or the heavy version, src/sim/specials-b.js `rubber`), and it takes them just as long to come home; all of the arm can be hit on the way.
+export const KIT_HOSE = kitOf({
+  name: 'Hose', desc: 'Rubber limbs: the longer you hold, the further they go, and the longer they take to come back', look: 'hose', looks: 'A fire hydrant with eyes like slices of pie, limbs of black hose, work gloves', speed: 'Quick, a little floaty', trait: null, springy: true,
+  weight: 86, power: 0.98, walk: 5, dash: 8.4, initialDash: 10, full: -17, short: -11, dj: -15.6, jumpsquat: 4, airJumps: 1, wallJump: true, gravity: 0.68, maxFall: 13, fastFall: 17, airMax: 5, airAccel: 0.6, line: 3, head: 15, slideFriction: 0.95, stand: { near: 13, far: -13, drop: 2 },
+  idle: '60 80 50 90 | 16 8 -16 8 | 0 2', air: '110 20 100 20 | 40 50 -20 40 | 0 0',
+  taunt: [96, '@10 90 60 -60 60 | 40 50 -10 8 | -4 0 > @20 60 90 -90 60 | 10 8 -40 50 | 4 0 > @30 90 60 -60 60 | 40 50 -10 8 | -4 0 > @40 60 90 -90 60 | 10 8 -40 50 | 4 0 > @52 150 0 -150 0 | 30 6 -30 6 | 0 6 > @70 100 40 -100 40 | 20 4 -20 4 | -12 0 > @86 100 40 -100 40 | 20 4 -20 4 | -12 0'],
+  victory: [[96, '@14 150 40 60 90 | 14 6 -14 6 | -6 0 > @24 170 20 60 90 | 14 6 -14 6 | -8 0 > @34 150 40 60 90 | 14 6 -14 6 | -6 0 > @44 170 20 60 90 | 14 6 -14 6 | -8 0'], [100, '@12 90 60 -60 60 | 40 50 -10 8 | -4 0 > @22 60 90 -90 60 | 10 8 -40 50 | 4 0 > @32 90 60 -60 60 | 40 50 -10 8 | -4 0 > @42 60 90 -90 60 | 10 8 -40 50 | 4 0 > @60 60 100 -30 100 | 50 90 -4 6 | -8 0'], [96, '@20 30 100 20 110 | 14 6 -14 6 | 20 0 > @44 30 100 20 110 | 14 6 -14 6 | 26 0 > @62 100 20 -100 20 | 14 6 -14 6 | -10 0']],
+  alts: [['Sepia', '#c9a878', '#1f1408', '#f2e2c0'], ['Two-tone', '#f2ecd8', '#101014', '#e0372f'], ['Swing', '#e8b83a', '#241802', '#2f6bd8'], ['Rose', '#e88fa8', '#30081a', '#ffffff'], ['Ink', '#33353f', '#050507', '#5fd0c0']],
+  names: 'Left, right, both / Long jab / Hat grab / Slide foot / Slapstick / Extendo / Curtain call / Splits / Windmill / Hammer hand / Mule / Bicycle kick / Piston / Reach / Wheel legs / Upstretch / Accordion',
+  say: ['the arm goes where the stick points while B is held; holds on to ledges', 'his legs become a wheel', 'both arms shoot up and pull him after them, or up to a ledge', 'folds flat while held, then pops up'],
+  throws: { fthrow: [7, 50, 62, 40], bthrow: [8, 48, 70, 42], uthrow: [6, 60, 76, 88], dthrow: [6, 64, 26, 74] },
+  cpu: { near: 84, hop: 0.018, like: { ftilt: 1.5, fsmash: 0.36, dtilt: 1.2 }, likeAir: { fair: 1.6, bair: 1.6 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'bthrow', hp: [100, 999] }], b: [{ s: 'n', p: 0.016, at: [80, 180], face: true, hold: 14 }, { s: 's', p: 0.01, at: [120, 320], room: 330, face: true, air: false }, { s: 'd', p: 0.02, at: [20, 90], foe: 'startup', air: false, hold: 22 }] },
+  jabEnd: 'jab3',
+  moves: {
+    jab: ['60 90 50 90 | 16 10 -16 10 | 0 2 > 94 0 40 100 | 20 8 -18 8 | 6 2 # hand 0 0 11, body 22 -20 10', 3, 2, 7, 3, 8, 40, 361, { reach: { limb: 'hand', len: 10 } }],
+    jab2: ['50 90 60 90 | 16 10 -16 10 | 2 2 > 40 100 94 0 | 22 8 -20 8 | 8 2 # body 42 -22 12, body 22 -20 10', 3, 2, 8, 3, 9, 44, 361],
+    jab3: ['20 120 20 120 | 14 14 -18 14 | -8 4 > 96 0 92 0 | 30 10 -28 6 | 12 2 # hand 0 0 15, hand -22 0 11', 5, 3, 17, 6, 28, 76, 42, { reach: { limb: 'hands', len: 26 } }],
+    ftilt: ['-30 90 60 80 | 12 14 -22 12 | -10 2 > 92 0 40 90 | 34 12 -30 4 | 12 2 # hand 0 0 14, hand -24 0 10 !7, hand -46 0 9 !6', 6, 3, 14, 9, 14, 90, 361, { reach: { limb: 'hand', len: 34 } }],
+    utilt: ['30 60 60 80 | 20 24 -10 20 | 4 8 > 172 0 60 80 | 14 4 -14 4 | -6 0 # hand 0 -2 15, hand 0 26 12, body 6 -46 13', 6, 4, 13, 8, 32, 98, 86, { reach: { limb: 'hand', len: 22 } }],
+    dtilt: ['40 40 -30 40 | 40 90 -10 70 | -4 18 > 50 30 -50 30 | 86 0 -20 80 | -14 22 # foot 0 0 13, foot -26 0 10', 5, 3, 12, 7, 26, 58, 74, { reach: { limb: 'foot', len: 24 } }],
+    dashatk: ['120 0 110 0 | 40 60 -30 40 | 30 8 > 100 0 96 0 | 20 10 -60 10 | 70 20 # body 34 14 22, body 8 16 20', 7, 10, 20, 9, 44, 60, 50],
+    fsmash: ['-120 20 60 70 | 6 12 -26 12 | -16 2 > 92 0 -30 50 | 46 12 -36 2 | 18 4 # hand 0 0 18, hand -28 0 12 !11, hand -60 0 11 !9', 13, 5, 20, 16, 26, 94, 361, { chargeFrame: 6, special: 'rubber', reach: { limb: 'hand', len: 38, more: 88 } }],
+    usmash: ['30 40 30 40 | 40 70 0 60 | 6 20 > 176 0 172 0 | 10 4 -10 4 | -4 -4 # hand 0 0 19, hand 0 30 14, body 0 -50 15', 10, 5, 19, 14, 32, 96, 88, { chargeFrame: 5, special: 'rubber', reach: { limb: 'hands', len: 24, more: 60 } }],
+    dsmash: ['60 40 -60 40 | 60 110 30 110 | 0 18 > 90 0 -90 0 | 88 0 -88 0 | 0 32 # foot 0 -2 15, foot2 0 -2 15, body 0 30 15', 9, 4, 20, 12, 34, 82, 28, { chargeFrame: 5, special: 'rubber', reach: { limb: 'feet', len: 22, more: 50 } }],
+    nair: ['90 0 -90 0 | 60 60 -20 60 | 0 0 > 100 0 -100 0 | 60 60 -20 60 | 0 0 # hand 0 0 15, body -46 -16 15, body 0 -10 22', 5, 14, 10, 8, 20, 82, 361, { spin: 2, landingLag: 11, autocancel: 24, reach: { limb: 'hands', len: 14 } }],
+    fair: ['190 10 60 70 | 34 50 -10 44 | -12 0 > 66 0 60 70 | 30 40 -20 36 | 16 0 # hand 0 0 17, hand -24 0 12 !9, hand -48 0 10 !7', 9, 4, 15, 12, 22, 86, 361, { landingLag: 17, autocancel: 27, special: 'rubber', reach: { limb: 'hand', len: 22, more: 56 } }],
+    bair: ['80 60 70 60 | 40 110 10 90 | 12 0 > 90 20 70 40 | -92 0 20 90 | 16 0 # foot 0 0 16, foot 26 0 12 !9', 7, 4, 14, 11, 20, 90, 361, { landingLag: 14, autocancel: 24, special: 'rubber', reach: { limb: 'foot', len: 22, more: 50 } }],
+    uair: ['60 40 -60 40 | 60 110 40 110 | 6 0 > 40 40 -40 40 | 170 0 120 40 | -10 0 > @14 40 40 -40 40 | 120 40 172 0 | -10 0 # foot 0 -4 16, foot2 0 -4 16, body 0 -44 16', 6, 9, 13, 5, 26, 60, 86, { landingLag: 13, autocancel: 26, rehit: [12], reach: { limb: 'feet', len: 16 } }],
+    dair: ['140 0 -140 0 | 60 130 50 130 | 0 0 > 160 0 -160 0 | 4 0 -4 0 | 0 0 # foot 0 2 17, body 0 40 15', 9, 5, 19, 12, 22, 80, 274, { landingLag: 20, autocancel: 31, special: 'rubber', reach: { limb: 'feet', len: 20, more: 40 } }],
+    nspecial: ['-60 60 60 80 | 14 12 -20 12 | -10 4 > 92 0 50 80 | 28 12 -26 6 | 8 2 # tip 1 15, tip .6 9 !5/20/30/361', 9, 24, 14, 8, 30, 60, 361, { special: 'longarm', heavy: false, far: 190, landingLag: 8 }],
+    sspecial: ['120 20 110 20 | 60 100 -60 100 | 4 16 > 130 10 120 10 | 80 120 -80 120 | 10 18 # body 12 24 23', 11, 48, 14, 2, 24, 14, 60, { special: 'wheelie', heavy: false, helpless: false, selfVel: 10.6, landingLag: 10, rehit: [18, 25, 32, 39, 46, 53] }],
+    uspecial: ['40 30 40 30 | 50 100 20 100 | 0 24 > 176 0 172 0 | 10 6 -10 6 | 0 0 # tip 1 17 @7-20, body 0 -40 20 @21-34 !6/40/50/84', 6, 30, 14, 7, 34, 58, 84, { special: 'upstretch', heavy: false, far: 215, stretch: 13, rise: 16.4, landingLag: 16 }],
+    dspecial: ['120 20 -120 20 | 30 40 -30 40 | 0 14 > 100 40 -100 40 | 70 130 -70 130 | 0 36 > @12 100 40 -100 40 | 70 130 -70 130 | 0 36 #', 5, 6, 8, 0, 0, 0, 0, { special: 'accordion', heavy: false, holdAt: 9, landingLag: 6, variants: { pop: ['100 40 -100 40 | 70 130 -70 130 | 0 36 > 172 0 -172 0 | 6 0 -6 0 | 0 -18 # body 0 -50 27, body 0 -14 25', 3, 6, 18, 12, 44, 72, 84] } }],
+  },
+});
+export const HOSE_FLAT = { stats: { scale: 0.5, bodyR: 17 } };

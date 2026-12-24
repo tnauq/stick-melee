@@ -1,3 +1,4 @@
+import { MORE_HATS } from './hats-more.js';
 // Headgear that belongs to one fighter (ROADMAP M2-COS-02): two pieces each, ids as in src/data/unlocks.js. As in src/render/hats.js everything is in head radii, facing right, over the finished figure, and changes nothing a hit can touch.
 // Each one gets the brushes of hats.js (p = inked corners [x, y, x, y ...], f = a flat patch, d = an inked dot, e = an inked ellipse, l = a line, sil = it is only an outline now) and the time t in updates.
 const HAT_GOLD = '#ffcf5a', HAT_GOLD_D = '#b97f1e', HAT_DARK = '#23263a', HAT_BONE = '#efe6d0';
@@ -127,4 +128,5 @@ export const OWN_HATS = {
   glitch2(b, t) {   // please wait
     const n = Math.floor(t / 5); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, k = (i - n % 8 + 8) % 8; b.d(['#23305c', '#2d3f7a', '#3a55a0', '#4a70c8', '#5a90ea', '#7fb6ff', '#b9d9ff', '#ffffff'][k], Math.cos(a) * 0.66, -1.9 + Math.sin(a) * 0.66, 0.2, 2); }
   },
+  ...MORE_HATS,
 };

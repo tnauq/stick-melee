@@ -1,0 +1,37 @@
+import { kitOf } from './workshop.js';
+// Brolly (ROADMAP M2-FTR-MORE, owner decision 47): an old lady with an umbrella. Closed it is a rapier; open it is a shield, a parachute and a full stop: whatever she was doing in the air ends there. A small rain cloud does the rest (MATES.rain, src/sim/crew-b.js).
+export const KIT_BROLLY = kitOf({
+  name: 'Brolly', desc: 'An umbrella: closed a rapier, open a shield and a parachute', look: 'granny', looks: 'A bun, a hat with a flower, a long coat, a handbag, the umbrella', speed: 'Walks briskly, falls slowly', trait: null, props: true,
+  weight: 82, power: 0.96, walk: 5, dash: 7.8, initialDash: 9.6, full: -15.8, short: -10.6, dj: -14.8, jumpsquat: 4, airJumps: 1, wallJump: false, gravity: 0.6, maxFall: 11.6, fastFall: 16.6, airMax: 4.8, airAccel: 0.58, line: 2.9, head: 14, slideFriction: 0.92, stand: { near: 10, far: -10, drop: 2 },
+  weapon: { len: 58, grip: 0.1, rest: -30, style: 'brolly' }, idle: '40 50 50 110 | 10 6 -10 6 | 4 2', air: '80 30 50 80 | 20 34 -10 30 | 0 0',
+  taunt: [96, '@14 60 20 60 110 | 10 6 -10 6 | 10 2 > @22 84 0 60 110 | 10 6 -10 6 | 4 2 > @28 60 20 60 110 | 10 6 -10 6 | 10 2 > @34 84 0 60 110 | 10 6 -10 6 | 4 2 > @40 60 20 60 110 | 10 6 -10 6 | 10 2 > @56 20 30 90 60 | 10 6 -10 6 | -8 2 > @86 20 30 90 60 | 10 6 -10 6 | -8 2'],
+  victory: [[96, '@16 150 20 50 110 | 10 6 -10 6 | -4 2 > @84 150 20 50 110 | 10 6 -10 6 | -4 2'], [100, '@14 40 60 70 90 | 60 90 40 90 | 0 26 > @40 40 60 90 80 | 60 90 40 90 | 0 26 > @54 40 60 70 90 | 60 90 40 90 | 0 26 > @70 40 60 90 80 | 60 90 40 90 | 0 26'], [92, '@14 90 0 50 110 | 26 10 -20 6 | 8 2 > @24 60 40 50 110 | 12 6 -12 6 | 0 2 > @36 90 0 50 110 | 26 10 -20 6 | 8 2 > @50 20 20 50 110 | 10 6 -10 6 | -6 2']],
+  alts: [['Lilac', '#c8a8e8', '#1e0c30', '#5fae6a'], ['Tweed', '#a88a5e', '#231808', '#c8303f'], ['Mint tea', '#9fe0c0', '#0a2c1c', '#8a4fc0'], ['Sunday best', '#3f5a9a', '#050f28', '#ffd9e6'], ['Widow', '#4a4658', '#0a0810', '#e8c84a']],
+  names: 'Poke, poke, shoo / Lunge / Up with you / Trip / Mind out / Coupe / Open under / Sweep the step / Twirl / Slap on the wrist / Behind you / Lightning conductor / Point first / Little cloud / Thrust and open / Parasol / Open up',
+  say: ['a rain cloud looks for somebody and stays over them', 'a lunge, and at the end of it the umbrella opens', 'floats down under it; down or A closes it and she comes down point first', 'stops her in the air; what comes from the front bounces off'],
+  throws: { fthrow: [6, 50, 62, 42], bthrow: [7, 48, 68, 42], uthrow: [6, 60, 76, 88], dthrow: [5, 66, 26, 76] },
+  cpu: { near: 86, hop: 0.018, like: { ftilt: 1.7, dtilt: 1.2, usmash: 0.4 }, likeAir: { fair: 1.5, bair: 1.3, uair: 1.3 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'uthrow', hp: [90, 999] }], b: [{ s: 'n', p: 0.012, at: [120, 600], air: false }, { s: 's', p: 0.014, at: [80, 190], room: 200, face: true, air: false }, { s: 'd', p: 0.08, at: [0, 800], foe: 'shot', face: true, hold: 24 }, { s: 'd', p: 0.01, at: [20, 70], foe: 'startup', face: true }] },
+  jabEnd: 'jab3',
+  moves: {
+    jab: ['50 70 50 110 | 12 8 -10 8 | 0 2 30 > 88 0 50 110 | 18 8 -14 6 | 6 2 4 # wp 1 9, wp .6 9, hand 0 0 9', 3, 2, 6, 3, 8, 38, 361],
+    jab2: ['50 70 50 110 | 12 8 -10 8 | 2 2 30 > 92 0 50 110 | 20 8 -16 6 | 8 2 2 # wp 1 9, wp .6 9, hand 0 0 9', 3, 2, 7, 3, 8, 42, 361],
+    jab3: ['-10 80 50 110 | 10 8 -16 8 | -8 2 30 > 80 0 50 110 | 28 10 -22 4 | 14 2 6 # wp 1 13, wp .6 12, hand 0 0 10', 6, 3, 16, 6, 28, 74, 42],
+    ftilt: ['10 110 50 110 | 10 8 -18 8 | -6 2 -30 > 90 0 -40 40 | 44 12 -34 2 | 16 6 0 # wp 1 12 !11/16/94/361, wp .7 11, wp .4 10', 6, 3, 12, 9, 12, 90, 361],
+    utilt: ['60 40 50 100 | 14 14 -10 14 | 6 5 0 > 172 0 50 100 | 10 4 -10 4 | -8 0 0 # wp 1 14, wp .6 13, body 6 -46 13', 5, 5, 13, 8, 32, 98, 87],
+    dtilt: ['30 40 50 90 | 40 80 -10 70 | 10 18 0 > 66 0 50 90 | 44 80 -20 70 | 16 20 0 # wp 1 11, wp .6 11, body 28 32 11', 5, 3, 11, 7, 24, 58, 74],
+    dashatk: ['30 60 50 90 | 30 50 -20 30 | 14 6 0 > 84 0 50 90 | 40 30 -40 20 | 24 8 0 # wp 1 14, wp .6 14, body 18 -4 18', 6, 9, 15, 8, 40, 62, 58],
+    fsmash: ['-60 90 50 100 | 4 8 -26 10 | -18 2 -20 > 90 0 -60 20 | 56 14 -44 2 | 24 10 0 # wp 1 15 !18/32/98/361, wp .7 14, wp .4 13 !12', 13, 4, 23, 15, 26, 96, 361, { chargeFrame: 6 }],
+    usmash: ['60 40 50 80 | 30 60 0 56 | 6 14 0 > 176 0 160 10 | 8 4 -8 4 | 0 -2 0 # wp .95 26 @10-13, wp .6 18 @10-13, body 0 -50 16 @10-16', 9, 7, 21, 14, 36, 94, 88, { chargeFrame: 5, open: [9, 24] }],
+    dsmash: ['70 20 50 80 | 30 60 -20 60 | 4 16 0 > 60 0 -50 40 | 50 80 -44 70 | 6 22 0 # wp 1 15 @9-11, body 28 28 14 @9-11, body -36 28 18 @12-15', 8, 7, 19, 12, 36, 80, 28, { chargeFrame: 5 }],
+    nair: ['90 0 -90 0 | 30 50 0 50 | 0 0 0 > 96 0 -96 0 | 30 50 0 50 | 0 0 0 # wp 1 14, wp .5 14, body 0 -10 24', 5, 14, 11, 8, 20, 82, 361, { spin: 1, landingLag: 11, autocancel: 24 }],
+    fair: ['180 10 50 80 | 24 40 -10 36 | -12 0 0 > 62 0 50 80 | 26 34 -16 30 | 16 0 0 # wp 1 16, wp .65 14, wp .3 11 !8', 8, 4, 16, 11, 22, 88, 361, { landingLag: 17, autocancel: 25 }],
+    bair: ['60 90 50 80 | 26 44 0 44 | 10 0 0 > -88 0 50 80 | 20 36 -20 20 | 2 0 0 # wp 1 14, wp .6 14, hand 0 0 11', 7, 4, 14, 11, 22, 90, 361, { landingLag: 14, autocancel: 23 }],
+    uair: ['50 50 50 80 | 26 44 -4 44 | 6 0 0 > 180 0 50 80 | 18 28 -8 28 | -6 0 0 # wp 1 16, wp .6 14, body 0 -52 14', 6, 6, 14, 9, 30, 90, 88, { landingLag: 13, autocancel: 23 }],
+    dair: ['160 0 50 80 | 40 80 20 80 | 0 0 0 > 6 0 60 80 | 30 70 10 70 | 0 0 0 # wp 1 15 !13/22/86/270, wp .6 14, body 0 24 13', 10, 6, 19, 10, 22, 78, 280, { landingLag: 20, autocancel: 33 }],
+    nspecial: ['60 40 60 90 | 10 6 -10 6 | 0 2 0 > 168 0 60 90 | 10 4 -10 4 | -8 0 0 #', 14, 3, 18, 0, 0, 0, 0, { special: 'rainmaker', heavy: false, landingLag: 8, shot: { life: 330 } }],
+    sspecial: ['0 110 50 100 | 16 20 -20 14 | -6 6 -20 > 90 0 -50 30 | 48 18 -46 6 | 24 8 0 > @24 88 0 -50 30 | 34 16 -34 8 | 6 5 0 # wp 1 14 @9-16, wp .5 14 @9-16, body 52 -16 30 @20-26 !5/62/40/40', 8, 18, 18, 8, 26, 60, 40, { special: 'lunge2', heavy: false, helpless: false, selfVel: 13, landingLag: 14, open: [18, 36], rehit: [20] }],
+    uspecial: ['60 30 50 80 | 34 70 10 70 | 4 18 0 > 176 0 150 20 | 8 10 -8 20 | 0 0 0 > @40 178 0 150 20 | 8 14 -8 24 | 0 0 0 # body 0 -72 26 @8-16, body 0 -40 18 @8-20 !5/36/50/86', 7, 40, 10, 8, 40, 56, 88, { special: 'parachute', heavy: false, rise: 17.2, glideAt: 30, glide: 90, fall: 1.9, drift: 4.6, landingLag: 14, open: [8, 60], variants: { dive: ['160 0 60 80 | 30 60 10 60 | 0 0 0 > 4 0 60 80 | 6 10 -6 16 | 0 0 0 # wp 1 16, wp .5 14, body 0 20 14', 5, 30, 20, 12, 28, 78, 285, { open: null, landingLag: 24 }] } }],
+    dspecial: ['50 60 50 90 | 14 14 -14 14 | 0 5 0 > 84 0 50 90 | 22 16 -20 14 | -4 6 0 # body 46 -14 30 @5-7 !6/54/40/42, body 34 -12 36 @5-16 !1', 4, 12, 14, 6, 54, 40, 42, { special: 'canopy', heavy: false, open: [4, 26], landingLag: 6 }],
+  },
+});
+KIT_BROLLY.moves.dspecial.hitboxes = [{ joint: 'body', dx: 46, dy: -14, r: 30, frames: [5, 7] }, { joint: 'body', dx: 38, dy: -12, r: 38, noHit: true, reflect: 1.1 }];

@@ -1,3 +1,5 @@
+import { CAST } from './cast.js';
+import { FIGHTERS } from './fighters.js';
 // The headgear and the trail of every fighter (f), and what opens them: the same three things to do with everybody. The drawings: OWN_HATS in src/render/hats-own.js, TRAILS in src/data/glow.js.
 const OWN = {
   stick: ['Samurai helmet', 'Bird\'s nest', 'Gold leaf'], brick: ['Hard hat', 'Chimney', 'Red-hot'], zip: ['Pilot\'s cap', 'Winged helmet', 'Neon'], volt: ['Light bulb', 'Tesla coil', 'Static'],
@@ -5,6 +7,8 @@ const OWN = {
   lancer: ['Dragon\'s head', 'Barber\'s basin', 'Autumn leaves'], golem: ['Summit', 'Toadstools', 'Magma'], shade: ['Fox mask', 'Sleeping cat', 'Shadow'], hook: ['Octopus', 'Pirate hat', 'Deep-sea glow'],
   mimic: ['Jester\'s cap', 'Lampshade', 'Loose change'], twins: ['Paper crane', 'Crayon crown', 'Confetti'], echo: ['Graduation cap', 'Spare brain', 'Chalk'], glitch: ['Mouse pointer', 'Please wait', 'Scan lines'], shroom: ['Gnome\'s hat', 'Snail', 'Lava lamp'],
 };
+const castHere = Object.keys(CAST).filter(k => FIGHTERS[k]);   // M2-FTR-MORE: those who are there already
+for (const k of castHere) OWN[k] = CAST[k].own;
 // What play opens up (ROADMAP M3-UNL-01, M2-COS-02, owner decision 8). id = its key in the save file (`open`), kind = 'fighter' (has to be beaten once its condition is met; a win on the Adventure map is that fight), 'hat' or 'stage'
 // (open by themselves at the end of a match) or 'trail', f = whose it is (nobody else can wear it), hint = how to get it, any = its conditions, one of them is enough: [counter, who, how much], read by unlockValue (src/ui/unlocks.js).
 export const UNLOCKS = [
@@ -18,6 +22,7 @@ export const UNLOCKS = [
   { id: 'echo', kind: 'fighter', name: 'Echo', hint: 'Somewhere on the map of Adventure+, or after 100 versus matches as Stick', any: [['advp', 'x1', 1], ['played', 'stick', 100]] },
   { id: 'glitch', kind: 'fighter', name: 'Glitch', hint: 'Behind the very last fight of Adventure+, or after the Target Test with 9 fighters', any: [['advp', 'x2', 1], ['done', 'targets', 9]] },
   { id: 'shroom', kind: 'fighter', name: 'Shroom', hint: 'Find the end of Adventure+. The real one', any: [['advp', 'x3', 1]] },
+  ...castHere.map(k => ({ id: k, kind: 'fighter', name: CAST[k].name, hint: `Win "${CAST[k].say}" on ${CAST[k].at[0] === 'e' ? 'the fold-out' : 'the back cover'} of Adventure`, any: [['adv', CAST[k].at, 1]] })),
   { id: 'page', kind: 'stage', name: 'The Blank Page', hint: 'Win "Crowded page" in Adventure', any: [['adv', 'c4', 1]] },
   { id: 'mainframe', kind: 'stage', name: 'Mainframe', hint: 'Shut CPU down in Adventure', any: [['adv', 'c6', 1]] },
   { id: 'isles', kind: 'stage', name: 'Floating Isles', hint: 'Win "Adrift" in Adventure', any: [['adv', 'b8', 1]] },
