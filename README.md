@@ -39,18 +39,18 @@ Tap a button for the **light** version. Hold it for the **heavy** version: on th
 
 | Direction | Ground, tap | Ground, hold (charge) | Air, tap | Air, hold |
 |---|---|---|---|---|
-| Neutral | Jab | Forward smash | Neutral-air | Heavy neutral-air |
-| Forward | Forward tilt | Forward smash | Forward-air | Heavy forward-air |
-| Back | Turn, then forward tilt | Turn, then forward smash | Back-air | Heavy back-air |
-| Up | Up tilt | Up smash | Up-air | Heavy up-air |
-| Down | Down tilt | Down smash | Down-air | Heavy down-air |
-| While dashing | Dash attack | Forward smash | | |
+| Neutral | Jab | Forward strong | Neutral-air | Heavy neutral-air |
+| Forward | Forward tilt | Forward strong | Forward-air | Heavy forward-air |
+| Back | Turn, then forward tilt | Turn, then forward strong | Back-air | Heavy back-air |
+| Up | Up tilt | Up strong | Up-air | Heavy up-air |
+| Down | Down tilt | Down strong | Down-air | Heavy down-air |
+| While dashing | Dash attack | Forward strong | | |
 
 **B button** (on the ground and in the air; hold for heavy, which charges on the ground). B moves glow pink, so they're easy to tell apart from A moves.
 
 Every fighter has its own four, see [Fighters](#fighters). Up + B is the way back to the stage for all but Puff, who has five air jumps instead; most fighters are helpless after it until they land or grab the ledge.
 
-Forward tilts and forward smashes can be angled: hold the stick (or C-stick) forward and a little up or down.
+Forward tilts and forward strong attacks can be angled: hold the stick (or C-stick) forward and a little up or down.
 
 **Shield and dodges (L)**
 - Hold shield to block. Blocked hits drain shield HP, not your %. The bubble shrinks and fades as it weakens. If it breaks, you're dizzy for 3 seconds.
@@ -66,7 +66,7 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 - When you're launched into tumble, press shield within 20 frames before landing to **tech** (hold a direction to tech-roll). Miss it and you're knocked down, then you get up.
 - Ledge: you're intangible on your first grab per airtime, and only one player can hang on each ledge. Toward the stage = get up, shield = roll up, A/B = get-up attack, up = ledge jump, away/down = drop.
 
-**Knockback** grows with the damage, with the percent and with each move's own growth. Forward smash from center KOs at about 90% (75% fully charged), up smash at about 145%. DI with the stick when hit.
+**Knockback** grows with the damage, with the percent and with each move's own growth. A strong attack forward from the center KOs at about 90% (75% fully charged), one upwards at about 145%. DI with the stick when hit.
 
 **More techniques:** shield drop (shield + down on a floating platform), crouch cancel (crouching takes 2/3 knockback, and weak hits can't lift you), SDI (flick the stick while frozen in a hit to nudge yourself), jab resets (weak hits on a knocked-down player force a getup with no invincibility).
 
@@ -212,7 +212,7 @@ Off by default: **Items** (Settings > Quick match, or the rules of a versus matc
 |---|---|
 | Capsule | Opens where it lands: one item, now and then a bang |
 | Arcade cabinet | Heavy. Break it open (15 % of attacks, or a hard throw) for 1 to 3 items; one in 12 explodes |
-| Bat | Its forward smash takes half a second to swing and ends the stock early |
+| Bat | Its strong attack takes half a second to swing and ends the stock early |
 | Neon tube | A sword that gets longer the harder you swing |
 | Paper fan | The fastest and weakest swing there is; eats shields, four hits at a time |
 | Boombox | Explodes when it hits something. Left alone for 6 seconds it gets up and walks |

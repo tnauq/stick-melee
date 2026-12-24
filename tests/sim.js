@@ -12699,3 +12699,21 @@ if (failures) process.exitCode = 1;
     const M = S('wsMove')(['10 20 30 40 | 1 2 3 4 | 5 6 > 90 0 -10 5 | 9 8 -7 6 | 12 3 # hand 1 2 13 @5-6, wp .5 9 !7/8/90/361, body 0 -4 11 ~fire', 5, 3, 12, 6, 20, 80, 361, { landingLag: 9 }], S('wsPose')('1 1 1 1 | 1 1 1 1 | 0 0')); o.move = [M.startup, M.active, M.recovery, M.dmg, M.landingLag, M.hitboxes.length, M.hitboxes[0].frames.join(), M.hitboxes[1].at, M.hitboxes[1].kbg, M.hitboxes[2].effect, M.poses[0].arms.join(), M.poses[M.poses.length - 1].f].join('|'); return o; });
   check('M2-FTR-MORE: 34 fighters; every new one has a voice, a colour, a trail, two hats, words, a course and a place on the map where it can be won; the workshop turns a line into a move', !!R && R.n === 17 && R.all === 34 && !R.bad.length && R.move === '5|3|12|6|9|3|5,6|0.5|90|fire|10,20,30,40|20', JSON.stringify(R));
 }
+
+// ---------- 515. ROADMAP M4-NET-10 the link of a private game as a QR code: src/ui/qr.js (owner session 2026-12-24) ----------
+{
+  const R = tryVal(() => { const g = boot(1280, 720, { noStart: true }), qr = g.opt('qrCode'), hex = M => M.map(r => parseInt(r.map(Number).join(''), 2).toString(36)).join('.'), sum = M => { let h = 0x811c9dc5; for (const r of M) for (const q of r) h = Math.imul(h ^ (q ? 1 : 0), 0x01000193) >>> 0; return M.length + ' ' + h; }, hid = () => g.el('b-scan').classList.contains('hidden');
+    const o = { hi: hex(qr('HI')), long: [sum(qr('https://tnauq.github.io/stick-melee/#play=K7QXM')), sum(qr('x'.repeat(106)))], no: qr('x'.repeat(107)) }; g.opt('linkPicture')('https://tnauq.github.io/stick-melee/#play=K7QXM'); o.shown = !hid(); g.opt('linkPicture')(''); o.gone = hid(); return o; });
+  // these three were read back by another program (OpenCV's QRCodeDetector, 2026-12-24)
+  check('M4-NET-10: the QR code of a link is one that another program could read; text over 106 bytes gives none; it is on the screen only while a game with a code waits', !!R && R.hi === '18qkf.mvk1.wrx9.wrbx.wtb1.mts1.18prz.2dc.16lr1.kizk.vkkz.14sci.npud.5np.18o2c.mw21.wqix.wqz6.wrdo.mz4p.18pbc' && R.long.join() === '29 1868720709,37 3674130315' && R.no === null && R.shown && R.gone, JSON.stringify(R));
+}
+
+// ---------- 516. ROADMAP M4-LEGAL-01 nothing a player reads names somebody else's work, except where it says that they have nothing to do with it (owner decision 39, owner session 2026-12-24) ----------
+{
+  const R = tryVal(() => { const NAMES = /\b(smash\w*|nintendo|gamecube|game cube|battlefield|final dest\w*|fox|falco|marth|jigglypuff|pok[eé]mon|sheik|kirby|mario|luigi|yoshi|bowser|zelda|samus|ganon\w*|pikachu|donkey kong|falcon|hyrule|dream ?land)\b/i, o = { bad: [], files: 0 }, note = (f, t) => { const m = t.match(NAMES); if (m) o.bad.push(f + ': ' + t.slice(Math.max(0, m.index - 30), m.index + 40)); };
+    const inSrc = d => fs.readdirSync(d).flatMap(f => { const p = path.join(d, f); return fs.statSync(p).isDirectory() ? inSrc(p) : /\.js$/.test(f) ? [p] : []; }), root = path.join(__dirname, '..');
+    for (const f of [...inSrc(path.join(root, 'src')), path.join(root, 'index.html')]) { o.files++; const s = fs.readFileSync(f, 'utf8').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '');   // the texts in quotes that begin like a sentence or have a space in them
+      for (const m of s.matchAll(/'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`|"((?:[^"\\\n]|\\.)*)"/g)) { const t = (m[1] || m[2] || m[3] || '').replace(/Inspired by Super Smash Bros\. Melee and Stick Arena\.[^<]*/, ''); if (/ /.test(t) || /^[A-Z]/.test(t)) note(path.basename(f), t); } }
+    for (const f of ['README.md', 'PATCHNOTES.md', 'PRIVACY.md', 'release/itch.md', 'app/manifest.webmanifest']) { const p = path.join(root, f); if (!fs.existsSync(p)) { o.bad.push(f + ' is missing'); continue; } fs.readFileSync(p, 'utf8').split('\n').filter(l => !/not affiliated/i.test(l)).forEach(l => note(f, l)); } return o; });
+  check('M4-LEGAL-01: no text of the game, its README, patch notes, privacy page, shop page or manifest names Smash, Nintendo, their characters or stages, except the lines that say the game has nothing to do with them', !!R && R.files > 60 && !R.bad.length, JSON.stringify(R && R.bad.slice(0, 8)));
+}

@@ -4,7 +4,7 @@ import { FIGHTERS } from './fighters.js';
 const OWN = {
   stick: ['Samurai helmet', 'Bird\'s nest', 'Gold leaf'], brick: ['Hard hat', 'Chimney', 'Red-hot'], zip: ['Pilot\'s cap', 'Winged helmet', 'Neon'], volt: ['Light bulb', 'Tesla coil', 'Static'],
   blade: ['Musketeer\'s hat', 'Rose', 'Hoarfrost'], puff: ['Cherry on top', 'Nightcap', 'Candy floss'], ogre: ['Flower wreath', 'Skull of something', 'Swamp gas'], slick: ['Disco ball', 'Star glasses', 'Rainbow'],
-  lancer: ['Dragon\'s head', 'Barber\'s basin', 'Autumn leaves'], golem: ['Summit', 'Toadstools', 'Magma'], shade: ['Fox mask', 'Sleeping cat', 'Shadow'], hook: ['Octopus', 'Pirate hat', 'Deep-sea glow'],
+  lancer: ['Dragon\'s head', 'Barber\'s basin', 'Autumn leaves'], golem: ['Summit', 'Toadstools', 'Magma'], shade: ['Kitsune mask', 'Sleeping cat', 'Shadow'], hook: ['Octopus', 'Pirate hat', 'Deep-sea glow'],
   mimic: ['Jester\'s cap', 'Lampshade', 'Loose change'], twins: ['Paper crane', 'Crayon crown', 'Confetti'], echo: ['Graduation cap', 'Spare brain', 'Chalk'], glitch: ['Mouse pointer', 'Please wait', 'Scan lines'], shroom: ['Gnome\'s hat', 'Snail', 'Lava lamp'],
 };
 const castHere = Object.keys(CAST).filter(k => FIGHTERS[k]);   // M2-FTR-MORE: those who are there already
