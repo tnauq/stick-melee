@@ -2653,7 +2653,7 @@ spec: Shows every connected pad's buttons and axes live, with the current mappin
 done when: browser-check with a stub pad shows live values.
 
 ### M3-UI-09 Sound test
-status: TODO
+status: DONE cb11a81 ([MANUAL] owner session 2026-12-23, fourth part: src/ui/jukebox.js, section 494; open from the start instead of after Classic, so that the owner can judge the music)
 area: menu   deps: M3-AUD-02   size: S
 spec: A screen listing every music track and SFX with play buttons (unlocked by clearing Classic once, Melee style).
 done when: every track in `SONGS` appears and plays.
@@ -3189,14 +3189,14 @@ spec: When any player is on their last stock (or the last 30 s of a timed match)
 done when: a test detects the drum layer after the trigger.
 
 ### M3-AUD-06 Recorded music, and the first two pieces
-status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (part a DONE 86287a7: tools/music, src/audio/disc.js, the recording for mainframe, section 485; left: the one for Secret Forest; not for the lanes, not for drafts)
+status: DONE cb11a81 ([MANUAL] owner session 2026-12-23: tools/music, src/audio/disc.js, section 485 and mainframe 86287a7; the Secret Forest cb11a81)
 area: audio   deps: M3-AUD-02   size: L
 why: Owner decision 45: what a phone can compute while it runs a fight is not enough for music like this.
 spec: `tools/music/` renders a score into parts (intro, groove, break ...), masters them and writes `app/music/<stage>/<part>.mp3`; the player loads them when the stage is chosen, joins them without a gap, and lets the match pick the next part (M3-AUD-05); until they are there, or without a network, the old track plays. First pieces: hardstyle for CPU's stage `mainframe`; a psychedelic, slow one for Secret Forest.
 done when: tests: parts follow each other on the beat, the end of a match pulls the climax in, a missing file falls back to the old track; the first load of the page is not larger.
 
 ### M3-AUD-07 Music of its own for every stage
-status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (listening works, branch listen/tracks; CPU's track mixed again 75b4b8a; left: Secret Forest and the other stages; not for the lanes, not for drafts)
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fourth part (all thirteen stages have their piece, cb11a81, and a model that listens has heard every one; left: the owner listens (Settings, Sound, Hear the music) and agrees or says what to change; not for the lanes, not for drafts)
 area: audio   deps: M3-AUD-06   size: XL
 why: Owner decision 45.
 spec: One piece per stage, in a style that fits its theme, no two in the same style. Each is played to a model that can listen (a GitHub workflow on a side branch with the owner's key), corrected by what it says and by measurements (tempo, loudness, balance), and shown to the owner.

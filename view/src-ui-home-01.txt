@@ -3,7 +3,7 @@ import { btn, screenHead } from './screens.js';
 // A tab: [key, name, rows]; a row: [button id, what it does]. n-x copies the button c-x of the Keys screen (both change the same setting).
 export const SETTING_TABS = [
   ['controls', 'Controls', [['m-controls', 'Choose the key or pad button for every action, test keys and pads'], ['m-pad', 'Which pad buttons attack, jump, shield and grab'], ['n-paddz', 'How far a pad stick has to move before it counts'], ['n-tap', 'Pushing the stick up (or W) jumps'], ['n-stick', 'Phone: the stick appears under your thumb, or stays in its corner'], ['n-size', 'Phone: how far your thumb travels to full speed']]],
-  ['sound', 'Sound', [['n-master', 'Everything together'], ['m-music', 'Off lets your own music app play on'], ['m-sound', 'Hits, jumps, the crowd of small noises'], ['n-say', 'Calls the countdown, the fighters and the winner'], ['n-voice', 'How loud the announcer is']]],
+  ['sound', 'Sound', [['n-master', 'Everything together'], ['m-music', 'Off lets your own music app play on'], ['m-sound', 'Hits, jumps, the crowd of small noises'], ['n-say', 'Calls the countdown, the fighters and the winner'], ['n-voice', 'How loud the announcer is'], ['n-tracks', 'Every stage has music of its own: listen to all of it, and to the noises']]],
   ['picture', 'Picture', [['m-scene', '3D stages, or flat ones for old devices'], ['m-look', 'Anime, an old video tape, or plain'], ['m-cam', 'Follows the fighters, or shows the whole stage'], ['n-quality', 'Low draws fewer pixels; Auto decides by itself'], ['m-blood', 'Red drops when it hurts'], ['n-dmg', 'Numbers over a fighter who is hit: in training, always, or never']]],
   ['comfort', 'Comfort', [['m-flash', 'Bright flashes at knock-outs'], ['m-shake', 'The picture shakes with hard hits'], ['n-shieldT', 'Hold the shield button, or press once for on and once for off'], ['n-chargeT', 'The same for charging a smash attack'], ['n-autoLC', 'Lands every air attack softly by itself (not for tournaments)']]],
   ['quick', 'Quick match', [['m-count', 'How many fighters FIGHT! starts with'], ['m-items', 'How often things to throw and eat fall from the sky'], ['m-hazards', 'Lava, trains, cranes: whether the stage joins in']]],
@@ -22,7 +22,7 @@ export function creditsHtml(version) {
   return screenHead('k-back', 'Credits') + `<div class="k-text"><h3>Stick Melee <small>v${version}</small></h3>
 <p><b>Idea, direction and last word</b>tnauq</p>
 <p><b>Code, drawings, music and sounds</b>Claude, an AI by Anthropic, working for tnauq by the hour, day and night</p>
-<p><b>No recordings, no pictures</b>Every figure, stage and sound is computed by the game itself.</p>
+<p><b>No samples, no pictures</b>Every figure, stage and sound is computed by the game itself. So is the music, only not while you play: it was computed beforehand, down to the strings and throats, and a second AI, one that can hear, said what to change.</p>
 <p><b>Free and open</b>MIT license, <a href="https://github.com/tnauq/stick-melee" target="_blank" rel="noopener">github.com/tnauq/stick-melee</a></p>
 <p class="small">Inspired by Super Smash Bros. Melee and Stick Arena. An independent fan-made game: not made, endorsed or supported by Nintendo, HAL Laboratory or anyone else behind those games.</p></div>`;
 }

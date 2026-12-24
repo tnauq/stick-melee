@@ -18,7 +18,7 @@ const AUDIO = (() => {
   return { ctx, buses };
 })();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
 function musicHeat(calm) {   // (exact name) M3-AUD-05: 2 = the end is near (somebody's last stock, the last 30 s, sudden death, the boss at half his health); 0 = nobody has hit anybody for 8 s (calm = updates since); 1 = a fight
-  if (matchState !== 'playing' || gameMode === 'training' || countdown > 0 || entrance) return 1; const B = solo && solo.S && (solo.S.boss || solo.S.wood), live = players.filter(p => p.stocks > 0 && !slotOf(p).idle && !slotOf(p).wire);
+  if (screen === 'tracks') return ROOM_MOODS[roomMood][1]; if (matchState !== 'playing' || gameMode === 'training' || countdown > 0 || entrance) return 1; const B = solo && solo.S && (solo.S.boss || solo.S.wood), live = players.filter(p => p.stocks > 0 && !slotOf(p).idle && !slotOf(p).wire);
   if (B ? (B.part ? B.part === 'three' : B.hp <= B.max / 2) : suddenDeathOn || (rules.time > 0 && rules.time * 3600 - matchFrames <= 1800) || (rules.stocks > 1 && live.some(p => p.stocks === 1))) return 2; return calm > 480 ? 0 : 1;
 }
 const MUSIC = (() => {
@@ -52,6 +52,8 @@ const MUSIC = (() => {
   return {
     unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
     start(stage) { tune = compose(stage); song = tune || SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; calm = 0; if (disc) disc.stop(0.4); disc = null; want = DISCS[stage] ? stage : null; },
+    stop() { if (disc) disc.stop(0.4); disc = want = song = tune = null; },
+    part: () => (want && disc && !disc.broken() ? disc.part() || '' : null),   // which part of a recording plays; '' = it is on its way; null = no recording
     rest() { if (disc && ac.currentTime - ticked > 0.2) disc.hush(); },   // the game stands still: so does the recording
     playing: () => (tune ? Object.keys(TRACKS).find(k => compose(k) === tune) : Object.keys(SONGS).find(k => SONGS[k] === song) || null),
     tick() {

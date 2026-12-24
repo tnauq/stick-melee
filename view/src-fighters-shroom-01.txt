@@ -19,7 +19,7 @@ export const KIT_SHROOM = {
   throws: { fthrow: { dmg: 8, bkb: 62, kbg: 56, angle: 40 }, bthrow: { dmg: 9, bkb: 60, kbg: 62, angle: 48 }, uthrow: { dmg: 7, bkb: 64, kbg: 62, angle: 90 }, dthrow: { dmg: 6, bkb: 56, kbg: 40, angle: 78 } },
   cpu: { near: 82, hop: 0.03, back: 0.29, like: { ftilt: 0.6, dtilt: 1.25, utilt: 1.2, dashatk: 0.7, fsmash: 0.7, usmash: 0.6, dsmash: 0.7 }, likeAir: { fair: 1.1, bair: 1.8, nair: 1.8, uair: 1.4, dair: 0.85 }, edge: { bair: 2.2, fair: 1.6, nair: 1 },   // habits of the CPU (DEV_RULES "Fighter kits")
     thr: [{ t: 'dthrow', hp: [0, 70] }, { t: 'uthrow', hp: [70, 120] }, { t: 'bthrow', hp: [120, 999] }],
-    b: [{ s: 'n', p: 0.017, at: [190, 760], y: [-70, 70], hold: [2, 40], face: true, air: false }, { s: 's', p: 0.032, at: [80, 230], y: [-44, 44], face: true }, { s: 'd', p: 0.014, at: [0, 130], y: [-60, 60], air: false }] },
+    b: [{ s: 'n', p: 0.017, at: [190, 760], y: [-70, 70], hold: [2, 40], face: true, air: false }, { s: 's', p: 0.032, at: [80, 230], y: [-44, 44], face: true }, { s: 'd', p: 0.028, at: [0, 165], y: [-60, 60], air: false }] },
   moves: {
     jab: { startup: 4, active: 3, recovery: 10, dmg: 3, bkb: 12, kbg: 40, angle: 361, hitboxes: [{ joint: 'hand', dx: 8, dy: 0, r: 13 }, { joint: 'body', dx: 24, dy: -20, r: 12 }],
       poses: [{ f: 0, arms: [40, 90, -20, 60], lean: 0 }, { f: 4, arms: [86, 4, -40, 50], lean: 8 }, { f: 7, arms: [86, 4, -40, 50], lean: 8 }, { f: 17, ...SR_REST }] },

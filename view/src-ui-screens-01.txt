@@ -2,8 +2,8 @@ import { SLOT_SHAPES, TEAMS } from '../sim/lineup.js';
 import { RULE_PRESETS, RULE_SETS_MAX, SPECIAL_MODES } from '../sim/rules.js';
 // The versus screens: characters (M3-UI-01), stages (M2-STG-11), rules (M3-RULE-01), items (M2-ITM-01). This module holds their markup, the order a pad or the arrow keys
 // walk through them, and pure functions that change the settings object; index.html draws the pictures and wires the buttons.
-export const SCREENS = ['start', 'setup', 'stages', 'rules', 'itemlist', 'solo', 'events', 'settings', 'records', 'credits', 'replays', 'cup', 'unlocks', 'tour', 'adv'];
-export const SCREEN_BACK = { setup: null, stages: 'setup', rules: 'setup', itemlist: 'rules', solo: null, events: 'solo', settings: null, records: null, credits: null, replays: null, cup: null };
+export const SCREENS = ['start', 'setup', 'stages', 'rules', 'itemlist', 'solo', 'events', 'settings', 'records', 'credits', 'replays', 'cup', 'unlocks', 'tour', 'adv', 'tracks'];
+export const SCREEN_BACK = { setup: null, stages: 'setup', rules: 'setup', itemlist: 'rules', solo: null, events: 'solo', settings: null, records: null, credits: null, replays: null, cup: null, tracks: 'settings' };
 export const LEGAL_STAGES = ['battlefield', 'fd', 'storyheights', 'dreamfields', 'arena', 'fountain'];   // Competitive: the six tournament layouts
 const SLOTS = [1, 2, 3, 4];
 export const btn = (id, text, cls = '') => `<button id="${id}"${cls ? ` class="${cls}"` : ''}>${text}</button>`;
