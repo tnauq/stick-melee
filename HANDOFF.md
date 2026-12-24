@@ -9,15 +9,15 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Set up** on the title: character select, stage select, rule sets (stock, time, stamina, handicap, five presets, five of your own), special matches (Giant, Tiny, Invisible, Super sudden death, Slow motion, Lightning, Fixed camera, Single button).
 - **Results screen** with places, statistics and victory poses.
 - **Solo** on the title: Target Test (a course per fighter), Home-Run Contest, Multi-Man (7 variants), 30 events; records per fighter.
-- **Lava Temple**, **Floating Isles**, **Mainframe** and **Secret Forest** (the last three are won in Adventure), hazard stages.
+- **36 stages:** the 13 of before, and 23 living ones (owner decision 47): ground that moves, tips, tilts, breaks, floods, and hazards with a sign before each; one engine (`src/sim/living.js`), data in `src/data/living.js`, scenes in `src/render/scenes-a.js` to `-e.js`, each with recorded music of its own. Nine stages are won in Adventure, one in Adventure+.
 - **Secret boss:** behind Glitch in Adventure+ Shroom waits in the Secret Forest: three fights in one (`src/modes/wood.js`); he and the stage are the prize.
 - **Start screen:** the name over the whole cast in a brawl; any key, tap or button goes on.
 - **Main menu** with settings, records and credits; FIGHT! starts the match beside it in one tap.
 - **Replays:** every match is recorded; watch, wind, keep, name and share them. They play the same in every browser (M4-DET-04).
 - **Tournaments:** 3 to 32 people and CPUs, single or double elimination, CPU matches watched or skipped.
 - **Classic:** eleven stages and a boss (CPU, a floating mechanical head with a cutscene and a stage of his own), five difficulties, saved between the stages, an ending per fighter (Solo > Classic).
-- **Adventure and Adventure+:** a map of fights that opens fighters, three stages and hats, then the same map harder, where the two secret fighters hide (Solo > Adventure). New fighters and stages are to be won there (owner decision 42).
-- **Unlocks:** three secret fighters (Echo, Glitch, Shroom) who have to be beaten, four stages, 13 hats, and for every fighter two pieces of headgear and a trail of his own (Records > Unlocks); Settings opens everything at once.
+- **Adventure and Adventure+:** a map of fights that opens fighters, stages and hats, then the same map harder, where the two secret fighters hide (Solo > Adventure). New fighters and stages are to be won there (owner decision 42).
+- **Unlocks:** three secret fighters (Echo, Glitch, Shroom) who have to be beaten, ten stages, 13 hats, and for every fighter two pieces of headgear and a trail of his own (Records > Unlocks); Settings opens everything at once.
 - **Colours:** the specials of every fighter have a colour of their own; ordinary swings stay white.
 - **Balance:** every pair of fighters is measured: at which percentage smashes take a stock, who wins between two CPUs, which throws lead into the next grab (GDD.md "The roster in numbers", `node tools/balance.js`). Between CPUs everybody wins between 26 and 75 % of the matches; Golem, Hook, Shade, Glitch and Mimic are still the weakest.
 - **Online:** two players, straight from device to device, with a list of open games, private codes, links and invitations by hand; no server of ours, no fees (owner decision 46; GDD.md "Online" and "Finding each other"). `src/net/` holds all of it. Tried over the real internet on 2026-12-24 with two of GitHub's machines (Actions, online-check, Run workflow: `tools/online-check.js`): it shows whether the free relays in `src/data/relays.js` still work; one that has gone is replaced there.
@@ -40,7 +40,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **The owner's ears** (M3-AUD-07): every stage has its recorded music; which pieces miss his taste is for him to say. To change one: its score is `tools/music/songs/<stage>.js`; `node tools/music/press.js <stage>` (needs ffmpeg) writes the files; raise `v` in `src/data/discs.js`. A model that can hear is asked through the side branch `listen/tracks`: a push of `ask.json` (the questions) and the mp3 files it names starts a workflow there that sends them with the owner's key (the secret `OPENAI_API_KEY`); the answers are in the run's log, about 6 cents each. That branch is never merged.
 - **Sounds for the blows** (M3-AUD-01) and calls for a KO: a kit from 2026-12-22 that the owner has not heard is on the branch `claude/owner-session-2026-12-22d`. The 16 scores there are out of date: the recordings took their place, CPU's hardstyle is one of them.
 - **M4-REL-01:** `sw.js` was tried in Chromium only; if a phone ever shows an old or broken page, `index.html?fresh` clears it.
-- **Owner decision 47:** 17 fighters and 23 stages are still to be built, in batches (items M2-FTR-MORE, M2-STG-14).
+- **Owner decision 47:** 17 fighters are still to be built, in batches (item M2-FTR-MORE).
 - **P-01** (fast and slow test tiers): the sections run side by side now (tests/parts.js), yet the whole check still takes almost 5 minutes on GitHub's machine and every implementer edit pays for it; under a minute was the goal. The slow part exists (`node tests/slow.js`, under four minutes on two cores) but nothing runs it by itself.
 - **People, not CPUs:** the balance numbers come from CPUs that play every fighter the same way. What the owner feels in his hands counts more; one line of numbers per move in `src/fighters/<key>.js` is all it takes to change it.
 

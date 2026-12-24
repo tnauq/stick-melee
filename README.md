@@ -16,10 +16,10 @@ Or open `index.html` locally in any browser.
 **Solo > Classic** is a run of eleven stages on one set of stocks, on five difficulties: single fights, a team fight, a giant, ten outlines, one of metal, and at the end CPU, the floating mechanical head who has been playing all of them. The run is saved between the stages; a continue costs half of the points.
 
 ### Adventure
-**Solo > Adventure** is a map of twenty fights, each with a twist of its own and three stars to win. What you win is kept, and it opens new places, a fighter, two stages and hats. Beat the last page and **Adventure+** opens: the same map, harder, with something hidden on it.
+**Solo > Adventure** is a map of twenty-six fights on the pages of a sketchbook, each with a twist of its own and three stars to win. What you win is kept, and it opens new places, fighters, stages and hats. Beat the last page and **Adventure+** opens: the same map, harder, with something hidden on it.
 
 ### Unlocks
-**Records > Unlocks** shows what there is to play for: thirteen hats, two stages, a fighter, and two who hide well. **Settings > App and saves** opens everything at once.
+**Records > Unlocks** shows what there is to play for: hats, stages, fighters, and a few who hide well. **Settings > App and saves** opens everything at once.
 
 ### On your phone, like an app
 Android: menu of the browser > **Install app**, or **Settings > App and saves > Install the game**. iPhone and iPad: open the game in Safari, **Share > Add to Home Screen**. Started from there it fills the whole screen, and it plays without a network once it has been opened with one. In the browser, the corner of the main menu switches to full screen (Android and computers).
@@ -32,6 +32,35 @@ Android: menu of the browser > **Install app**, or **Settings > App and saves > 
 ### Replays
 The game remembers your last 10 matches; **Save replay** on the results screen (or **Save** under **Replays**) keeps one for good. Watch them under **Replays** in the main menu, send them to somebody with **Share**, open what you were sent with **Open a file**.
 While one plays: Space or A pauses, left / right wind 10 seconds, up / down change the speed, comma and full stop go one frame back and on, I shows everybody's inputs, H the hitboxes, C frees the camera (drag, pinch or mouse wheel; WASD, plus and minus; the C-stick and the triggers), Esc or B leaves.
+
+### The stages
+There are 36, each with a scene and music of its own. Twenty-three of them move, and some of them bite (**Rules > Hazards** turns off what can hurt; every hazard shows a sign a second and a half before it comes).
+
+| Stage | What happens there |
+|---|---|
+| Window Cleaners | Two gondolas on one rope: the heavier side goes down |
+| Halfpipe | A bowl with real curves, and a coping to hang on |
+| Belt Sushi | Plates go by; one with two people on it does not hold for long |
+| Aurora | Ice: the second hard landing in one place breaks it |
+| High Tide | The sea comes up over the pier, and one swims |
+| Bone Hall | A skeleton's ribs are the platforms; its skull lifts whoever stands on it |
+| Transformer | Sparks along one of three lines. A dotted line says which |
+| Bamboo | Stalks that bend under your weight |
+| Lighthouse | Waves over the deck, from the left or the right |
+| Ferris Wheel | Gondolas go round, and in a good wind they swing |
+| Dragonback | The ground is alive and banks |
+| Lift 13 | A lift: nobody gets out while the doors are shut |
+| Night Market | Awnings throw you up, a scooter comes through |
+| Toy Box | Blocks fall and stay as ground until the train takes them |
+| Launch Pad | A countdown, then fire under both ends of the pad |
+| Stage Fright | A trapdoor in the spotlight, sets that go up with you |
+| Pinball | Bumpers, and two flippers that fire when the bulbs have run out |
+| Hothouse | Two plants snap at whoever lands beside them |
+| Checkmate | A rook that crosses the board, and stands in the way until its next move |
+| Orrery | Planets for platforms, and a moment when they stand in line |
+| Clock Tower | Wheels that carry you, a hand that sweeps the floor, a bell that pushes everybody away |
+| Balloon Regatta | Three baskets that rise and sink, and a flock of birds |
+| Two Ships | Two decks on one swell, a cannonball between them, and something with arms that takes the plank |
 
 ### Stages in 3D
 Every stage has its own animated 3D scene, written in plain WebGL2 (no library, no image files), and the camera follows the fight. A fighter who leaves the picture shows up in a bubble at the screen's edge.
