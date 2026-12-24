@@ -1,3 +1,8 @@
+## 2026-12-24T02:20:00-06:00 [MANUAL] Recorded music between the fights (Claude, at the owner's request)
+- M3-AUD-02: six new pieces take the place of the synthesized ones: the menus have a funk band, training an electric piano with rain on the window, the results a fanfare that ends in a hotel bar, Target Test a rumba with heels, the Home-Run Contest a ballpark with its organ, Multi-Man a samba parade. In Target Test the last three targets bring the rush.
+- The model that listens heard all six twice: between 7 and 7.5 of 10 at first; after its remarks (softer snares, more weight below, less glare in the brass, quieter clicks) between 8.3 and 8.5, nothing broken or painful.
+- They can be heard one by one in Settings, Sound, "Hear the music"; sections 485 and 494 know them.
+
 ## 2026-12-24T01:30:00-06:00 [MANUAL] A partner who repeats what he was shown, and name tags (Claude, at the owner's request)
 - M3-REP-04: in Training the controls can move the partner for up to ten seconds ("Show him" in the pause menu, or U); then he does it again and again, and you try what helps against it. Three takes, one of them or a different one each round, every round from the same beginning or from wherever you stand (then mirrored if you have changed sides).
 - M3-UI-10, M3-SAVE-01, M3-STAT-01: name tags. Set up, the button under each player: up to ten names, each with a fighter, controls and numbers of its own. The name stands over the fighter, on his plate, in the results, in tournaments and replays; Records shows one name or all together. Online only friends who came with a code or an invitation see it.
