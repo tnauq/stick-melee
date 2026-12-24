@@ -163,7 +163,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 60 frames `CHARGE
 - The secret boss (M3-BOSS-03, owner decision 44, 2026-12-23): Shroom, in the Secret Forest; the place `x3` of Adventure+, on no map before Glitch is beaten there (`hide`). `src/modes/wood.js`, plain numbers in `S.wood`. Three fights, each with a bar: **(1) he himself** (120): what he takes comes off the bar, being knocked out of the picture costs him 30, and he grows out of the ground again. **(2) The forest** (190): the middle cap of the stage was the top of its head; it sinks, and a face as wide as the stage stands behind it. It lets roots shoot up in four of seven places (then in the other three), sends rings of thought with an opening (three, four when angry), sneezes six clouds of spores and leaves one place free, throws four hats high and low; after two of these its own hat falls on you, and while it bends down for it (three seconds) it can be hit, at no other time. Warnings: 34 updates or more, also below half its bar, where it is 16 % faster. **(3) Three of him** (130): two are not there: they flicker, hurt nobody and burst into spores; after 42 damage to the real one all of them change places. A ramen falls after the first and the second fight. Winning opens Shroom and the stage.
 - Spores (M2-FTR-SHROOM): `SPORES` in index.html. A cloud (`q.cloud`) gives everybody in it but its owner a dose; 55 updates in it, and `p.trip` runs for 180: stick and C-stick are turned left for right (`dizzy`), a CPU from level 7 on is over it after 45. 1 % for every 24 updates in it, no flinch. Fire or electricity (a hitbox or a flame, dart or spark) sets a cloud off: 15 damage, radius 18 more than the cloud, for everybody but whoever lit it. The full ring of his neutral B goes straight to the head.
 - Versus screens (M3-UI-01, M2-STG-11, M2-ITM-01, M3-UI-05, 2026-12-22): `screen` = 'setup' | 'stages' | 'rules' | 'itemlist' | 'solo' | null while `matchState` is 'menu'. `src/ui/screens.js` = markup, walking order for pads and arrow keys, pure functions on the settings (`slotInfo`, `nextControl`, `pickFighter` ...); `src/ui/results.js` = places and table. index.html: `openScreen`, `refreshScreen` (texts), `fighterPic` / `stagePic` / `itemPic` (pictures: the game draws them itself, stages in 3D, one per frame), `moveSel` (nearest button in a direction), `showResults` / `drawWinners`.
-- Recorded music (M3-AUD-06, 2026-12-23): a stage with an entry in `DISCS` (`src/data/discs.js`) plays a recording instead of its old track. It is made by `node tools/music/press.js <stage>`: a score becomes parts (start, groove, break, build, climax, second, out, rush), each rendered with the echo after it, all mastered alike, as `app/music/<stage>/<part>.mp3`. `src/audio/disc.js` plays them: files are fetched when the match starts, one after the other, only what plays now or next is unpacked, and parts join on the beat. The match leads it (`musicHeat`, M3-AUD-05): 2 = a last stock, the last 30 s, sudden death, a boss at half his health: at the next bar line two bars of rush, then the climax and the second tune in turns; 0 = nobody hit anybody for 8 s: the break goes round. A pause fades it out (`MUSIC.rest` from `loop`), it goes on from the start of the bar. It has 4 s to arrive; until then, without a network or without the file the old track plays. `sw.js` keeps what was heard once. First one: `mainframe`, CPU's stage: hardstyle, 153 bpm, F minor with the flat second (the score written for Lava Temple on 2026-12-22; its band is in `tools/music/hard`).
+- Recorded music (M3-AUD-06, 2026-12-23): a stage with an entry in `DISCS` (`src/data/discs.js`) plays a recording instead of its old track. It is made by `node tools/music/press.js <stage>`: a score becomes parts (start, groove, break, build, climax, second, out, rush), each rendered with the echo after it, all mastered alike, as `app/music/<stage>/<part>.mp3`. `src/audio/disc.js` plays them: files are fetched when the match starts, one after the other, only what plays now or next is unpacked, and parts join on the beat. The match leads it (`musicHeat`, M3-AUD-05): 2 = a last stock, the last 30 s, sudden death, a boss at half his health: at the next bar line two bars of rush, then the climax and the second tune in turns; 0 = nobody hit anybody for 8 s: the break goes round. A pause fades it out (`MUSIC.rest` from `loop`), it goes on from the start of the bar. It has 4 s to arrive; until then, without a network or without the file the old track plays. `sw.js` keeps what was heard once. First one: `mainframe`, CPU's stage: hardstyle, 153 bpm, F minor with the flat second (the score written for Lava Temple on 2026-12-22; its band is in `tools/music/hard`). Second: `forest`, the Secret Forest: psychedelic trance, 108 bpm, E with a flat second and a raised third (`tools/music/songs/forest.js`; the instruments, simulated in plain JavaScript, and the desk are in `tools/music/band`).
 - Music (M3-AUD-02, 2026-12-22): `TRACKS` in `src/data/tracks.js` = one small score per stage and mode, unrolled by `compose` into 256 steps with bass, lead, pad, kick, snare and hats; `MUSIC.start(key)` plays a track, else a 16-step loop of `SONGS` (the title's); `MUSIC.playing()` names it. Everything is synthesized. Still missing: menu, Classic, boss, credits (those screens do not exist yet).
 - Sounds (M3-AUD-01, 2026-12-22): `VOICES` in `src/data/voices.js` = numbers per fighter (jump, landing, cry, the air a move cuts, how its blows sound); `emit('sfx', 'jump' | 'land' | 'ko', fighter)`, `emit('sfx', 'hit', dmg, special, hitSound(attacker, opts))`; `SFX.swing` comes from `stepFlair`, once per move. A new fighter needs an entry, section 442 wants no two alike.
 - Announcer (M3-AUD-03, 2026-12-22): `say(text)` = the browser's `speechSynthesis`, volume = the SFX bus x voice x master, off with `settings.announcer` = false (Keys screen; absent = on). The sim says things with `emit('say', text)`; the countdown speaks from `SFX.count`, the end from `stepWinners` / `verdict`.
@@ -225,22 +225,22 @@ Written by `node tools/balance.js <table | ko | robin | chains> --write` between
 | Fighter | matches won | stocks | 
 |---|---|---|
 | blade | 75 % of 96 | +79 |
-| zip | 72 % of 96 | +84 |
+| zip | 73 % of 96 | +84 |
+| volt | 72 % of 96 | +90 |
+| echo | 70 % of 96 | +81 |
 | brick | 69 % of 96 | +76 |
-| volt | 69 % of 96 | +82 |
-| echo | 69 % of 96 | +77 |
-| stick | 64 % of 96 | +59 |
-| puff | 59 % of 96 | +43 |
-| ogre | 56 % of 96 | +10 |
-| twins | 50 % of 96 | +10 |
-| shroom | 49 % of 96 | +3 |
+| stick | 65 % of 96 | +63 |
+| puff | 61 % of 96 | +52 |
+| ogre | 56 % of 96 | +13 |
+| twins | 51 % of 96 | +12 |
+| shroom | 45 % of 96 | -18 |
 | lancer | 43 % of 96 | -36 |
-| slick | 34 % of 96 | -63 |
-| mimic | 29 % of 96 | -78 |
-| golem | 28 % of 96 | -96 |
-| shade | 28 % of 96 | -91 |
-| hook | 28 % of 96 | -72 |
-| glitch | 28 % of 96 | -87 |
+| slick | 34 % of 96 | -60 |
+| mimic | 29 % of 96 | -79 |
+| shade | 27 % of 96 | -93 |
+| hook | 27 % of 96 | -74 |
+| glitch | 27 % of 96 | -86 |
+| golem | 26 % of 96 | -104 |
 <!-- robin:end -->
 No finding: nobody is under 25 or over 75 %.
 

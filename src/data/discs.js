@@ -4,4 +4,6 @@
 export const DISCS = {
   mainframe: { v: 2, bpm: 153, lead: 0.05, gain: 0.37, bars: { start: 8, groove: 16, break: 16, build: 8, climax: 16, second: 16, out: 8, rush: 2 }, first: 'start',
     follow: { start: 'groove', groove: 'break', break: 'build', build: 'climax', climax: 'second', second: 'out', out: 'groove', rush: 'climax' }, hot: 'rush', top: ['climax', 'second'], calm: 'break', leave: ['groove', 'out'] },
+  forest: { v: 1, bpm: 108, lead: 0.05, gain: 0.4, bars: { start: 8, path: 16, flute: 16, hollow: 8, build: 8, dance: 16, dance2: 16, out: 8, rush: 2 }, first: 'start',
+    follow: { start: 'path', path: 'flute', flute: 'hollow', hollow: 'build', build: 'dance', dance: 'dance2', dance2: 'out', out: 'path', rush: 'dance' }, hot: 'rush', top: ['dance', 'dance2'], calm: 'hollow', leave: ['path', 'flute', 'out'] },
 };

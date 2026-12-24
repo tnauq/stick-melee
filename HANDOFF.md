@@ -21,7 +21,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Colours:** the specials of every fighter have a colour of their own; ordinary swings stay white.
 - **Balance:** every pair of fighters is measured: at which percentage smashes take a stock, who wins between two CPUs, which throws lead into the next grab (GDD.md "The roster in numbers", `node tools/balance.js`). Between CPUs everybody wins between 28 and 75 % of the matches; Golem, Hook, Shade, Glitch and Mimic are still the weakest.
 - **An app:** the game can be installed on phones and computers, fills the screen and plays without a network.
-- **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes. CPU's stage has the first recorded one, hardstyle (`tools/music`, `src/audio/disc.js`); the match leads it.
+- **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes. CPU's stage (hardstyle) and the Secret Forest (psychedelic trance) have recorded ones (`tools/music`, `src/audio/disc.js`); the match leads them. The other stages get theirs one after the other, each in a style of its own.
 - **Sounds:** a voice per fighter, and blades, fists, electricity and kicks hit differently.
 - **Announcer:** the browser's own voice names fighters, counts down and calls the winner; Keys screen > Announcer switches it off.
 - **Bug fixed:** holding down + B while the countdown ended froze the game with Volt and Puff.
