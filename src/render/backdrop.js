@@ -205,13 +205,19 @@ export function createBackdrop(cv) {
     return { S, still: vao(B.data, [3, 3, 3, 3], MESH_STRIDE), parts: (S.parts ? S.parts(info) : []).map((q, i) => ({ q, m: meshVao(31 + i, q.build) })), water: S.water ? meshVao(5, q => S.water.build(q, info)) : null,
       shafts: S.shafts ? meshVao(9, q => S.shafts(q, info)) : null, glows: pointVao(S.glows ? S.glows(rnd, info) : []), motes: pointVao(S.motes ? S.motes(rnd, info) : []), plats: {} };
   }
+  // Three scenes stay on the graphics card, the last ones used; all 36 of the stage screen at once made phones give the whole canvas up.
+  const BD_KEEP = 3, used = [];
+  function sceneOf(key, w) {
+    const ck = key + '|' + w; if (used[used.length - 1] === ck && cache[ck]) return cache[ck]; const at = used.indexOf(ck); if (at >= 0) used.splice(at, 1); used.push(ck); if (cache[ck]) return cache[ck];
+    while (used.length > BD_KEEP) { const old = used.shift(), C = cache[old]; delete cache[old]; if (C) [C.still, C.water, C.shafts, C.glows, C.motes, ...C.parts.map(q => q.m), ...Object.values(C.plats)].forEach(m => { if (m) { gl.deleteVertexArray(m.v); gl.deleteBuffer(m.b); } }); } return cache[ck] = compile(key, w);
+  }
   const I = matIdentity(), v3 = (u, a) => gl.uniform3f(u, a[0], a[1], a[2]);
 
   // f: { key, w (main stage width), cssW, cssH, scale (canvas pixels per CSS pixel), view { x, y, h }, time, wind, excite, form, platforms, lights, figures, ball, shadows, pulse, formLift, formK, spin, board { key, canvas }, props, mf, hazards, warn, gust, look ('clean' | 'anime' | 'vhs'), focus { x, y in 0..1 }, lines, punch, impact, calm (colours that wander stand still) }
   function draw(f) {
     if (lost || gl.isContextLost()) return false;
     const W = Math.max(1, Math.round(f.cssW * f.scale)), H = Math.max(1, Math.round(f.cssH * f.scale)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const ck = f.key + '|' + f.w, C = cache[ck] || (cache[ck] = compile(f.key, f.w)), S = C.S, L = S.look(f), aspect = f.cssW / f.cssH, { eye, VP } = planeCamera(f.view, aspect);
+    const C = sceneOf(f.key, f.w), S = C.S, L = S.look(f), aspect = f.cssW / f.cssH, { eye, VP } = planeCamera(f.view, aspect);
     const sl = Math.hypot(...L.sun), sun = L.sun.map(v => v / sl), solid = [{ m: C.still, M: I }], list = solid;
     const glowing = [], front = []; C.parts.forEach(({ q, m }) => { const r = q.at(f.time, f), list = q.over && !(f.boss && f.boss.deep) ? front : q.add ? glowing : solid; (r && typeof r[0] !== 'number' ? r : [r]).forEach(M => { if (M) list.push({ m, M }); }); });
     f.platforms.forEach((q, i) => { if (q.y > 5000) return; const pk = [i, q.w, q.h, q.depth || 0, q.tilts ? 0 : q.slope || 0, f.form].join('|');   // (a piece that is gone is far below)
