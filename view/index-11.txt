@@ -40,9 +40,9 @@ const AUDIO = (() => {
   }
   return { ctx, buses };
 })();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
-function musicHeat(calm) {   // (exact name) M3-AUD-05: 2 = the end is near (somebody's last stock, the last 30 s, sudden death, the boss at half his health); 0 = nobody has hit anybody for 8 s (calm = updates since); 1 = a fight
+function musicHeat(calm) {   // (exact name) M3-AUD-05: 2 = the end is near (somebody's last stock, the last 30 s, sudden death, the boss at half his health, the last three targets); 0 = nobody has hit anybody for 8 s (calm = updates since); 1 = a fight
   if (screen === 'tracks') return ROOM_MOODS[roomMood][1]; if (matchState !== 'playing' || gameMode === 'training' || countdown > 0 || entrance) return 1; const B = solo && solo.S && (solo.S.boss || solo.S.wood), live = players.filter(p => p.stocks > 0 && !slotOf(p).idle && !slotOf(p).wire);
-  if (B ? (B.part ? B.part === 'three' : B.hp <= B.max / 2) : suddenDeathOn || (rules.time > 0 && rules.time * 3600 - matchFrames <= 1800) || (rules.stocks > 1 && live.some(p => p.stocks === 1))) return 2; return calm > 480 ? 0 : 1;
+  if (B ? (B.part ? B.part === 'three' : B.hp <= B.max / 2) : suddenDeathOn || (rules.time > 0 && rules.time * 3600 - matchFrames <= 1800) || (rules.stocks > 1 && live.some(p => p.stocks === 1)) || (solo && solo.S.targets && solo.S.left <= 3)) return 2; return calm > 480 ? 0 : 1;
 }
 const MUSIC = (() => {
   let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0, tune = null, hiss = null, disc = null, discOut = null, want = null, asked = 0, ticked = 0, calm = 0;   // disc = recorded music (src/audio/disc.js), want = whose, asked = since when (s), calm = updates since the last hit   // tune = a track of src/data/tracks.js (M3-AUD-02), song = a 16-step loop (the title's)
@@ -82,7 +82,7 @@ const MUSIC = (() => {
     tick() {
       if (duckT > 0) duckT--;
       if (!song) return; const a = ensure(); if (!a) return; ticked = a.currentTime; calm = players.some(p => p.hitstun > 0 || p.shieldStun > 0) ? 0 : calm + 1;
-      if (want && !disc) { if (!discOut) { discOut = ac.createGain(); discOut.connect(AUDIO.buses.music); } asked = a.currentTime; disc = openDisc(want, DISCS[want], ac, discOut, url => fetch(url).then(q => { if (!q.ok) throw new Error(url); return q.arrayBuffer(); })); ensure(); }
+      if (want && DISCS[want] && !disc) { if (!discOut) { discOut = ac.createGain(); discOut.connect(AUDIO.buses.music); } asked = a.currentTime; disc = openDisc(want, DISCS[want], ac, discOut, url => fetch(url).then(q => { if (!q.ok) throw new Error(url); return q.arrayBuffer(); })); ensure(); }
       if (disc) { disc.tick(musicHeat(calm)); if (disc.part() || (!disc.broken() && a.currentTime - asked < 4)) { nextT = 0; return; } }   // on its way: a little silence, then the old track until it is there
       const sp = 60 / song.bpm / 4;
       if (nextT < a.currentTime) nextT = a.currentTime + 0.05;   // first note, or we fell behind (tab hidden, pause)
@@ -145,6 +145,8 @@ const SFX = (() => {
     grab: () => tone(200, 0.06, 'square', 0.07, 260),
     throw: () => { noise(0.12, 0.15, 700); tone(180, 0.12, 'square', 0.08, 90); },
     twinkle: () => { tone(1568, 0.12, 'sine', 0.09); tone(2093, 0.18, 'sine', 0.08, 0, 0.07); },
+    fall: () => { tone(1500, 1.05, 'sine', 0.045, 260); },   // M3-ART-03b: into the sky
+    glass: () => { noise(0.14, 0.34, 520, 0.7); tone(150, 0.16, 'sine', 0.26, 55); tone(2700, 0.09, 'triangle', 0.035, 1900, 0.03); },
     lcancel: () => tone(1320, 0.04, 'sine', 0.05),
     tech: () => tone(660, 0.05, 'triangle', 0.08, 990),
     ko: f => { if (f) { const v = voiceOf(f); tone(v.yell, 0.42, v.wave, 0.07, v.yell * 0.42, 0.06); } noise(0.9, 0.4, 400, 0.5); tone(90, 0.9, 'sawtooth', 0.18, 30); tone(1200, 0.4, 'sine', 0.06, 300, 0.05); },
@@ -166,11 +168,12 @@ let blood = [], decals = [];
 // M2-ENG-01ai: MAX_DECALS lives in src/data/fx.js
 function spawnBlood(x, y, n, dx, dy, power) {
   if (!settings.blood || lowQuality()) return;   // M3-ART-04a: no blood in low quality
+  const C = settings.bloodHue === 'dark' ? BLOOD_DARK : BLOOD_COLORS;   // M3-A11Y-01b
   for (let i = 0; i < n; i++) {
     const sp = power * (0.35 + fxRandom() * 0.9);
     blood.push({ x: x + (fxRandom() - 0.5) * 10, y: y + (fxRandom() - 0.5) * 10,
       vx: dx * sp + (fxRandom() - 0.5) * 4, vy: dy * sp - fxRandom() * 3,
-      r: 1.4 + fxRandom() * 2.2, c: BLOOD_COLORS[Math.floor(fxRandom() * BLOOD_COLORS.length)] });
+      r: 1.4 + fxRandom() * 2.2, c: C[Math.floor(fxRandom() * C.length)] });
   }
 }
 function updateBlood() {
@@ -200,9 +203,9 @@ function koEffects(p) {
   const V = stageView(), x = Math.max(V.x + 30, Math.min(V.x + V.w - 30, p.x));   // M2-STG-00e
   const y = Math.max(V.y + 30, Math.min(V.y + V.h - 30, p.y));
   const ang = Math.atan2((V.y + V.h / 2) - y, (V.x + V.w / 2) - x);
-  emit('fx', 'koblast', x, y, { dur: 40, color: p.color, ang, ko: koKind(p) });   // M4-DET-02b; M3-ART-03a: ko = 'blast' | 'star' | 'screen' (drawn by part b)
+  emit('fx', 'koblast', x, y, { dur: 40, color: p.color, ang, ko: koKind(p), who: [p.id, p.fighter, p.alt || 0, p.hat || null, p.lead] });   // M4-DET-02b; M3-ART-03a: ko = 'blast' | 'star' | 'screen'; M3-ART-03b: who = whom drawSky draws
   { const small = !!solo && p.id > 0; if (!small) { emit('flash', 'screen'); slowmo = 40; } emit('shake', small ? 8 : 24); }   // M3-A11Y-02a
-  if (!slotOf(p).idle && !slotOf(p).wire) emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
+  if (!slotOf(p).idle && !slotOf(p).wire && koKind(p) === 'blast') emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
   emit('sfx', 'ko', slotOf(p).idle ? null : p.fighter);
   emit('music', 'sting');
 }

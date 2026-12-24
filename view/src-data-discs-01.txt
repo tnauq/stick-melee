@@ -28,5 +28,18 @@ export const DISCS = {
     follow: { start: 'fly', fly: 'glide', glide: 'cloud', cloud: 'rise', rise: 'soar', soar: 'home', home: 'out', out: 'fly', rush: 'soar' }, hot: 'rush', top: ['soar', 'home'], calm: 'cloud', leave: ['fly', 'glide', 'out'] },
   page: { words: 'A console and a pencil', v: 2, bpm: 164, lead: 0.05, gain: 0.4, bars: { start: 8, scribble: 16, hero: 16, lamp: 8, again: 8, glitch: 16, ink: 16, out: 8, rush: 2 }, first: 'start',
     follow: { start: 'scribble', scribble: 'hero', hero: 'lamp', lamp: 'again', again: 'glitch', glitch: 'ink', ink: 'out', out: 'scribble', rush: 'glitch' }, hot: 'rush', top: ['glitch', 'ink'], calm: 'lamp', leave: ['scribble', 'hero', 'out'] },
+  // M3-AUD-02: between the fights. Nobody leads these but the clock: hot, top and calm are empty where nothing can get hot
+  title: { words: 'A funk band in the basement', v: 1, bpm: 106, lead: 0.05, gain: 0.34, bars: { start: 4, theme: 16, song: 16, back: 8, walk: 4, show: 16, out: 4, rush: 2 }, first: 'start',
+    follow: { start: 'theme', theme: 'song', song: 'back', back: 'walk', walk: 'show', show: 'out', out: 'theme', rush: 'show' }, hot: 'rush', top: ['show', 'song'], calm: 'back', leave: ['theme', 'out'] },
+  training: { words: 'A desk lamp, and rain', v: 1, bpm: 82, lead: 0.05, gain: 0.4, bars: { start: 4, desk: 16, rain: 16, lamp: 8, out: 4 }, first: 'start',
+    follow: { start: 'desk', desk: 'rain', rain: 'lamp', lamp: 'out', out: 'desk' }, hot: null, top: [], calm: null, leave: [], say: { lamp: 'the quiet part' } },
+  results: { words: 'The hotel bar next door', v: 1, bpm: 128, lead: 0.05, gain: 0.4, bars: { start: 2, bar: 16, vibes: 16 }, first: 'start',
+    follow: { start: 'bar', bar: 'vibes', vibes: 'bar' }, hot: null, top: [], calm: null, leave: [] },
+  targets: { words: 'Two guitars, a box, heels', v: 1, bpm: 120, lead: 0.05, gain: 0.4, bars: { start: 4, taro: 16, copla: 16, heels: 8, fuego: 16, out: 4, rush: 2 }, first: 'start',
+    follow: { start: 'taro', taro: 'copla', copla: 'heels', heels: 'fuego', fuego: 'out', out: 'taro', rush: 'fuego' }, hot: 'rush', top: ['fuego', 'copla'], calm: null, leave: [], say: { copla: 'the second tune', heels: 'the heels alone' } },
+  homerun: { words: 'A ballpark in summer', v: 1, bpm: 126, lead: 0.05, gain: 0.4, bars: { start: 2, inning: 8, rally: 8, stands: 8, out: 2 }, first: 'start',
+    follow: { start: 'inning', inning: 'rally', rally: 'stands', stands: 'out', out: 'inning' }, hot: null, top: [], calm: null, leave: [], say: { stands: 'the first tune, everybody plays' } },
+  multiman: { words: 'A samba parade', v: 1, bpm: 130, lead: 0.05, gain: 0.4, bars: { start: 4, parade: 16, canto: 16, call: 8, climb: 4, carnival: 16, sun: 16, out: 4, rush: 2 }, first: 'start',
+    follow: { start: 'parade', parade: 'canto', canto: 'call', call: 'climb', climb: 'carnival', carnival: 'sun', sun: 'out', out: 'parade', rush: 'carnival' }, hot: 'rush', top: ['carnival', 'sun'], calm: 'call', leave: ['parade', 'canto', 'out'] },
 };
 

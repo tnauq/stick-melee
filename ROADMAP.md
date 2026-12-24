@@ -1442,7 +1442,7 @@ spec: A schema check run by the harness: every required move exists, frames are 
 done when: a scratch kit with an error fails with a readable message naming the file, move and field.
 
 ### M2-ENG-07 Pose and hitbox editor (debug tool)
-status: TODO
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: section 510)
 area: eng   deps: M2-ENG-02   size: L
 why: The `P` key pose viewer exists. Building 13 kits by editing numbers blind is slow. An in-browser editor (debug flag only) helps the implementer and the owner.
 spec: Debug-only screen: pick a fighter and move, scrub frames, see the pose and hitboxes, drag joints and hitbox circles, and export the changed values as a JSON snippet to paste into the kit file. It never writes files itself.
@@ -2276,7 +2276,7 @@ spec: A "How to play" mode: a short interactive lesson series in training mode w
 done when: each lesson's success detection is tested with a scripted input; browser-check renders the prompts at all sizes; touch button names appear when the last input was touch.
 
 ### M3-UI-07 Credits and about
-status: TODO (part a DONE 7a1ca05: the Credits screen, section 444; left: the build sha, which needs a step in the deploy workflow)
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: section 505)
 area: menu   deps: M3-UI-03   size: S
 spec: Credits (the owner, the agents, libraries if any), a short "inspired by Super Smash Bros. Melee and Stick Arena; not affiliated with Nintendo" disclaimer (legal, see M4-LEGAL), version and build sha.
 done when: the screen exists with the build sha from a constant updated at deploy.
@@ -2523,7 +2523,7 @@ done when: tests: frame advance moves exactly one frame; loadstate restores an i
 ## M3 accessibility (owner decision 14)
 
 ### M3-A11Y-01 Colourblind-safe palette and shapes
-status: TODO (part a DONE d67bc6d: the four colours and shapes, section 406; left: blood colour option, high-contrast outlines)
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: section 503)
 area: a11y   deps: M0-A11Y-01, M3-ENG-04   size: M
 spec: Player colours from a colourblind-safe 4-colour palette (e.g. Okabe-Ito based: blue, orange, green, pink), each paired with a shape marker (circle, square, triangle, diamond) above the head and in the HUD. Team colours too. Blood colour option (red, dark, off). A "high contrast" setting draws fighter outlines thicker with a dark border.
 done when: a colour-difference test under 3 simulated colour-vision types gives ΔE > 20 between every pair of player colours.
@@ -2547,7 +2547,7 @@ spec: Options: shield toggle (tap to shield, tap again to release) instead of ho
 done when: tests: with toggle shield, one tap holds the shield for 120 frames.
 
 ### M3-A11Y-05 Screen reader basics for menus
-status: TODO
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: tools/browser-check.js looks for a button without words)
 area: a11y   deps: M3-UI-01   size: S
 spec: Menus use real buttons with labels (already HTML). Add `aria-label`s, focus order, and live-region announcements of the current selection. The game canvas is not screen-readable (accepted).
 done when: an axe-core run in browser-check finds no critical issues on menu screens [axe available offline only if bundled: if not, a manual checklist test for labels].
@@ -2562,7 +2562,7 @@ spec: Per fighter a "voice" parameter set for the synth (pitch range, waveform, 
 done when: a test checks that each fighter's jump SFX parameters differ (no two identical).
 
 ### M3-AUD-02 Music for every stage and mode
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (what is left: recorded music for the title, training, the results and the three solo modes; not for the lanes, not for drafts) Earlier: TODO (part a DONE b626ee5: 14 tracks in src/data/tracks.js, section 441: nine stages, training, results, Target Test, Home-Run, Multi-Man; left: menu, character select, Classic, boss, credits, with their screens)
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: sections 485, 494)
 area: audio   deps: M2 stages   size: L
 why: 3 songs exist (16-step loops). 10 stages + menus + modes need tracks, and 16-step loops repeat every few seconds.
 spec: A longer song format: sections (A, B, bridge), 64-256 steps, a drum channel (noise-based kick/snare/hat), bass, lead, and a pad. Tracks: 10 stages, title, menu, character select, results, Classic, boss, Target Test, Home-Run, Multi-Man, training (calm), credits. Each has its own key and tempo.
@@ -2599,7 +2599,7 @@ spec: Effects by hit type: normal (white star), strong (bigger with rays), elect
 done when: render tests: each effect type appears on its event.
 
 ### M3-ART-03 KO effects, star KO, screen KO
-status: TODO (part a DONE 5765ddb: which kind of KO, section 492; left: drawing the star and screen KO)
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: section 501)
 area: vfx   deps: M3-ENG-02   size: S
 why: Melee has 3 KO types by direction: side/bottom blast (a coloured explosion at the blast zone), star KO (flying into the background with a twinkle, top only), screen KO (hitting the camera, top only).
 spec: Top KO: 75% star KO, 25% screen KO (seeded; presentation, but the choice must not change sim timing: the stock is lost on the blast-zone frame in all cases).
@@ -2613,7 +2613,7 @@ spec: `settings.quality` high/low/auto. Low: no blood, no trails, particles ×0.
 done when: tests: low quality draws ≥ 40% fewer draw calls; auto switches under throttle.
 
 ### M3-ART-05 Character select art
-status: TODO
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: the pages behind Records, Fighters)
 area: art   deps: M3-UI-01, all fighters   size: M
 spec: Each fighter has an icon (head silhouette) and a portrait (a bigger pose), rendered from their pose data at load and cached.
 done when: browser-check: 16 icons render, none identical.
@@ -2635,20 +2635,20 @@ spec: Variants: Giant (everyone grown, M2-ITM-14 effect for the whole match), Ti
 done when: each variant's rule flag has a test showing its effect; Slow-mo and Lightning are disabled online.
 
 ### M3-MODE-08 Collection: fighter bios and records gallery
-status: TODO
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: section 508)
 area: menu   deps: M3-UNL-01, M3-ART-05   size: M
 why: Melee's trophies are a big part of its single-player appeal. A smaller version: a gallery screen with each fighter's bio, a pose viewer (rotate through every pose, a debug viewer exists on `P`), unlocked cosmetics, and the player's records with that fighter.
 spec: A Collection screen from the main menu. Locked entries show silhouettes with their unlock condition hint.
 done when: browser-check: the screen at all sizes; a locked entry shows its hint.
 
 ### M3-MODE-09 Classic endings and credits run
-status: TODO (part a DONE e654380: an ending per fighter, section 458; left: the pose sequence and the credits run with targets)
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: section 509)
 area: mode   deps: M3-MODE-01   size: M
 spec: After clearing Classic: a short ending scene per fighter (a 5 s pose sequence with text), then a credits run where the credits are targets you can shoot (Melee style), with a score.
 done when: each fighter has an ending; the credits targets register hits.
 
 ### M3-UI-08 Controller test and calibration screen
-status: ASSIGNED 0adb5f6 (spec run: part c = REVIEW item 185, Lucas, section 336) Earlier: ASSIGNED a16d0fb (verify run: part b DONE 3f75936 (section 330 promoted); part c = Backlog 185 [READY]) Earlier: ASSIGNED cd67605 (spec run: part b = REVIEW item 179 (Lucas, from Backlog, section 330); part c = Backlog 185 [READY]) Earlier: ASSIGNED f740146 (spec run: part a DONE c0e2061 (REVIEW item 166); part b = Backlog 179 [READY]; part c = Backlog 185 [READY]: keyTestText() / c-keytest keyboard tester (section 336)) Earlier: ASSIGNED 11bb796 (spec run c7e0e2c: part a = REVIEW item 166 open; part b = Backlog 179 [READY]: settings.padDeadzone + c-paddz (section 330); part c = keyboard tester (Next for Harper 4)) Earlier: ASSIGNED 11bb796 (verify run 11bb796: part a = REVIEW item 166, Lucas, section 323) Earlier: TODO (spec run 4022b72: part a = Backlog 166 [READY], section 323: padTestText() in c-padtest on the KEYS screen; part b = deadzone / calibration controls and the keyboard tester (Next for Harper 3)) Earlier: TODO
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: the keyboard tester was there and checked, section 336)
 area: menu   deps: M1-INP-06   size: S
 spec: Shows every connected pad's buttons and axes live, with the current mapping applied (which game action each one does), the stick's raw and calibrated positions, and deadzone and calibration controls. Also a keyboard tester.
 done when: browser-check with a stub pad shows live values.
@@ -2911,7 +2911,7 @@ spec: A fullscreen button on the title (Fullscreen API where supported; on iOS S
 done when: browser-check with a portrait viewport shows the overlay; landscape hides it.
 
 ### M4-REL-03 Crash reporting (opt-in, local only)
-status: TODO
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: section 504)
 area: release   deps: M3-UI-02   size: S
 why: Owner decision 12.
 spec: `window.onerror` and `unhandledrejection` handlers record the error, the build sha, the last 600 frames of inputs and the snapshot ring (if available) into IndexedDB (max 5 reports). Settings → Data → "Crash reports": view, export as a file (the player can send it manually), delete. Opt-in: off by default; the first crash shows a prompt asking to keep reports.
@@ -2937,7 +2937,7 @@ spec: The guard runs the full `check.sh` (all modules, all `check()` tests, the 
 done when: a scratch push that empties a module is restored by the guard (test on a fork or with the workflow's dry-run mode).
 
 ### M4-REL-07 Store-readiness groundwork (no store release in 1.0)
-status: TODO
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: section 505)
 area: release   deps: M4-REL-01   size: S
 spec: Keep the code free of things stores reject later: no `eval` or `new Function` in the game (the test harness may use them), no remote code loading, a privacy statement page (no data collected; local storage only; WebRTC exposes your IP to your opponent — must be stated).
 done when: grep finds no `eval`/`new Function` in `src/`; a `PRIVACY.md` exists and is linked from Settings.
@@ -3165,7 +3165,7 @@ The reviewer must not decide these. When an item reaches one, mark it `BLOCKED o
 ## M3 and M4 small items not listed elsewhere
 
 ### M3-UI-13 Pause camera (photo mode)
-status: TODO
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: section 506)
 area: ui   deps: M3-ENG-02   size: S
 spec: Melee's pause camera rotates and zooms in 3D. Ours is 2D: in Casual, while paused, zoom and pan with the stick, hide the HUD with a button, and a "save screenshot" button (canvas `toBlob` → download). Disabled online.
 done when: browser-check: pan and zoom change the view; the screenshot downloads a PNG.
@@ -3204,7 +3204,7 @@ spec: One piece per stage, in a style that fits its theme, no two in the same st
 done when: every stage plays its own recorded piece and the owner has agreed to it.
 
 ### M3-ART-07 Hazard telegraphs
-status: TODO (part a DONE 5765ddb: Train Top's cars, section 479; left: the other hazards)
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: section 502)
 area: art   deps: M2-STG-06..10   size: S
 spec: Every stage hazard has a ≥ 60-frame visual telegraph (lava starts bubbling, the wrecking ball's chain creaks with a sound and a shadow, train cars flash before switching), so hazards are readable (pillar 3).
 done when: render tests detect the telegraph ≥ 60 frames before each hazard's first active frame.
@@ -3222,7 +3222,7 @@ spec: Rewrite the player-facing README for 1.0: what the game is, how to play on
 done when: README has no Nintendo trademarks except in the disclaimer (the M4-LEGAL-01 test covers it); every section exists.
 
 ### M4-DOC-02 In-game help
-status: TODO
+status: DONE 54b19cf ([MANUAL] owner session 2026-12-24: section 507)
 area: ui   deps: M3-UI-06   size: S
 spec: A "Help" screen reachable from pause: the control layout for the current input type (drawn from the bindings, M1-INP-02), the move list of the current fighter (generated from its kit file: input → move name), and the current rules.
 done when: browser-check: the move list for each fighter matches its kit file's move names.

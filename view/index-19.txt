@@ -1,3 +1,61 @@
+function refreshCinema() {   // (exact name) the bar
+  const C = cinema, R = C.rec, T = (id, t) => { const e = $(id); if (e && e.textContent !== t) e.textContent = t; }, W = (id, w) => { const e = $(id); if (e && e.style) e.style.width = w; }; if (!C.on) return;
+  T('d-play', C.over ? 'Again' : C.paused ? 'Play' : 'Pause'); T('d-speed', 'x' + C.speed); T('d-time', replayClock(C.t) + ' / ' + replayClock(R.len)); W('d-fill', 100 * C.t / R.len + '%'); T('d-note', C.goal >= 0 ? 'Winding ...' : C.odd >= 0 ? 'Made with another version of the game: from ' + replayClock(C.odd) + ' on it no longer shows what happened' : '');
+  show('d-odd', C.odd >= 0); { const e = $('d-odd'); if (e && e.style) e.style.left = 100 * C.odd / R.len + '%'; } [['d-inputs', C.inputs], ['d-boxes', debugHitboxes], ['d-cam', !!C.cam]].forEach(([id, on]) => { const e = $(id); if (e && e.classList) e.classList.toggle('cur', !!on); });
+  const e = $('cinema'); if (e && e.classList) e.classList.toggle('away', C.idle > 240 && !C.paused);   // four seconds without a touch: out of the picture
+}
+function cinemaKey(code, again) {   // (exact name) true = used
+  const D = { ArrowLeft: () => cinemaSeek(cinema.t - 600), ArrowRight: () => cinemaSeek(cinema.t + 600), Comma: () => cinemaStep(-1), Period: () => cinemaStep(1), KeyA: () => panCinema(-60, 0), KeyD: () => panCinema(60, 0), KeyW: () => panCinema(0, -60), KeyS: () => panCinema(0, 60), Equal: () => panCinema(0, 0, 0.9), Minus: () => panCinema(0, 0, 1.1) }, O = { Space: () => cinemaPlay(), Enter: () => cinemaPlay(), KeyK: () => cinemaPlay(), ArrowUp: () => cinemaSpeed(1), ArrowDown: () => cinemaSpeed(-1), KeyI: () => { cinema.inputs = !cinema.inputs; }, KeyH: () => { debugHitboxes = !debugHitboxes; }, KeyC: () => cinemaCam(), Home: () => cinemaSeek(0), End: () => cinemaSeek(cinema.rec.len), Escape: () => leaveCinema() };
+  const f = D[code] || (again ? null : O[code]); if (!f) return !!O[code]; cinema.idle = 0; f(); refreshCinema(); return true;
+}
+function cinemaPad(pads, nav) {   // (exact name) A pause, B back, left / right 10 s, up / down speed, X inputs, Y hitboxes, R one update, C-stick and triggers the camera, L the camera follows again
+  const n = k => nav[k] && !prevNav[k]; if (n('a') && !padMenuLock) cinemaPlay(); if (n('b')) { padMenuLock = true; leaveCinema(); return; } if (n('L')) cinemaSeek(cinema.t - 600); if (n('R')) cinemaSeek(cinema.t + 600); if (n('U')) cinemaSpeed(1); if (n('D')) cinemaSpeed(-1); if (n('x')) cinema.inputs = !cinema.inputs; if (n('y')) debugHitboxes = !debugHitboxes;
+  const gp = Array.prototype.find.call(pads || [], Boolean), v = i => (gp && gp.buttons && gp.buttons[i] ? Math.max(gp.buttons[i].value || 0, gp.buttons[i].pressed ? 1 : 0) : 0), ax = i => { const x = (gp && gp.axes && gp.axes[i]) || 0; return Math.abs(x) > 0.25 ? x : 0; }; if (!gp) return;
+  nav.step = v(5) > 0.5; nav.home = v(4) > 0.5; if (n('step')) cinemaStep(1); if (n('home')) cinemaCam(false); const z = v(6) - v(7); if (ax(2) || ax(3) || Math.abs(z) > 0.3) panCinema(ax(2) * 14, ax(3) * 14, 1 + 0.03 * (Math.abs(z) > 0.3 ? z : 0));
+}
+function drawCinemaInputs() {   // (exact name) what everybody presses: both sticks, the buttons
+  const L = mains.filter(p => p.stocks > 0 || mains.length === 2), w = Math.min(190, (cssW - 24) / L.length - 8), bar = $('cinema'), y = cssH - ((bar && bar.offsetHeight) || 82) - 50, k = Math.min(1, w / 170); ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  L.forEach((p, i) => { const I = p.input || {}, x = cssW / 2 + (i - (L.length - 1) / 2) * (w + 8) - w / 2, on = [['A', I.attackHeld || I.attackPressed], ['B', I.specialHeld || I.specialPressed], ['J', I.jump], ['S', I.shield], ['G', I.grabPressed]];
+    ctx.fillStyle = 'rgba(8,10,28,0.72)'; ctx.fillRect(x, y, w, 46); ctx.fillStyle = sideColor(p); ctx.fillRect(x, y, 4, 46); const ring = (cx, v, c) => { ctx.strokeStyle = '#8fa3d9'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, y + 23, 15 * k, 0, 7); ctx.stroke(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx + v.x * 13 * k, y + 23 + v.y * 13 * k, 5 * k, 0, 7); ctx.fill(); };
+    ring(x + 24 * k, { x: I.stickX || 0, y: I.stickY || 0 }, '#fff'); ring(x + 60 * k, I.cstickHeld || { x: 0, y: 0 }, '#ffd23f'); ctx.font = '700 ' + Math.round(13 * k) + 'px ' + HUD_FACE; on.forEach(([t, v], n) => { const cx = x + (90 + n * 18) * k; ctx.fillStyle = v ? '#ffd23f' : 'rgba(143,163,217,0.25)'; ctx.fillRect(cx - 8 * k, y + 14, 16 * k, 18); ctx.fillStyle = v ? '#0b0e22' : '#8fa3d9'; ctx.fillText(t, cx, y + 24); }); });
+  ctx.restore();
+}
+
+// ======================= How to play (M3-UI-06) =======================
+let taught = '';   // what the panel shows now
+function inHand() { return { kind: hand, id: handPad, keys: activeKeymap('1p'), pad: activePadMap(), tap: settings.tapJump !== false }; }   // (exact name) the controls used last, for the names of the buttons
+function refreshTeach() { if (!solo || !solo.M.learn) return; const t = teachHtml(solo.S, inHand()); if (t === taught) return; taught = t; $('te-text').innerHTML = t; $('teach').classList.toggle('ok', !!(solo.S.ok || solo.S.end)); $('te-skip').textContent = solo.S.end ? 'Again' : 'Skip'; }   // (exact name) once per picture
+function nextLesson() { return Math.max(0, LESSONS.findIndex(L => !saveData.learned[L.id])); }   // (exact name) the first one that is not done yet
+function goLearn(i) { startMatch({ mode: 'learn', lesson: i, countdown: 0 }); }   // (exact name)
+function refreshLearn() { const n = nextLesson(), done = LESSONS.filter(L => saveData.learned[L.id]).length; LESSONS.forEach((L, i) => { const d = !!saveData.learned[L.id]; $('f-m' + i).textContent = d ? '\u2713' : i + 1; $('f-' + i).classList.toggle('done', d); $('f-' + i).classList.toggle('cur', i === n && done < LESSONS.length); }); $('f-go').textContent = done === LESSONS.length ? 'Once more from the start' : done ? 'Go on: ' + LESSONS[n].name : 'Start'; $('f-note').textContent = done ? done + ' of ' + LESSONS.length + ' done' : 'With your own fighter. The game shows the buttons of whatever you play with.'; }
+$('learn').innerHTML = learnHtml(); $('teach').innerHTML = teachFrame();
+function wireLearn() {
+  bindTap('m-learn', () => openScreen('learn')); bindTap('f-back', () => openScreen(null)); bindTap('f-free', () => startMatch({ mode: 'training' })); bindTap('f-go', () => goLearn(nextLesson())); LESSONS.forEach((L, i) => bindTap('f-' + i, () => goLearn(i)));
+  bindTap('te-skip', () => { if (!solo || !solo.M.learn || matchState !== 'playing') return; if (solo.S.end || solo.S.i >= LESSONS.length - 1) { if (solo.S.end) solo.M.open(solo.S, soloApi, 0); else { openMenu(); openScreen('learn'); } return; } solo.M.open(solo.S, soloApi, solo.S.i + 1); }); bindTap('te-list', () => { openMenu(); openScreen('learn'); });
+}
+
+// ======================= Online (M4-NET) =======================
+// A match between two places. Each game plays all of it from the presses of both (src/net/rollback.js); nothing else is sent, so both must begin in the same state and stay in it.
+const NET_SEAT = { keys: '1p', pad: 0, touch: true };   // whoever plays here has all the controls of this device, first player or second
+function netMatch(M, send) {   // (exact name) both sides call it with the same M = { slots, rules, stage, seed, round, wear } and their own me, delay; send = where the packets go
+  const [a, b] = M.slots; stepBack(); stepAside({ p1: a.f, p2: b.f, alt1: a.alt, alt2: b.alt, players: 2, level: 1, stage: M.stage, hazards: M.rules.hazards === true, items: M.rules.items, chargeToggle: false, autoLCancel: false });   // M4-NET-07: nobody has help from the settings
+  Object.assign(net, { live: true, me: M.me, seed: M.seed >>> 0, echo: newEcho(), sense: mkInState(), slot: [], log: [], show: [], glide: [], marks: [], done: false, heardAt: performance.now(), askAt: -9999, word: '', send }); startMatch({ slots: M.slots.map(q => ({ f: q.f, alt: q.alt, cpu: false, lv: 0, team: -1 })), rules: M.rules, stage: M.stage, countdown: M.countdown });
+  frame = 0; touch.attackQueued = touch.specialQueued = 0; inState.forEach((q, i) => { inState[i] = mkInState(); }); lineup.seats.forEach(q => { q.touch = false; }); (M.wear || []).forEach((w, i) => { players[i].hat = w.hat || null; players[i].trailSet = w.trail || null; }); net.reel = Object.assign(reel, { frame: 0 }); reel = null;
+  net.duel = newDuel({ me: M.me, size: tapes.size, blank: tapes.still, next: tapes.follow, fit: tapes.fit, now: () => Math.round(performance.now()), save: i => { net.slot[i] = snapshotRing(); }, load: netBack, step: netStep, confirm: netSure }, { delay: M.delay, round: M.round });
+}
+function netPress() { const p = players[net.me]; net.hand.shielding = p.shielding; sampleP1Input(net.hand, net.me, NET_SEAT, net.sense); drainTouch(p); return tapes.pack(net.hand.input); }   // (exact name) what is pressed on this device now
+function netStep(B, k, again) {   // (exact name) update k of the match with both players' presses; again = it has been played before with a wrong guess
+  const live = matchState === 'playing', L = net.log[k & 63] || (net.log[k & 63] = {}); net.into = B; net.read[0] = net.read[1] = false; simStep();
+  Object.assign(L, { live, a: net.read[0] ? B[0] : null, b: net.read[1] ? B[1] : null, print: live && (k + 1) % 120 === 0 ? matchPrint() : 0, over: live && matchState === 'gameOver' }); net.show.push(...net.echo.pass(simEvents, k, again)); simEvents = [];
+}
+function netBack(i, k) {   // (exact name) the state before update k again, from slot i; what belongs to this device or to the picture alone stays as it is
+  net.echo.back(k);
+  const Q = [touch.attackQueued, touch.specialQueued], P = players.map(q => [q.hpShown, q.hpTarget, q.hpRoll, q.hudShake]); restoreFrom(net.slot[i]); [touch.attackQueued, touch.specialQueued] = Q;
+  players.forEach((q, j) => { ['hpShown', 'hpTarget', 'hpRoll', 'hudShake'].forEach((n, m) => { if (P[j][m] === undefined) delete q[n]; else q[n] = P[j][m]; }); });
+}
+function netSure(k) {   // (exact name) update k is final: into the recording; the last one ends the match
+  const L = net.log[k & 63], T = net.reel; if (!L.live) return; T.t++; [L.a, L.b].forEach((b, i) => { if (b) tapes.add(T.tapes[i] || (T.tapes[i] = tapes.blank()), tapes.unpack(b)); }); if (T.t % 120 === 0) { T.prints.push(L.print); netSum(T.t, L.print, 0); } if (L.over) net.done = true;
+}
 function netTick() {   // (exact name) in place of update() while an online match runs
   const D = net.duel, was = players.map(q => [q.x, q.y]), n = D.stats.undone; net.glide = net.glide.map(g => (g && g.t > 1 ? { x: g.x, y: g.y, t: g.t - 1 } : null)); D.mend(); if (D.stats.undone > n) netGlide(was);
   const went = D.tick(netPress); simEvents = net.show; net.show = []; presentEvents(); if (went && PRESENT.on) { stepFollow(); stepFlair(players); } net.send(D.packet()); if (net.done) netOver(); else netWatch();
@@ -189,64 +247,4 @@ function goTour() {   // (exact name) the big button: a new tour, the next stage
 function dropTour() { if (!tour) return; if (tour.score > 0) keepTour(); tour = null; saveTour(); refreshScreen(); }   // (exact name) given up: the points still count
 function keepTour() {   // (exact name) a tour is over: its points and how far it went into the records; true = a new best
   const all = saveData.solo.classic || (saveData.solo.classic = {}), best = betterScore(SOLO_MODES.classic, tour.score, all[tour.f]); if (best) all[tour.f] = tour.score; if (tour.over === 'won') tourRecord(saveData.tour, tour); writeSave(); return best;
-}
-function showTour() {   // (exact name) the end of a stage: what it was worth; the last one closes the tour
-  const T = solo.tour, S = solo.S, me = players[0], q = T.list[T.at], at = T.at, st = me.stats, W = { kind: q.kind, won: q.kind === 'targets' || !S.done.lost, s: matchFrames / 60, given: st.dealt, taken: st.taken, falls: q.kind === 'targets' ? 0 : T.stocks - Math.max(0, me.stocks), stocks: me.stocks, sds: st.sds, peak: me.tally.peak, combo: me.tally.combo, comboDmg: me.tally.comboDmg, shield: me.tally.shield, moves: st.moves, broken: S.targets ? S.targets.filter(k => !k.on).length : 0, mate: q.kind === 'team' && players[1].stocks > 0, snap: (S.snapAt || 0) / 60 };
-  const P = tourStep(T, W), plus = v => (v < 0 ? '\u2212' : '+') + Math.abs(v).toLocaleString('en-US'), rows = P.rows.map(([l, v]) => [l, plus(v)]).concat(P.x > 1 && P.rows.length ? [[TOUR_LEVELS[T.diff - 1].name, '\u00d7 ' + P.x]] : [], (P.end || []).map(([l, v]) => [l, plus(v)]), [['Score', T.score.toLocaleString('en-US')]]), O = $('o-table'); overT = 0;
-  if (T.over === 'won') solo.best = keepTour(); saveTour(); if (!W.won) emit('sfx', 'shieldBreak');
-  $('over-title').textContent = !W.won ? 'Continue?' : T.over === 'won' ? 'CPU is shut down!' : q.kind === 'targets' ? W.broken + ' of 10 targets' : 'Stage ' + (at + 1) + ' cleared'; $('over-sub').textContent = solo.M.name + ', ' + me.s.name + (W.won ? '' : '. A continue costs half of the points.');
-  if (O && O.style) { O.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; O.innerHTML = rows.map(([l, v]) => `<span class="l">${l}</span><span>${v}</span>`).join(''); }
-  winners = W.won ? [me].map(poser) : []; { const e = $('o-pic'), c = e && e.getContext && !winners.length ? e.getContext('2d') : null; if (c && c.clearRect) c.clearRect(0, 0, e.width, e.height); }
-  overButtons(); { const b = $('o-rematch'); if (b) b.textContent = W.won ? 'Next' : 'Continue'; } show('o-modes', false); show('over', true); show('pausebtn', false); show('ui', false);
-}
-function tourPic(id, f, alt, slot, how) {   // (exact name) somebody on the screen between the stages; how = 'giant' | 'metal' | 'small'; f = 'boss' | 'many' | 'targets' for what is no fighter
-  const c = picTo(id, [f, alt, slot, how].join()); if (!c) return; const cv = $(id), W = cv.width, H = cv.height;
-  if (f === 'boss') { c.save(); c.translate(W / 2, H / 2); c.scale(W / 285, W / 285); drawBoss(c, how === 'end' ? { x: 0, y: 0, broke: true, dead: 120 } : { x: 0, y: 0 }, { me: { x: -300, y: 60 }, t: 60, face: HUD_FACE }); c.restore(); return; }
-  if (f === 'targets') { [[1, '#ff4d4d'], [0.72, '#ffffff'], [0.46, '#ff4d4d'], [0.2, '#ffffff']].forEach(([k, col], i) => { c.beginPath(); c.arc(W / 2, H / 2, 92 * k, 0, Math.PI * 2); if (!i) { c.strokeStyle = INK; c.lineWidth = 12; c.stroke(); } c.fillStyle = col; c.fill(); }); return; }
-  const put = (key, x, z, wire) => { const d = Object.assign(JSON.parse(PLAYER_INIT[slot]), { x: 0, y: 0, facing: slot < 2 ? 1 : -1, onGround: true, wasGround: true, trail: [], alt }); setFighter(d, key); if (slot === 0) d.hat = hatFor(key); if (how === 'metal') d.color = '#c3cbe0'; for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); }
-    const k = H / 172 * z; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2 + x, H * 0.92 - 40 * k); ctx.scale(k, k); picture = true; const was = silhouette; if (wire) silhouette = WIRE_COL; drawStick(d); silhouette = was; picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H); };
-  if (f === 'many') { [['brick', -62, 0.62], ['zip', 62, 0.62], ['stick', 0, 0.78]].forEach(([k, x, z]) => put(k, x, z, true)); return; } put(f, 0, how === 'giant' ? 1.28 : how === 'small' ? 0.8 : 1);
-}
-function refreshTour() {
-  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, on = !!tour, end = on && tour.over === 'won', lost = on && tour.over === 'lost', f = on ? tour.f : settings.p1, alt = on ? tour.alt : settings.alt1 || 0, q = on && !end ? tour.list[tour.at] : null, R = saveData.tour[f], best = (saveData.solo.classic || {})[f], name = k => FIGHTERS[k].name, num = v => v.toLocaleString('en-US');
-  tourPic('j-p0', f, alt, 0); const mate = q && q.mates ? q.mates[0] : null, foes = q && q.foes ? q.foes : []; show('j-p1', !!mate); if (mate) tourPic('j-p1', mate, 0, 1, 'small'); show('j-p3', foes.length > 1);
-  tourPic('j-p2', !on || end ? 'boss' : foes[0] || q.kind, 0, 2, foes.length > 1 ? 'small' : q ? q.kind : end ? 'end' : ''); if (foes.length > 1) tourPic('j-p3', foes[1], 0, 3, 'small');
-  const w = q ? tourWords(tour, name, k => STAGES[k].name) : { no: end ? 'The end' : '', kind: end ? 'He is off' : 'Eleven stages', words: end ? endingOf(f) : 'One set of stocks, and whoever moved all your opponents at the end.', where: end ? '' : R && R.diff ? 'Cleared on ' + TOUR_LEVELS[R.diff - 1].name + (R.pure ? ', without a continue on ' + TOUR_LEVELS[R.pure - 1].name : '') : 'Not cleared yet', foes: '' };
-  T('j-no', w.no); T('j-kind', lost ? 'Knocked out' : w.kind); T('j-words', lost ? 'A continue costs half of the points.' : w.words); T('j-where', w.where); T('j-n0', name(f) + (mate ? ' and ' + name(mate) : '')); T('j-n1', w.foes || (q && q.kind !== 'boss' ? '' : BOSS.name));
-  T('j-score', on ? num(tour.score) + ' points' : best ? 'Best: ' + num(best) : ''); T('j-lives', on && !end ? (lost ? 0 : tour.stocks) + (tour.stocks === 1 && !lost ? ' stock' : ' stocks') : ''); show('j-drop', on && !end); show('j-levels', !on);
-  for (let i = 0; i < 11; i++) { const e = $('j-s' + i); if (e) { e.classList.toggle('done', on && (end || i < tour.at)); e.classList.toggle('now', !!q && i === tour.at); } } TOUR_LEVELS.forEach((k, i) => { const e = $('j-l' + (i + 1)); if (e) e.classList.toggle('cur', i + 1 === tourDiff); });
-  T('j-go', end ? 'Done' : lost ? 'Continue' : on ? 'Fight!' : 'Start: ' + levelWords(tourDiff));
-}
-// ======================= Adventure (M5-MODE-02) =======================
-// The map of fights: src/modes/adventure.js; its screen: src/ui/adventure.js. What is won is in saveData.adv and .advp (Adventure+).
-let advPlus = false, advAt = 'a1', advLook = 0;   // (exact names) which round is on the screen, the chosen place, the page that lies open
-const advDone = () => (advPlus ? saveData.advp : saveData.adv), plusOpen = () => !!(saveData.adv[ADV_LAST] || saveData.openAll);   // (exact names)
-function goAdv() { startMatch({ mode: 'adventure', f: settings.p1, adv: { id: advAt, plus: advPlus } }); }   // (exact name)
-function toMap() {   // (exact name) back on the map after a win: on to the next place that is open and not won yet
-  const D = advDone(), L = advMap(advPlus, D).filter(q => advOpen(q, D, advPlus) && !D[q.id]), q = L.find(k => (k.from || []).includes(advAt)) || L[0]; if (q) { advAt = q.id; advLook = advPage(q); } openMenu(); openScreen('adv');
-}
-function showAdv() {   // (exact name) the end of a fight on the map: the stars of this try, what is new
-  const { id, plus } = solo.adv, q = advPlace(id), S = solo.S, D = S.done, me = players[0], st = me.stats, sum = p => p.stats.kos - p.stats.falls - p.stats.sds, W = { won: !D.lost && D.score !== null, falls: st.falls + st.sds, s: matchFrames / 60, taken: st.taken, ahead: q.goal === 'points' ? sum(me) - Math.max(...players.slice(1).map(sum)) : 0 };
-  const stars = advResult(q, plus, W), all = plus ? saveData.advp : saveData.adv, was = all[id] || { s: 0, t: 0 }, first = !was.s, O = $('o-table'); overT = 0; solo.won = W.won;
-  if (W.won) { all[id] = { s: was.s | stars, t: was.t ? Math.min(was.t, matchFrames) : matchFrames }; writeSave(); solo.best = first; }
-  $('over-title').textContent = W.won ? (id === ADV_LAST ? 'CPU is shut down!' : 'Won!') : 'Not this time'; $('over-sub').textContent = q.name + ', ' + me.s.name + (plus ? ', Adventure+' : '');
-  const row = (n, l) => [l, stars & n ? '\u2605' : was.s & n ? '\u2606' : '\u2013'], rows = [row(1, 'Win'), row(2, 'Lose no stock'), row(4, advParWords(q, plus)), ['Time', soloTime(matchFrames)]]; if (O && O.style) { O.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; O.innerHTML = rows.map(([l, v]) => `<span class="l">${l}</span><span>${v}</span>`).join(''); }
-  winners = W.won ? [me].map(poser) : []; { const e = $('o-pic'), c = e && e.getContext && !winners.length ? e.getContext('2d') : null; if (c && c.clearRect) c.clearRect(0, 0, e.width, e.height); }
-  overButtons(); { const a = $('o-rematch'), b = $('o-modes'); if (a) a.textContent = W.won ? 'Map' : 'Retry'; if (b) b.textContent = W.won ? 'Retry' : 'Map'; } if (W.won && first && id === ADV_LAST && !plus) { const e = $('o-news'); if (e) e.textContent = 'Adventure+ is open. ' + e.textContent; } show('over', true); show('pausebtn', false); show('ui', false);
-}
-function refreshAdv() {
-  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, cls = (id, c, on) => { const e = $(id); if (e) e.classList.toggle(c, !!on); }, D = advDone(), nm = k => FIGHTERS[k].name; if (advPlus && !plusOpen()) advPlus = false; let q = advPlace(advAt); if (!q || !advOpen(q, D, advPlus)) { q = ADVENTURE[0]; advAt = q.id; }
-  const reach = Math.max(...advMap(advPlus, D).filter(k => advOpen(k, D, advPlus)).map(advPage)); advLook = Math.min(advLook, reach); ADV_PAGES.forEach((n, i) => show('x-p' + i, i === advLook)); T('x-page', ADV_PAGES[advLook]); show('x-prev', advLook > 0); show('x-next', advLook < reach);
-  for (const k of ADVENTURE) { const open = advOpen(k, D, advPlus), r = D[k.id], n = 'x-' + k.id; show(n, (advPlus || !k.plus) && (open || !k.hide)); cls(n, 'shut', !open); cls(n, 'done', r); cls(n, 'cur', k.id === advAt); T('x-s-' + k.id, r ? [1, 2, 4].map(b => (r.s & b ? '\u2605' : '\u2606')).join('') : ''); for (const a of k.from || []) { cls('x-w-' + a + '-' + k.id, 'done', open && D[a]); cls('x-w-' + a + '-' + k.id, 'none', (k.plus && !advPlus) || (k.hide && !open)); } }
-  const r = D[q.id], g = advGift(q.id, advPlus), known = g && isOpen(g.id); T('x-name', q.name); T('x-words', q.words); T('x-who', advWho(q, advPlus, nm, k => STAGES[k].name)); [1, 2, 4].forEach((b, i) => cls('x-g' + (i + 1), 'on', r && r.s & b)); T('x-g3', advParWords(q, advPlus)); T('x-gift', g ? (known ? 'Won here: ' + g.name : 'To win here: ' + { hat: 'a hat', stage: 'a stage', fighter: 'a fighter' }[g.kind]) : ''); show('x-gift', !!g);
-  T('x-sum', '\u2605 ' + advStars(D, advPlus) + ' / ' + advMap(advPlus, D).length * 3); show('x-plus', plusOpen()); cls('x-plus', 'cur', advPlus); cls('adv', 'plus', advPlus); const E = q.who ? [{ f: q.who }] : q.boss ? [null] : q.foes; [0, 1, 2].forEach(i => { const k = E[i]; show('x-e' + i, i < E.length); if (i < E.length) tourPic('x-e' + i, k ? k.f : 'boss', 0, i + 1, k ? (k.giant ? 'giant' : k.metal ? 'metal' : q.tiny || E.length > 1 ? 'small' : '') : ''); }); T('x-f', '< ' + nm(settings.p1) + ' >'); fighterPic('x-pic', settings.p1, settings.alt1 || 0, 0);
-}
-
-// ======================= The versus screens: characters, stages, rules, items (M3-UI-01, M2-STG-11, M3-RULE-01, M2-ITM-01) =======================
-// Markup, walking order and the functions that change the settings: src/ui/screens.js. Here: what the buttons say, the pictures, the taps.
-let seatSel = 1, listEdit = false; const shown = {};   // the slot a tapped fighter goes to; stage taps edit Random's list; what each picture shows (canvas id -> key)
-const DROPS = Object.keys(ITEM_TYPES).filter(k => drops(k) > 0);
-$('setup').innerHTML = setupHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('stages').innerHTML = stagesHtml(STAGE_KEYS, STAGE_KEYS.map(k => STAGES[k].name)); $('rules').innerHTML = rulesHtml(); $('itemlist').innerHTML = itemsHtml(DROPS); $('solo').innerHTML = soloHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name), SOLO_MODES); $('events').innerHTML = eventsHtml(EVENTS); $('tour').innerHTML = tourHtml(); $('adv').innerHTML = advHtml();
-function wipe() {   // (exact name) M3-UI-12: a dark sheet with two stripes sweeps off the new screen (10 frames, only a picture: taps go through it)
-  const e = $('wipe'); if (!e || !e.classList || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go');
 }

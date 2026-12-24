@@ -98,6 +98,9 @@ function sanitizeSettings(raw) {
   if ([1, 2].includes(raw.players)) out.players = raw.players;
   if ([0, 1, 2].includes(raw.music)) out.music = raw.music;
   if (typeof raw.blood === 'boolean') out.blood = raw.blood;
+  if (typeof raw.crashLog === 'boolean') out.crashLog = raw.crashLog;   // M4-REL-03 (absent = not asked yet)
+  if (raw.bloodHue === 'dark') out.bloodHue = 'dark';   // M3-A11Y-01b
+  if (raw.contrast === true) out.contrast = true;   // M3-A11Y-01c (default absent = off)
   if (typeof raw.sound === 'boolean') out.sound = raw.sound;
   if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;
   if (typeof raw.inputDisplay === 'boolean') out.inputDisplay = raw.inputDisplay;   // M1-HUD-04d
@@ -192,7 +195,7 @@ function sanitizeSave(raw) {   // M3-SAVE-01b
   out.vs = {}; for (const f of FIGHTER_KEYS) out.vs[f] = clean(R.vs && typeof R.vs === 'object' ? R.vs[f] : null);   // M3-STAT-03a: vs[winner][loser] = wins (exact names)
   out.solo = cleanRecords(R.solo, FIGHTER_KEYS);   // M3-MODE-04: the best score per solo mode and fighter
   out.stages = {}; for (const k of STAGE_KEYS) out.stages[k] = num(R.stages && typeof R.stages === 'object' ? R.stages[k] : 0);   // M3-STAT-03a: matches per stage
-  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS); out.adv = cleanAdv(R.adv); out.advp = cleanAdv(R.advp); out.learned = cleanLessons(R.learned);   // M3-UNL-01: what is open, everything opened at once, tournaments won
+  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.shot = num(R.shot); out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS); out.adv = cleanAdv(R.adv); out.advp = cleanAdv(R.advp); out.learned = cleanLessons(R.learned);   // M3-UNL-01: what is open, everything opened at once, tournaments won
   return out;
 }
 // M3-UNL-01: secret fighters and hats. A secret fighter is on no list until it is open; dare = the one this match is against (null in every other match).

@@ -1,3 +1,13 @@
+function hudScale() { const k = settings.hudSize; return Number.isInteger(k) && k >= 80 && k <= 130 ? k / 100 : 1; }   // M3-HUD-01d (exact name)
+function hudPanelAt(p, q) { const k = hudScale(); if (k === 1) { drawHudPanel(p, q.x, q.y, q.w); return; } ctx.save(); ctx.translate(q.x, q.y); ctx.scale(k, k); drawHudPanel(p, 0, 0, q.w); ctx.restore(); }   // M3-HUD-01d (exact name): a plate k times its size, anchored at its top centre
+function hudPlace(L) { if (settings.hudPos !== 'bottom') return L; const ht = (cssH < 460 || cssW < 520 ? 58 : 72) * hudScale(); return L.map(q => Object.assign({}, q, { y: cssH - q.y - ht })); }   // M3-HUD-01c (exact name): settings.hudPos 'bottom' mirrors hudSpots' plates to the bottom edge (a second row goes above the first); absent = the top, as before
+function hudSpots(n) {   // M3-ENG-03 (exact name): the centre, top and half width of each player's plate: two as before; three or four stand two and two beside the clock (each slot keeps its place), or in two rows on a narrow screen; clear of the pause button
+  const small = cssH < 460 || cssW < 520, w = small ? 66 : 82;
+  if (n <= 2) return [0, 1].map(i => ({ x: cssW * (cssW < 520 ? (i === 0 ? 0.2 : 0.8) : i === 0 ? 0.3 : 0.7), y: 12, w }));
+  if (cssW < 520) return [0, 1, 2, 3].slice(0, n).map(i => ({ x: cssW * (i % 2 ? 0.76 : 0.24), y: i < 2 ? 12 : 84, w: 58 }));
+  const mid = 52, edge = 16, pitch = Math.min(188, (cssW / 2 - mid - edge) / 2), hw = Math.min(w, pitch / 2 - 5);
+  return [-1.5, -0.5, 0.5, 1.5].slice(0, n).map(k => ({ x: cssW / 2 + Math.sign(k) * (mid + pitch * Math.abs(k)), y: 12, w: hw }));
+}
 function drawHudPanel(p, cx, top, wide) {
   const sh = p.hudShake > 0 ? (fxRandom() - 0.5) * p.hudShake * 0.8 : 0;
   ctx.save();
@@ -22,7 +32,7 @@ let goFlash = 0;
 // M2-ENG-01ag: TIME_LIMIT lives in src/data/const.js
 let matchFrames = 0;
 
-function update() { const live = matchState === 'playing'; if (live && gameMode === 'training') copyBefore(); if (entrance && live) stepEntrance(); else { simStep(); if (live) { tapeTick(); desyncTick(); } } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { if (screen === 'start') stepStart(); else { stepDolls(); stepFlair(dolls); } } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
+function update() { const live = matchState === 'playing'; if (live && gameMode === 'training') copyBefore(); if (entrance && live) stepEntrance(); else { simStep(); if (live) { tapeTick(); desyncTick(); } } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { if (screen === 'start') stepStart(); else { if (screen === 'gallery' || (screen === 'tour' && tour && tour.over === 'won')) stepGallery(); if (screen === 'shoot') stepShot(); stepDolls(); stepFlair(dolls); } } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
 
 function fmtClock(frames) {
   const f = Math.max(0, frames);
@@ -64,7 +74,7 @@ function drawClock() {
   ctx.restore();
 }
 function render() {
-  if (matchState === 'gameOver') drawWinners();   // first: it borrows the canvas
+  if (matchState === 'gameOver') drawWinners(); else if (screen === 'gallery') drawGallery('ga-pic'); else if (screen === 'tour' && tour && tour.over === 'won') drawGallery('j-p0');   // first: they borrow the canvas
   const cam = viewCamera(), menu = matchState === 'menu';
   let sxh = 0, syh = 0;
   const shk = shake * (settings.shake == null ? 100 : settings.shake) / 100;   // M3-A11Y-02a: settings.shake (%)
@@ -74,13 +84,14 @@ function render() {
   if (deep) ctx.clearRect(0, 0, canvas.width, canvas.height);
   else { ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (cam.ox + sxh), dpr * (cam.oy + syh));
-  markS = cam.s; if (menu) { if (screen === 'start') drawStart(); else if (!screen) drawDolls(); return; }
+  markS = cam.s; if (menu) { if (screen === 'start') drawStart(); else if (screen === 'shoot' && credRun) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawShoot(ctx, credRun, cssW, cssH, HUD_FACE, flashMode() !== 'normal'); } else if (!screen) drawDolls(); return; }
   if (!deep) platforms.forEach(plat => {
     if (plat.depth) { ctx.fillStyle = '#26262f'; ctx.fillRect(plat.x, plat.y + plat.h, plat.w, plat.depth - plat.h); }
     ctx.fillStyle = plat.main ? '#3a3a4a' : '#5a5a6a';
     if (plat.slope) { ctx.beginPath(); ctx.moveTo(plat.x, plat.y); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope + plat.h); ctx.lineTo(plat.x, plat.y + plat.h); ctx.closePath(); ctx.fill(); } else ctx.fillRect(plat.x, plat.y, plat.w, plat.h);   // M2-STG-08a: a slope is drawn slanted
   });
-  platforms.forEach(q => { if (!(q.warn > 0) || (flashMode() === 'normal' && Math.floor((60 - q.warn) / 8) % 2 === 1)) return; ctx.save(); ctx.fillStyle = '#ffd23f'; ctx.font = '800 40px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.fillText('!', q.x + q.w / 2, q.y - 30); ctx.restore(); });   // M3-ART-07a: a car about to leave (q.warn, M2-STG-07d); blinks 8 on / 8 off, steady with reduced flashes (M3-A11Y-02)
+  platforms.forEach(q => { if (q.warn > 0) drawSign(q.x + q.w / 2, q.y - 30, 0, 60 - q.warn); });   // M3-ART-07a: a car about to leave (q.warn, M2-STG-07d)
+  if (matchState !== 'gameOver') { const W = signsAt(currentStage, currentStage === 'lavatemple' ? lavaClock(matchFrames) : matchFrames, platforms, settings.hazards === true || lavaOn()); W.signs.forEach(q => drawSign(q.x, q.y, q.dir, SIGN_LEAD - q.left)); if (W.ghosts.length) drawGhosts(W.ghosts); }   // M3-ART-07b
   if (!deep && currentStage === 'lavatemple') STAGES.lavatemple.pillars.forEach((q, i) => { if (platforms[1 + q.plat].gone) return; const B = pillarBox(i); ctx.fillStyle = platforms[1 + q.plat].hp < 18 ? '#7a4a3a' : '#5f4856'; ctx.fillRect(B.x, B.y, B.w, B.h); });
   if ((STAGES[currentStage] || {}).leaks) drawLeaks(ctx, leaksAt(matchFrames, STAGES.mainframe.leaks, leakEvery()), { m: platforms[0], L: STAGES.mainframe.leaks, t: matchFrames, calm: flashMode() !== 'normal', deep, was: leaksAt(Math.max(0, matchFrames - 16), STAGES.mainframe.leaks, leakEvery()).wire });   // M3-BOSS-02
   if (entrance) drawEntrance(ctx, entrance.t, { x: platforms[0].x + platforms[0].w / 2, y: platforms[0].y, view: { x: (cssW / 2 - cam.ox) / cam.s, y: (cssH / 2 - cam.oy) / cam.s, h: cssH / cam.s }, me: players[0], deep });
@@ -114,7 +125,7 @@ function render() {
       ctx.restore();
     }
   });
-  drawLava(cam);
+  drawLava(cam); drawSky('screen');
   if (deep ? scenery.cut > 0 : impactT > 0) {
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -128,6 +139,7 @@ function render() {
   if (debugHitboxes) drawHurtboxes();
   if (!entrance && (!soloView() || solo.M.bubble)) drawOffscreen(cam); if (solo && solo.S.targets && matchState !== 'gameOver') drawTargetHints(cam);
 
+  if (photo.on && !photo.hud) return;   // M3-UI-13: only the picture
   // HUD in screen space (Smash-style: big % per player that reddens with damage, stock icons)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (screenFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${(screenFlash / 12) * 0.55 * (flashMode() === 'reduced' ? 0.3 : 1)})`; ctx.fillRect(0, 0, cssW, cssH); }
@@ -170,7 +182,6 @@ function render() {
     ctx.globalAlpha = goFlash / 40; ctx.strokeText('GO!', cssW / 2, cssH / 2); ctx.fillText('GO!', cssW / 2, cssH / 2); ctx.restore();
   }
   if (cinema.on && cinema.inputs) drawCinemaInputs(); if (net.live && settings.netStats) drawNetNumbers(); refreshTeach();
-  if (poseViewer >= 0) { ctx.textAlign = 'center'; ctx.fillStyle = '#ff0'; ctx.font = '16px monospace'; ctx.fillText('POSE: ' + POSE_VIEW_LIST[poseViewer] + '  (P = next)', cssW / 2, cssH - 12); }
   ctx.textAlign = 'left';
   msgEl.textContent = net.live && net.word ? net.word : suddenDeathMsgT > 0 ? 'SUDDEN DEATH' : matchState === 'playing' && frame - pauseAsk <= 120 ? 'Pause is off: press again to pause' : '';
 }
@@ -241,20 +252,4 @@ function snapshotRing(at = snapHead) {   // M4-DET-03b (exact name)
   S.touchA = touch.attackQueued; S.touchB = touch.specialQueued;
   S.rules = rules; S.winSide = winSide; S.solo = solo ? copyInto(S.solo && typeof S.solo === 'object' ? S.solo : {}, solo.S) : null;   // M4-DET-03c: the sim replaces rules, never changes it in place; solo.S is copied
   return i;
-}
-function restoreFrom(i) {   // M4-DET-03b (exact name)
-  const S = snapRing[i];
-  for (let j = 0; j < players.length; j++) { copyInto(players[j], S.players[j], 's'); setFighter(players[j], players[j].fighter); }
-  copyInto(projectiles, S.projectiles);
-  copyInto(items, S.items);
-  copyInto(platforms, S.platforms);
-  copyInto(training, S.training);
-  for (let j = 0; j < inState.length; j++) copyInto(inState[j], S.inState[j]);
-  stageForm = S.stageForm; matchFrames = S.matchFrames; frame = S.frame; slowmo = S.slowmo; countdown = S.countdown;
-  matchState = S.matchState; suddenDeathOn = S.suddenDeathOn; suddenDeathMsgT = S.suddenDeathMsgT; itemLastF = S.itemLastF;
-  for (let j = 0; j < cpuRng.length; j++) cpuRng[j].s = S.cpuRng[j];
-  itemRng.s = S.itemRng;
-  touch.attackQueued = S.touchA; touch.specialQueued = S.touchB;
-  rules = S.rules || rules; winSide = S.winSide === undefined ? null : S.winSide; if (solo && S.solo) copyInto(solo.S, S.solo);   // M4-DET-03c
-  simEvents = []; hitEvents.length = 0;
 }

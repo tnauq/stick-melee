@@ -214,17 +214,10 @@ function spawnParticles(x, y, n, dir = 0, palette = null) {
 // M2-ENG-01ae: UPPER_ARM and FOREARM live in src/data/arms.js
 // M2-ENG-01g: the arm pose data (ARM_POSES, ATTACK_ARMS) lives in src/data/arms.js
 const clampE = e => Math.max(0, Math.min(150, e));
-let poseViewer = -1; // debug: press P to cycle poses on P1 (joints drawn as dots)
-const POSE_VIEW_LIST = Object.keys(ARM_POSES).concat(Object.keys(ATTACK_ARMS).map(k => k + ':strike'));
 
 // Target arm angles for a player this frame: { nS, nE, fS, fE, snap }
 function armTarget(p) {
   const t = poseClock(p);
-  if (p.id === 0 && poseViewer >= 0) {
-    const name = POSE_VIEW_LIST[poseViewer];
-    if (name.endsWith(':strike')) { const A = ATTACK_ARMS[name.split(':')[0]]; const f = A.farStrike || A.far; return { nS: A.strike[0], nE: A.strike[1], fS: f[0], fE: f[1] }; }
-    const P = ARM_POSES[name]; return { nS: P.near[0], nE: P.near[1], fS: P.far[0], fE: P.far[1] };
-  }
   const pose = (P) => ({ nS: P.near[0], nE: P.near[1], fS: P.far[0], fE: P.far[1] });
   const ap = actionPose(p);
   if (ap) return Object.assign({}, ap.arms, { snap: !!(p.action && /grab|throw|pummel|ledgeattack/.test(p.action.type)) });

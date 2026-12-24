@@ -13,7 +13,7 @@ function dmgNumbersOn() { return settings.dmgNumbers === true || (settings.dmgNu
 function presentEvents() {
   const ev = simEvents; simEvents = [];
   if (!PRESENT.on) return;
-  if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); if (shake > 0) shake--; if (screenFlash > 0) screenFlash--; if (impactT > 0) impactT--; updateBlood(); players.forEach(q => { if (q.hudShake > 0) q.hudShake--; }); }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
+  if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); effects.forEach(e => { if (e.doll) stepSky(e); }); if (shake > 0) shake--; if (screenFlash > 0) screenFlash--; if (impactT > 0) impactT--; updateBlood(); players.forEach(q => { if (q.hudShake > 0) q.hudShake--; }); }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
   for (const [type, args] of ev) {
     if (type === 'sfx') SFX[args[0]](...args.slice(1));
     else if (type === 'music') MUSIC[args[0]](...args.slice(1));
@@ -28,7 +28,21 @@ function presentEvents() {
     else if (type === 'flash') { const fm = flashMode(), ok = fm !== 'off' && !(fm === 'reduced' && frame - lastFlashF < 20); if (args[0] === 'screen') screenFlash = ok ? 12 : 0; else if (ok) { impactT = 2; scenery.cut = 4; } if (ok) lastFlashF = frame; }   // M4-DET-02e: full-screen flashes are presentation (M3-A11Y-02a rules)
     else if (type === 'use') { const q = players[args[0]]; if (args[1] === 'mixtape') flairOf(q).star = true; const food = !!ITEM_TYPES[args[1]].heal; for (let i = 0; i < 14; i++) particles.push({ x: q.x + (fxRandom() - 0.5) * 30, y: q.y + 20 - fxRandom() * 60, vx: (fxRandom() - 0.5) * 2, vy: -1 - fxRandom() * 2.4, life: 24 + fxRandom() * 16, color: food ? '#5dff9a' : ['#ffd23f', '#ff4f8b', '#2de2ff'][i % 3] }); }
     else if (type === 'fx' && args[0] === 'puff') { const r = args[3].r; for (let i = 0; i < 9; i++) { const a = i * 2.4 + 0.3, d = r * (i ? 0.62 : 0); puff(args[1] + Math.cos(a) * d * 0.5, args[2] + Math.sin(a) * d * 0.4, r * (i ? 0.4 + 0.1 * (i % 3) : 0.62), Math.cos(a) * r * 0.05, Math.sin(a) * r * 0.035 - 0.4, args[3].dur + i, 0); } }   // M2-FTR-SHADE: a cloud
-    else if (type === 'fx') effects.push(Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}));   // M3-ART-02a
+    else if (type === 'fx') { const e = Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}); effects.push(e); if (SKY[e.ko] && e.who) toSky(e); }   // M3-ART-02a
+  }
+}
+function toSky(e) {   // (exact name) M3-ART-03b: whoever leaves over the top tumbles into the sky or against the glass: his figure, and where on the screen he went over the edge
+  const [id, f, alt, hat, lead] = e.who, cam = viewCamera(), d = Object.assign(JSON.parse(PLAYER_INIT[id] || PLAYER_INIT[0]), { id, x: 0, y: 0, facing: 1, onGround: false, wasGround: false, hitstun: 99, tumble: true, trail: [], alt, hat }, lead === undefined ? {} : { lead }); if (!FIGHTERS[f]) return; setFighter(d, f);
+  e.doll = d; e.dur = SKY[e.ko]; e.sx = e.x * cam.s + cam.ox; if (e.ko === 'star') SFX.fall();
+}
+function stepSky(e) { const d = e.doll, flat = e.ko === 'screen' && e.t >= SKY.thud; d.animT++; d.hitstun = 99; d.tumble = !flat; updateArms(d); updateLegs(d); stepFlair([d]); if (flat) { d.arm = { nS: 128, nE: 12, fS: -128, fE: -12 }; d.leg = { nH: 40, nK: 6, fH: -40, fK: -6, drop: 0 }; } if (e.ko === 'star' && e.t === SKY.ping) SFX.twinkle(); if (e.ko === 'screen' && e.t === SKY.thud) { SFX.glass(); shake = Math.max(shake, 14); } }
+function drawSky(kind) {   // (exact name) star: behind everybody, small; screen: in front of them, large
+  for (const e of effects) {
+    if (!e.doll || e.ko !== kind) continue; const q = skyAt(e.ko, e.t, cssW, cssH, e.sx), k = q.h * cssH / 128; ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (q.crack > 0) { ctx.save(); ctx.globalAlpha = 0.9 * q.crack; ctx.strokeStyle = '#ffffff'; ctx.lineJoin = 'round'; for (const [a, l, b] of crackLines()) { const L = l * cssH * 0.66; ctx.lineWidth = Math.max(1.5, cssH * 0.005); ctx.beginPath(); ctx.moveTo(q.x + Math.cos(a) * L * 0.2, q.y + Math.sin(a) * L * 0.2); ctx.lineTo(q.x + Math.cos(a + b * 0.3) * L * 0.6, q.y + Math.sin(a + b * 0.3) * L * 0.6); ctx.lineTo(q.x + Math.cos(a) * L, q.y + Math.sin(a) * L); ctx.stroke(); } ctx.restore(); }
+    if (k > 0 && q.a > 0.02) { ctx.save(); ctx.globalAlpha = q.a; ctx.translate(q.x, q.y); ctx.rotate(q.turn); ctx.scale(k * q.wide, k * q.tall); ctx.translate(0, 22); picture = true; drawStick(e.doll); picture = false; ctx.restore(); }
+    if (q.star > 0) { const r = cssH * 0.075 * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, 1.25 - q.star))) * (flashMode() === 'normal' ? 1 : 0.7); drawStar(q.x, q.y, r, (1 - q.star) * 0.5, '#ffffff', Math.min(1, q.star * 1.6)); drawStar(q.x, q.y, r * 0.55, Math.PI / 4, e.color, Math.min(1, q.star * 1.4)); }
+    ctx.restore();
   }
 }
 function cpuBlankInput() { return { stickX: 0, stickY: 0, analog: true, move: 0, dash: false, up: false, down: false, dropFlick: false, jump: false, jumpPressed: false, attackHeld: false, specialHeld: false, attackPressed: false, specialPressed: false, smashFlick: false, shield: false, shieldPressed: false, grabPressed: false, cstick: null, cstickHeld: null, sideEdge: 0, downEdge: false, sdi: null }; }

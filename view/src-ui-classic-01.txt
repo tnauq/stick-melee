@@ -10,9 +10,9 @@ export function tourHtml() {
     + `<div class="j-path" id="j-path">${TOUR_KINDS.map((k, i) => `<i id="j-s${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${TOUR_ICONS[k]}</svg></i>`).join('')}</div>`
     + `<div class="j-vs" id="j-vs"><div class="j-side j-mine"><canvas id="j-p0" width="260" height="260"></canvas><canvas id="j-p1" width="260" height="260"></canvas><b id="j-n0"></b></div><div class="j-mid"><span id="j-no"></span><h3 id="j-kind"></h3><p id="j-words"></p><em id="j-where"></em></div>`
     + `<div class="j-side j-foe"><canvas id="j-p2" width="260" height="260"></canvas><canvas id="j-p3" width="260" height="260"></canvas><b id="j-n1"></b></div></div>`
-    + `<div class="row s-wrap j-levels" id="j-levels">${TOUR_LEVELS.map((q, i) => btn('j-l' + (i + 1), q.name)).join('')}</div><div class="j-foot">${btn('j-go', 'Start', 'big')}</div>`;
+    + `<div class="row s-wrap j-levels" id="j-levels">${TOUR_LEVELS.map((q, i) => btn('j-l' + (i + 1), q.name)).join('')}</div><div class="j-foot">${btn('j-run', 'Credits')}${btn('j-go', 'Start', 'big')}</div>`;
 }
-export function tourItems() { return ['j-go', ...TOUR_LEVELS.map((q, i) => 'j-l' + (i + 1)), 'j-back', 'j-drop']; }
+export function tourItems() { return ['j-go', 'j-run', ...TOUR_LEVELS.map((q, i) => 'j-l' + (i + 1)), 'j-back', 'j-drop']; }
 export function tourWords(T, nameOf, stageOf) {   // what the screen says about the stage that comes next
   const q = T.list[T.at], K = tourKind(q); return { no: 'Stage ' + (T.at + 1) + ' of ' + T.list.length, kind: K.name, words: K.words, where: q.stage ? stageOf(q.stage) : q.kind === 'many' ? stageOf('battlefield') : q.kind === 'boss' ? stageOf('mainframe') : '', foes: q.foes ? q.foes.map(nameOf).join(' and ') : '' };
 }
