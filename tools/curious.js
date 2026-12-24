@@ -1,8 +1,9 @@
 // Somebody curious (1.0.1): taps whatever he sees, in a real page, and first of all what he has tapped least; what breaks is told with the taps before it.
-//   node tools/curious.js [--taps=3000] [--size=844x390] [--save=all | fresh | half | map] [--seed=1] [--tree=DIR]     (playwright: npm root -g on NODE_PATH; about a minute per 3000 taps on two cores)
-// --save = the save file he starts with: everything open, nothing, every second thing, the whole map won. Matches are cut short, he pauses them, leaves them, loses them. Exit code 1 when anything broke.
+//   node tools/curious.js [--taps=3000] [--size=844x390] [--save=all | fresh | half | map | old] [--seed=1] [--tree=DIR]     (playwright: npm root -g on NODE_PATH; about a minute per 3000 taps on two cores)
+// --save = the save file he starts with: everything open, nothing, every second thing, the whole map won, a hundred matches with everybody (the challengers wait). Matches are cut short, he pauses them, leaves them, loses them. Exit code 1 when anything broke.
 const path = require('path'), { chromium } = require('playwright'), arg = (k, d) => (process.argv.find(a => a.startsWith('--' + k + '=')) || '=' + d).split('=').slice(1).join('='), TREE = path.resolve(arg('tree', path.join(__dirname, '..'))), N = +arg('taps', 3000), [w, h] = arg('size', '844x390').split('x').map(Number), SAVE = arg('save', 'all');
-const SAVES = { fresh: '0', all: 'saveData.openAll = true', half: 'UNLOCKS.forEach((u, i) => { if (i % 2) saveData.open[u.id] = 1; })', map: 'ADVENTURE.forEach(k => { saveData.adv[k.id] = { s: 7, t: 60 }; saveData.advp[k.id] = { s: 3, t: 60 }; })' };
+const SAVES = { fresh: '0', all: 'saveData.openAll = true', half: 'UNLOCKS.forEach((u, i) => { if (i % 2) saveData.open[u.id] = 1; })', map: 'ADVENTURE.forEach(k => { saveData.adv[k.id] = { s: 7, t: 60 }; saveData.advp[k.id] = { s: 3, t: 60 }; })',
+  old: "(Object.keys(saveData.played).forEach(k => { saveData.played[k] = 130; saveData.kos[k] = 90; }), EVENTS.forEach((e, i) => { if (i < 20) saveData.solo['ev' + (i + 1)] = { stick: 1 }; }), UNLOCKS.forEach(u => { if (!['echo', 'glitch', 'shroom'].includes(u.id) && u.kind !== 'hat') saveData.open[u.id] = 1; }))" };
 const where = e => String((e && e.stack) || '').split('\n').slice(1, 5).map(q => q.trim().replace(/https?:\/\/[^/]+\//, '')).join(' < ');
 function walk([n, seed]) {   // runs in the page: n taps, or until something breaks
   return new Promise(done => {
@@ -10,11 +11,11 @@ function walk([n, seed]) {   // runs in the page: n taps, or until something bre
     const NOT = /^(y-open|n-load|n-full|st-go|y-share|n-install|cr-save|n-save)/, was = window.onerror, trace = e => String((e && e.stack) || '').split('\n').slice(1, 5).map(q => q.trim().replace(/https?:\/\/[^/]+\//, '')).join(' < '), play = k => { for (let u = 0; u < k; u++) S('update')(); };   // NOT: what opens a window of the browser
     window.onerror = (m, f, l, c, e) => { bad = bad || m + ' ' + trace(e); }; window.confirm = () => rnd() < 0.6; window.prompt = () => ['ANNA', '', 'x'.repeat(30), null][Math.floor(rnd() * 4)];
     const tap = () => {
-      const L = [...document.querySelectorAll('button')].filter(e => { if (NOT.test(e.id) || e.disabled) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight; }), st = S('matchState'); stuck = st === 'playing' || !L.length ? stuck + 1 : 0;
+      const L = [...document.querySelectorAll('button')].filter(e => { if (NOT.test(e.id) || e.disabled) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden'; }), st = S('matchState'); stuck = st === 'playing' || !L.length ? stuck + 1 : 0;
       if (stuck > 24) { stuck = 0; log.push('(leaves)'); S('openMenu')(); return; }
       if (st === 'playing' && (!L.length || rnd() < 0.5)) { play(40); if (rnd() < 0.35) { S(`(players.slice(${rnd() < 0.7 ? 1 : 0}, ${rnd() < 0.7 ? 4 : 1}).forEach(p => { p.stocks = 1; p.x = 9000; p.y = 0; }), 0)`); log.push('(knock-out)'); } else if (rnd() < 0.3) { S('togglePause')(); log.push('(pause)'); } return; }
       if (!L.length) { if (st === 'paused') S('togglePause')(); log.push('(nothing to tap: ' + st + ')'); return; }
-      const key = q => S('screen') + S('matchState') + q.id, low = Math.min(...L.map(q => C[key(q)] || 0)), P = rnd() < 0.8 ? L.filter(q => (C[key(q)] || 0) === low) : L, e = P[Math.floor(rnd() * P.length)]; C[key(e)] = (C[key(e)] || 0) + 1; log.push(e.id || e.textContent.slice(0, 12)); e.click();
+      const key = q => S('screen') + S('matchState') + q.id, low = Math.min(...L.map(q => C[key(q)] || 0)), P = rnd() < 0.8 ? L.filter(q => (C[key(q)] || 0) === low) : L, e = P[Math.floor(rnd() * P.length)]; C[key(e)] = (C[key(e)] || 0) + 1; log.push(e.id || e.textContent.slice(0, 12)); e.scrollIntoView({ block: 'nearest' }); e.click();
     };
     const step = () => { for (let k = 0; k < 4 && i < n && !bad; k++, i++) { try { tap(); } catch (e) { bad = e.message + ' ' + trace(e); } } if (!document.getElementById('halt').classList.contains('hidden')) bad = bad || 'the game has stopped'; if (bad || i >= n) { window.onerror = was; done({ i, bad, log: log.slice(-14), at: S('screen') || S('matchState'), kinds: Object.keys(C).length }); } else setTimeout(step, 24); }; step();
   });

@@ -2,6 +2,15 @@
 
 For players. The long list, for people who build it, is [CHANGELOG.md](CHANGELOG.md).
 
+## 1.0.2
+**Changed**
+- The stages live from the start: their hazards are on until you switch them off (Stage, top right, or the rules). Competitive still plays without them.
+
+**Better**
+- "New here?" shows newcomers where to begin.
+- The unlocks show a photograph of every stage you have won.
+- Small phones: the buttons under the two fighters on the title are whole again, and the tournament says what a tap on somebody does.
+
 ## 1.0.1
 **Repaired**
 - The unlocks could not be opened any more once a stage had been won, or everything had been opened.
