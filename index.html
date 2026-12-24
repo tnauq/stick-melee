@@ -141,7 +141,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 #controls { overflow-y: auto; } #controls .row { flex-wrap: wrap; justify-content: center; }
 /* Results: the winner on the left, the table and the buttons beside it; it fades in over the last KO. */
 #over { flex-direction: row; gap: 24px; background: linear-gradient(90deg, rgba(8, 10, 28, 0.55), rgba(8, 10, 28, 0.93) 42%); } #over:not(.hidden) { animation: o-in 0.35s 0.9s both; } @keyframes o-in { from { opacity: 0; } to { opacity: 1; } }
-#o-snap { position: absolute; left: max(18px, 3vw); bottom: max(16px, 4vh); width: min(26vw, 250px); height: auto; border: 7px solid #fff; border-bottom-width: 22px; transform: rotate(-5deg); box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5); pointer-events: none; } #o-snap.hidden { display: none; }
+#o-snap { position: absolute; left: max(18px, 3vw); top: max(24px, 5vh); width: min(24vw, 250px); height: auto; border: 7px solid #fff; border-bottom-width: 22px; transform: rotate(-5deg); box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5); pointer-events: none; } #o-snap.hidden { display: none; } @media (max-width: 720px), (max-height: 520px) { #o-snap { width: 104px; left: 12px; top: 18px; border-width: 4px; border-bottom-width: 12px; } }
 #o-pic { position: static; width: min(38vw, 78vh, 460px); height: auto; flex: none; } .o-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 700px; flex: 1; } #over h2 { margin: 0; font-weight: 800; line-height: 1; } #over .desc { min-height: 0; }
 #o-table { display: grid; gap: 2px 10px; font-size: 16px; } #o-table > * { padding: 3px 8px; background: rgba(38, 44, 84, 0.6); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #o-table .l { text-align: left; color: #c3c9e6; } #o-table .p { font-weight: 800; background: none; border-bottom: 3px solid var(--c); padding: 2px 4px; } #o-table .p b, #o-table .p i { display: block; font-size: 22px; line-height: 1.05; } #o-table .p i { font-size: 0.75em; font-style: normal; font-weight: 600; color: var(--c); filter: brightness(1.35); }
 .o-go { flex-wrap: wrap; gap: 8px; } #over .o-go button { min-width: 0; margin: 0; } #over .o-go .big { min-width: 200px; }
@@ -487,7 +487,7 @@ import { attacks } from './src/data/attacks.js';
 import { STAGES } from './src/data/stages.js';
 import { ITEM_FREQ, ITEM_TYPES } from './src/data/items.js';
 import { useGadget, letGadgetGo, stepInk, sail, covered, canopy, stickPearl, shakePearl, stepWorn, coneTakes, stepLoose, hop, shove } from './src/sim/gadgets.js';
-import { drawCanopy, drawPearls, drawInk, drawLoose, drawField, drawShout } from './src/render/gadgets.js';
+import { drawCanopy, drawPearl, drawPearls, drawInk, drawLoose, drawField, drawShout } from './src/render/gadgets.js';
 import { ITEM_KINDS, ITEM_WEIGHT, ITEM_CONTAINERS, ITEM_BOOM, ITEM_SIZE, ITEM_LOOT_MAX, PEBBLE, FAN_LIMIT } from './src/data/item-kinds.js';
 import { MAX_SLOTS, SLOT_COLORS, SLOT_SHAPES, TEAMS, cleanSlots, seatsOf, teamsOn } from './src/sim/lineup.js';
 import { CREW, startUnit, roundAt, crewAt, drawClash, drawSplinters, drawStreaks } from './src/ui/start.js';
@@ -1204,7 +1204,7 @@ function slotShape(id, x, y, r) {   // M3-ENG-04 (exact name): the outline of sl
   else { const P = k === 'triangle' ? [[-1.12, -0.86], [1.12, -0.86], [0, 1.1]] : [[0, -1.25], [1.12, 0], [0, 1.25], [-1.12, 0]]; P.forEach(([a, b], i) => (i ? ctx.lineTo(x + a * r, y + b * r) : ctx.moveTo(x + a * r, y + b * r))); ctx.closePath(); }
 }
 function drawMarker(p) {   // M3-ENG-04: whose fighter this is: its slot's shape in the colour of its side, and P1 to P4 over the people
-  const r = Math.max(6.4, 5.4 / markS), y = p.y - (p.s.ball ? 42 : 82) - r + Math.sin(p.animT * 0.08) * 2; ctx.save(); ctx.lineJoin = 'round'; slotShape(p.id, p.x, y, r); ctx.strokeStyle = INK; ctx.lineWidth = r * 0.72; ctx.stroke(); ctx.fillStyle = sideColor(p); ctx.fill();
+  const r = Math.max(6.4, 5.4 / markS), y = p.y - (p.s.ball ? 42 : 82) - (p.cone > 0 ? 34 : items.some(o => o.on === p.id) ? 40 : 0) - r + Math.sin(p.animT * 0.08) * 2; ctx.save(); ctx.lineJoin = 'round'; slotShape(p.id, p.x, y, r); ctx.strokeStyle = INK; ctx.lineWidth = r * 0.72; ctx.stroke(); ctx.fillStyle = sideColor(p); ctx.fill();
   if ((lineup || tagsOn[p.id]) && !isCpu(p)) { ctx.font = '800 ' + (r * 2.1).toFixed(1) + 'px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.lineWidth = r * 0.6; ctx.strokeText(slotName(p), p.x, y - r * 1.5); ctx.fillStyle = '#fff'; ctx.fillText(slotName(p), p.x, y - r * 1.5); }
   ctx.restore();
 }
@@ -3218,8 +3218,8 @@ function presentEvents() {
   }
 }
 let snapDue = false, snapped = null;   // a camera has flashed: the next picture is kept for the results
-function keepSnap(c) {   // (exact name) called with the finished picture; both layers, small
-  snapDue = false; const el = document.createElement && document.createElement('canvas'), g = el && el.getContext ? el.getContext('2d') : null; if (!g || !g.drawImage) return; el.width = 320; el.height = 180; const bg = $('bg'), k = Math.min(canvas.width / 320, canvas.height / 180), sx = (canvas.width - 320 * k) / 2, sy = (canvas.height - 180 * k) / 2; for (const L of [bg, c]) if (L && L.width) g.drawImage(L, sx, sy, 320 * k, 180 * k, 0, 0, 320, 180); snapped = el;
+function keepSnap(c, cam) {   // (exact name) called with the finished picture: whoever took it and whoever stood in front, both layers, small
+  snapDue = false; const el = document.createElement && document.createElement('canvas'), g = el && el.getContext ? el.getContext('2d') : null; if (!g || !g.drawImage) return; el.width = 320; el.height = 180; const L0 = players.filter(p => p.stocks > 0), mid = f => L0.reduce((n, p) => n + f(p), 0) / (L0.length || 1), far = Math.max(...L0.map(p => Math.abs(p.x - mid(q => q.x)))) * 2 + 260, k = Math.min(canvas.width / 320, canvas.height / 180, far * cam.s * dpr / 320), sx = Math.max(0, Math.min(canvas.width - 320 * k, (mid(p => p.x) * cam.s + cam.ox) * dpr - 160 * k)), sy = Math.max(0, Math.min(canvas.height - 180 * k, (mid(p => p.y) * cam.s + cam.oy) * dpr - 104 * k)), bg = $('bg'); for (const L of [bg, c]) if (L && L.width) { const z = L.width / canvas.width; g.drawImage(L, sx * z, sy * z, 320 * k * z, 180 * k * z, 0, 0, 320, 180); } snapped = el;
 }
 function showSnap() { const e = $('o-snap'), g = e && e.getContext ? e.getContext('2d') : null; show('o-snap', !!snapped); if (g && snapped) g.drawImage(snapped, 0, 0, e.width, e.height); }   // (exact name)
 function toSky(e) {   // (exact name) M3-ART-03b: whoever leaves over the top tumbles into the sky or against the glass: his figure, and where on the screen he went over the edge
@@ -4105,7 +4105,7 @@ function drawScenery(cam, sx, sy) {
   S.lines = lines * (calm ? 0.35 : 1); S.punch = S.lines; const look = settings.look || 'anime';
   const who = menu ? (screen ? [] : dolls) : players.filter(p => p.stocks > 0), view = { x: (cssW / 2 - cam.ox - sx) / cam.s, y: (cssH / 2 - cam.oy - sy) / cam.s, h: cssH / cam.s };
   return backdrop.draw({ key: st.scene || (currentStage in STAGES ? currentStage : 'battlefield'), w: platforms[0].w, cssW, cssH, scale: Math.min(dpr, 1.5) * S.scale, view, time: S.t, wind: S.wind, spin: S.spin, excite: S.excite, pulse: S.excite * (calm ? 0 : 0.8), form, formK: S.formK, formLift: S.lift,
-    platforms: platforms.filter(q => !q.ink), lights, mf: menu ? 0 : currentStage === 'lavatemple' ? lavaClock(matchFrames) : matchFrames, hazards: !menu && (settings.hazards === true || lavaOn() || capsOn()), BALL: STAGES.craneyard.ball, gust: S.gust, warn: !menu && currentStage === 'arena' && arenaWarn(matchFrames), look, focus: S.focus, lines: S.lines, punch: S.punch, impact: S.cut > 0 && !menu ? (S.cut > S.cutAt ? 1 : 2) : 0, props: menu ? [] : shownProps().map(q => { const o = itemPose(q.type, q.state, S.t, q.vx, q.seed), k = q.type === 'cabinet' ? 1.1 : 1.3; o.s = k; o.dy += q.r * (k - 1); return Object.assign(q, o); }), figures: who.filter(p => menu || !unseen(p)).map(p => ({ x: p.x, y: p.y + 40, r: 30, a: 0.62 })), shadows: S.scale > 0.5, shut: !!entrance && entrance.t < 150, boss: menu ? null : theBoss(calm), giant: menu ? null : theGiant(), calm, board: currentStage === 'arena' ? scoreboard(menu) : null });
+    platforms: platforms.filter(q => !q.ink), lights, mf: menu ? 0 : currentStage === 'lavatemple' ? lavaClock(matchFrames) : matchFrames, hazards: !menu && (settings.hazards === true || lavaOn() || capsOn()), BALL: STAGES.craneyard.ball, gust: S.gust, warn: !menu && currentStage === 'arena' && arenaWarn(matchFrames), look, focus: S.focus, lines: S.lines, punch: S.punch, impact: S.cut > 0 && !menu ? (S.cut > S.cutAt ? 1 : 2) : 0, props: menu ? [] : shownProps().map(q => { const o = itemPose(q.type, q.state, S.t, q.vx, q.seed), k = (q.type === 'cabinet' ? 1.1 : q.type === 'teeth' ? 1.65 : 1.3) * q.r / ITEM_TYPES[q.type].r; o.s = k; o.dy += q.r * (k - 1); return Object.assign(q, o); }), figures: who.filter(p => menu || !unseen(p)).map(p => ({ x: p.x, y: p.y + 40, r: 30, a: 0.62 })), shadows: S.scale > 0.5, shut: !!entrance && entrance.t < 150, boss: menu ? null : theBoss(calm), giant: menu ? null : theGiant(), calm, board: currentStage === 'arena' ? scoreboard(menu) : null });
 }
 function theBoss(calm) {   // M3-BOSS-02 (exact name): how CPU's 3D head stands in this picture, or null
   const m = platforms[0]; if (entrance) return entrancePose(entrance.t, { x: m.x + m.w / 2, y: m.y, me: players[0] }); const B = solo && solo.S && solo.S.boss; return B ? bossPose(B, { me: players[0], t: matchFrames + 180 - Math.min(180, countdown), calm, y: m.y, w: m.w, x0: m.x }) : null;
@@ -4200,8 +4200,8 @@ function drawShots() {   // the slingshot's pebbles and the plush dragon's flame
 function shownProps() {   // every item to draw: lying, falling, held, thrown (blinking ones skip frames)
   const L = [], add = (type, x, y, state, vx, seed) => L.push({ type, x, y, r: ITEM_TYPES[type].r, state, vx, seed }), s = q => Math.abs(q.x * 0.13) % 6;
   items.forEach((it, i) => { if (it.holder < 0 && !it.live && it.timer > ITEM_LIFE - ITEM_BLINK && Math.floor(it.timer / 4) % 2) return; if (it.holder >= 0 && players[it.holder] && holdsTool(players[it.holder])) return;   // a tool is drawn in the fighter's hand
-    const h = it.holder >= 0 && players[it.holder]; add(it.type, h ? h.x + h.facing * 17 : it.x, h ? h.y - 8 : it.y, h ? 'held' : it.live ? 'live' : it.state, h ? h.facing : 0, i * 1.7); });
-  projectiles.forEach(q => { if (q.item) add(q.item, q.x, q.y, 'thrown', q.vx, 0); }); return L;
+    const h = it.holder >= 0 && players[it.holder]; add(it.type, h ? h.x + h.facing * 17 : it.x, h ? h.y - 8 : it.y, h ? 'held' : it.live ? 'live' : it.state, h ? h.facing : it.face || 0, i * 1.7); });
+  projectiles.forEach(q => { if (q.item) { add(q.item, q.x, q.y, 'thrown', q.vx, 0); if (q.hopper) L[L.length - 1].r = q.r; } }); return L;   // the duck grows
 }
 function menuCamera() {   // stands the two fighters inside the title's free middle area (#t-ring), with a slow drift for depth
   const el = document.getElementById('t-ring'), q = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null; if (!q || !q.width) return getCamera();
@@ -4418,14 +4418,14 @@ function render() {
   drawEffects();
   drawGadgets(); if (!deep) shownProps().forEach(q => itemIcon(ctx, q.type, q.x, q.y, q.r, scenery.t + matchFrames / 60, INK));
   const wb = wreckingBall(matchFrames); if (wb && !deep) { const m0 = platforms[0], B = STAGES.craneyard.ball; ctx.strokeStyle = '#888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m0.x + m0.w / 2, m0.y - B.pivot); ctx.lineTo(wb.x, wb.y); ctx.stroke(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2); ctx.fill(); }   // M2-STG-06b: cable and ball
-  drawShots(); projectiles.forEach(q => { if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'dart') { drawDart(ctx, q); return; } if (q.kind === 'mindring') { drawMindRing(ctx, q, scenery.t * 60); return; } if (q.kind === 'cap') { const o = players[q.owner], A = o && o.s.look === 'shroom' ? o.s.alts[o.alt || 0] : null; drawFlyingCap(ctx, q, scenery.t * 60, clothOf(A && A.cloth)); return; } if (q.kind === 'spores') { drawSpores(ctx, q, scenery.t * 60); return; } if (q.kind === 'puff') return; if (q.kind === 'needle') { drawNeedle(ctx, q); return; } if (q.kind === 'coins') { drawCoins(ctx, q); return; } if (q.kind === 'plane') { drawPlane(ctx, q); return; } if (q.kind === 'hook') { drawHookShot(ctx, q); return; } if (q.kind === 'anchor') { drawAnchor(ctx, q); return; } if (q.kind === 'slug') { drawSlug(ctx, q); return; } if (q.kind === 'spike') { drawSpike(ctx, q); return; } if (q.kind === 'spark') { drawSpark(ctx, q); return; } if (q.kind === 'pixel') { drawProp(ctx, 'pixel', q.x, q.y, q.r, { f: 1 }); return; } if (q.kind === 'ping') { drawPing(ctx, q, players[q.owner] ? bodyColor(players[q.owner]) : '#ffffff'); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
+  drawShots(); projectiles.forEach(q => { if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'pearl') { drawPearl(ctx, q, INK); return; } if (q.kind === 'dart') { drawDart(ctx, q); return; } if (q.kind === 'mindring') { drawMindRing(ctx, q, scenery.t * 60); return; } if (q.kind === 'cap') { const o = players[q.owner], A = o && o.s.look === 'shroom' ? o.s.alts[o.alt || 0] : null; drawFlyingCap(ctx, q, scenery.t * 60, clothOf(A && A.cloth)); return; } if (q.kind === 'spores') { drawSpores(ctx, q, scenery.t * 60); return; } if (q.kind === 'puff') return; if (q.kind === 'needle') { drawNeedle(ctx, q); return; } if (q.kind === 'coins') { drawCoins(ctx, q); return; } if (q.kind === 'plane') { drawPlane(ctx, q); return; } if (q.kind === 'hook') { drawHookShot(ctx, q); return; } if (q.kind === 'anchor') { drawAnchor(ctx, q); return; } if (q.kind === 'slug') { drawSlug(ctx, q); return; } if (q.kind === 'spike') { drawSpike(ctx, q); return; } if (q.kind === 'spark') { drawSpark(ctx, q); return; } if (q.kind === 'pixel') { drawProp(ctx, 'pixel', q.x, q.y, q.r, { f: 1 }); return; } if (q.kind === 'ping') { drawPing(ctx, q, players[q.owner] ? bodyColor(players[q.owner]) : '#ffffff'); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
   if (!lowQuality()) { drawPuffs(); players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawAura(p); }); }
   if (!lowQuality()) players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawTrail(p); });   // M3-ART-04a: no trails in low quality
   particles.forEach(pt => {
     ctx.fillStyle = pt.color;
     ctx.fillRect(pt.x, pt.y, 3, 3);
   });
-  players.forEach(p => { if (p.stocks <= 0) return; const dream = solo && dreams(solo.S, p.id); const slip = net.live ? net.glide[p.id] : null; if (dream || slip) ctx.save(); if (dream) ctx.globalAlpha = 0.6 + 0.35 * Math.sin(matchFrames * 0.13 + p.id * 2); if (slip) ctx.translate(slip.x * slip.t / 4, slip.y * slip.t / 4); drawStick(p); drawHandFx(p); if (dream || slip) ctx.restore(); });   // dream (M3-BOSS-03): he is not really there
+  players.forEach(p => { if (p.stocks <= 0) return; const dream = solo && dreams(solo.S, p.id); const slip = net.live ? net.glide[p.id] : null; if (dream || slip) ctx.save(); if (dream) ctx.globalAlpha = 0.6 + 0.35 * Math.sin(matchFrames * 0.13 + p.id * 2); if (slip) ctx.translate(slip.x * slip.t / 4, slip.y * slip.t / 4); drawStick(p); drawHandFx(p); if (p.pearls && !unseen(p)) drawPearls(ctx, p.x, p.y, p.pearls.n, matchFrames); if (dream || slip) ctx.restore(); });   // dream (M3-BOSS-03): he is not really there
   players.forEach(p => {
     if (p.diShowT > 0 && p.baseLaunch != null && p.launch != null) {
       const L = 140;
@@ -4457,7 +4457,7 @@ function render() {
   if (debugHitboxes) drawHurtboxes();
   if (!entrance && (!soloView() || solo.M.bubble)) drawOffscreen(cam); if (solo && solo.S.targets && matchState !== 'gameOver') drawTargetHints(cam);
 
-  if (snapDue) keepSnap(canvas);
+  if (snapDue) keepSnap(canvas, cam);
   if (photo.on && !photo.hud) return;   // M3-UI-13: only the picture
   // HUD in screen space (Smash-style: big % per player that reddens with damage, stock icons)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
