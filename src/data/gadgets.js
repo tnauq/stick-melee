@@ -1,17 +1,17 @@
 import { ITEM_TYPES } from './items.js';
-import { ITEM_KINDS, ITEM_TOOLS, ITEM_CONTAINERS } from './item-kinds.js';
+import { ITEM_KINDS, ITEM_TOOLS, ITEM_CONTAINERS, swing, smash } from './item-kinds.js';
 import { OVERRIDES } from '../sim/kit.js';
-// Thirteen more items (owner decision 47, docs/concepts-1.0.md; numbers are estimates). What they do is in src/sim/gadgets.js. ITEM_KINDS fields of their own:
+// Fifteen more items (owner decision 47, docs/concepts-1.0.md; numbers are estimates). What they do is in src/sim/gadgets.js. ITEM_KINDS fields of their own:
 //   stuck: { t, again, burst }  clings to whoever touches it, goes over to the next one, goes off after t updates (the hot potato); burst = dmg, bkb, kbg, blast (radius)
 //   hops: n, grow: { r, dmg, bkb }  thrown, it bounces n times and gains that much with every bounce, then it goes off (burst) (the rubber duck)
-//   wakes: 'march' | 'jack', life, n, v, reach, arm, again  thrown or dropped, it wakes up where it lands: walks and bites n times, or waits n times with a glove on a spring; a blow turns it round
+//   wakes: 'march' | 'jack' | 'spring', life, n, v, reach, arm, again  thrown or dropped, it wakes up where it lands: walks and bites n times, or waits n times with a glove on a spring (a blow turns these two round), or unfolds into a trampoline (up: how fast it sends people up, w: half its width)
 //   hang: true  floats where it appeared; hp, open, all: it takes blows until it bursts, then all `open` things fall out (the pinata)
 //   hat: t  put on with A, or thrown onto somebody's head: takes the next blow for him within t updates (the traffic cone)
 //   ink, flash, pull, shout, ride, canopy: the numbers of the tools of that name (ITEM_TOOLS below: every A move becomes one `gadget` move that says what to `use`)
 Object.assign(ITEM_TYPES, {
   potato: { r: 11, dmg: 0, bkb: 0, kbg: 0 }, marker: { r: 8, dmg: 4, bkb: 20, kbg: 45 }, duck: { r: 11, dmg: 5, bkb: 24, kbg: 50 }, camera: { r: 10, dmg: 6, bkb: 24, kbg: 50 }, magnet: { r: 11, dmg: 7, bkb: 26, kbg: 55 },
   rocket: { r: 9, dmg: 16, bkb: 44, kbg: 80, blast: 84 }, teeth: { r: 10, dmg: 7, bkb: 20, kbg: 42 }, umbrella: { r: 9, dmg: 6, bkb: 24, kbg: 50 }, mega: { r: 10, dmg: 5, bkb: 22, kbg: 50 }, jack: { r: 14, dmg: 15, bkb: 52, kbg: 72 },
-  boba: { r: 10, dmg: 4, bkb: 18, kbg: 45 }, pinata: { r: 21, dmg: 8, bkb: 30, kbg: 60 }, cone: { r: 13, dmg: 4, bkb: 14, kbg: 30 },
+  tramp: { r: 12, dmg: 6, bkb: 26, kbg: 55 }, pan: { r: 11, dmg: 9, bkb: 30, kbg: 62 }, boba: { r: 10, dmg: 4, bkb: 18, kbg: 45 }, pinata: { r: 21, dmg: 8, bkb: 30, kbg: 60 }, cone: { r: 13, dmg: 4, bkb: 14, kbg: 30 },
 });
 Object.assign(ITEM_KINDS, {
   potato: { touch: true, stuck: { t: 480, again: 36, burst: { dmg: 22, bkb: 46, kbg: 86, blast: 92 } } },
@@ -24,6 +24,8 @@ Object.assign(ITEM_KINDS, {
   umbrella: { tool: 'umbrella', canopy: { fall: 2, shut: 130 } },
   mega: { tool: 'mega', shots: 3, shout: { reach: 280, push: 19 } },
   jack: { wakes: 'jack', life: 1500, n: 3, reach: 122, arm: 50, again: 130 },
+  tramp: { wakes: 'spring', life: 480, up: 23, w: 54, h: 26 },
+  pan: { tool: 'pan' },
   boba: { tool: 'boba', shots: 12 },
   pinata: { hang: true, hp: 36, open: 3, all: true },
   cone: { hat: 1500 },
@@ -40,7 +42,10 @@ const use = (what, dir, [startup, active, recovery], o = {}) => { const [a, b] =
 const every = (what, T, o) => Object.fromEntries([[FORE, 'fwd'], [OVERHEAD, 'up'], [UNDER, 'down'], [BEHIND, 'back']].flatMap(([L, dir]) => L.map(k => [k, use(what, dir, T, o)])));
 const POKE = [{ joint: 'weapon', at: 1, r: 13 }, { joint: 'weapon', at: 0.5, r: 11 }];
 const poke = (arms, [startup, active, recovery], dmg, bkb, kbg, angle) => ({ startup, active, recovery, dmg, bkb, kbg, angle, hitboxes: POKE, special: undefined, armor: undefined, inv: undefined, variants: undefined, stance: undefined, rehit: undefined, heavy: false, poses: [{ f: 0, arms: [50, 90, -30, 40], w: 0, lean: -6 }, { f: startup, arms, w: 0, lean: 10 }, { f: startup + active, arms, w: 0, lean: 12 }, { f: startup + active + recovery, arms: [52, 40, -20, 40], w: 0, lean: 0 }] });
+// The frying pan: as slow as it is heavy; its round face sends shots back to where they came from.
+const PAN = [{ joint: 'weapon', at: 1, r: 17, reflect: 1.3 }, { joint: 'weapon', at: 0.5, r: 13, reflect: 1.3 }, { joint: 'body', dx: 16, dy: -14, r: 13 }], heavy = { hitboxes: PAN };
 const TOOLS = {
+  pan: { weapon: { len: 42, grip: 0.06, rest: 44, style: 'pan' }, moves: { jab: swing(9, 4, 17, 11, 34, 66, 361, heavy), jab2: swing(9, 4, 17, 11, 34, 66, 361, heavy), ftilt: swing(12, 4, 20, 15, 34, 84, 361, heavy), dashatk: swing(11, 5, 21, 14, 44, 70, 50, heavy), fair: swing(11, 4, 20, 14, 32, 82, 361, heavy), fsmash: smash(10, 27, 5, 28, 25, 42, 92, heavy) } },
   marker: { weapon: { len: 40, grip: 0.1, rest: 40, style: 'marker' }, moves: every('ink', [6, 1, 16]) },
   camera: { weapon: { len: 15, grip: 0, rest: 10, style: 'camera' }, moves: every('flash', [60, 2, 18]) },
   magnet: { weapon: { len: 24, grip: 0, rest: 10, style: 'magnet' }, moves: every('pull', [10, 112, 22]) },

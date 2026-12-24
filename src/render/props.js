@@ -70,7 +70,7 @@ Object.assign(ITEM_MODELS, {
 Object.assign(ITEM_MODELS, GADGET_MODELS);
 // How an item sits or flies: { ry, rx, rz, dy }. state: 'ground' | 'air' | 'held' | 'thrown' | 'live'.
 const LIVELY = {   // how the creatures and whatever is awake move
-  teeth: (t, s) => ({ rx: 0, ry: (s > 0 ? Math.PI : 0) - 0.35, rz: Math.sin(t * 26) * 0.1, dy: Math.abs(Math.sin(t * 13)) * 3 }), jack: (t, s) => ({ rx: 0, ry: -0.35 * s, rz: Math.sin(t * 4) * 0.02, dy: 0 }), potato: t => ({ rx: 0, ry: t * 2, rz: Math.sin(t * 20) * 0.12, dy: Math.abs(Math.sin(t * 9)) * 2 }),
+  tramp: () => ({ rx: 0, ry: 0, rz: 0, dy: 0 }), teeth: (t, s) => ({ rx: 0, ry: (s > 0 ? Math.PI : 0) - 0.35, rz: Math.sin(t * 26) * 0.1, dy: Math.abs(Math.sin(t * 13)) * 3 }), jack: (t, s) => ({ rx: 0, ry: -0.35 * s, rz: Math.sin(t * 4) * 0.02, dy: 0 }), potato: t => ({ rx: 0, ry: t * 2, rz: Math.sin(t * 20) * 0.12, dy: Math.abs(Math.sin(t * 9)) * 2 }),
   flamer: (t, s) => ({ rx: 0, ry: s < 0 ? Math.PI : 0, rz: Math.sin(t * 9) * 0.06, dy: Math.abs(Math.sin(t * 6)) * 2 }), pinball: (t, s) => ({ rx: 0, ry: -0.3 * s, rz: -s * t * 5, dy: 0 }),
   frost: t => ({ rx: 0, ry: Math.sin(t) * 0.4, rz: 0, dy: Math.sin(t * 3) * 3 }), lullaby: t => ({ rx: 0, ry: Math.sin(t * 1.5) * 0.5, rz: Math.sin(t * 7) * 0.03, dy: 0 }),
 };

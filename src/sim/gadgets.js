@@ -65,6 +65,7 @@ export function coneTakes(p, dmg, G) { if (!(p.cone > 0) || dmg < 2) return fals
 export function stepLoose(it, K, G) {
   if (K.stuck && it.on !== undefined) return clings(it, K.stuck, G); if (K.hang) { if (it.y0 === undefined) { it.y0 = it.y; it.x0 = it.x; it.sway = 0; } it.sway *= 0.94; it.y = it.y0 + Math.sin(it.timer * 0.045) * 4; it.x = it.x0 + Math.sin(it.timer * 0.3) * it.sway; return true; }
   if (!it.live || !K.wakes) return true; it.age = (it.age || 0) + 1; if (it.cd > 0) it.cd--; if (it.glove > 0) it.glove--; if (it.age > K.life || it.n <= 0) { G.emit('fx', 'ring', it.x, it.y, { dur: 14, color: '#fff', r: 30 }); return false; }
+  if (K.wakes === 'spring') return bounces(it, K, G);
   const T = ITEM_TYPES[it.type], own = it.live.owner, by = G.players().find(p => p.hitSnap && !(p.hitLog && p.hitLog['g' + it.born]) && p.hitSnap.list.some(h => Math.hypot(h.x - it.x, h.y - it.y) < h.r + T.r + 4));
   if (by) { by.hitLog = Object.assign(by.hitLog || {}, { ['g' + it.born]: true }); it.face = K.wakes === 'jack' ? -it.face : Math.sign(it.x - by.x) || by.facing; it.live.owner = by.id; it.cd = Math.max(it.cd || 0, 16); it.vy = -3; G.emit('fx', 'clank', it.x, it.y); G.emit('sfx', 'block'); }   // a blow turns it round, and now it is his
   const foe = q => q.stocks > 0 && G.free(q) && (q.id !== own || it.age > 90) && !(own >= 0 && q.id !== own && !G.foes(G.players()[own]).includes(q));
@@ -77,6 +78,14 @@ export function stepLoose(it, K, G) {
     if (!it.cd && !(it.glove > 0) && G.players().some(o => foe(o) && ahead(o))) { it.glove = 18; it.cd = K.again; G.emit('sfx', 'boom'); }
   }
   return true;
+}
+function bounces(it, K, G) {   // the trampoline: whoever comes down on it goes up again, whoever it is; helpless or not, his jumps are back
+  const top = it.y + ITEM_TYPES[it.type].r - K.h; if (it.glove > 0) it.glove--; if (it.age < 8) return true;
+  G.players().forEach(p => {
+    const foot = p.y + 40; if (p.stocks <= 0 || p.onGround || p.ledge || p.noGrav || !(p.vy > 0) || Math.abs(p.x - it.x) > K.w + 8 || foot > top + 8 || foot + p.vy + 2 < top || (p.action && /^(respawn|grabbed)$/.test(p.action.type))) return;
+    p.vy = -(K.up + ((p.input || {}).jump ? 4 : 0)); p.y = top - 41; p.fastFalling = false; p.helpless = false; p.jumps = Math.max(p.jumps, p.s.airJumps); it.glove = 14; G.emit('sfx', 'boing'); G.emit('fx', 'ring', p.x, top, { dur: 14, color: '#2de2ff', r: 46 });
+  });
+  G.items().forEach(o => { if (o !== it && o.holder < 0 && o.on === undefined && o.state === 'air' && o.vy > 0 && Math.abs(o.x - it.x) < K.w && o.y < top && o.y + 12 + o.vy >= top) { o.vy = -11; it.glove = 14; G.emit('sfx', 'boing'); } }); return true;
 }
 function clings(it, S, G) {   // the hot potato
   const h = G.players()[it.on]; if (!h || h.stocks <= 0 || (h.action && h.action.type === 'respawn')) { G.emit('fx', 'ring', it.x, it.y, { dur: 14, color: '#fff', r: 30 }); return false; } it.timer = 0; it.t--; if (it.cd > 0) it.cd--;
