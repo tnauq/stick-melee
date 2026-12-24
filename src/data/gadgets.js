@@ -47,6 +47,6 @@ const TOOLS = {
   rocket: { weapon: { len: 44, grip: 0.3, rest: 30, style: 'rocket' }, moves: every('ride', [14, 104, 18]) },
   mega: { weapon: { len: 26, grip: 0, rest: 10, style: 'mega' }, moves: every('shout', [22, 8, 20]) },
   boba: { weapon: { len: 22, grip: 0, rest: 20, style: 'boba' }, moves: every('pearl', [5, 1, 10]) },
-  umbrella: { weapon: { len: 52, grip: 0.08, rest: 50, style: 'umbrella' }, moves: Object.assign(Object.fromEntries(['jab', 'jab2', 'ftilt', 'dashatk', 'fair', 'nair'].map(k => [k, poke([92, 0, -40, 40], [6, 3, 12], 8, 24, 62, 361)])), Object.fromEntries(['utilt', 'uair', 'usmash'].map(k => [k, poke([174, 0, -40, 40], [7, 4, 14], 10, 30, 74, 85)])), { fsmash: poke([94, 0, -50, 30], [14, 4, 24], 15, 34, 86, 40) }) },
+  umbrella: { weapon: { len: 52, grip: 0.08, rest: 50, style: 'umbrella' }, moves: Object.assign(Object.fromEntries(['jab', 'jab2', 'ftilt', 'dashatk', 'fair'].map(k => [k, poke([92, 0, -40, 40], [5, 4, 10], 9, 26, 66, 361)])), Object.fromEntries(['utilt', 'uair', 'usmash'].map(k => [k, poke([174, 0, -40, 40], [7, 4, 14], 10, 30, 74, 85)])), { fsmash: poke([94, 0, -50, 30], [14, 4, 24], 15, 34, 86, 40) }) },
 };
 for (const k in TOOLS) { for (const m in TOOLS[k].moves) TOOLS[k].moves[m].tool = k; ITEM_TOOLS[k] = TOOLS[k]; OVERRIDES['tool:' + k] = { moves: TOOLS[k].moves, stats: { weapon: TOOLS[k].weapon, grabReach: 0, guard: [52, 40, -20, 40] } }; }

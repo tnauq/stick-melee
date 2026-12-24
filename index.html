@@ -1557,8 +1557,8 @@ function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits t
       if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;
       if (q.reflectable && op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
       if (q.item && ITEM_TYPES[q.item].blast) { itemBlast(q.x, q.y, q.owner, ITEM_TYPES[q.item]); return false; }
-      queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg, q.flinch === false ? { noFlinch: true } : {}); if (q.dose && !op.shielding && !(op.trip > 0)) { op.dose = (op.dose || 0) + q.dose; if (op.dose >= SPORES.dose) trip(op); }   // M2-FTR-SHROOM
-      { const K = q.item && ITEM_KINDS[q.item]; if (K && (K.critters || (K.open && (!K.hp || q.hard)))) { openItem(q.item, q.x, q.y, q.owner); return false; } if (K && K.hat && !op.shielding) { op.cone = K.hat; emit('sfx', 'land'); return false; } }   // M2-ITM-02 / 03 / 17: contact opens it; a thrown cone lands on his head
+      queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg, q.flinch === false ? { noFlinch: true } : q.item && (ITEM_KINDS[q.item] || {}).hat ? { cone: ITEM_KINDS[q.item].hat } : {}); if (q.dose && !op.shielding && !(op.trip > 0)) { op.dose = (op.dose || 0) + q.dose; if (op.dose >= SPORES.dose) trip(op); }   // M2-FTR-SHROOM
+      { const K = q.item && ITEM_KINDS[q.item]; if (K && (K.critters || (K.open && (!K.hp || q.hard)))) { openItem(q.item, q.x, q.y, q.owner); return false; } }   // M2-ITM-02 / 03 / 17: contact opens it
       if (q.kind === 'pearl' && !op.shielding) stickPearl(op, gadgetApi);
       if (q.pierce) { q.hit.push(op.id); continue; }   // M2-ENG-03e: a piercing projectile flies on and never touches this player again
       return false;
@@ -1728,7 +1728,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     return;
   }
   if (!opts.noFlinch && !(victim.action && victim.action.type === 'grabbed') && coneTakes(victim, dmg, gadgetApi)) { victim.hitstop = attacker.hitstop = Math.max(attacker.hitstop || 0, hitlagFrames(dmg)); return; }
-  let dealt = dmg;
+  let dealt = dmg; if (opts.cone) { victim.cone = opts.cone; emit('sfx', 'land'); }   // a cone that was thrown sits on his head now
   if (opts.move) {
     if (!(attacker.attackType === opts.move && attacker.staleHit)) {   // first connect of this use of the move
       attacker.staleMult = staledDamage(attacker, opts.move, 1);       // read the queue BEFORE pushing
@@ -3291,9 +3291,13 @@ function cpuWants(c, o) {   // (exact name) M2-ITM-18: is a free item worth the 
   const T = ITEM_TYPES[o.type], K = ITEM_KINDS[o.type] || {}; if (o.holder >= 0 || o.live || o.walk || K.critter || K.stuck || K.hang) return false;
   if (T.heal) return c.hp > 80 || (c.hp >= T.heal && Math.abs(o.x - c.x) < 70); if (T.size) return T.size === 'big' && !(c.overs || []).some(q => q.use === 'size:big'); return true;   // the espresso only helps somebody else
 }
-function cpuGadget(c, t, inp, tool, lv) {   // (exact name) a CPU with one of the thirteen in its hand; null = it is swung like any other tool
-  const ad = Math.abs(t.x - c.x), dy = Math.abs(t.y - c.y), dir = Math.sign(t.x - c.x) || 1, main = cpuMain(c), edge = dir > 0 ? main.x + main.w - t.x : t.x - main.x, looks = (c.x - t.x) * t.facing > 0, [lo, hi, up, p] = { boba: [54, 430, 70, 0.03], camera: [90, 560, 200, looks ? 0.014 : 0], magnet: [74, 250, 60, 0.012], mega: [10, 230, 66, edge < 170 ? 0.03 : 0.006], rocket: [190, 900, 400, 0.012], marker: [0, 2000, 900, 0.003] }[tool] || []; if (lo === undefined) return null;
-  if (ad < lo || ad > hi || dy > up || (!c.onGround && tool !== 'boba')) return false; if (c.facing !== dir && c.onGround) { cpuStick(inp, dir * 0.5, 0); return true; } if (cpuRand(c) < p * lv) { inp.attackPressed = true; return true; } return false;
+function cpuGadget(c, t, M, inp, tool, lv) {   // (exact name) a CPU with one of the thirteen in its hand: it uses it from a distance, throws it at whoever comes near, and does not carry it about for long; null = it is swung like any other tool
+  const h = heldItem(c), ad = Math.abs(t.x - c.x), dy = Math.abs(t.y - c.y), dir = Math.sign(t.x - c.x) || 1, main = cpuMain(c), edge = dir > 0 ? main.x + main.w - t.x : t.x - main.x, looks = (c.x - t.x) * t.facing > 0; if (M.gad !== h.type) { M.gad = h.type; M.gadF = matchFrames; }
+  if (tool === 'marker' && !c.onGround && h.n > 0 && (c.x < main.x - 6 || c.x > main.x + main.w + 6)) { if (c.vy < 3 || c.jumps > 0 || c.y < main.y - 40 || cpuRand(c) > 0.3) return false; cpuStick(inp, 0, 1); inp.attackPressed = true; return true; }   // ground under his own feet
+  const [lo, hi, up, p] = { boba: [96, 430, 70, 0.06], camera: [200, 600, 200, looks ? 0.05 : 0], magnet: [120, 285, 60, 0.03], mega: [96, 250, 66, edge < 190 ? 0.06 : 0.03], rocket: [170, 900, 400, 0.03], marker: [150, 2000, 900, 0.005] }[tool] || []; if (lo === undefined) return null; if (!c.onGround && tool !== 'boba') return false;
+  if (t.attackFrame > 0 && ad < 130 && dy < 90) return false;   // he strikes: that comes first
+  if ((ad < lo && dy < 70) || matchFrames - M.gadF > 420) { if (c.facing !== dir && c.onGround) { cpuStick(inp, dir * 0.5, 0); return true; } if (cpuRand(c) < 0.07 * lv) { cpuStick(inp, dir, 0); inp.smashFlick = ad > 110; inp.grabPressed = true; } return true; }
+  if (ad < lo || ad > hi || dy > up) return false; if (c.facing !== dir && c.onGround) { cpuStick(inp, dir * 0.5, 0); return true; } if (cpuRand(c) < p * lv) { inp.attackPressed = true; return true; } return false;
 }
 function cpuItem(c, t, M, inp) {   // (exact name) M2-ITM-18: what a CPU of level 3 and up does about items; writes only the input and its memory; true = this update is spent on it
   const lv = cpuLevelNum(); { const m = c.attackFrame > 0 ? ownMove(c) : null, dx = t.x - c.x, dy0 = t.y - 10 - c.y, d = Math.hypot(dx, dy0) || 1; if (m && m.use === 'ride') { cpuStick(inp, dx / d, dy0 / d); if (d < 84 && c.sp && c.sp.rode) inp.jump = inp.jumpPressed = true; return true; } }
@@ -3305,8 +3309,8 @@ function cpuItem(c, t, M, inp) {   // (exact name) M2-ITM-18: what a CPU of leve
   if (h) {
     const K = ITEM_KINDS[h.type] || {}, tool = holdsTool(c); if (K.jumps) return false;
     if (tool === 'sling') { if (ad < 80 || ad > 480 || dy > 70) return false; if (turn()) return true; if (cpuRand(c) < 0.03 * lv) inp.attackPressed = true; return true; }
-    if (tool) { const g = cpuGadget(c, t, inp, tool, lv); if (g !== null) return g; } if (K.hat) { inp.attackPressed = c.onGround; return c.onGround; }
-    if (tool) { const reach = tool === 'fan' ? 62 : 104; if (!c.onGround || ad > reach || dy > 60) return false; if (turn()) return true; if (cpuRand(c) < 0.03 * lv) { if (tool !== 'fan' && t.hp > 40 && cpuRand(c) < 0.45) inp.cstick = { x: dir, y: 0 }; else { cpuStick(inp, dir * 0.5, 0); inp.attackPressed = true; } } return true; }
+    if (tool) { const g = cpuGadget(c, t, M, inp, tool, lv); if (g !== null) return g; } if (K.hat) { inp.attackPressed = c.onGround; return c.onGround; }
+    if (tool) { const reach = tool === 'fan' ? 62 : tool === 'umbrella' ? 88 : 104; if (!c.onGround || ad > reach || dy > 60 || (t.attackFrame > 0 && cpuRand(c) < 0.8)) return false; if (turn()) return true; if (cpuRand(c) < 0.08 * lv) { if (tool !== 'fan' && t.hp > 40 && (t.action || t.landT > 0 || cpuRand(c) < 0.25)) inp.cstick = { x: dir, y: 0 }; else { cpuStick(inp, dir * 0.5, 0); inp.attackPressed = true; } } return true; }
     if (ad < 46 || ad > 430 || dy > 90) return false; if (turn()) return true; if (cpuRand(c) < 0.02 * lv) { cpuStick(inp, dir, 0); inp.smashFlick = ad > 120; inp.attackPressed = true; } return true;   // anything else is thrown at the opponent
   }
   if (!c.onGround || (ad < 70 && dy < 60)) return false;   // the fight comes first

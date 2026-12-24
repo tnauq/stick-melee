@@ -82,6 +82,6 @@ function clings(it, S, G) {   // the hot potato
   const h = G.players()[it.on]; if (!h || h.stocks <= 0 || (h.action && h.action.type === 'respawn')) { G.emit('fx', 'ring', it.x, it.y, { dur: 14, color: '#fff', r: 30 }); return false; } it.timer = 0; it.t--; if (it.cd > 0) it.cd--;
   if (it.t % (it.t > 300 ? 48 : it.t > 120 ? 28 : 12) === 0) G.emit('sfx', 'key', it.t > 120 ? 0.5 : 0.8); it.x = h.x; it.y = h.y - 74 * ((h.s && h.s.scale) || 1);
   if (it.t <= 0) { G.drop(it); G.blast(h.x, h.y - 10, -1, S.burst); return false; }
-  const q = !it.cd && G.players().find(o => o !== h && o.stocks > 0 && G.free(o) && Math.abs(o.x - h.x) < 34 && Math.abs(o.y - h.y) < 52); if (q) { it.on = q.id; it.cd = S.again; G.emit('sfx', 'throw'); G.emit('fx', 'ring', q.x, q.y - 60, { dur: 12, color: '#ff8a2e', r: 30 }); } return true;
+  const q = !it.cd && G.players().find(o => o !== h && o.stocks > 0 && G.free(o) && Math.abs(o.x - h.x) < 48 && Math.abs(o.y - h.y) < 56); if (q) { it.on = q.id; it.cd = S.again; G.emit('sfx', 'throw'); G.emit('fx', 'ring', q.x, q.y - 60, { dur: 12, color: '#ff8a2e', r: 30 }); } return true;
 }
-export function hop(q, K) { q.r += K.grow.r; q.dmg += K.grow.dmg; q.bkb += K.grow.bkb; q.vy *= 1.04; q.hit = []; q.hops--; }   // the duck has touched the ground: bigger, harder, and everybody may be next
+export function hop(q, K) { q.vx = Math.sign(q.vx) * Math.min(Math.abs(q.vx) * 0.7, 5.2); q.g = 0.42; q.r += K.grow.r; q.dmg += K.grow.dmg; q.bkb += K.grow.bkb; q.vy *= 1.04; q.hit = []; q.hops--; }   // the duck has touched the ground: bigger, harder, and everybody may be next
