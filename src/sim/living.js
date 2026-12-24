@@ -3,14 +3,14 @@ import { STAGES } from '../data/stages.js';
 // Stages that live (ROADMAP M2-STG-14, owner decision 47): moving parts, parts that give way under a load, holes, a tide and hazards, all described as data (src/data/living.js) and played here. Pure but for what is on the
 // platforms and players themselves (load, sway, tip, holes; actT, wet), so snapshots, rollback and replays carry everything. Offsets: dx to the right, dy upwards, from the main stage's left edge and top.
 //   motion (of the main stage, a body or a platform); hz: true = it only moves while the hazards are on (without them it stays where the round begins)
-//     keys: [[t, dx, dy, slope?], ...] in a round of `every`: it goes smoothly from one to the next and back to the first; out: [[from, to], ...] = in these updates of the round it is not there at all
+//     keys: [[t, dx, dy, slope?], ...] in a round of `every`: it goes smoothly from one to the next and back to the first; out: [[from, to], ...] = in these updates of the round it is not there at all; leave = when in the round it sets off with whoever stands on it (a sign, src/render/signs.js)
 //     wheel: { r, phase, steps, go, rest, dir }  on a circle: `steps` to a turn, each takes `go` updates, then it stands for `rest`; ry = another radius upwards
 //     belt: { from, to, v, phase }  travels from `from` to `to` and begins again
 //   load: { give, k, damp }  sinks by `give` under one player (more under two) and swings back;  scale: { mate, max, v }  a pair of scales with platform `mate`;  tip: { wobble, back }  with two on it, it wobbles, then drops them and is gone for a while
 //   bounce: v  throws up whoever lands on it (held down: he falls through);  roll: v  carries whoever stands on it sideways, without moving itself
 // S.holes = [{ dx, w, every, at, dur, warn, alt, pick }]  a trapdoor in the main stage; S.ice = { panels: [[dx, w]], hard, hits, back }  a hole where somebody has landed hard twice, until it has frozen over
 // S.tide = { every, keys: [[t, level]], calm, drift, reach }  water that comes and goes; S.bumpers = [{ dx, dy, r, kick }]
-// S.acts = the hazards, each { id, every, at, warn, dur, box: [x0, y0, x1, y1] | ball: [x, y, r], move: [[t, dx, dy], ...], alt: [{...}, ...], pick: [which alternative in which round], hit: { dmg, bkb, kbg, angle, again, electric, dir }, push: [x, y], away: v (from its middle to both sides), lift: v (throws up; on: [platforms] = only whoever stands on these), sound: [warning, go], shake }
+// S.acts = the hazards, each { id, every, at, warn, dur, box: [x0, y0, x1, y1] | ball: [x, y, r], move: [[t, dx, dy], ...], alt: [{...}, ...], pick: [which alternative in which round], hit: { dmg, bkb, kbg, angle, again, electric, dir }, push: [x, y], away: v (from its middle to both sides), lift: v (throws up; on: [platforms] = only whoever stands on these), sound: [warning, go], shake, quiet: no sign of its own }
 const smoothK = k => k * k * (3 - 2 * k), FULL = Math.PI * 2, wrapAt = (t, n) => ((t % n) + n) % n;
 
 export function pathAt(m, mf) {   // (exact name) where a piece is at update mf of the match: { dx, dy, slope, gone }

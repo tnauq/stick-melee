@@ -23,7 +23,7 @@ lvAdd('hightide', { name: 'High Tide', blast: [-236, 236, 200, -112], main: { w:
 
 // The skeleton of a dinosaur: the spine is the ground, the tail runs out to the left, the skull lifts its jaw once in a while.
 lvAdd('bonehall', { name: 'Bone Hall', blast: [-230, 230, 205, -110], main: { w: 540, depth: 46 }, spawns: [-170, 170, -70, 70],
-  plats: [{ dx: -232, dy: 74, w: 104, look: 'tail' }, { dx: -118, dy: 30, w: 104, look: 'tail' }, { dx: 180, dy: 178, w: 170, look: 'wing' }, { dx: 548, dy: 58, w: 84, look: 'neck' }, { dx: 636, dy: 112, w: 176, look: 'skull', motion: { hz: true, every: 1560, keys: [[0, 0, 0], [900, 0, 0], [990, 0, 118], [1260, 0, 118], [1380, 0, 0]] } }] });
+  plats: [{ dx: -232, dy: 74, w: 104, look: 'tail' }, { dx: -118, dy: 30, w: 104, look: 'tail' }, { dx: 180, dy: 178, w: 170, look: 'wing' }, { dx: 548, dy: 58, w: 84, look: 'neck' }, { dx: 636, dy: 112, w: 176, look: 'skull', motion: { hz: true, every: 1560, leave: 900, keys: [[0, 0, 0], [900, 0, 0], [990, 0, 118], [1260, 0, 118], [1380, 0, 0]] } }] });
 
 // Two coils and a spark between them: along the ground, over the side platforms or over the top one. A dotted line shows which, a second and a half before.
 lvAdd('transformer', { name: 'Transformer', blast: [-224, 224, 200, -108.8], main: { w: 740 }, spawns: [-160, 160, -70, 70], plats: [{ dx: 56, dy: 122, w: 164 }, { dx: 520, dy: 122, w: 164 }, { dx: 288, dy: 238, w: 164 }],
@@ -35,7 +35,7 @@ lvAdd('bamboo', { name: 'Bamboo', blast: [-222, 222, 208, -110], main: { w: 620,
 // A rock in the storm. The sea draws back first, then a wave washes over that side: up the rock, and back down with whoever is in it.
 lvAdd('lighthouse', { name: 'Lighthouse', blast: [-222, 222, 202, -110], main: { w: 640 }, spawns: [-150, 150, -60, 60], plats: [{ dx: 230, dy: 176, w: 180 }],
   acts: [{ id: 'wave', every: 1080, at: 660, warn: 130, dur: 34, alt: [{ box: [-190, -60, 218, 112], push: [5.2, 0.25], hit: { dmg: 8, bkb: 26, kbg: 50, angle: 62, dir: 1, again: 200 } }, { box: [422, -60, 830, 112], push: [-5.2, 0.25], hit: { dmg: 8, bkb: 26, kbg: 50, angle: 62, dir: -1, again: 200 } }], pick: [0, 1, 1, 0], sound: ['puff', 'boom'], shake: 7 },
-    { id: 'ebb', every: 1080, at: 694, warn: 0, dur: 84, alt: [{ box: [-190, -60, 218, 62], push: [-3.4, 0] }, { box: [422, -60, 830, 62], push: [3.4, 0] }], pick: [0, 1, 1, 0] }] });
+    { id: 'ebb', quiet: true, every: 1080, at: 694, warn: 0, dur: 84, alt: [{ box: [-190, -60, 218, 62], push: [-3.4, 0] }, { box: [422, -60, 830, 62], push: [3.4, 0] }], pick: [0, 1, 1, 0] }] });
 
 // The ticket booth is the ground, eight gondolas come past. The wheel stops to let people in; a bell says when, and when it goes on.
 lvAdd('ferris', { name: 'Ferris Wheel', blast: [-222, 222, 222, -112], main: { w: 340, depth: 120 }, spawns: [-120, 120, -50, 50], wheel: { cx: 170, cy: 338, r: 240, go: 250, rest: 110 },
@@ -61,11 +61,11 @@ lvAdd('toybox', { name: 'Toy Box', blast: [-224, 224, 202, -110], main: { w: 760
 
 // A rocket on its ramp: a big board counts down, at zero there is fire on both sides and the arms swing away.
 lvAdd('launchpad', { name: 'Launch Pad', blast: [-226, 226, 206, -112], main: { w: 660, depth: 100 }, spawns: [-160, 160, -60, 60], count: { every: 2400, at: 1800 },
-  plats: [{ dx: 26, dy: 128, w: 136, motion: { hz: true, every: 2400, keys: [[0, 0, 0], [1690, 0, 0], [1770, -330, 0], [2080, -330, 0], [2180, 0, 0]] } }, { dx: 498, dy: 128, w: 136, motion: { hz: true, every: 2400, keys: [[0, 0, 0], [1690, 0, 0], [1770, 330, 0], [2080, 330, 0], [2180, 0, 0]] } }, { dx: 255, dy: 244, w: 150 }],
+  plats: [{ dx: 26, dy: 128, w: 136, motion: { hz: true, every: 2400, leave: 1690, keys: [[0, 0, 0], [1690, 0, 0], [1770, -330, 0], [2080, -330, 0], [2180, 0, 0]] } }, { dx: 498, dy: 128, w: 136, motion: { hz: true, every: 2400, leave: 1690, keys: [[0, 0, 0], [1690, 0, 0], [1770, 330, 0], [2080, 330, 0], [2180, 0, 0]] } }, { dx: 255, dy: 244, w: 150 }],
   acts: [{ id: 'fire', every: 2400, at: 1800, warn: 130, dur: 110, live: [6, 100], box: [-420, -20, 176, 126], hit: { dmg: 16, bkb: 48, kbg: 66, angle: 78, dir: 1, again: 50 }, sound: ['hiss', 'boom'], shake: 12 }, { id: 'fire2', every: 2400, at: 1800, warn: 130, dur: 110, live: [6, 100], box: [484, -20, 1080, 126], hit: { dmg: 16, bkb: 48, kbg: 66, angle: 78, dir: -1, again: 50 } }] });
 
 // A theatre: three sets of scenery come down one after the other, and with every change one trapdoor opens under a spotlight.
-const lvSet = (k, L) => L.map(([dx, dy, w]) => ({ dx, dy, w, look: 'set' + k, motion: { hz: true, every: 4500, phase: -1500 * k, keys: [[0, 0, 0], [1380, 0, 0], [1470, 0, 760], [4400, 0, 760]], out: [[1471, 4400]] } }));
+const lvSet = (k, L) => L.map(([dx, dy, w]) => ({ dx, dy, w, look: 'set' + k, motion: { hz: true, every: 4500, leave: 1380, phase: -1500 * k, keys: [[0, 0, 0], [1380, 0, 0], [1470, 0, 760], [4400, 0, 760]], out: [[1471, 4400]] } }));
 lvAdd('theatre', { name: 'Stage Fright', blast: [-226, 226, 204, -110], main: { w: 800, depth: 100 }, spawns: [-180, 180, -80, 80], holes: [{ every: 1500, at: 900, warn: 120, dur: 220, alt: [{ dx: 112, w: 116 }, { dx: 342, w: 116 }, { dx: 572, w: 116 }], pick: [1, 0, 2, 1, 2, 0] }], plats: [...lvSet(0, [[86, 128, 158], [556, 128, 158]]), ...lvSet(1, [[296, 142, 208], [30, 236, 124]]), ...lvSet(2, [[150, 112, 124], [338, 218, 124], [526, 112, 124]])] });
 
 // Inside a pinball machine: two flippers that whip up when the row of bulbs has run down, three bumpers that always kick.
@@ -100,6 +100,6 @@ lvAdd('balloons', { name: 'Balloon Regatta', blast: [-226, 226, 214, -112], main
 // Two ships side by side on the waves, a plank between them: they rise and fall against each other, one fires at the other, and now and then an arm out of the water takes the plank.
 const lvSwell = ph => ({ ax: 0, ay: 24, period: 540, phase: ph });
 const lvBall = d => ({ ball: [0, 0, 24], move: [[0, d > 0 ? -330 : 720, 96], [24, d > 0 ? -70 : 460, 124], [52, d > 0 ? 233 : 157, 100], [80, d > 0 ? 540 : -150, 26], [92, d > 0 ? 680 : -290, -30]], hit: { dmg: 14, bkb: 46, kbg: 66, angle: 46, dir: d, again: 60 } });
-lvAdd('ships', { name: 'Two Ships', blast: [-226, 226, 204, -112], main: { dx: -230, w: 390, depth: 80, motion: lvSwell(0) }, spawns: [-90, 540, 60, 400], bodies: [{ dx: 230, dy: 0, w: 390, depth: 80, motion: lvSwell(Math.PI) }], plats: [{ dx: 134, dy: 4, w: 122, look: 'plank', motion: { hz: true, every: 2700, keys: [[0, 0, 0], [1500, 0, 0], [1560, 0, -420], [2300, 0, -420], [2400, 0, 0]], out: [[1561, 2299]] } }, { dx: -206, dy: 188, w: 130, look: 'nest', motion: lvSwell(0) }, { dx: 466, dy: 188, w: 130, look: 'nest', motion: lvSwell(Math.PI) }],
+lvAdd('ships', { name: 'Two Ships', blast: [-226, 226, 204, -112], main: { dx: -230, w: 390, depth: 80, motion: lvSwell(0) }, spawns: [-90, 540, 60, 400], bodies: [{ dx: 230, dy: 0, w: 390, depth: 80, motion: lvSwell(Math.PI) }], plats: [{ dx: 134, dy: 4, w: 122, look: 'plank', motion: { hz: true, every: 2700, leave: 1500, keys: [[0, 0, 0], [1500, 0, 0], [1560, 0, -420], [2300, 0, -420], [2400, 0, 0]], out: [[1561, 2299]] } }, { dx: -206, dy: 188, w: 130, look: 'nest', motion: lvSwell(0) }, { dx: 466, dy: 188, w: 130, look: 'nest', motion: lvSwell(Math.PI) }],
   acts: [{ id: 'cannon', every: 1020, at: 700, warn: 110, dur: 92, alt: [lvBall(1), lvBall(-1)], sound: ['key', 'boom'], shake: 5 }] });
 export const LIVING = Object.keys(STAGES).filter(k => STAGES[k].lives);   // the keys of these stages, in the order they were built

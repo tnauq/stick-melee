@@ -536,6 +536,7 @@ import { BIOS, GALLERY_POSES, poseName, galleryHtml, galleryItems, barsHtml } fr
 import { openEditor } from './src/ui/editor.js';
 import { helpHtml, helpItems, helpKeys, helpRules, helpMoves } from './src/ui/help.js';
 import { signsAt, SIGN_LEAD } from './src/render/signs.js';
+import { drawGround, drawActs, drawTide } from './src/render/acts.js';
 import { drawUnfold, drawPlane } from './src/render/twins.js';
 import { drawBoss, drawSlug, drawSpike, drawLeaks, drawEntrance, drawEntranceHud, bossPose, entrancePose } from './src/render/boss.js';
 import { tourHtml, tourItems, tourWords, levelWords, endingOf, ENDINGS } from './src/ui/classic.js';
@@ -4437,11 +4438,8 @@ function render() {
   else { ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (cam.ox + sxh), dpr * (cam.oy + syh));
   markS = cam.s; if (menu) { if (screen === 'start') drawStart(); else if (screen === 'shoot' && credRun) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawShoot(ctx, credRun, cssW, cssH, HUD_FACE, flashMode() !== 'normal'); } else if (!screen) drawDolls(); return; }
-  if (!deep) platforms.forEach(plat => { if (plat.ink) return;
-    if (plat.depth) { ctx.fillStyle = '#26262f'; ctx.fillRect(plat.x, plat.y + plat.h, plat.w, plat.depth - plat.h); }
-    ctx.fillStyle = plat.main ? '#3a3a4a' : '#5a5a6a';
-    if (plat.slope) { ctx.beginPath(); ctx.moveTo(plat.x, plat.y); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope + plat.h); ctx.lineTo(plat.x, plat.y + plat.h); ctx.closePath(); ctx.fill(); } else ctx.fillRect(plat.x, plat.y, plat.w, plat.h);   // M2-STG-08a: a slope is drawn slanted
-  });
+  if (!deep) drawGround(ctx, platforms, '#1a1a2e');   // M2-STG-08a: a slope is drawn slanted
+  const acts = { P: platforms, mf: matchFrames, on: livesOn(), t: scenery.t || matchFrames / 60, deep, calm: flashMode() !== 'normal', ink: INK, x0: -cam.ox / cam.s, x1: (cssW - cam.ox) / cam.s, y1: (cssH - cam.oy) / cam.s }; drawActs(ctx, currentStage, acts);   // M2-STG-14
   platforms.forEach(q => { if (q.warn > 0) drawSign(q.x + q.w / 2, q.y - 30, 0, 60 - q.warn); });   // M3-ART-07a: a car about to leave (q.warn, M2-STG-07d)
   if (matchState !== 'gameOver') { const W = signsAt(currentStage, currentStage === 'lavatemple' ? lavaClock(matchFrames) : matchFrames, platforms, settings.hazards === true || lavaOn()); W.signs.forEach(q => drawSign(q.x, q.y, q.dir, SIGN_LEAD - q.left)); if (W.ghosts.length) drawGhosts(W.ghosts); }   // M3-ART-07b
   if (!deep && currentStage === 'lavatemple') STAGES.lavatemple.pillars.forEach((q, i) => { if (platforms[1 + q.plat].gone) return; const B = pillarBox(i); ctx.fillStyle = platforms[1 + q.plat].hp < 18 ? '#7a4a3a' : '#5f4856'; ctx.fillRect(B.x, B.y, B.w, B.h); });
@@ -4477,7 +4475,7 @@ function render() {
       ctx.restore();
     }
   });
-  drawLava(cam); drawSky('screen');
+  drawLava(cam); drawTide(ctx, currentStage, acts); drawSky('screen');
   if (deep ? scenery.cut > 0 : impactT > 0) {
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
