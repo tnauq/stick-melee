@@ -1,3 +1,18 @@
+## 2026-12-24T02:30:00-06:00 [MANUAL] Star KOs, warning signs, photo mode, help, a page per fighter, credits to shoot at (Claude, at the owner's request)
+- M3-ART-03: over the top a fighter flies into the sky and ends as a star, or he hits the glass in front of you. M3-ART-07: every hazard shows a sign a second and a half before, with a ghost of the place where something will move; the Isles sound a horn.
+- M3-UI-13, M4-DOC-02: the pause menu has Photo (free camera, picture as PNG) and Help (your controls, every special of your fighter, the rules of this match).
+- M3-MODE-08, M3-ART-05: Records, Fighters: a page for everybody, with poses, a few words and your numbers. M3-MODE-09: after Classic (and from Credits) the names of the credits can be shot at, with a best score; the ending shows the winner in four poses.
+- M3-A11Y-01, M3-A11Y-05: dark blood, strong outlines, words for screen readers on every button of every menu.
+- M4-REL-03, M4-REL-07, M3-UI-07: a fault leads back to the menu and can be kept as a report on the device (never sent by itself); PRIVACY.md, the same page in the game, the build number in the credits.
+- M2-ENG-07: an editor for poses and hitboxes behind `?debug` (P). The old pose viewer that every player could open with P is gone.
+- M3-UI-08: the keyboard tester was already there and checked (section 336); closed.
+- Sections 501 to 510; the browser check opens each of these pages in seven windows, saves a photo, breaks the game on purpose and looks for a button without words.
+
+## 2026-12-24T02:20:00-06:00 [MANUAL] Recorded music between the fights (Claude, at the owner's request)
+- M3-AUD-02: six new pieces take the place of the synthesized ones: the menus have a funk band, training an electric piano with rain on the window, the results a fanfare that ends in a hotel bar, Target Test a rumba with heels, the Home-Run Contest a ballpark with its organ, Multi-Man a samba parade. In Target Test the last three targets bring the rush.
+- The model that listens heard all six twice: between 7 and 7.5 of 10 at first; after its remarks (softer snares, more weight below, less glare in the brass, quieter clicks) between 8.3 and 8.5, nothing broken or painful.
+- They can be heard one by one in Settings, Sound, "Hear the music"; sections 485 and 494 know them.
+
 ## 2026-12-24T01:30:00-06:00 [MANUAL] A partner who repeats what he was shown, and name tags (Claude, at the owner's request)
 - M3-REP-04: in Training the controls can move the partner for up to ten seconds ("Show him" in the pause menu, or U); then he does it again and again, and you try what helps against it. Three takes, one of them or a different one each round, every round from the same beginning or from wherever you stand (then mirrored if you have changed sides).
 - M3-UI-10, M3-SAVE-01, M3-STAT-01: name tags. Set up, the button under each player: up to ten names, each with a fighter, controls and numbers of its own. The name stands over the fighter, on his plate, in the results, in tournaments and replays; Records shows one name or all together. Online only friends who came with a code or an invitation see it.

@@ -9,6 +9,6 @@ export function roomHtml(keys) {
     + `<div class="row s-wrap z-row"><span>Between the fights</span>${Object.keys(SIDE_TRACKS).map(k => btn('z-' + k, SIDE_TRACKS[k])).join('')}</div><div class="row s-wrap z-row"><span>Noises</span>${NOISES.map((q, i) => btn('z-x' + i, q[0])).join('')}</div>`;
 }
 export function roomItems(keys) { return [...keys.map(k => 'z-' + k), ...Object.keys(SIDE_TRACKS).map(k => 'z-' + k), ...NOISES.map((q, i) => 'z-x' + i), 'z-mood', 'z-vol', 'z-back']; }
-export function partWords(D, p) {   // which part of a recording plays, in words: every one of them has the same roles (src/data/discs.js)
-  const one = D.follow[D.first]; return p === D.hot ? 'the rush' : p === D.first ? 'the opening' : p === D.calm ? 'the quiet part' : p === D.top[0] ? 'the first tune, everybody plays' : p === D.top[1] ? 'the second tune, everybody plays' : p === one ? 'the first tune' : p === D.follow[one] ? 'the second tune' : p === D.follow[D.calm] ? 'the build-up' : 'the way out';
+export function partWords(D, p) {   // which part of a recording plays, in words: most of them have the same roles, the others say it themselves (src/data/discs.js)
+  if (D.say && D.say[p]) return D.say[p]; const one = D.follow[D.first]; return p === D.hot ? 'the rush' : p === D.first ? 'the opening' : p === D.calm ? 'the quiet part' : p === D.top[0] ? 'the first tune, everybody plays' : p === D.top[1] ? 'the second tune, everybody plays' : p === one ? 'the first tune' : p === D.follow[one] ? 'the second tune' : p === D.follow[D.calm] ? 'the build-up' : 'the way out';
 }

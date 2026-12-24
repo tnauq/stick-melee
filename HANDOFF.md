@@ -24,8 +24,12 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **How to play:** fourteen lessons (Main menu, Learn); GDD.md "How to play".
 - **Training:** the partner repeats what he was shown (three takes of up to ten seconds, U or "Show him"); GDD.md "A partner who repeats".
 - **Name tags:** up to ten names with a fighter, controls and numbers of their own (Set up, under each player).
+- **Around the fight:** star KOs and screen KOs, a sign before every hazard, a photo mode and help in the pause menu, a page per fighter (Records, Fighters), credits to shoot at.
+- **For everybody:** dark blood, strong outlines, menus up to 150 %, words for screen readers on every button.
+- **When something breaks:** the menu comes back and a report can be kept on the device (Settings, App and saves, Crash reports); nothing is sent anywhere. PRIVACY.md says so, in the game too.
+- **For building fighters:** `?debug` in the address and P open an editor for poses and hitboxes.
 - **An app:** the game can be installed on phones and computers, fills the screen and plays without a network.
-- **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes. Every stage has a recorded one in a style of its own (`tools/music`, `src/audio/disc.js`; the list is in GDD.md under "Recorded music"); the match leads them. A model that listens has heard them all; what the owner thinks of them is still to come. All of it can be heard in the game: Settings, Sound, "Hear the music".
+- **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes. Every stage, the menus, training, the results and the solo modes have a recorded one in a style of their own (`tools/music`, `src/audio/disc.js`; the list is in GDD.md under "Recorded music"); the match leads them. A model that listens has heard them all; what the owner thinks of them is still to come. All of it can be heard in the game: Settings, Sound, "Hear the music".
 - **Sounds:** a voice per fighter, and blades, fists, electricity and kicks hit differently.
 - **Announcer:** the browser's own voice names fighters, counts down and calls the winner; Keys screen > Announcer switches it off.
 - **Bug fixed:** holding down + B while the countdown ended froze the game with Volt and Puff.

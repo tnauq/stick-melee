@@ -15,7 +15,7 @@ export function unlockState(u, D, keys) {   // { have, need, met, open }: of its
   return { have: q.have, need: q.need, met: q.have >= q.need, open: !!(D.openAll || (D.open || {})[u.id]) };
 }
 export function unlocksHtml() {
-  return screenHead('v-back', 'Unlocks', '<span id="v-count"></span>') + `<div class="v-cols"><div class="v-you"><canvas id="v-pic" width="300" height="300" aria-hidden="true"></canvas><div class="v-flip">${btn('v-prev', '\u2039')}<b id="v-who"></b>${btn('v-next', '\u203a')}</div></div><div class="v-list">`
+  return screenHead('v-back', 'Unlocks', '<span id="v-count"></span>') + `<div class="v-cols"><div class="v-you"><canvas id="v-pic" width="300" height="300" aria-hidden="true"></canvas><div class="v-flip">${btn('v-prev', '\u2039', '', 'Fighter before')}<b id="v-who"></b>${btn('v-next', '\u203a', '', 'Next fighter')}</div></div><div class="v-list">`
     + '<h4 id="v-only"></h4>' + [...[0, 1, 2].map(i => ({ id: 'own' + i, hint: '' })), ...UNLOCKS.filter(u => !u.f)].map(u => (u === UNLOCKS[0] ? '<h4>For everybody</h4>' : '') + `<button class="v-row" id="v-${u.id}"><canvas id="v-i-${u.id}" width="96" height="96"></canvas><span class="v-text"><b id="v-n-${u.id}"></b><i id="v-h-${u.id}">${u.hint}</i><span class="v-bar"><span id="v-b-${u.id}"></span></span></span></button>`).join('') + '</div></div>';
 }
 export function unlockItems() { return ['v-prev', 'v-next', 'v-own0', 'v-own1', 'v-own2', ...UNLOCKS.filter(u => !u.f).map(u => 'v-' + u.id), 'v-back']; }
