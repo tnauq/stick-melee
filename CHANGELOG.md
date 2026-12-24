@@ -1,8 +1,26 @@
-## 2026-12-23T21:45:00-06:00 [MANUAL] The Secret Forest has its music (Claude, at the owner's request)
-- M3-AUD-07, first half: an original piece of slow psychedelic trance, 108 bpm, three and a half minutes in nine parts: the forest wakes up, a path with a sitar, a flute that improvises, the inside of a tree with a choir and whispers, a build that ends in three times three drum strokes and silence, two dances, a way out. The fight leads through it like CPU's.
-- The instruments are simulated, not sampled: a column of air for the flute, a string of points that wraps around its bridge for the sitar, drum skins with their overtones, throats with five resonances. `tools/music/band` holds them for the songs to come, `tools/music/songs/forest.js` is the score.
-- Six versions, each played to the model that listens: from 5.4 of 10 on the average of ten questions to 8.1; it calls the last one finished music.
+## 2026-12-23T21:55:00-06:00 [MANUAL] Music of its own for every stage (Claude, at the owner's request)
+- M3-AUD-07: twelve original pieces, recorded, no two in the same style. Proving Grounds: war drums, flute, koto and shamisen over a breakbeat (132 bpm). Last Stand: a night drive on synthesizers (118). Dream Fields: a barn dance (112). Train Top: a western gallop on the roofs (156). Story Heights: swing from an old record (120). Crane Yard: big beats of anvils and pipes (126). Arena Shift: a marching band in a rave, and the stands sing (150). Fountain Steps: a nocturne in twelve over a dusty beat (96). Lava Temple: bronze gongs and dubstep (140). Sky Isles: liquid drum and bass (174). The Blank Page: a games console and what lies on the desk; now and then the picture hangs, on purpose (164). Secret Forest: psychedelic trance with sitar, flute and tabla (108).
+- Each has two tunes, a quiet middle, a build-up and two bars of rush; the fight leads through them as it does with CPU's (last stock: rush, then the climax; nobody hits anybody: the quiet part). 39 MB in all; a stage loads its 3 to 5 MB when it is played, the first load of the page is not larger, and until a file is there the old track plays.
+- No samples: the instruments are simulated in `tools/music/band` (air columns, strings on a bridge, skins, bronze, throats with resonances, a kit in a room), the scores are in `tools/music/songs`, one file each.
+- Every piece went to the model that listens and was changed by what it said, two to six rounds each: 8 to 9 of 10 at the end, "would ship" for all of them. The owner's ears have the last word (roadmap decision 45).
+- Tests play the old tracks unless they ask for recordings (`boot(w, h, { discs: true })`); section 485 wants a recording for every stage, whole, under 6 MB.
 - The secret boss: the beam that shows where the first ring is open starts at the eye. Shroom's CPU throws twice as many spore clouds; he wins 45 % now. All pairs were measured again.
+
+## 2026-12-23T20:55:00-06:00 [REVIEW] spec run, reviewed b0e0abe
+- Health OK (`REVIEWER=1 bash tools/check.sh` exit 0); tests 1225/1225 (node tests/sim.js); todo 0/16 (11 + 5 new, all TODO-FAIL). Violations: none ("Other commits" none; only apply-edits, state, reviews and [MANUAL] owner commits touched index.html / CHANGELOG.md).
+- Verified: nothing new landed since the verify run c5a6cf2 (M2-STG-07d already DONE 2013b28).
+- Rejected edit edits/rejected/20261223-221714-M2-ENG-01ak.md: SPEC fault, measured by applying it to a scratch copy: the spec's one-line getPlatforms() read matchFrames at the first call (`let platforms = getPlatforms();`, before `let matchFrames` is declared) -> ReferenceError, every section "did not run". Block 3 now reads matchFrames only on a stage with a cycle; section 472 checks the new line. Its golden (540e988abe5d805e) predated the owner's Secret Forest: re-measured f2b64e07742dff29. Other rejections since 7f302bd (01af markers, 07d x2 test fault) were already handled and applied.
+- Drafts: none waiting with CI OK. Harper's CI-rejected M3-A11Y-03a (anchor in the wrong chunk) taken over as [READY] 260.
+- Seams: owner landings (Twins, Shroom, Secret Forest, start screen, music) left PARTNER_*, SPORES in index.html and NO_KEYS is still built there -> [READY] 256-258; every other open / [READY] golden equals the live data; HUD baselines unchanged; fuzzes clean.
+- Roadmap: M2-ENG-01 ASSIGNED b0e0abe (ak, ar, as); M3-HUD-01 ASSIGNED b0e0abe (c, d); M3-ART-03 part a and M3-A11Y-03 part a [READY]. GDD deviations: top KO kind 75 / 25 (estimate).
+- Lanes: Benjamin = 247 M2-ENG-01ak (resubmit), 249 M3-HUD-01c, 255 M3-HUD-01d (chain); Lucas = 248 M3-REP-05f, 250 M2-ENG-01ar, 251 M2-ENG-01as (independent); Harper = drafting (M3-ART-03b, M3-A11Y-03b, M3-ART-07b, M3-UI-10a).
+- [READY] 10/10, new this run 5: 256 M2-ENG-01au (489), 257 M2-ENG-01av (490), 258 M2-ENG-01aw (491), 259 M3-ART-03a (492), 260 M3-A11Y-03a (493).
+
+## 2026-12-23T20:05:00-06:00 [REVIEW] verify run, reviewed c5a6cf2
+- Health OK; tests 1211/1211 (node tests/sim.js; no violations, "Other commits" none). check.sh's sim step exceeds 5 min here, run directly instead.
+- VERIFIED M2-STG-07d (2013b28): diff matches spec, section 471 promoted to check(), pass-order line dropped, ROADMAP M2-STG-07 DONE 2013b28.
+- M2-ENG-01ak now After: none (07d landed). No rejected edit files. Lanes full (Benjamin 01ak, Lucas 05f): no Backlog item moved; [READY] 9 left.
+- Left for spec run: top up Backlog toward 10.
 
 ## 2026-12-23T19:50:00-06:00 [MANUAL] Shroom, the Secret Forest, and a secret boss behind the last secret (Claude, at the owner's request)
 - M3-BOSS-03: when Glitch is beaten in Adventure+ a place appears that was on no map. Three fights in one: Shroom himself; then the forest wakes up behind the stage, a face as wide as the stage that lets roots shoot up, sends rings of thought, sneezes spores and throws its hat, and has to bend down for it: that is when it can be hit; then three of him, and only one is real. `src/modes/wood.js`, `src/render/wood.js`, the face in `src/render/forest.js`; section 488 (every idea of the forest hits whoever stands about and nobody who does what it asks for).

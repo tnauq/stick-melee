@@ -1,6 +1,6 @@
 // Plays recorded music (ROADMAP M3-AUD-06). A track = parts in files of their own (app/music/<key>/<part>.mp3, pressed by tools/music/press.js): the bars of the part and the echo after them, so that the next part starts
 // exactly on the beat while the last one still rings. The match leads it (M3-AUD-05): heat 2 = the end is near: at the next bar line the rush, then the climax round and round; heat 0 = nobody hits anybody: into the break.
-// All files are fetched one after the other, in the order in which they are likely to be needed; only what plays now or next is unpacked (a part is 10 MB then).
+// All files are fetched one after the other, in the order in which they are likely to be needed; only what plays now or next is unpacked (a part is 10 to 17 MB then).
 export function discNext(D, p, heat) {   // the part after p
   if (heat === 2 && D.top.length) return D.top.includes(p) ? D.top[(D.top.indexOf(p) + 1) % D.top.length] : p === D.hot ? D.top[0] : D.hot || D.top[0];
   if (heat === 0 && p === D.calm) return p; return D.follow[p];
