@@ -1,6 +1,6 @@
 # Handoff: owner sessions of 2026-12-22 and 2026-12-23 (Claude, by hand, next to the automation)
 
-For whoever continues, a person or a session. CHANGELOG.md has the details of every step ([MANUAL] entries), ROADMAP.md the status of every item, GDD.md how each part works. Everything under Done is on main since the evening of 2026-12-23; nothing is claimed or half done there. The new sound waits on a branch for the owner's ears, see Left.
+For whoever continues, a person or a session. CHANGELOG.md has the details of every step ([MANUAL] entries), ROADMAP.md the status of every item, GDD.md how each part works. Everything under Done is on main since the evening of 2026-12-23; nothing is claimed or half done there. The music waits for the owner's ears, see Left.
 
 ## Done
 - **Fighters:** Volt, Blade, Puff, Ogre, Slick, Lancer, Golem, Hook, Mimic, Twins (two bodies, one player: `mains` against `players`, DEV_RULES "Fighter kits") and Shade (these seven are won in Adventure) are new; with them the planned roster of 16 is complete; Stick, Brick and Zip have complete kits; six outfits each. The roster may grow now, before the module split is through (owner decision 40).
@@ -27,7 +27,8 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Bug fixed:** holding down + B while the countdown ended froze the game with Volt and Puff.
 
 ## Left
-- **The new sound** (M3-AUD-01, -02, -05, KO calls): built, tested, not on main. The first round missed the owner's taste; he wants early hardstyle (about 155 bpm, distinct kicks and synths, a grandiose echo, no words, a real song structure), a sound kit picked like one sold to beat makers, and small layers while composing. That version is on the branch `claude/owner-session-2026-12-22d` (kit, arranger, 16 scores, worker, tests, GDD text). It lands only after he has listened and agreed.
+- **The owner's ears** (M3-AUD-07): every stage has its recorded music; which pieces miss his taste is for him to say. To change one: its score is `tools/music/songs/<stage>.js`; `node tools/music/press.js <stage>` (needs ffmpeg) writes the files; raise `v` in `src/data/discs.js`. A model that can hear is asked through the side branch `listen/tracks`: a push of `ask.json` (the questions) and the mp3 files it names starts a workflow there that sends them with the owner's key (the secret `OPENAI_API_KEY`); the answers are in the run's log, about 6 cents each. That branch is never merged.
+- **Sounds for the blows** (M3-AUD-01) and calls for a KO: a kit from 2026-12-22 that the owner has not heard is on the branch `claude/owner-session-2026-12-22d`. The 16 scores there are out of date: the recordings took their place, CPU's hardstyle is one of them.
 - **M5-MODE-01:** striking stages by hand before a match between people is left; the stage is drawn.
 - **M4-REL-01:** `sw.js` was tried in Chromium only; if a phone ever shows an old or broken page, `index.html?fresh` clears it.
 - **M4-DET-04:** checked in Chromium and Node only, no other engine was at hand; `node tools/browser-check.js` compares Firefox and WebKit where Playwright has them.
