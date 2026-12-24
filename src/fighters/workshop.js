@@ -35,11 +35,13 @@ export function wsPlay([dur, t], rest) {
   const L = t.split('>').map(q => q.trim()), out = [{ f: 0, ...rest }]; L.forEach((q, i) => { const m = q.match(/^@(\d+)\s+/), f = m ? Number(m[1]) : Math.round(dur * (i + 1) / (L.length + 1)), b = m ? q.slice(m[0].length) : q; out.push({ f: Math.max(f, out[out.length - 1].f + 1), ...(b === '-' ? rest : wsPose(b)) }); });
   if (out[out.length - 1].f < dur) out.push({ ...out[out.length - 1], f: dur }); return { dur, poses: out };
 }
+// A move is worked out when somebody asks for it for the first time: half of the page's start would go into moves that nobody does today.
+function wsLazy(o, k, make) { const put = v => { Object.defineProperty(o, k, { value: v, enumerable: true, configurable: true, writable: true }); return v; }; Object.defineProperty(o, k, { enumerable: true, configurable: true, get: () => put(make()), set: put }); }
 // K = { idle, air (poses at rest), stats..., moves, throws: { fthrow: [dmg, bkb, kbg, angle] }, taunt, victory: 3 plays, alts: 5 x [name, body, ink, cloth], names (the 17 moves, / between them), say (the 4 specials), looks, speed }
 export function kitOf(K) {
   const { idle, air = '60 60 30 70 | 30 40 -10 30 | 0 0', moves, throws = {}, taunt, victory, alts, names, say, looks, speed, actions = {}, ...o } = K, rest = wsPose(idle), up = wsPose(air), words = names.split('/').map(q => q.trim());
-  o.guard = o.guard || rest.arms; o.moves = {}; for (const t in moves) o.moves[t] = wsMove(moves[t], WS_AIR.includes(t) ? up : rest);
+  o.guard = o.guard || rest.arms; o.moves = {}; for (const t in moves) wsLazy(o.moves, t, () => wsMove(moves[t], WS_AIR.includes(t) ? up : rest));
   o.throws = {}; for (const t in throws) { const q = throws[t]; o.throws[t] = Array.isArray(q) ? { dmg: q[0], bkb: q[1], kbg: q[2], angle: q[3], ...(q[4] || {}) } : q; }
-  o.actions = { ...actions, taunt: { ...wsPlay(taunt, rest), ...(taunt[2] || {}) } }; o.victory = victory.map(v => wsPlay(v, rest)); o.alts = [{}, ...alts.map(([name, body, ink, cloth]) => ({ name, body, ink, cloth }))];
+  o.actions = { ...actions }; wsLazy(o.actions, 'taunt', () => ({ ...wsPlay(taunt, rest), ...(taunt[2] || {}) })); wsLazy(o, 'victory', () => victory.map(v => wsPlay(v, rest))); o.alts = [{}, ...alts.map(([name, body, ink, cloth]) => ({ name, body, ink, cloth }))];
   o.info = { look: looks, speed, moves: {}, specials: {} }; WS_ORDER.forEach((t, i) => { o.info.moves[t] = words[i]; }); WS_ORDER.slice(13).forEach((t, i) => { o.info.specials[t] = say[i]; }); return o;
 }

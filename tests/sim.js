@@ -53,7 +53,7 @@ function boot(viewW = 1280, viewH = 720, opts = {}) {
   Object.assign(win, opts.window || {});   // e.g. { AudioContext: FakeAudioContext }
   Object.assign(doc, opts.document || {});   // e.g. { createElement } (spec run 98b8490, M3-SAVE-02b)
   const nav = opts.navigator || { maxTouchPoints: 0 };
-  const src = m[1] + `
+  const src = () => m[1] + `
 ;return { players, keys, touch, update, render, startAttack, attacks, getCamera, restartMatch,
   platforms: () => platforms, WORLD_W, WORLD_H, fastFall, shortHop, fullJump,
   setCpu: v => { cpuEnabled = v; }, setJoy: (x, y) => { joyActive = !!(x || y); joyDx = x; joyDy = y; }, state: () => matchState,
@@ -62,7 +62,7 @@ function boot(viewW = 1280, viewH = 720, opts = {}) {
   startMatch, togglePause, settings, FIGHTERS, blood: () => blood, decals: () => decals, misc: () => ({ screenFlash, slowmo, countdown }), cpuLv,
   hitTest, handWorld, km: () => activeKeymap(isTwoP() ? '2p0' : '1p'),
   opt: name => { try { return eval(name); } catch (e) { return undefined; } } };`;
-  const fn = new Function('document', 'window', 'requestAnimationFrame', 'setTimeout', 'navigator', src);
+  const fn = boot.game || (boot.game = new Function('document', 'window', 'requestAnimationFrame', 'setTimeout', 'navigator', src()));   // the same text every time: compiled once
   const g = fn(doc, win, noop, noop, nav);
   if (win.AudioContext && win.AudioContext.rec) win.AudioContext.rec.game = g;   // fakeAudio(): lets musicOut find the music bus (M3-AUD-04a)
   // Spec run 14baf7e (M0-INPUT-03, owner decision 36): keyboard / pad A and B start on the press, touch keeps tap = light / hold = heavy.
@@ -9209,7 +9209,7 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
     dataMoveOk(R) && html2, JSON.stringify(Object.assign({ html2 }, R)));
 }
 {
-  const R = dataMove('src/data/fighters.js', ['FIGHTERS'], '', '1'), dir = path.join(__dirname, '..', 'src', 'fighters'), one = fs.readdirSync(dir).filter(f => f !== 'workshop.js' && (fs.readFileSync(path.join(dir, f), 'utf8').match(/^export const KIT_\w+ = (?:kitOf\()?\{/gm) || []).length !== 1), keys = boot(1280, 720, { noStart: true }).opt('FIGHTER_KEYS');
+  const R = dataMove('src/data/fighters.js', ['FIGHTERS'], '', '1'), dir = path.join(__dirname, '..', 'src', 'fighters'), one = fs.readdirSync(dir).filter(f => f !== 'workshop.js' && (fs.readFileSync(path.join(dir, f), 'utf8').match(/^export const (?:KIT_\w+|VOLT) = (?:kitOf\()?\{/gm) || []).length !== 1), keys = boot(1280, 720, { noStart: true }).opt('FIGHTER_KEYS');
   check('M2-ENG-01c / M2-ENG-02: the roster FIGHTERS lives in src/data/fighters.js, imported by index.html, which no longer declares it; every fighter is one file in src/fighters/ with one exported kit; a 600-update CPU match stays finite (the kits themselves: sections 75 and 391)',
     !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.bad === 0 && one.length === 0 && fs.readdirSync(dir).length === keys.length + 1, JSON.stringify(Object.assign({ one, keys }, R)));
 }
@@ -11591,7 +11591,7 @@ function hitsOf(f, mv, o = {}) {
 {
   const R = tryVal(() => {
     const o = {}, duel = (dx = 400, more = {}) => { const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'mimic', p2: 'stick', level: 1, stage: 'fd' }, more) }); g.setCpu(false); ground(g); const a = p(g, 0), b = p(g, 1), m = g.platforms()[0]; a.x = m.x + m.w / 2; a.facing = 1; b.x = a.x + dx; return { g, a, b, m, K: g.rawKeys }; };
-    const eat = (foe, how = 'KeyS') => { const q = duel(50, { p2: foe }); if (foe === 'orbit') q.b.s = Object.assign({}, q.b.s, { trait: null }); q.g.opt("startAttack(players[0], 'nspecial')"); for (let i = 0; i < 60 && q.a.variant !== 'got'; i++) q.g.update(); steps(q.g, 10); q.seen = !q.g.opt('inside(players[1])'); if (how) { q.K[how] = true; steps(q.g, 2); keysOff(q.g); steps(q.g, 60); } return q; };
+    const eat = (foe, how = 'KeyS') => { const q = duel(50, { p2: foe }); if (foe === 'orbit') { q.b.s = Object.assign({}, q.b.s, { trait: null }); q.g.opt('projectiles').length = 0; } q.g.opt("startAttack(players[0], 'nspecial')"); for (let i = 0; i < 60 && q.a.variant !== 'got'; i++) q.g.update(); steps(q.g, 10); q.seen = !q.g.opt('inside(players[1])'); if (how) { q.K[how] = true; steps(q.g, 2); keysOff(q.g); steps(q.g, 60); } return q; };
     // breathing in: from how far somebody who just stands there ends up inside
     o.reach = [60, 120, 190].map(dx => { const { g, a, K } = duel(dx); K.KeyK = true; let got = 0; for (let i = 1; i < 110 && !got; i++) { g.update(); if (a.variant === 'got') got = i; } return got > 0 ? 1 : 0; }).join();
     { const q = eat('stick', null); o.inside = [q.a.variant, q.seen, q.b.action && q.b.action.type].join(); }
