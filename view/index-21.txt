@@ -20,7 +20,7 @@ function showUnlocks() {   // (exact name)
 }
 function unlockPic(id, u, open) {
   const c = picTo(id, [u.id, open, settings.p1].join()); if (!c) return; const cv = $(id), W = cv.width, H = cv.height;
-  if (u.kind === 'fighter') { const d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [] }); setFighter(d, u.id); for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); } const k = H / 84, was = silhouette; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.5 + 44 * k); ctx.scale(k, k); picture = true; if (!open) silhouette = '#2d356b'; drawStick(d); silhouette = was; picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H); return; }
+  if (u.kind === 'fighter') { const d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [] }); setFighter(d, u.id); for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); } const k = H / 84, was = silhouette; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.5 + (d.s.ball ? -8 : 44) * k); ctx.scale(k, k); picture = true; if (!open) silhouette = '#2d356b'; drawStick(d); silhouette = was; picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H); return; }
   if (u.kind === 'stage') { c.save(); c.translate(W / 2, H / 2); c.rotate(-0.08); c.lineJoin = 'round'; c.beginPath(); c.rect(-34, -26, 68, 52); c.strokeStyle = INK; c.lineWidth = 7; c.stroke(); c.fillStyle = open ? '#f6f0e0' : '#2d356b'; c.fill(); if (open) { c.fillStyle = '#9fb7e6'; for (const y of [-14, -2, 10]) c.fillRect(-28, y, 56, 3); c.fillStyle = '#ffb52e'; c.rotate(-0.7); c.fillRect(-4, -5, 34, 10); } c.restore(); return; }
   if (u.kind === 'trail') { swingPic(c, u.f, W / 2, H * 0.74, W * 0.4, open); return; }
   const k = u.f ? 1.28 : 1.5; c.save(); c.translate(W / 2, H * (u.f ? 0.92 : 0.86)); c.scale(k, k); c.lineJoin = 'round'; hatOn(c, u.id, { t: 9, ink: INK, sil: open ? null : '#2d356b', grow: 0 }, 16); c.restore();
@@ -54,6 +54,10 @@ function stagePic(id, keys) {   // one stage per call (a new 3D scene takes a mo
   if (on) c.drawImage(bg, 0, 0, bg.width, bg.height, 0, 0, W, H);
   else { const s = H / h; c.fillStyle = '#1a1a2e'; c.fillRect(0, 0, W, H); c.save(); c.translate(W / 2 - view.x * s, H / 2 - view.y * s); c.scale(s, s); drawGround(c, platforms, '#1a1a2e', ['#8d93b5', '#c9d2e8', '#8d93b5']); c.restore(); }
   [currentStage, platforms, stageForm] = keep; return true;
+}
+function unlockShots() {   // (exact name) once per frame on the page of the unlocks: a photograph of every stage that is open, one after the other; true = a 3D scene has been built for it
+  const L = UNLOCKS.filter(u => u.kind === 'stage' && isOpen(u.id)).map(u => u.id), k = L.find(q => shown['v-i-' + q] !== 'shot ' + stageLook()); if (!k) return false; const made = shown['g-i-' + k] !== stageLook() && stagePic('g-i-', [k]), c = shown['g-i-' + k] === stageLook() ? picTo('v-i-' + k, 'shot ' + stageLook()) : null; if (!c) return made;
+  c.save(); c.translate(48, 48); c.rotate(-0.08); c.fillStyle = INK; c.fillRect(-46, -30, 92, 62); c.fillStyle = '#fff'; c.fillRect(-43, -27, 86, 56); c.drawImage($('g-i-' + k), -40, -24, 80, 45); c.restore(); return made;
 }
 function stageLook() { return [settings.look, settings.flatStage, lowQuality()].join(); }
 bindTap('m-setup', () => openScreen('setup')); bindTap('o-chars', () => { const k = net.me < 0 ? 'setup' : hall && hall.line ? 'lobby' : 'online'; openMenu(); openScreen(k); }); bindTap('o-stage', () => { openMenu(); openScreen('stages'); });
@@ -98,7 +102,7 @@ bindTap('n-tap', () => { settings.tapJump = settings.tapJump === false; refreshS
   bindTap('n-hsize', () => { const v = settings.hudSize || 100, nx = v >= 130 ? 80 : v + 10; if (nx === 100) delete settings.hudSize; else settings.hudSize = nx; refreshScreen(); });   // M3-HUD-01d
   bindTap('n-ui', () => { const v = settings.uiScale || 100, nx = v === 100 ? 120 : v === 120 ? 150 : v === 150 ? 80 : 100; if (nx === 100) delete settings.uiScale; else settings.uiScale = nx; refreshScreen(); });   // M3-A11Y-03a
   bindTap('n-stick', () => { settings.touchStick = settings.touchStick === 'fixed' ? 'floating' : 'fixed'; refreshScreen(); }); bindTap('n-size', () => { settings.touchRadius = cycle(Object.keys(TRAVEL).map(Number), settings.touchRadius || 48); refreshScreen(); });
-bindTap('n-fresh', () => { if (!confirm('Reset all settings? Your records stay.')) return; for (const k of Object.keys(settings)) delete settings[k]; Object.assign(settings, sanitizeSettings({})); resize(); refreshScreen(); });
+bindTap('n-fresh', () => { if (!confirm('Reset all settings? Your records stay.')) return; for (const k of Object.keys(settings)) delete settings[k]; Object.assign(settings, sanitizeSettings({}), { hazards: true }); resize(); refreshScreen(); });
 bindTap('m-solo', () => openScreen('solo')); bindTap('q-back', () => openScreen(null));   // M3-UI-03: the solo modes; a tap on one starts it with the marked fighter
 FIGHTER_KEYS.forEach(k => bindTap('q-f-' + k, () => { if (!isOpen(k)) return; pickFighter(settings, 1, k, openKeys()); refreshScreen(); say(FIGHTERS[k].name); }));
 Object.keys(SOLO_MODES).filter(k => !SOLO_MODES[k].event && k !== 'classic' && k !== 'adventure').forEach(k => bindTap('q-m-' + k, () => startMatch({ mode: k })));
