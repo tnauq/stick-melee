@@ -10,7 +10,7 @@ export const KIT_BROLLY = kitOf({
   names: 'Poke, poke, shoo / Lunge / Up with you / Trip / Mind out / Coupe / Open under / Sweep the step / Twirl / Slap on the wrist / Behind you / Lightning conductor / Point first / Little cloud / Thrust and open / Parasol / Open up',
   say: ['a rain cloud looks for somebody and stays over them', 'a lunge, and at the end of it the umbrella opens', 'floats down under it; down or A closes it and she comes down point first', 'stops her in the air; what comes from the front bounces off'],
   throws: { fthrow: [6, 50, 62, 42], bthrow: [7, 48, 68, 42], uthrow: [6, 60, 76, 88], dthrow: [5, 66, 26, 76] },
-  cpu: { near: 86, hop: 0.018, like: { ftilt: 1.7, dtilt: 1.2, usmash: 0.4 }, likeAir: { fair: 1.5, bair: 1.3, uair: 1.3 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'uthrow', hp: [90, 999] }], b: [{ s: 'n', p: 0.012, at: [120, 600], air: false }, { s: 's', p: 0.014, at: [80, 190], room: 200, face: true, air: false }, { s: 'd', p: 0.08, at: [0, 800], foe: 'shot', face: true, hold: 24 }, { s: 'd', p: 0.01, at: [20, 70], foe: 'startup', face: true }] },
+  cpu: { near: 86, hop: 0.018, like: { ftilt: 1.7, dtilt: 1.2, usmash: 0.4 }, likeAir: { fair: 1.5, bair: 1.3, uair: 1.3 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'uthrow', hp: [90, 999] }], b: [{ s: 'n', p: 0.012, at: [120, 600], air: false }, { s: 's', p: 0.014, at: [80, 190], room: 200, face: true, air: false }, { s: 'd', p: 0.08, at: [0, 800], foe: 'shot', face: true, hold: 24 }, { s: 'd', at: [0, 110], y: [-70, 70], foe: 'startup', face: true }, { s: 'd', p: 0.008, at: [20, 90], face: true }] },
   jabEnd: 'jab3',
   moves: {
     jab: ['50 70 50 110 | 12 8 -10 8 | 0 2 30 > 88 0 50 110 | 18 8 -14 6 | 6 2 4 # wp 1 9, wp .6 9, hand 0 0 9', 3, 2, 6, 3, 8, 38, 361],

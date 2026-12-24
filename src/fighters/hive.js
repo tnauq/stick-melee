@@ -10,7 +10,7 @@ export const KIT_HIVE = kitOf({
   names: 'Gloved pokes / Smoker swat / Hat tip / Boot in the clover / Shoulder / Hive tool / Queen bee / Stamp out / Bumble / Frame smash / Back of the glove / Up the tree / Heavy boots / Send the swarm / Honey pot / Airlift / Smoker',
   say: ['the swarm goes where the stick points and stings; B again: it makes a fist; held: it comes home', 'a jar that breaks into a puddle; people wade through it', 'the swarm lifts him, in any direction, if it is near', 'a puff of smoke; the swarm comes home at once'],
   throws: { fthrow: [7, 48, 62, 42], bthrow: [8, 48, 68, 42], uthrow: [7, 58, 76, 88], dthrow: [6, 66, 24, 76] },
-  cpu: { near: 90, hop: 0.012, like: { ftilt: 1.3, dtilt: 1.2 }, likeAir: { nair: 1.2, bair: 1.4 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'bthrow', hp: [100, 999] }], b: [{ s: 'n', p: 0.045, at: [70, 420], face: true }, { s: 's', p: 0.008, at: [130, 330], face: true, air: false }, { s: 'd', p: 0.02, at: [20, 90], face: true, foe: 'startup' }] },
+  cpu: { near: 90, hop: 0.012, like: { ftilt: 1.3, dtilt: 1.2 }, likeAir: { nair: 1.2, bair: 1.4 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'bthrow', hp: [100, 999] }], b: [{ s: 'n', p: 0.045, at: [70, 420], face: true }, { s: 's', p: 0.008, at: [130, 330], face: true, air: false }, { s: 'd', p: 0.012, at: [10, 110], face: true }] },
   moves: {
     jab: ['40 100 20 100 | 14 10 -14 10 | 0 1 > 94 0 20 100 | 20 8 -18 8 | 6 2 # hand 4 0 12, body 20 -18 11', 4, 2, 7, 3, 10, 42, 361],
     jab2: ['20 100 40 100 | 16 10 -14 10 | 2 1 > 20 100 98 0 | 24 8 -20 8 | 10 2 # body 36 -20 13, body 20 -18 11', 4, 3, 13, 5, 24, 64, 42],

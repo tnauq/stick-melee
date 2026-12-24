@@ -10,7 +10,7 @@ export const KIT_HOSE = kitOf({
   names: 'Left, right, both / Long jab / Hat grab / Slide foot / Slapstick / Extendo / Curtain call / Splits / Windmill / Hammer hand / Mule / Bicycle kick / Piston / Reach / Wheel legs / Upstretch / Accordion',
   say: ['the arm goes where the stick points while B is held; holds on to ledges', 'his legs become a wheel', 'both arms shoot up and pull him after them, or up to a ledge', 'folds flat while held, then pops up'],
   throws: { fthrow: [7, 50, 62, 40], bthrow: [8, 48, 70, 42], uthrow: [6, 60, 76, 88], dthrow: [6, 64, 26, 74] },
-  cpu: { near: 84, hop: 0.018, like: { ftilt: 1.5, fsmash: 0.36, dtilt: 1.2 }, likeAir: { fair: 1.6, bair: 1.6 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'bthrow', hp: [100, 999] }], b: [{ s: 'n', p: 0.016, at: [80, 180], face: true, hold: 14 }, { s: 's', p: 0.01, at: [120, 320], room: 330, face: true, air: false }, { s: 'd', p: 0.02, at: [20, 90], foe: 'startup', air: false, hold: 22 }] },
+  cpu: { near: 84, hop: 0.018, like: { ftilt: 1.5, fsmash: 0.36, dtilt: 1.2 }, likeAir: { fair: 1.6, bair: 1.6 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'bthrow', hp: [100, 999] }], b: [{ s: 'n', p: 0.016, at: [80, 180], face: true, hold: 14 }, { s: 's', p: 0.016, at: [110, 340], room: 330, face: true, air: false }, { s: 'd', at: [0, 110], y: [-70, 70], foe: 'startup', air: false, hold: 22 }, { s: 'd', p: 0.007, at: [10, 90], air: false, hold: 12 }] },
   jabEnd: 'jab3',
   moves: {
     jab: ['60 90 50 90 | 16 10 -16 10 | 0 2 > 94 0 40 100 | 20 8 -18 8 | 6 2 # hand 0 0 11, body 22 -20 10', 3, 2, 7, 3, 8, 40, 361, { reach: { limb: 'hand', len: 10 } }],

@@ -10,7 +10,7 @@ export const KIT_DOODLE = kitOf({
   names: 'Dots and dashes / Underline / Exclamation mark / Footnote / Skid mark / Big stroke / Arch / Full circle / Whirl / Slash / Back slash / Hat / Full stop / Stroke / Scribble / Sketchy jump / Wet ink',
   say: ['hold and draw: solid ground for four seconds, the stick bends it', 'a scribble that carries people along', 'jumps off a line drawn under his own feet', 'his line goes up under whoever stands on it; without one: a blot'],
   throws: { fthrow: [6, 50, 60, 42], bthrow: [7, 46, 68, 42], uthrow: [6, 58, 76, 88], dthrow: [5, 64, 26, 78] },
-  cpu: { near: 70, hop: 0.022, like: { ftilt: 1.4, utilt: 1.2 }, likeAir: { fair: 1.5, uair: 1.3 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'bthrow', hp: [100, 999] }], b: [{ s: 'n', p: 0.008, at: [150, 520], face: true, air: false, hold: 46 }, { s: 's', p: 0.014, at: [60, 170], room: 200, face: true, air: false }, { s: 'd', p: 0.02, at: [0, 230], y: [-160, 60] }] },
+  cpu: { near: 70, hop: 0.022, like: { ftilt: 1.4, utilt: 1.2 }, likeAir: { fair: 1.5, uair: 1.3 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'bthrow', hp: [100, 999] }], b: [{ s: 'n', p: 0.018, at: [140, 560], face: true, air: false, hold: 46 }, { s: 's', p: 0.014, at: [60, 170], room: 200, face: true, air: false }, { s: 'd', p: 0.02, at: [0, 230], y: [-160, 60] }] },
   moves: {
     jab: ['30 90 40 110 | 16 12 -16 12 | 0 2 > 84 0 40 110 | 24 10 -20 8 | 8 2 # wp 1 9, wp .6 9, hand 0 0 9', 3, 2, 6, 3, 8, 40, 361],
     jab2: ['40 80 40 110 | 16 12 -16 12 | 2 2 > 96 0 40 110 | 26 10 -22 8 | 10 2 # wp 1 9, wp .6 9, hand 0 0 9', 3, 2, 7, 3, 8, 44, 361],

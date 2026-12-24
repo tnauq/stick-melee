@@ -10,7 +10,7 @@ export const KIT_STRINGS = kitOf({
   names: 'Rat-a-tat / High step / Hands up / Splits / Falls into it / Loose arm / Curtain up / Pirouette / Tangle / Applause / Kicked backstage / Somersault / Let go / Dangling fist / Pendulum / Hoisted / Drops himself',
   say: ['one hand let down on a long string and swung from below to over his head', 'the cross swings and he with it, feet first', 'somebody pulls him straight up; with his strings cut it is only a hop', 'falls in a heap; whoever hits the heap has the strings around him'],
   throws: { fthrow: [8, 52, 64, 42], bthrow: [8, 50, 66, 42], uthrow: [7, 62, 72, 88], dthrow: [6, 64, 30, 78] },
-  cpu: { near: 76, hop: 0.03, like: { ftilt: 1.6, dtilt: 1.2, usmash: 0.7, fsmash: 0.8 }, likeAir: { fair: 1.7, bair: 1.4, uair: 1.4, nair: 1.2 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'uthrow', hp: [90, 999] }], b: [{ s: 'n', p: 0.026, at: [70, 140], y: [-90, 40], face: true }, { s: 's', p: 0.014, at: [90, 210], room: 220, face: true }, { s: 'd', p: 0.012, at: [20, 80], foe: 'startup', face: true }] },
+  cpu: { near: 76, hop: 0.03, like: { ftilt: 1.6, dtilt: 1.2, usmash: 0.7, fsmash: 0.8 }, likeAir: { fair: 1.7, bair: 1.4, uair: 1.4, nair: 1.2 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'uthrow', hp: [90, 999] }], b: [{ s: 'n', p: 0.026, at: [70, 140], y: [-90, 40], face: true }, { s: 's', p: 0.014, at: [90, 210], room: 220, face: true }, { s: 'd', at: [0, 110], y: [-70, 70], foe: 'startup' }, { s: 'd', p: 0.005, at: [10, 80], air: false }] },
   jabEnd: 'jab3',
   moves: {
     jab: ['80 90 62 88 | 12 16 -8 16 | 0 3 > 96 -10 60 88 | 16 12 -12 14 | 6 3 # hand 0 0 12, body 18 -20 10', 3, 2, 7, 3, 8, 40, 361, { reach: { limb: 'hand', len: 8 } }],
