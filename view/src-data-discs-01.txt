@@ -1,6 +1,8 @@
 // Recorded music (ROADMAP M3-AUD-06): the tracks that exist as files, pressed by `node tools/music/press.js <key>`.
 //   words = what it is, for the sound room; v = raised with every new pressing (a new address, so that nobody hears the old one); lead = seconds of silence before the first beat; gain = loudness: every track sounds as loud as the others
 //   bars = the parts and how long they are; first = where it begins; follow = what comes after a part; hot, top = the end is near: two bars of rush, then these in turn; calm = nobody hits anybody; leave = the parts it may leave for that
+// nine(...) = a song in nine parts, always in this order: the start, two tunes, the quiet part, the climb, the two loud ones, the way out (and round again); then the rush before the end
+const nine = (words, v, bpm, bars, gain = 0.4) => { const [start, a, b, calm, rise, c, d, out] = Object.keys(bars); return { words, v, bpm, lead: 0.05, gain, bars, first: start, follow: { [start]: a, [a]: b, [b]: calm, [calm]: rise, [rise]: c, [c]: d, [d]: out, [out]: a, rush: c }, hot: 'rush', top: [c, d], calm, leave: [a, b, out] }; };
 export const DISCS = {
   mainframe: { words: 'Hardstyle', v: 3, bpm: 153, lead: 0.05, gain: 0.37, bars: { start: 8, groove: 16, break: 16, build: 8, climax: 16, second: 16, out: 8, rush: 2 }, first: 'start',
     follow: { start: 'groove', groove: 'break', break: 'build', build: 'climax', climax: 'second', second: 'out', out: 'groove', rush: 'climax' }, hot: 'rush', top: ['climax', 'second'], calm: 'break', leave: ['groove', 'out'] },
@@ -28,6 +30,30 @@ export const DISCS = {
     follow: { start: 'fly', fly: 'glide', glide: 'cloud', cloud: 'rise', rise: 'soar', soar: 'home', home: 'out', out: 'fly', rush: 'soar' }, hot: 'rush', top: ['soar', 'home'], calm: 'cloud', leave: ['fly', 'glide', 'out'] },
   page: { words: 'A console and a pencil', v: 2, bpm: 164, lead: 0.05, gain: 0.4, bars: { start: 8, scribble: 16, hero: 16, lamp: 8, again: 8, glitch: 16, ink: 16, out: 8, rush: 2 }, first: 'start',
     follow: { start: 'scribble', scribble: 'hero', hero: 'lamp', lamp: 'again', again: 'glitch', glitch: 'ink', ink: 'out', out: 'scribble', rush: 'glitch' }, hot: 'rush', top: ['glitch', 'ink'], calm: 'lamp', leave: ['scribble', 'hero', 'out'] },
+  // M2-STG-14: the living stages
+  windows: nine('French house', 1, 124, { start: 8, glass: 16, talk: 16, rope: 8, hoist: 8, shine: 16, sky: 16, out: 8, rush: 2 }),
+  halfpipe: nine('Skate punk', 1, 184, { start: 8, drop: 16, line: 16, sit: 8, push: 8, air: 16, coping: 16, out: 8, rush: 4 }),
+  sushi: nine('Disco with a shamisen', 1, 118, { start: 4, belt: 16, plate: 16, tea: 8, knife: 4, feast: 16, wasabi: 16, out: 4, rush: 2 }),
+  aurora: nine('Overtone singing on the ice', 1, 100, { start: 4, ice: 16, steppe: 16, lights: 8, herd: 4, storm: 16, sky: 16, out: 4, rush: 2 }),
+  hightide: nine('Ska on a pier', 1, 148, { start: 8, pier: 16, wave: 16, ebb: 8, surge: 8, flood: 16, beach: 16, out: 8, rush: 2 }),
+  bonehall: nine('Acid jazz after closing time', 1, 104, { start: 4, spine: 16, ribs: 16, night: 8, yawn: 4, skull: 16, dance: 16, out: 4, rush: 2 }),
+  transformer: nine('Industrial techno', 1, 134, { start: 8, hum: 16, load: 16, dark: 8, charge: 8, arc: 16, grid: 16, out: 8, rush: 2 }),
+  bamboo: nine('A flute over half time', 1, 140, { start: 8, grove: 16, moon: 16, dew: 8, wind: 8, bend: 16, deep: 16, out: 8, rush: 4 }),
+  lighthouse: nine('A shanty in a storm', 1, 98, { start: 4, haul: 16, heave: 16, eye: 8, squall: 4, storm: 16, light: 16, out: 4, rush: 2 }),
+  ferris: nine('A brass band from the Balkans', 1, 158, { start: 4, wheel: 16, round: 16, top: 8, down: 8, feast: 16, last: 16, out: 4, rush: 2 }),
+  dragon: nine('Symphonic metal', 1, 160, { start: 8, wings: 16, flight: 16, clouds: 8, dive: 8, fire: 16, crown: 16, out: 8, rush: 4 }),
+  lift: nine('Lift music, then drum and bass', 1, 87, { start: 2, lobby: 12, doors: 12, floor: 6, ding: 2, party: 12, roof: 12, out: 4, rush: 1 }),
+  market: nine('City pop', 1, 112, { start: 4, stalls: 16, lantern: 16, steam: 8, scooter: 4, neon: 16, home: 16, out: 4, rush: 2 }),
+  toybox: nine('A toy piano in pieces', 1, 168, { start: 8, shelf: 16, parade: 16, sleep: 8, wind: 4, riot: 16, train: 16, out: 4, rush: 2 }),
+  launchpad: nine('Electro from Detroit', 1, 126, { start: 8, check: 16, tower: 16, hold: 8, count: 8, lift: 16, orbit: 16, out: 8, rush: 2 }),
+  theatre: nine('A show tune in tap shoes', 1, 184, { start: 8, verse: 16, number: 16, tap: 8, vamp: 8, show: 16, bow: 16, out: 8, rush: 4 }),
+  pinball: nine('Surf rock in a machine', 1, 172, { start: 8, plunger: 16, orbit: 16, tilt: 8, bulbs: 8, multi: 16, jackpot: 16, out: 8, rush: 4 }),
+  hothouse: nine('Afrobeat under glass', 1, 114, { start: 8, bed: 16, vine: 16, dew: 8, root: 8, bloom: 16, jungle: 16, out: 8, rush: 2 }),
+  chess: nine('A harpsichord at the turntables', 1, 90, { start: 4, opening: 16, gambit: 16, clock: 8, check: 4, middle: 16, mate: 16, out: 4, rush: 1 }),
+  orrery: nine('An orchestra like clockwork', 1, 126, { start: 8, inner: 16, outer: 16, dark: 8, align: 8, turn: 16, sphere: 16, out: 8, rush: 4 }),
+  clocktower: nine('A toccata in seven', 1, 1320 / 7, { start: 8, wheels: 16, dial: 16, dust: 8, strike: 8, noon: 16, hands: 16, out: 8, rush: 4 }),
+  balloons: nine('A whistled waltz', 1, 608 / 3, { start: 8, stroll: 16, ropes: 16, cloud: 16, burner: 8, up: 16, sky: 16, out: 8, rush: 4 }),
+  ships: nine('Folk metal with a fiddle', 1, 276, { start: 8, board: 16, crew: 16, calm: 16, arms: 8, broadside: 16, both: 16, out: 8, rush: 4 }),
   // M3-AUD-02: between the fights. Nobody leads these but the clock: hot, top and calm are empty where nothing can get hot
   title: { words: 'A funk band in the basement', v: 1, bpm: 106, lead: 0.05, gain: 0.34, bars: { start: 4, theme: 16, song: 16, back: 8, walk: 4, show: 16, out: 4, rush: 2 }, first: 'start',
     follow: { start: 'theme', theme: 'song', song: 'back', back: 'walk', walk: 'show', show: 'out', out: 'theme', rush: 'show' }, hot: 'rush', top: ['show', 'song'], calm: 'back', leave: ['theme', 'out'] },

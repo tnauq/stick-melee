@@ -70,7 +70,7 @@ function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure 
     const K = ITEM_KINDS[it.type] || {}; if (it.on !== undefined || K.hang) { it.timer++; return stepLoose(it, K, gadgetApi) && it.timer < ITEM_LIFE; } if (it.live && K.wakes) { it.timer = 0; if (!stepLoose(it, K, gadgetApi)) return false; }
     if (K.critter) { it.timer = 0; if (!stepCritter(it)) return false; if (K.critter === 'freeze') return true; } if (K.walk && walkItem(it, K)) return false; if (K.hop && !it.vx) it.vx = K.roll * (it.x < platforms[0].x + platforms[0].w / 2 ? 1 : -1);
     it.timer++; const py = it.y, r = ITEM_TYPES[it.type].r; it.vy = Math.min(ITEM_FALL, it.vy + ITEM_GRAV); it.x += it.vx; it.y += it.vy; it.state = 'air';
-    for (const s of platforms) if (it.x > s.x && it.x < s.x + s.w && py + r <= surfaceY(s, it.x) + 0.01 && it.y + r >= surfaceY(s, it.x)) { it.y = surfaceY(s, it.x) - r; if (K.hop || K.critter === 'bounce') { it.vy = -(K.hop || 8.5); break; } it.vx = 0; it.vy = 0; it.state = 'ground'; break; }
+    for (const s of platforms) if (it.x > s.x && it.x < s.x + s.w && !holed(s, it.x) && py + r <= surfaceY(s, it.x) + 0.01 && it.y + r >= surfaceY(s, it.x)) { it.y = surfaceY(s, it.x) - r; if (K.hop || K.critter === 'bounce') { it.vy = -(K.hop || 8.5); break; } it.vx = 0; it.vy = 0; it.state = 'ground'; break; }
     if (K.hop) { const m = stageBox(); if (it.x < m.x + 12) it.vx = K.roll; else if (it.x > m.x + m.w - 12) it.vx = -K.roll; }   // the mixtape stays over the stage
     return it.y < bz.bottom && it.timer < ITEM_LIFE; // M2-ITM-00e: despawn
   });

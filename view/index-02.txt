@@ -90,7 +90,7 @@ let currentStage = 'battlefield';
 // M2-ENG-01ac: surfaceY lives in src/sim/stage.js
 // M2-ENG-01ab: SLOPE_SNAP lives in src/data/const.js
 let stageForm = 'base';   // M2-STG-05c (exact name): the form the current platform list was built for
-function getPlatforms() { const mf = (STAGES[currentStage] || STAGES.battlefield).cycle ? matchFrames : 0; stageForm = stageFormAt(currentStage, mf); return stagePlatforms(currentStage, mf); }   // M2-ENG-01ak: built in src/sim/stage.js; stageForm stays here; matchFrames is read only on a stage with a cycle (the first call runs before it is declared)
+function getPlatforms() { const mf = (STAGES[currentStage] || STAGES.battlefield).cycle ? matchFrames : 0; stageForm = stageFormAt(currentStage, mf); return stagePlatforms(currentStage, mf, !!(STAGES[currentStage] || {}).lives && livesOn()); }   // M2-ENG-01ak: built in src/sim/stage.js; stageForm stays here; matchFrames is read only on a stage with a cycle (the first call runs before it is declared)
 function stageBox() { const w = (STAGES[currentStage] || STAGES.battlefield).main.w; return { x: (WORLD_W - w) / 2, y: WORLD_H * 0.68, w }; }   // M2-STG-10 (exact name): where the stage is, whatever its main body does: blast lines, respawns, items
 let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); if (matchState === 'menu') refreshMenu(); });   // the title's labels are shorter on a small screen
