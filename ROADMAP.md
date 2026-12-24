@@ -105,6 +105,7 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 43. **The last boss is CPU** (replaces the pencil of M3-BOSS-01): a floating computer whose face started from the Aztec Sun Stone and is, since the owner's second request of 2026-12-23, a fully mechanical Olmec head that blends into its hall (no green text). He is part of the background until he breaks out of it in a short cutscene, and he fights on a stage of his own whose dangers are green liquid from burst pipes and live wires. Item M3-BOSS-02.
 44. **Adventure+ ends with a secret boss**: Shroom, in the Secret Forest. Beating him opens the stage and Shroom himself as a fighter. Psychedelic through and through; his down special is a cloud of spores; the rest of him is left to the session that builds him. His music sounds like Shpongle (an original piece, nothing copied). Items M2-FTR-SHROOM, M2-CPU-SHROOM, M2-STG-12, M3-BOSS-03.
 45. **Music**: every stage gets music of its own that fits its theme, one after the other; CPU fights to one of the hardstyle themes of 2026-12-22. Because the one who composes cannot hear, a model that can listens to the tracks and says what it hears; the owner sets the access up. Items M3-AUD-06, M3-AUD-07. (Recorded sound files are allowed for this, amends architecture rule 2; they are loaded when a stage needs them, never at the start.)
+46. **Online without a server of our own and without fees** (amends decision 6): matches run from player to player (WebRTC, rollback). There is a server browser, and whoever opens a game is its server. Open games are found through free public message relays (several at once, none of them ours), private ones by a short code; an invite text that is passed on by hand works when no relay does. No Cloudflare Worker, no TURN relay, nothing that the owner has to host, pay for or sign up to: two networks that cannot reach each other directly are told so. Online work does not wait for the module split any more (amends decisions 2 and 40): its code lives in files of its own (`src/net/`). Items M4-NET-01 to -03, -05 to -07, -10 to -13.
 
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
@@ -1456,20 +1457,20 @@ done when: the generated README tables match the kit files in a test.
 ## M4 networking extras
 
 ### M4-NET-11 Network condition simulator (debug)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
 area: net   deps: M4-NET-01   size: S
 spec: A debug setting that adds artificial latency, jitter and packet loss to the local transport, for testing rollback in the browser without two machines.
 done when: with 100 ms of added latency, the measured round trip in the connection display rises by 100 ± 10 ms.
 
 ### M4-NET-12 Rollback visual smoothing
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
 area: net   deps: M4-NET-01   size: M
 why: Rollbacks make characters teleport visually when a prediction was wrong.
 spec: Presentation-only smoothing: when a player's rendered position jumps by more than 8 units after a rollback, the renderer blends from the old drawn position to the new one over 3 frames. The sim is unaffected. Hits and KOs are never delayed visually.
 done when: render test: a forced rollback with a 40-unit correction draws intermediate positions; the sim hash is unchanged.
 
 ### M4-NET-13 Online input display and connection stats
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
 area: net   deps: M4-NET-06   size: S
 spec: An optional overlay: ping, rollback frames per second, the largest rollback in the last 10 s, packet loss %, and the remote player's input display.
 done when: browser-check shows the overlay with a simulated network.
@@ -2268,7 +2269,7 @@ spec: The winner's victory pose (M2-COS-03), placings for all players, per-playe
 done when: browser-check at all sizes; stats match the match log in a scripted match.
 
 ### M3-UI-06 Onboarding and tutorial
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (not for the lanes, not for drafts)
 area: menu   deps: M3-UI-03   size: L
 why: Melee has no tutorial, and new players never discover L-cancelling, wavedashing or teching. A phone audience especially needs help.
 spec: A "How to play" mode: a short interactive lesson series in training mode with prompts and checks: move, jump (short hop vs full hop), attacks (light/heavy/charge), specials, shield and dodges, grabs and throws, recovery and the ledge, then an advanced series: L-cancel, tech, DI, wavedash, dash-dance, shield drop, edgeguarding. Each lesson has success detection (e.g. "do 3 L-cancels"), and works on touch, keyboard and pad with the right button names shown for the current input.
@@ -2457,7 +2458,7 @@ Echo: 20 versus matches with Stick, or a Classic clear with Stick. Glitch: Targe
 done when: tests: each condition triggers its unlock at the threshold and not one below; the new-challenger fight works; Unlock all unlocks every row.
 
 ### M3-SAVE-01 Save file and profiles
-status: ASSIGNED 11bb796 (verify run 11bb796: part c DONE e502844 (REVIEW item 165, section 321 promoted); left: applying a profile waits for M3-UI-01, debounced writes) Earlier: ASSIGNED bee53f1 (verify run bee53f1: part c = REVIEW item 165, Lucas) Earlier: TODO (spec run 4022b72: part c = Backlog 165 [READY], section 321: sanitizeProfiles / profiles / writeProfiles in sm.profiles, importSave reloads; applying a profile waits for M3-UI-01) Earlier: TODO (spec run 0520478: Harper's draft M3-SAVE-01c rejected: writeSave runs once per game over, so debouncing it changes nothing, and a v1 -> v2 migration needs a real v2 change; debounce belongs to saveSettings (written on every menu tap) and the migration to the first part that changes the save format (profiles)) Earlier: TODO (part a M3-SAVE-01a DONE 09f3375, section 250; part b M3-SAVE-01b DONE 7d57b97, section 258: saveData, played / won per fighter, storage-full warning; left: profiles, debounced writes, further sm.save contents)
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (what is left, applying a profile, comes with M3-UI-10; not for the lanes, not for drafts) Earlier: ASSIGNED 11bb796 (verify run 11bb796: part c DONE e502844 (REVIEW item 165, section 321 promoted); left: applying a profile waits for M3-UI-01, debounced writes) Earlier: ASSIGNED bee53f1 (verify run bee53f1: part c = REVIEW item 165, Lucas) Earlier: TODO (spec run 4022b72: part c = Backlog 165 [READY], section 321: sanitizeProfiles / profiles / writeProfiles in sm.profiles, importSave reloads; applying a profile waits for M3-UI-01) Earlier: TODO (spec run 0520478: Harper's draft M3-SAVE-01c rejected: writeSave runs once per game over, so debouncing it changes nothing, and a v1 -> v2 migration needs a real v2 change; debounce belongs to saveSettings (written on every menu tap) and the migration to the first part that changes the save format (profiles)) Earlier: TODO (part a M3-SAVE-01a DONE 09f3375, section 250; part b M3-SAVE-01b DONE 7d57b97, section 258: saveData, played / won per fighter, storage-full warning; left: profiles, debounced writes, further sm.save contents)
 area: save   deps: M0-SAVE-01   size: M
 why: Only `stickMeleeSettings` exists. Unlocks, records, stats, replays and named player profiles need a save format.
 spec: `localStorage` keys: `sm.settings`, `sm.save` (unlocks, records, counters), `sm.profiles` (named tags: up to 10, each with bindings, touch layout, preferred fighter). Replays in IndexedDB (M3-REP-01). Versioned with migrations. Writes are debounced and wrapped in try/catch (Safari private mode). A "storage full" warning if a write fails.
@@ -2471,7 +2472,7 @@ spec: Export a JSON file (settings, save, profiles; replays optional as a separa
 done when: browser-check: export, clear storage, import, all data back.
 
 ### M3-STAT-01 Records and stats
-status: TODO (Records screen and best scores per mode DONE 7a1ca05, section 444; left: per profile, with M3-UI-10) Earlier: ASSIGNED 3800224 (spec run: part d DONE 3c9ec10 (REVIEW item 72, section 280); part e DONE 4d143df (REVIEW item 75, section 285); left: records per mode and the Records screen (after M3-UI-02)) Earlier: ASSIGNED aa352e1 (verify run: part d = REVIEW item 72, Lucas) Earlier: TODO (spec run 30ee13b: part d = Backlog 133 [READY], techTry / techOk, section 280; part e = Backlog 138 [READY], move use counts saveData.moves, section 285; left: records per mode and the Records screen (after M3-UI-02)) Earlier: TODO (part a DONE c701103, section 262; part b DONE f8bad15, section 263; part c M3-STAT-01c DONE b6dd103, verified verify run at d429d94, section 265; left: tech rate, most-used move, records per mode, the Records screen (after M3-UI-02))
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (what is left, records per profile, comes with M3-UI-10; not for the lanes, not for drafts) Earlier: TODO (Records screen and best scores per mode DONE 7a1ca05, section 444; left: per profile, with M3-UI-10) Earlier: ASSIGNED 3800224 (spec run: part d DONE 3c9ec10 (REVIEW item 72, section 280); part e DONE 4d143df (REVIEW item 75, section 285); left: records per mode and the Records screen (after M3-UI-02)) Earlier: ASSIGNED aa352e1 (verify run: part d = REVIEW item 72, Lucas) Earlier: TODO (spec run 30ee13b: part d = Backlog 133 [READY], techTry / techOk, section 280; part e = Backlog 138 [READY], move use counts saveData.moves, section 285; left: records per mode and the Records screen (after M3-UI-02)) Earlier: TODO (part a DONE c701103, section 262; part b DONE f8bad15, section 263; part c M3-STAT-01c DONE b6dd103, verified verify run at d429d94, section 265; left: tech rate, most-used move, records per mode, the Records screen (after M3-UI-02))
 area: stats   deps: M3-SAVE-01   size: M
 why: Melee's Data screen: per-fighter usage, KOs, falls, etc.
 spec: Lifetime stats per fighter and per profile: matches, wins, KOs, falls, SDs, damage dealt/taken, play time, L-cancel rate, tech rate, most-used move. Records per mode. A Records screen.
@@ -2507,7 +2508,7 @@ spec: Each replay stores the build sha and a sim version number. Old replays sho
 done when: a replay from a different sim version shows the warning.
 
 ### M3-REP-04 Training: record and play back a dummy sequence
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (not for the lanes, not for drafts)
 area: mode   deps: M3-REP-01, M1-CPU-10   size: M
 why: Training needs "record the CPU's actions and replay them" to practise against a specific option (standard in modern fighting games).
 spec: In training: record up to 10 s of inputs on the CPU slot (you control it during recording), then the CPU plays it back in a loop or at random from 3 slots.
@@ -2561,7 +2562,7 @@ spec: Per fighter a "voice" parameter set for the synth (pitch range, waveform, 
 done when: a test checks that each fighter's jump SFX parameters differ (no two identical).
 
 ### M3-AUD-02 Music for every stage and mode
-status: TODO (part a DONE b626ee5: 14 tracks in src/data/tracks.js, section 441: nine stages, training, results, Target Test, Home-Run, Multi-Man; left: menu, character select, Classic, boss, credits, with their screens)
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (what is left: recorded music for the title, training, the results and the three solo modes; not for the lanes, not for drafts) Earlier: TODO (part a DONE b626ee5: 14 tracks in src/data/tracks.js, section 441: nine stages, training, results, Target Test, Home-Run, Multi-Man; left: menu, character select, Classic, boss, credits, with their screens)
 area: audio   deps: M2 stages   size: L
 why: 3 songs exist (16-step loops). 10 stages + menus + modes need tracks, and 16-step loops repeat every few seconds.
 spec: A longer song format: sections (A, B, bridge), 64-256 steps, a drum channel (noise-based kick/snare/hat), bass, lead, and a pad. Tracks: 10 stages, title, menu, character select, results, Classic, boss, Target Test, Home-Run, Multi-Man, training (calm), credits. Each has its own key and tempo.
@@ -2659,7 +2660,7 @@ spec: A screen listing every music track and SFX with play buttons (unlocked by 
 done when: every track in `SONGS` appears and plays.
 
 ### M3-UI-10 Name tags
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (not for the lanes, not for drafts)
 area: menu   deps: M3-SAVE-01   size: S
 spec: Named tags (up to 8 characters, on-screen keyboard for pads and touch) selected per slot on the character select screen. The tag shows above the fighter in place of "P1". Profiles (M3-SAVE-01) link to tags.
 done when: a tag entered with a stub pad appears above the fighter.
@@ -2794,47 +2795,47 @@ done when: a forced desync in a test produces a dump with the right frame number
 ## M4 online (owner decision 6)
 
 ### M4-NET-01 Rollback core (GGPO-style)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
 area: net   deps: M4-DET-03, M4-DET-04   size: XL
 why: Rollback is the standard for fighting games and what Slippi uses for Melee.
 spec: A pure function `advance(world, inputsForFrame)`. The netcode keeps: confirmed inputs per player per frame, predicted inputs (repeat the last confirmed input), the snapshot ring. When a remote input arrives for a past frame and differs from the prediction, restore the snapshot of that frame and re-simulate to the present with corrected inputs. Max rollback 8 frames (configurable 7-10); beyond that the local sim waits (time sync). Local input delay setting 0-6 frames (default 2, Slippi's default [verify]). Presentation events (SFX, particles) from rolled-back frames must not double-fire: events are tagged by frame and deduped; sounds that were played for a mispredicted event are not cancelled (accepted, as in other rollback games).
 done when: tests in Node with a simulated network (latency 0-150 ms, jitter 20 ms, 2% packet loss): both peers end with identical hashes after 10,800 frames; the rollback count and the max rollback depth are reported; with 0 latency there are no rollbacks.
 
 ### M4-NET-02 Time sync and frame advantage balancing
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
 area: net   deps: M4-NET-01   size: M
 why: If one peer runs ahead, it rolls back constantly. Peers must stay in step by slowing the leader slightly.
 spec: Each peer sends its frame number with inputs. If local is ahead of remote by more than 1 frame on average over 60 frames, skip a render-frame advance (stall 1 frame) every N frames until balanced. Never stall more than 1 frame per 10.
 done when: test: with one peer's clock 1% fast, frame difference stays within ±2 over 10 minutes.
 
 ### M4-NET-03 Transport: WebRTC data channels
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
 area: net   deps: M4-NET-01   size: L
 spec: An `RTCPeerConnection` with an unordered, unreliable data channel (`ordered: false, maxRetransmits: 0`) for inputs, and a reliable ordered channel for match setup and chat-free control messages (ready, settings, rematch, disconnect). Inputs are sent redundantly: each packet carries the last 8 unacknowledged frames of input (compact encoding, M3-REP-01's format). STUN: public servers (e.g. `stun:stun.l.google.com:19302` [verify current]). TURN: optional, configured by the owner (Cloudflare Calls TURN or self-hosted), off by default; if a connection fails without TURN, show "Direct connection failed: your network blocks peer-to-peer" with a link to help.
 done when: browser-check: two Playwright pages on the same machine connect via a local signaling stub and play 3600 frames with matching hashes.
 
 ### M4-NET-04 Signaling server (Cloudflare Worker, owner-hosted)
-status: TODO
+status: DROPPED by owner decision 46 (no server of our own: open games are found through free public relays, src/net/)
 area: net   deps: M4-NET-03   size: L
 why: Owner decision 6.
 spec: A Worker in a separate folder of this repo (`server/signal/`), with a Durable Object per room. API: create room (returns a 4-6 letter code, case-insensitive, no ambiguous letters), join room by code, exchange SDP offers/answers and ICE candidates over a WebSocket, rooms expire after 10 minutes idle. No accounts, no logs of IPs beyond what Cloudflare keeps (owner decision 12: no analytics). Rate limit: 30 room creations per IP per hour. Deploy instructions in the README (the owner deploys with `wrangler`); the game reads the Worker URL from a constant, with an override in Settings → Online for self-hosters.
 done when: unit tests for the Worker with Miniflare (if available offline; otherwise a Node mock of the Durable Object API); browser-check: two pages pair through a local instance of the Worker.
 
 ### M4-NET-05 Manual code exchange fallback
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
 area: net   deps: M4-NET-03   size: M
 why: Owner decision 6: works with no server.
 spec: Host clicks "Create invite": the game builds an SDP offer (with ICE candidates gathered, waiting up to 3 s), compresses it (deflate via `CompressionStream` + base64url), and shows it as text and a QR code. The guest pastes or scans it, the game creates an answer shown the same way, the host pastes it back. The texts should be ≤ 600 characters [verify realistic SDP size after stripping].
 done when: browser-check: two pages connect by passing the strings between them; the strings fit in 600 characters for a typical offer.
 
 ### M4-NET-06 Online lobby UI
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
 area: menu   deps: M4-NET-04, M4-NET-05, M3-UI-01   size: L
 spec: Online menu: Host (shows the room code, a copy button, a QR code), Join (enter code), Manual connection, Settings (input delay, max rollback, the signaling URL, TURN settings). After connecting: a shared character select (each player sees the other's cursor), rule set chosen by the host (Competitive by default), stage select by the host or by stage striking (M4-NET-08). Connection quality display (ping, rollback frames). A rematch flow keeps the connection. Disconnect handling: if no packets for 3 s, show "waiting", after 10 s end the match with "connection lost" (no winner recorded).
 done when: browser-check: the full flow with two pages and the local signaling server; a forced disconnect shows "waiting" then "connection lost".
 
 ### M4-NET-07 Online rule restrictions
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
 area: net   deps: M4-NET-06   size: S
 spec: Online: no pause (Start opens a "surrender?" prompt after holding 2 s), no slowdown on KO (M0-SIM-02 already made it presentation-only), no auto L-cancel or accessibility input assists that change gameplay (the presentation ones stay), items allowed only if both agree, max 2 players in 1.0 (4-player online is M5-NET-02).
 done when: tests: the online rule set has pause off and assists off regardless of local settings.
@@ -2853,7 +2854,7 @@ spec: A third peer can join a room as a spectator and receive both players' conf
 done when: browser-check: a 3rd page spectates and ends with the same hash.
 
 ### M4-NET-10 Online on phones
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
 area: net   deps: M4-NET-06   size: M
 why: Pillar 4. Phones on mobile data have higher, more variable latency. The rollback re-simulation cost must fit the floor device.
 spec: Perf test: 8 frames of rollback re-simulation (2 players) per rendered frame on the throttled reference stays under 8 ms. Phone UI for codes: a big code display, a paste button, QR code scanning via `BarcodeDetector` if supported (else manual).
