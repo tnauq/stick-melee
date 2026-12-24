@@ -1,6 +1,7 @@
 // 3D scenery, part 4: the items, as models. Same rules as scenes.js: meshes built in code. The origin is the item's centre; its lowest point is
 // at y = -r (r = ITEM_TYPES[type].r), so it rests on whatever the sim rests it on. itemPose gives each one its own way of moving.
 import { ANIM, mixColor } from './mesh.js';
+import { GADGET_MODELS, GADGET_GLOW, gadgetIcon } from './gadgets.js';
 
 export const ITEM_MODELS = {
   // A chrome capsule with a glowing seal.
@@ -66,8 +67,10 @@ Object.assign(ITEM_MODELS, {
   // The music box with the ballerina: a lullaby nobody can stay awake for.
   lullaby: b => { b.box(0, -14, 0, 26, 11, 18, '#7a2fd0', { top: '#a66bff' }); b.box(0, -11, 9.2, 20, 5, 0.6, '#ffd23f', { e: 0.5 }); b.at(0, -3, -9, { rx: -0.5 }, () => b.box(0, 0, 0, 26, 15, 1.6, '#a66bff')); b.cyl(0, -3, 0, 5, 5, 1.2, 14, '#ffd23f', { e: 0.4 }); b.cyl(0, -2, 0, 0.8, 0.8, 6, 6, '#ffd8c2'); b.cyl(0, 3, 0, 7, 1.6, 4, 14, '#ffd0ee', { e: 0.3 }); b.cyl(0, 6, 0, 1.6, 1.4, 4.6, 8, '#ff9ec4'); b.ball(0, 13, 0, 2.6, '#ffd8c2', { n: 8 }); b.ball(0, 15.2, 0, 1.6, '#5a2f16', { n: 6 }); b.bar([0, 9, 0], [-4, 17, 0], 1, '#ffd8c2'); b.bar([0, 9, 0], [4, 17, 0], 1, '#ffd8c2'); b.bar([13, -9, 0], [17, -9, 0], 1.6, '#c9d2e8'); b.bar([17, -9, 0], [17, -3, 0], 1.6, '#c9d2e8'); },
 });
+Object.assign(ITEM_MODELS, GADGET_MODELS);
 // How an item sits or flies: { ry, rx, rz, dy }. state: 'ground' | 'air' | 'held' | 'thrown' | 'live'.
-const LIVELY = {   // how the creatures move
+const LIVELY = {   // how the creatures and whatever is awake move
+  teeth: (t, s) => ({ rx: 0, ry: s < 0 ? Math.PI : 0, rz: Math.sin(t * 26) * 0.1, dy: Math.abs(Math.sin(t * 13)) * 3 }), jack: (t, s) => ({ rx: 0, ry: -0.35 * s, rz: Math.sin(t * 4) * 0.02, dy: 0 }), potato: t => ({ rx: 0, ry: t * 2, rz: Math.sin(t * 20) * 0.12, dy: Math.abs(Math.sin(t * 9)) * 2 }),
   flamer: (t, s) => ({ rx: 0, ry: s < 0 ? Math.PI : 0, rz: Math.sin(t * 9) * 0.06, dy: Math.abs(Math.sin(t * 6)) * 2 }), pinball: (t, s) => ({ rx: 0, ry: -0.3 * s, rz: -s * t * 5, dy: 0 }),
   frost: t => ({ rx: 0, ry: Math.sin(t) * 0.4, rz: 0, dy: Math.sin(t * 3) * 3 }), lullaby: t => ({ rx: 0, ry: Math.sin(t * 1.5) * 0.5, rz: Math.sin(t * 7) * 0.03, dy: 0 }),
 };
@@ -108,8 +111,9 @@ export function itemIcon(c, type, x, y, r, t, ink) {
   else if (type === 'pinball') { dot(0, 0, r, '#c9d2e8'); dot(-4.6, -2, 3, '#ffffff'); dot(4.6, -2, 3, '#ffffff'); c.fillStyle = '#0b0e22'; c.fillRect(-5, 5, 10, 2); }
   else if (type === 'frost') { dot(-9, 3, 8, '#e4f6ff'); dot(9, 3, 8, '#e4f6ff'); dot(0, -2, 12, '#e4f6ff'); c.fillStyle = '#14304a'; c.fillRect(-5, -3, 3, 3); c.fillRect(3, -3, 3, 3); }
   else if (type === 'lullaby') { box(-13, 2, 26, 12, '#7a2fd0'); box(-9, 5, 18, 4, '#ffd23f'); dot(0, -10, 3, '#ffd8c2'); box(-5, -5, 10, 5, '#ffd0ee'); }
-  else { dot(0, 0, r, '#e8c84a'); box(-r, -1.6, r * 2, 3.2, '#e8443f'); }
+  else if (type === 'capsule' || !gadgetIcon(c, type, r, t, ink)) { dot(0, 0, r, '#e8c84a'); box(-r, -1.6, r * 2, 3.2, '#e8443f'); }
   c.restore();
 }
 export const ITEM_GLOW = { capsule: '#ffd23f', boombox: '#ff5ab0', disco: '#cfe0ff', vinyl: '#ff4f8b', cabinet: '#2de2ff', ramen: '#ffb84a', mixtape: '#ffd23f', bat: '#dfe6f4', neon: '#ff4fd8', fan: '#fff3d6', sling: '#c98f56', skate: '#ff7a6a', onigiri: '#f7f4ea', burger: '#ffc53a', heart: '#ff3b6b', soda: '#ff7a6a', espresso: '#2de2ff', feather: '#cfe0ff', gacha: '#2de2c8', flamer: '#ff8a2e', pinball: '#ff4f8b', frost: '#bff4ff', lullaby: '#a66bff' };
+Object.assign(ITEM_GLOW, GADGET_GLOW);
 export function propTint(type, k) { return mixColor(ITEM_GLOW[type] || '#ffffff', '#ffffff', 0.2).map(v => v * k); }
