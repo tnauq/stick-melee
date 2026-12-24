@@ -1,3 +1,9 @@
+## 2026-12-23T20:05:00-06:00 [REVIEW] verify run, reviewed c5a6cf2
+- Health OK; tests 1211/1211 (node tests/sim.js; no violations, "Other commits" none). check.sh's sim step exceeds 5 min here, run directly instead.
+- VERIFIED M2-STG-07d (2013b28): diff matches spec, section 471 promoted to check(), pass-order line dropped, ROADMAP M2-STG-07 DONE 2013b28.
+- M2-ENG-01ak now After: none (07d landed). No rejected edit files. Lanes full (Benjamin 01ak, Lucas 05f): no Backlog item moved; [READY] 9 left.
+- Left for spec run: top up Backlog toward 10.
+
 ## 2026-12-23T19:50:00-06:00 [MANUAL] Shroom, the Secret Forest, and a secret boss behind the last secret (Claude, at the owner's request)
 - M3-BOSS-03: when Glitch is beaten in Adventure+ a place appears that was on no map. Three fights in one: Shroom himself; then the forest wakes up behind the stage, a face as wide as the stage that lets roots shoot up, sends rings of thought, sneezes spores and throws its hat, and has to bend down for it: that is when it can be hit; then three of him, and only one is real. `src/modes/wood.js`, `src/render/wood.js`, the face in `src/render/forest.js`; section 488 (every idea of the forest hits whoever stands about and nobody who does what it asks for).
 - M2-FTR-SHROOM, M2-CPU-SHROOM: winning opens him. A kit of his own: a ring of thought that grows as it flies, a hat that comes back and leaves him bare-headed meanwhile, a slow way down under the open cap, and on down B a cloud of spores: a second in it, and left is right for three. A spark blows the cloud up. Six outfits, a gnome's hat, a snail, a trail, a voice, a target course (one target sits in a closed box: his hat goes through walls). Section 486.
