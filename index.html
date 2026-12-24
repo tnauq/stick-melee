@@ -584,6 +584,7 @@ let cup = null, cupNow = null;   // M5-MODE-01 (exact names): the tournament (sr
 let lineup = null, thinking = null;   // M3-ENG-01 (exact names): lineup = { slots, seats, teams, ff } of a match for 3 or 4, CPU against CPU or teams (src/sim/lineup.js); null = the classic match: P1 against one CPU (cpuSlot), or two people (settings.players); thinking = the CPU whose turn it is
 let solo = null;   // M3-MODE-04 (exact name): { key (of SOLO_MODES), M (the mode itself), f, alt, S (its own state), best } of the running solo match; null = versus or training
 function slotOf(p) { return (lineup && lineup.slots[p.lead === undefined ? p.id : p.lead]) || {}; }   // (exact name) idle: nobody plays it; wire: an outline enemy
+function byPerson(q) { return q.id >= 0 && !isCpu(q); }   // (exact name) somebody at the controls did it, not a CPU and not the stage (id -1)
 function isCpu(p) { const id = p.lead === undefined ? p.id : p.lead; return cpuEnabled && (lineup ? lineup.slots[id].cpu : !isTwoP() && id === cpuSlot); }
 function teamOf(p) { const id = p.lead === undefined ? p.id : p.lead; return lineup && lineup.teams ? lineup.slots[id].team : id; }   // (exact name) without teams everybody is a side of their own
 function allied(a, b) { return (mains !== players && a !== b && a >= 0 && b >= 0 && leadOf(players[a]) === leadOf(players[b])) || !!lineup && lineup.teams && !lineup.ff && a !== b && a >= 0 && b >= 0 && teamOf(players[a]) === teamOf(players[b]); }   // (exact name) M3-RULE-06: two players' ids (-1 = nobody) whose hits pass through each other: team mates without friendly fire
@@ -1738,7 +1739,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
       emit('sfx', 'lcancel'); emit('fx', 'ring', victim.x, victim.y - 20, { dur: 14, color: '#ffffff', r: 64 }); return;
     } }
   if (victim.s && victim.s.trait && !opts.poke) { acting = victim.fighter; if (traitGuard(victim, attacker, dmg, opts, simApi)) { const lag = Math.min(8, hitlagFrames(dmg)); victim.hitstop = Math.max(victim.hitstop || 0, lag); attacker.hitstop = Math.max(attacker.hitstop || 0, lag); return; } }   // M2-FTR-MORE: a shield as big as its knight
-  if (gameMode === 'training' && !isCpu(attacker)) training.adv = { a: attacker.id, v: victim.id, fa: -1, fv: -1, t: 0, val: null };
+  if (gameMode === 'training' && byPerson(attacker)) training.adv = { a: attacker.id, v: victim.id, fa: -1, fv: -1, t: 0, val: null };
   victim.diPending = false; victim.dashT = 0; victim.running = false;
   victim.asdiPending = false;
   if ((victim.shielding || victim.shieldStun > 0) && !opts.poke) {   // M1-DEF-02a: a shield poke skips the block and hits normally
@@ -1789,7 +1790,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   const wt = victim.s ? victim.s.weight : WEIGHT;
   let kb = (opts.setKB != null ? setKB(opts.setKB, bkb, kbg, wt) : meleeKB(rules.mode === 'stamina' ? 20 : victim.hp, dmg, bkb, kbg, wt)) * rules.launch * ((victim.s && victim.s.takes) || 1) * (rules.hc && attacker.id >= 0 && attacker.id !== victim.id ? handicapFactor(rules.hc[attacker.id], rules.hc[victim.id]) : 1);   // M3-RULE-03: in stamina a hit launches as at 20 % (Melee)
   // Training mode: combo counter and lastMove
-  if (gameMode === 'training' && !isCpu(attacker)) {
+  if (gameMode === 'training' && byPerson(attacker)) {
     if (victim.hitstun > 0) { training.combo++; training.comboDmg += dealt; } else { training.combo = 1; training.comboDmg = dealt; }
     const live = attacker.attackFrame > 0 && attacks[attacker.attackType];
     const atk = live ? atkData(attacker) : null;

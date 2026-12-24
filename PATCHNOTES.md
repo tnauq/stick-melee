@@ -6,6 +6,7 @@ For players. The long list, for people who build it, is [CHANGELOG.md](CHANGELOG
 **Repaired**
 - The unlocks could not be opened any more once a stage had been won, or everything had been opened.
 - A tournament with double elimination broke at the draw unless 4, 8, 16 or 32 took part.
+- Training broke when a stage's own hazard hit somebody.
 - Home-Run Contest: the second page of the help broke.
 - On phones the lines that explain were missing on many screens, the news of what you had just won among them.
 
