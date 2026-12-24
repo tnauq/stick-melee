@@ -5,7 +5,9 @@
 - M2-BAL-01 to -04: every number again for 34: nobody wins less than a quarter or more than three quarters of his matches at level 9 (6 against each of the others), forward smashes take a stock around 95 %. CPUs no longer walk into the same wall for ever: what a fighter can do with his specials is written in his kit.
 - The screens that show every fighter fit all of them on every phone: the cards shrink when there are many.
 - M4-NET-10: the waiting screen of a private game shows the link as a QR code, for a phone in the same room.
-- M4-DOC-01, part of M4-REL-04 and -05: README, CONTRIBUTING, PATCHNOTES 1.0.0, the text for itch.io and a script that packs the game for it.
+- M4-DOC-01, part of M4-REL-04 and -05: README, CONTRIBUTING, PATCHNOTES 1.0.0, the text for itch.io, a script that packs the game for it and one that takes its pictures.
+- M4-LEGAL-01: the game no longer says "smash" (they are strong attacks now) or names anything of somebody else's; section 516 keeps it so.
+- The page starts a quarter faster in the tests, and all of them take seven and a half minutes on two cores with twice the cast (the frame table alone went from 131 s to 7).
 - Section 514 (what every one of them can do; matches that are taken back and played again), section 515 (the QR code); sections 75, 391, 402, 482 and 483 know the whole roster.
 
 ## 2026-12-24T07:45:00-06:00 [MANUAL] Twenty-three living stages with music of their own (Claude, at the owner's request)
