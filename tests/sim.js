@@ -12126,11 +12126,11 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
     g.tapBtn('p-boxes'); o.l1 = g.el('p-boxes').textContent; o.d1 = g.opt('debugHitboxes'); const s1 = draw(); o.more = s1 - s0;
     g.key('KeyH'); g.key('KeyH', false); o.l2 = g.el('p-boxes').textContent; o.d2 = g.opt('debugHitboxes');
     g.key('KeyH'); g.key('KeyH', false); g.restartMatch(); o.l3 = g.el('p-boxes').textContent;
-    const MI = g.opt('MENU_ITEMS').paused; o.order = MI.indexOf('p-boxes') >= 0 && MI.indexOf('p-boxes') === MI.indexOf('p-menu') - 1;
+    const MI = g.opt('MENU_ITEMS').paused; o.order = MI.indexOf('p-boxes') >= 0 && MI.indexOf('p-boxes') === MI.indexOf('p-help') - 1;
     o.html = /<button id="p-input" class="hidden">Inputs: on<\/button>\n  <button id="p-boxes" class="hidden">Hitboxes: off<\/button>\n/.test(html);
     o.fn = typeof g.opt('boxesLabel');
     return o; });
-  check('M3-REP-05f: the training pause menu has a button p-boxes (in index.html right under p-input; hidden in versus, shown in training) reading "Hitboxes: off"; a tap turns debugHitboxes on, relabels it "Hitboxes: on" and the next render strokes more (the hurtboxes); the H key turns it off again and the label follows ("Hitboxes: off"); a restarted training match shows the current state ("Hitboxes: on" after H again); p-boxes is in MENU_ITEMS.paused right before p-menu; boxesLabel is a function',
+  check('M3-REP-05f: the training pause menu has a button p-boxes (in index.html right under p-input; hidden in versus, shown in training) reading "Hitboxes: off"; a tap turns debugHitboxes on, relabels it "Hitboxes: on" and the next render strokes more (the hurtboxes); the H key turns it off again and the label follows ("Hitboxes: off"); a restarted training match shows the current state ("Hitboxes: on" after H again); p-boxes is in MENU_ITEMS.paused right before p-help; boxesLabel is a function',
     !!R && R.vsHidden && R.trShown && R.l0 === 'Hitboxes: off' && R.d0 === false && R.d1 === true && R.l1 === 'Hitboxes: on' && R.more > 0 && R.d2 === false && R.l2 === 'Hitboxes: off' && R.l3 === 'Hitboxes: on' && R.order && R.html && R.fn === 'function', JSON.stringify(R));
 }
 
