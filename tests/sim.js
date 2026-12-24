@@ -1824,12 +1824,12 @@ function pinnedReach(fighter, type) {
   const hideSels = rules.filter(r => /display\s*:\s*none/.test(r.body)).flatMap(r => r.sels);
   // Every element the game hides with show(id, false) must be matched by a display:none selector.
   const ids = [...new Set([...m[1].matchAll(/show\('([\w-]+)'/g)].map(x => x[1]))];
-  const made = tryVal(() => { const g = boot(1280, 720, { noStart: true }); return ['setup', 'stages', 'rules', 'itemlist', 'settings', 'replays', 'cup', 'solo', 'records', 'tour', 'adv', 'online', 'lobby', 'letters', 'learn', 'tags'].map(k => g.el(k).innerHTML).join(''); }) || '';   // M3-UI-01: the versus screens' markup comes from src/ui/screens.js; an id may be built from a prefix ('s-o' + n)
+  const made = tryVal(() => { const g = boot(1280, 720, { noStart: true }); return ['setup', 'stages', 'rules', 'itemlist', 'settings', 'replays', 'cup', 'solo', 'records', 'tour', 'adv', 'online', 'lobby', 'letters', 'learn', 'tags', 'crash', 'shoot', 'gallery', 'help'].map(k => g.el(k).innerHTML).join(''); }) || '';   // M3-UI-01: the versus screens' markup comes from src/ui/screens.js; an id may be built from a prefix ('s-o' + n)
   const miss = ids.filter(id => {
     const own = html.includes('id="' + id + '"') ? null : made.match(new RegExp('<(\\w+)[^>]*id="' + id + '[\\w-]*"')); if (own) return !hideSels.some(q => ['.overlay ' + own[1] + '.hidden', '#g-grid ' + own[1] + '.hidden', ...((own[0].match(/class="([^"]*)"/) || [, ''])[1].split(/\s+/).filter(c => c && c !== 'hidden').map(c => '.' + c + '.hidden'))].includes(q));
     const tag = (html.match(new RegExp('<(\\w+)[^>]*id="' + id + '"[^>]*>')) || [])[0] || '';
     const tn = (tag.match(/^<(\w+)/) || [])[1] || '', cls = (tag.match(/class="([^"]*)"/) || [, ''])[1].split(/\s+/).filter(c => c && c !== 'hidden');
-    const before = html.slice(0, html.indexOf(tag)), inOverlay = /class="overlay[^"]*"[^>]*>(?:(?!<\/div>)[\s\S])*$/.test(before);
+    const before = html.slice(0, html.indexOf(tag)), last = before.lastIndexOf('class="overlay'), inside = last < 0 ? '' : before.slice(last), inOverlay = last >= 0 && (inside.match(/<div/g) || []).length >= (inside.match(/<\/div>/g) || []).length;
     const ok = new Set(['.hidden', '#' + id + '.hidden', tn + '.hidden', tn + '#' + id + '.hidden', ...cls.map(c => '.' + c + '.hidden')]);
     if (inOverlay) ['.overlay .hidden', '.overlay ' + tn + '.hidden', '#pause ' + tn + '.hidden', '#pause .hidden'].forEach(s => ok.add(s));
     return !hideSels.some(s => ok.has(s.replace(/\s+/g, ' ')));
