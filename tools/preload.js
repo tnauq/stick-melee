@@ -1,5 +1,8 @@
-// For the deploy only (ROADMAP M4-PERF-02): writes a <link rel="modulepreload"> for every module into the page's head, so that a browser fetches all of them at once instead of finding them level by level, after the whole page has arrived.
-//   node tools/preload.js _site        changes _site/index.html (the copy that is deployed, never the one in the repo) and prints how many modules it named
-const fs = require('fs'), path = require('path'), { gameSource } = require('./game-source.js'), dir = path.resolve(process.argv[2] || '_site'), file = path.join(dir, 'index.html');
+// For the page that players get, never for the one in the repo (ROADMAP M4-PERF-02): writes a <link rel="modulepreload"> for every module into its head, so that a browser fetches all of them at once instead of
+// finding them level by level, after the whole page has arrived; and before them tools/rescue.js, which fetches everything anew when a part of it is lost (1.0.3).
+//   node tools/preload.js _site                  changes _site/index.html (the copy that is deployed) and prints how many modules it named
+//   node tools/preload.js . --out=dist/page.html  leaves the folder alone and writes the page there (tools/package.sh)
+const fs = require('fs'), path = require('path'), { gameSource } = require('./game-source.js'), args = process.argv.slice(2), out = (args.find(a => a.startsWith('--out=')) || '').slice(6), dir = path.resolve(args.find(a => !a.startsWith('--')) || '_site'), file = path.join(dir, 'index.html');
 const html = fs.readFileSync(file, 'utf8'), { files, errors } = gameSource(dir, html); if (errors.length || !files.length || html.split('</head>').length !== 2 || html.includes('modulepreload')) { console.log('nothing changed: ' + (errors[0] || 'no head or done already')); process.exit(1); }
-fs.writeFileSync(file, html.replace('</head>', files.map(f => `<link rel="modulepreload" href="./${f}">`).join('\n') + '\n</head>')); console.log(files.length + ' modules named');
+const rescue = fs.readFileSync(path.join(__dirname, 'rescue.js'), 'utf8').trim(); if (/<\/script/i.test(rescue)) throw new Error('rescue.js would end its own script element');
+fs.writeFileSync(out || file, html.replace('</head>', () => '<script>\n' + rescue + '\n</script>\n' + files.map(f => `<link rel="modulepreload" href="./${f}">`).join('\n') + '\n</head>')); console.log(files.length + ' modules named');

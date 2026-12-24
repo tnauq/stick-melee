@@ -201,6 +201,16 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     if (errs.length) fails.push('outfits: page errors: ' + errs.join(' | '));
     await pg.close();
   }
+  // 1.0.3: a part of the game does not arrive, an old one comes out of some cache, one is gone for good: the page that players get (tools/preload.js puts tools/rescue.js into its head) repairs itself, or asks for a tap
+  {
+    const fs = require('fs'), path = require('path'), page = path.join(fs.mkdtempSync(path.join(require('os').tmpdir(), 'sm-page-')), 'index.html'), got = {}; require('child_process').execFileSync('node', [path.join(__dirname, 'preload.js'), path.join(__dirname, '..'), '--out=' + page]); const html = fs.readFileSync(page, 'utf8');
+    for (const [name, part, times] of [['a lost part', 'src/ui/home.js', 1], ['an old part', 'src/ui/unlocks.js', 1], ['a part that is gone', 'src/ui/home.js', 99]]) {
+      const cx = await b.newContext({ viewport: { width: 844, height: 390 }, serviceWorkers: 'block' }), pg = await cx.newPage(), says = re => pg.waitForFunction(re => new RegExp(re).test(document.getElementById('st-word').textContent), re, { timeout: 20000 }).then(() => true, () => false); let left = times;
+      await pg.route(u => u.pathname.endsWith('/index.html'), r => r.fulfill({ contentType: 'text/html', body: html })); await pg.route('**/' + part, async r => { if (left-- <= 0) return r.continue(); if (!/old/.test(name)) return r.fulfill({ status: 503, body: '' }); const a = await r.fetch(); return r.fulfill({ contentType: 'text/javascript', body: (await a.text()).replace('export function moreToWin', 'function moreToWin') }); });
+      await pg.goto(file, { waitUntil: 'commit' }); if (times > 1) { got[name + ', it asks'] = await says('Tap to try again'); left = 0; await pg.mouse.click(300, 300); } got[name] = await says('^(Press|Tap to start)'); await cx.close();
+    }
+    out.push('a part of the page is lost: ' + JSON.stringify(got)); for (const k in got) if (!got[k]) fails.push('the page does not come back: ' + k);
+  }
   // M4-REL-01: installed and without a network: a first visit, then the plug is pulled, a reload, a match
   {
     const cx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }), pg = await cx.newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(file + '?app'); const kept = () => pg.evaluate(async () => { const L = (await caches.keys()).filter(k => /^stick-melee-/.test(k)); return L.length ? (await (await caches.open(L[0])).keys()).length : 0; }); let n = 0; for (let i = 0; i < 60 && !(n = await kept()); i++) await pg.waitForTimeout(250);

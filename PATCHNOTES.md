@@ -2,6 +2,10 @@
 
 For players. The long list, for people who build it, is [CHANGELOG.md](CHANGELOG.md).
 
+## 1.0.3
+**Repaired**
+- When one of the game's files did not arrive, "Loading" stayed for ever. Now the page fetches everything once more by itself, and asks for a tap if that does not help.
+
 ## 1.0.2
 **Changed**
 - The stages live from the start: their hazards are on until you switch them off (Stage, top right, or the rules). Competitive still plays without them.
