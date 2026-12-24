@@ -29,7 +29,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 #stick { width: 48px; height: 48px; position: absolute; left: 36px; top: 36px; pointer-events: none; } #stick::before { content: ''; position: absolute; inset: -5px; box-sizing: border-box; border: 3.5px solid var(--ink); border-radius: 50%; background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 34%), radial-gradient(circle, rgba(11, 14, 34, 0) 41%, rgba(11, 14, 34, 0.32) 43%, rgba(11, 14, 34, 0) 58%), #22b4f2; box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, 0.6), inset 0 -8px 0 rgba(11, 14, 34, 0.25), 0 4px 0 rgba(11, 14, 34, 0.45); }
 #czone { position: absolute; right: 246px; bottom: 0; width: 132px; height: 132px; pointer-events: auto; touch-action: none; display: grid; place-items: center; } #czone svg { width: 84px; height: 84px; fill: rgba(255, 255, 255, 0.5); stroke: rgba(11, 14, 34, 0.6); stroke-width: 1.6; stroke-linejoin: round; pointer-events: none; transition: fill 0.1s; } #czone.on svg { fill: #ffd23f; }
 @media (max-width: 480px) { #pads { transform: scale(0.86); transform-origin: 100% 100%; margin-left: -34px; } #joystick { transform: scale(0.94); transform-origin: 0 100%; } #czone { right: 34px; bottom: 176px; } }
-#msg { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); color: #0f0; font-size: 28px; font-weight: bold; text-shadow: 0 0 10px #000; pointer-events: none; }
+#msg { position: absolute; top: clamp(72px, 14vh, 104px); left: 50%; transform: translateX(-50%); box-sizing: border-box; max-width: 92vw; padding: 5px 20px 6px; background: rgba(11, 14, 34, 0.8); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); color: #fff; font-size: clamp(17px, 3.6vh, 24px); font-weight: 800; text-align: center; pointer-events: none; } #msg:empty { display: none; }
 .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(10, 10, 25, 0.82); z-index: 20; color: #fff; overflow-y: auto; padding: 12px; box-sizing: border-box; }
 .overlay.hidden, #pausebtn.hidden, #ui.hidden { display: none; } .overlay button.hidden { display: none !important; }   /* .hidden buttons (training-only pause items, a closed fighter's tile) must not show, whatever a grid says */
 .overlay h2 { font-size: clamp(24px, 6vw, 44px); margin: 0 0 8px; }
@@ -70,7 +70,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 @keyframes m-in { from { opacity: 0; transform: translateX(-120px) skewX(-8deg); } }
 .m-list svg { grid-row: 1 / 3; width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; color: var(--a); }
 .m-list b { font-size: 25px; font-weight: 800; line-height: 1.05; letter-spacing: 0.01em; } .m-list span { font-size: 13.5px; font-weight: 500; line-height: 1.15; color: #b9c1e6; } .m-list .news b::after { content: ' !'; color: var(--a); }
-#menu .m-list .v { --a: #33ccff; } #menu .m-list .s { --a: #37d67a; } #menu .m-list .t { --a: #ff9f45; } #menu .m-list .r { --a: #ffd23f; } #menu .m-list .o { --a: #b9a7ff; } #menu .m-list .c { --a: #ff7bd5; } #menu .m-list .p { --a: #7ee8ff; } #menu .m-list .u { --a: #ff8a5c; }
+#menu .m-list .v { --a: #33ccff; } #menu .m-list .s { --a: #37d67a; } #menu .m-list .t { --a: #ff9f45; } #menu .m-list .r { --a: #ffd23f; } #menu .m-list .o { --a: #b9a7ff; } #menu .m-list .c { --a: #ff7bd5; } #menu .m-list .p { --a: #7ee8ff; } #menu .m-list .u { --a: #ff8a5c; } #menu .m-list .w { --a: #21c68a; }
 #menu .m-list .big { --a: #fff; --b: #e8443f; background: linear-gradient(90deg, #e8443f, #ff6a3c); min-height: 78px; width: calc(100% - 40px); } .m-list .big b { font-size: 37px; } .m-list .big span { color: #ffe3dc; font-size: 14.5px; } .m-list .big svg { width: 44px; height: 44px; margin-left: -5px; }
 @media (hover: hover) { #menu .m-list button:hover { transform: translateX(14px) skewX(-8deg); background: var(--sun); color: var(--ink); --a: var(--ink); --b: var(--sun); } .m-list button:hover span { color: var(--ink); } }
 #menu .m-list button.sel, #menu .m-list button:focus-visible { transform: translateX(14px) skewX(-8deg); background: var(--sun); color: var(--ink); --a: var(--ink); --b: var(--sun); } .m-list button.sel span, .m-list button:focus-visible span { color: var(--ink); }
@@ -89,12 +89,13 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 #wipe { position: fixed; z-index: 60; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden; } #wipe::before { content: ''; position: absolute; inset: -10% -40%; background: var(--ink); border-left: 14px solid var(--p2); box-shadow: -8px 0 0 var(--ink), -20px 0 0 var(--p1); }   /* M3-UI-12: between two screens, never in the way of a tap */
 #wipe.go::before { animation: wipe 0.2s cubic-bezier(0.45, 0, 0.7, 0.4); } @keyframes wipe { from { visibility: visible; transform: translateX(-2%) skewX(-8deg); } to { visibility: visible; transform: translateX(125%) skewX(-8deg); } }
 @media (prefers-reduced-motion: reduce) { #wipe.go::before, #menu .m-list button { animation: none; } #menu .m-list button { transition: none; } }
-@media (min-width: 721px) and (min-height: 521px) and (max-height: 800px) { .m-side { gap: 12px; } .m-list { gap: 6px; } #menu .m-list button:not(.big) { min-height: 53px; } }
+@media (min-width: 721px) and (min-height: 521px) and (max-height: 900px) { .m-side { gap: 12px; } .m-list { gap: 5px; } #menu .m-list button:not(.big) { min-height: clamp(44px, calc((100vh - 250px) / 10), 57px); padding-top: 3px; padding-bottom: 4px; } .m-list b { font-size: 22px; } }
 @media (min-width: 721px) and (max-width: 1080px) and (min-height: 521px) { .t-card button:not(.name) { font-size: 13px; padding: 7px 10px; } }
 @media (min-width: 721px) and (min-height: 521px) and (max-height: 700px) {   /* a small laptop: the list shrinks with the window, nothing slides below it */
-  #menu { padding-top: 14px; padding-bottom: 10px; } .m-list { gap: 4px; } #menu .m-list button:not(.big) { min-height: clamp(36px, calc((100vh - 206px) / 8), 53px); padding-top: 2px; padding-bottom: 3px; } #menu .m-list .big { min-height: 62px; padding-top: 3px; padding-bottom: 4px; }
+  #menu { padding-top: 14px; padding-bottom: 10px; } .m-list { gap: 4px; } #menu .m-list button:not(.big) { min-height: clamp(26px, calc((100vh - 216px) / 10), 53px); padding-top: 1px; padding-bottom: 2px; } #menu .m-list .big { min-height: 62px; padding-top: 3px; padding-bottom: 4px; }
   .m-list b { font-size: 21px; } .m-list .big b { font-size: 30px; } .m-list span, .m-list .big span { font-size: 12px; white-space: nowrap; } .m-list svg { width: 28px; height: 28px; } .m-list .big svg { width: 38px; height: 38px; }
 }
+@media (min-width: 721px) and (min-height: 521px) and (max-height: 640px) { .m-list button:not(.big) span { display: none; } .m-list button:not(.big) svg { grid-row: 1; width: 24px; height: 24px; } }
 * { scrollbar-width: thin; scrollbar-color: #4a5488 rgba(8, 10, 28, 0.4); }
 @media (max-width: 720px) and (min-height: 521px) {   /* phone held upright: logo, fighters, cards, stage, list */
   #menu { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr) auto auto; gap: 10px; padding: max(14px, env(safe-area-inset-top, 0px)) 16px max(14px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(8, 10, 28, 0.7) 0, rgba(8, 10, 28, 0) 22%, rgba(8, 10, 28, 0) 38%, rgba(8, 10, 28, 0.93) 62%); }
@@ -207,6 +208,20 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 @media (max-height: 520px) { #menu #m-cup b { font-size: 14.5px; letter-spacing: -0.02em; } .u-foot { gap: 6px; } .screen .u-foot button { padding: 6px 4px; font-size: 13px; } #u-who { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 5px; } #u-who canvas { width: 48px; height: 36px; } #u-who b { font-size: 12px; } #u-who span { font-size: 11px; } #u-set, #u-run { gap: 5px; } #u-next { gap: 8px; } #u-next canvas { width: 64px; height: 48px; } .u-words b { font-size: 16px; } .u-words span { font-size: 12px; } .screen .u-do button { padding: 7px 12px; font-size: 14px; } #u-past { display: none; } }
 @media (max-width: 720px) and (min-height: 521px) { #menu #m-full { top: 92px; } #menu #m-cup b { font-size: 17px; } .u-foot { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } #u-who { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } #u-next { flex-wrap: wrap; } .u-words { flex: 1; min-width: 150px; } #u-next canvas { width: 72px; height: 54px; } .u-do { width: 100%; justify-content: center; } }
 @media (min-width: 721px) and (min-height: 521px) and (max-height: 700px) { .screen #g-grid button { width: clamp(140px, 17vw, 206px); font-size: 14.5px; } .screen #h-grid button, .screen #q-grid button { width: clamp(56px, 6.6vw, 88px); font-size: 12.5px; } #h-stats, #h-solo, #h-vs { font-size: 14px; } #e-list { gap: 5px 8px; } .screen #e-list button { padding: 5px 14px 6px; } #e-list b { font-size: 16px; } #e-list span { font-size: 12px; } }
+/* Online (M4-NET-06): the hall, the lobby, the letters. */
+#l-net, #b-ping { font-size: 15px; font-weight: 700; color: #8ff0c0; white-space: nowrap; } .l-ask { width: 100%; max-width: 640px; margin: auto; display: grid; gap: 14px; justify-items: center; text-align: left; font-size: 18px; line-height: 1.45; color: #dfe3f7; } .l-ask p { margin: 0; } .l-ask b { color: var(--sun); font-weight: 700; } .l-ask.hidden, .l-cols.hidden, .b-wait.hidden, .b-room.hidden { display: none; }
+.l-cols { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 22px; flex: 1; min-height: 0; width: 100%; max-width: 1080px; margin-top: 8px; } .l-side { display: flex; flex-direction: column; gap: 9px; } .screen .l-side button { min-width: 0; margin: 0; text-align: left; display: grid; gap: 2px; padding: 11px 22px 12px; } .l-side b { font-size: 21px; font-weight: 800; } .l-side span { font-size: 14px; font-weight: 500; color: #c3c9e6; } .l-side .big span { color: #ffe3dc; } .l-side button.sel span { color: var(--ink); }
+.l-right { min-height: 0; display: flex; flex-direction: column; gap: 6px; background: rgba(24, 29, 64, 0.7); border-top: 4px solid var(--p1); padding: 10px 14px 12px; } .l-right h3 { margin: 0; font-size: 19px; font-weight: 800; } #l-list { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 6px; align-content: start; } #l-none { font-size: 16px; line-height: 1.4; color: #c3c9e6; padding: 10px 4px; } .l-none.hidden { display: none; }
+.screen #l-list button { min-width: 0; margin: 0; padding: 3px 18px 3px 8px; display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; text-align: left; } #l-list canvas { grid-row: 1 / 3; } #l-list b { font-size: 18px; font-weight: 800; align-self: end; } #l-list span { grid-column: 2; grid-row: 2; font-size: 13.5px; font-weight: 500; color: #c3c9e6; align-self: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #l-list i { grid-row: 1 / 3; grid-column: 3; font-style: normal; font-size: 14px; color: #8ff0c0; } #l-list button.sel span, #l-list button.sel i { color: var(--ink); }
+.overlay button.mute { opacity: 0.45; } #l-note { min-height: 21px; max-width: 900px; text-align: center; font-size: 15.5px; font-weight: 600; line-height: 1.3; color: var(--sun); }
+.b-wait { margin: auto; display: grid; gap: 14px; justify-items: center; text-align: center; width: 100%; max-width: 620px; } .b-wait h3 { margin: 0; font-size: clamp(24px, 5vh, 38px); font-weight: 800; } .b-wait p { margin: 0; font-size: 18px; line-height: 1.4; color: #dfe3f7; } .screen .b-wait .s-wrap button { margin: 0; min-width: 150px; font-size: 19px; padding: 11px 22px; } .b-wait .s-wrap { gap: 10px; } #b-code:empty, #b-mail:empty { display: none; } #b-mail { max-width: 100%; box-sizing: border-box; padding: 10px 14px; font: 600 14px/1.35 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; background: rgba(24, 29, 64, 0.9); color: #c3c9e6; user-select: text; -webkit-user-select: text; }
+#b-code, #a-word { display: flex; gap: 8px; justify-content: center; } #b-code b, #a-word b { width: clamp(34px, 9vh, 58px); height: clamp(42px, 11vh, 72px); display: grid; place-items: center; font-size: clamp(26px, 7vh, 46px); font-weight: 800; background: rgba(24, 29, 64, 0.95); border-bottom: 4px solid var(--sun); } #a-word b { border-color: #4a5488; } #a-word b.now { border-color: var(--sun); }
+.b-room { flex: 1; min-height: 0; width: 100%; max-width: 1180px; display: flex; flex-direction: column; gap: 10px; align-items: center; } .b-vs { max-height: 460px; } .b-vs .j-side b { display: grid; line-height: 1.15; } .b-vs .j-side i { justify-self: center; font-style: normal; font-size: 15px; font-weight: 700; color: #c3c9e6; padding: 0 12px; } .b-vs .j-side i.on { background: #21c68a; color: var(--ink); text-shadow: none; } .b-vs .j-mid { justify-items: center; } .screen .b-vs .j-mid canvas { width: min(100%, 250px); min-height: 0; } .screen .b-vs .j-mid button { margin: 0; min-width: min(100%, 220px); } .b-vs .j-mid p { font-size: 15px; } .screen .b-vs .j-mid button.mute { opacity: 1; background: none; padding: 0; }
+#b-grid { flex: none; display: flex; flex-wrap: nowrap; justify-content: center; gap: 5px; width: 100%; } .screen #b-grid button { flex: 0 1 64px; min-width: 0; padding: 0; } #b-grid button.cur { box-shadow: inset 0 0 0 3px var(--sun); } .screen .b-room .s-foot button { min-width: 130px; } .screen .b-room .s-foot .big { min-width: min(44vw, 300px); }
+#a-keys { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px; width: 100%; max-width: 760px; margin: auto 0; } .screen #a-keys button { min-width: 0; margin: 0; padding: 0; height: clamp(38px, 9.5vh, 62px); font-size: 23px; font-weight: 800; }
+@media (max-height: 520px) { .l-cols { gap: 12px; margin-top: 0; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); } .l-side { gap: 5px; } .screen .l-side button { padding: 6px 16px; } .l-side b { font-size: 16px; } .l-side span { font-size: 11.5px; } .l-right { padding: 6px 10px 8px; } .l-right h3 { font-size: 15px; } .screen #l-list button { grid-template-columns: 46px minmax(0, 1fr) auto; padding: 2px 14px 2px 6px; } #l-list b { font-size: 15px; } #l-list span, #l-list i { font-size: 12px; } #l-none { font-size: 14px; } .l-ask { font-size: 15px; gap: 8px; } #l-note { font-size: 13px; min-height: 16px; } #l-net, #b-ping { font-size: 13px; }
+  .b-wait { gap: 7px; } .b-wait p { font-size: 14.5px; } .screen .b-wait .s-wrap button { font-size: 16px; padding: 8px 18px; min-width: 130px; } #b-mail { font-size: 11.5px; padding: 6px 10px; } .b-room { gap: 5px; } .b-vs .j-side i { font-size: 12px; } .screen .b-vs .j-mid canvas { width: min(56%, 140px); } .screen .b-vs .j-mid button { padding: 3px 12px; font-size: 13px; } .b-vs .j-mid p { font-size: 11.5px; } .screen #b-grid button { flex-basis: 47px; } #b-grid { gap: 3px; } #a-keys { gap: 5px; } .screen #a-keys button { font-size: 18px; height: 37px; } #a-word b { height: 38px; font-size: 24px; } }
+@media (max-width: 720px) and (min-height: 521px) { .l-cols { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; } .l-right { order: -1; } .screen .l-side button { padding: 9px 18px; } #a-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); } #b-grid { flex-wrap: wrap; } .screen #b-grid button { flex-basis: 46px; } .screen .b-room .s-foot button { flex: 1 1 0; min-width: 0; padding: 12px 8px; } .screen .b-room .s-foot .big { flex: 1.7 1 0; min-width: 0; } .b-vs .j-mid { grid-template-columns: 1fr 1fr; gap: 6px 10px; } .b-vs .j-mid > span, .b-vs .j-mid p { grid-column: 1 / 3; } .screen .b-vs .j-mid canvas { grid-column: 1; grid-row: 2 / 4; } }
 </style>
 </head>
 <body>
@@ -225,13 +240,14 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
     <div class="m-list">
       <button id="m-start" class="big" style="--i:0"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M16 1l3.2 8.3L27 4.6l-4 8.1 8.5 2.8-8.5 3.2 4.2 8-7.9-4.2L16 31l-3.3-8.5-7.9 4.2 4.2-8L.5 15.5 9 12.7l-4-8.1 7.8 4.7z"/></svg><b>FIGHT!</b><span>The match you see, one tap</span></button>
       <button id="m-setup" class="v" style="--i:1"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8.5" cy="7" r="4"/><path d="M8.5 11v9M8.5 14l7.5 0M8.5 20l-5 9M8.5 20l5 9"/><circle cx="24" cy="7" r="4"/><path d="M24 11v9M24 15l-5-3M24 20l-5 9M24 20l5 9"/></svg><b>Versus</b><span>Up to four fighters, stages, rules</span></button>
-      <button id="m-cup" class="u" style="--i:2"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h9v8H3M3 19h9v8H3M12 9h8v14h-8M20 16h9"/></svg><b>Tournament</b><span>Brackets for 3 to 32, people and CPUs</span></button>
-      <button id="m-solo" class="s" style="--i:3"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg><b>Solo</b><span>Adventure, Classic, Targets, Events</span></button>
-      <button id="m-training" class="t" style="--i:4"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v5"/><rect x="9" y="7" width="14" height="20" rx="6"/><path d="M9 14h14M9 21h14M5 30h22"/></svg><b>Training</b><span>Practise on somebody who holds still</span></button>
-      <button id="m-records" class="r" style="--i:5"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12v8a6 6 0 0 1-12 0zM10 6H4c0 5 2 7 6 7M22 6h6c0 5-2 7-6 7M16 18v6M9 28h14"/></svg><b>Records</b><span id="m-rec">Wins, best scores, who beats whom</span></button>
-      <button id="m-replays" class="p" style="--i:6"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16a12 12 0 1 0 4-9M4 4v6h6"/><path d="M13 11l8 5-8 5z" fill="currentColor"/></svg><b>Replays</b><span>Watch, keep and share your matches</span></button>
-      <button id="m-settings" class="o" style="--i:7"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h26M3 16h26M3 24h26"/><circle cx="21" cy="8" r="3.5" fill="var(--b)"/><circle cx="10" cy="16" r="3.5" fill="var(--b)"/><circle cx="19" cy="24" r="3.5" fill="var(--b)"/></svg><b>Settings</b><span>Keys, sound, picture, save file</span></button>
-      <button id="m-credits" class="c" style="--i:8"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z"/></svg><b>Credits</b><span>Who made this</span></button>
+      <button id="m-online" class="w" style="--i:2"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M3 16h26M16 3c-8 8-8 18 0 26M16 3c8 8 8 18 0 26"/></svg><b>Online</b><span>Straight to another player, no server</span></button>
+      <button id="m-cup" class="u" style="--i:3"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h9v8H3M3 19h9v8H3M12 9h8v14h-8M20 16h9"/></svg><b>Tournament</b><span>Brackets for 3 to 32, people and CPUs</span></button>
+      <button id="m-solo" class="s" style="--i:4"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg><b>Solo</b><span>Adventure, Classic, Targets, Events</span></button>
+      <button id="m-training" class="t" style="--i:5"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v5"/><rect x="9" y="7" width="14" height="20" rx="6"/><path d="M9 14h14M9 21h14M5 30h22"/></svg><b>Training</b><span>Practise on somebody who holds still</span></button>
+      <button id="m-records" class="r" style="--i:6"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12v8a6 6 0 0 1-12 0zM10 6H4c0 5 2 7 6 7M22 6h6c0 5-2 7-6 7M16 18v6M9 28h14"/></svg><b>Records</b><span id="m-rec">Wins, best scores, who beats whom</span></button>
+      <button id="m-replays" class="p" style="--i:7"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16a12 12 0 1 0 4-9M4 4v6h6"/><path d="M13 11l8 5-8 5z" fill="currentColor"/></svg><b>Replays</b><span>Watch, keep and share your matches</span></button>
+      <button id="m-settings" class="o" style="--i:8"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h26M3 16h26M3 24h26"/><circle cx="21" cy="8" r="3.5" fill="var(--b)"/><circle cx="10" cy="16" r="3.5" fill="var(--b)"/><circle cx="19" cy="24" r="3.5" fill="var(--b)"/></svg><b>Settings</b><span>Keys, sound, picture, save file</span></button>
+      <button id="m-credits" class="c" style="--i:9"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z"/></svg><b>Credits</b><span>Who made this</span></button>
     </div>
   </div>
   <div class="m-right">
@@ -288,6 +304,9 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 <div id="unlocks" class="overlay hidden screen"></div>
 <div id="replays" class="overlay hidden screen"></div>
 <div id="cup" class="overlay hidden screen"></div>
+<div id="online" class="overlay hidden screen"></div>
+<div id="lobby" class="overlay hidden screen"></div>
+<div id="letters" class="overlay hidden screen"></div>
 <div id="cinema" class="hidden"></div>
 <div id="wipe" aria-hidden="true"></div>
 <div id="controls" class="overlay hidden">
@@ -393,6 +412,13 @@ import { CREW, startUnit, roundAt, crewAt, drawClash, drawSplinters, drawStreaks
 import { SCREENS, SCREEN_BACK, LEGAL_STAGES, RULE_ROWS, setupHtml, stagesHtml, rulesHtml, itemsHtml, soloHtml, eventsHtml, screenItems, slotInfo, nextControl, pickFighter, stepFighter, nextOutfit, nextLevel, nextHandicap, nextTeam, stepRule, randomStages } from './src/ui/screens.js';
 import { SETTING_TABS, MOVE_NAMES, settingsHtml, settingItems, recordsHtml, creditsHtml, recordRows, versusRows, stageRows } from './src/ui/home.js';
 import { tapes } from './src/sim/tape.js';
+import { newDuel } from './src/net/rollback.js';
+import { newEcho } from './src/net/echo.js';
+import { newHall, newCode, cleanCode, gameName, regionOf, REGIONS, CODE_LETTERS, CODE_SIZE } from './src/net/hall.js';
+import { WAIT_SAY, WAIT_END, WAIT_AWAY, onlineRules, cleanPick, cleanMatch, rulesShort, rulesLong, wantDelay, pingWords } from './src/net/lobby.js';
+import { RELAYS, STUNS } from './src/data/relays.js';
+import { NET_ROWS, onlineHtml, onlineItems, lobbyHtml, lobbyItems } from './src/ui/online.js';
+import { LETTERS, lettersHtml, letterItems, letterOf, wordHtml } from './src/ui/letters.js';
 import { replaysHtml, cinemaHtml, CINEMA_ITEMS, replayItems, REPLAY_ROWS, SIM_SETTINGS, PLAY_SPEEDS, replayClock, replayList, replayWho, replayDay, overflowing, replayFile, readReplay, vault } from './src/ui/replays.js';
 import { CUP_MIN, CUP_MAX, CUP_BEST, CUP_KINDS, CUP_NAMES, newCup, cupGame, cupReady, cupOver, cleanCup } from './src/modes/bracket.js';
 import { CUP_BOX, cupHtml, cupItems, cupMap, cupWords, cupTitle, cupLeft, cupPodium, cupDone } from './src/ui/cup.js';
@@ -437,7 +463,8 @@ let cpuEnabled = true;
 let cpuSlot = 1;
 let reel = null;   // M3-REP-01 (exact name): the recording of the running match: { seeds, prints, tapes (one per person), t (updates), frame, + how the match began }
 const cinema = { on: false, rec: null, data: [], at: [], seed: 0, t: 0, goal: -1, speed: 1, paused: false, over: false, marks: [], odd: -1, inputs: false, cam: null, idle: 0, drag: null };   // M3-REP-02 (exact name): the replay that is being watched
-let aside = null;   // (exact name) the player's own SIM_SETTINGS while a replay or a tournament match plays with others
+let aside = null;   // (exact name) the player's own SIM_SETTINGS while a replay, a tournament match or an online match plays with others
+const net = { live: false, me: -1, seed: 0, heardAt: 0, askAt: -9999, word: '', duel: null, echo: null, hand: { id: -1, input: null, shielding: false }, sense: null, into: null, read: [false, false], slot: [], log: [], show: [], glide: [], marks: [], reel: null, done: false, send: null };   // M4-NET-01 (exact name): the online match: live = it runs, me = which of the two plays here (-1: no online match), duel = src/net/rollback.js
 let cup = null, cupNow = null;   // M5-MODE-01 (exact names): the tournament (src/modes/bracket.js) or null; the match of it that is being played: { id, sim: nobody watches, all: go on with the next }
 let lineup = null, thinking = null;   // M3-ENG-01 (exact names): lineup = { slots, seats, teams, ff } of a match for 3 or 4, CPU against CPU or teams (src/sim/lineup.js); null = the classic match: P1 against one CPU (cpuSlot), or two people (settings.players); thinking = the CPU whose turn it is
 let solo = null;   // M3-MODE-04 (exact name): { key (of SOLO_MODES), M (the mode itself), f, alt, S (its own state), best } of the running solo match; null = versus or training
@@ -1122,7 +1149,7 @@ function slotShape(id, x, y, r) {   // M3-ENG-04 (exact name): the outline of sl
 }
 function drawMarker(p) {   // M3-ENG-04: whose fighter this is: its slot's shape in the colour of its side, and P1 to P4 over the people
   const r = Math.max(6.4, 5.4 / markS), y = p.y - (p.s.ball ? 42 : 82) - r + Math.sin(p.animT * 0.08) * 2; ctx.save(); ctx.lineJoin = 'round'; slotShape(p.id, p.x, y, r); ctx.strokeStyle = INK; ctx.lineWidth = r * 0.72; ctx.stroke(); ctx.fillStyle = sideColor(p); ctx.fill();
-  if (lineup && !isCpu(p)) { ctx.font = '800 ' + (r * 2.1).toFixed(1) + 'px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.lineWidth = r * 0.6; ctx.strokeText('P' + (p.id + 1), p.x, y - r * 1.5); ctx.fillStyle = '#fff'; ctx.fillText('P' + (p.id + 1), p.x, y - r * 1.5); }
+  if (lineup && !isCpu(p)) { ctx.font = '800 ' + (r * 2.1).toFixed(1) + 'px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.lineWidth = r * 0.6; ctx.strokeText(slotName(p), p.x, y - r * 1.5); ctx.fillStyle = '#fff'; ctx.fillText(slotName(p), p.x, y - r * 1.5); }
   ctx.restore();
 }
 function unseen(p) { return !!(p.sp && p.sp.gone) || inside(p) || gameMode === 'versus' && matchState === 'playing' && !picture && hasSpecial(rules, 'invisible') && !(p.hitstop > 0) && !(p.hitstun > 0) && !(p.action && p.action.type === 'respawn'); }   // M3-MODE-07 (exact name)
@@ -1841,9 +1868,10 @@ function refreshControls() {
 // slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
 // M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js
 const NO_KEYS = Object.fromEntries(BIND_ACTIONS.concat(Object.keys(KEYMAP_1P)).map(a => [a, []]));   // M3-ENG-01: a third or fourth person has a pad only
-function sampleP1Input(p, slot = 0, seat = null) {   // seat = the controls of this slot in a line-up (seatsOf)
+function sampleP1Input(p, slot = 0, seat = null, S = inState[slot]) {   // seat = the controls of this slot in a line-up (seatsOf); S = what was held an update ago
   if (cinema.on) { p.input = cinemaInput(p); return; }   // M3-REP-01: a replay moves everybody
-  const S = inState[slot], two = seat ? seat.keys !== '1p' : isTwoP(), first = seat ? seat.touch : slot === 0;
+  if (net.live && p !== net.hand) { p.input = tapes.unpack(net.into[p.id]); net.read[p.id] = true; return; }   // M4-NET-01: both players' presses come out of the duel
+  const two = seat ? seat.keys !== '1p' : isTwoP(), first = seat ? seat.touch : slot === 0;
   const KM = seat && !seat.keys ? NO_KEYS : activeKeymap(seat ? seat.keys : two ? '2p' + slot : '1p');
   const T = first ? touch : { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
   const k = c => !!keys[c], any = list => list.some(k);
@@ -4251,7 +4279,7 @@ function render() {
     ctx.fillStyle = pt.color;
     ctx.fillRect(pt.x, pt.y, 3, 3);
   });
-  players.forEach(p => { if (p.stocks <= 0) return; const dream = solo && dreams(solo.S, p.id); if (dream) { ctx.save(); ctx.globalAlpha = 0.6 + 0.35 * Math.sin(matchFrames * 0.13 + p.id * 2); } drawStick(p); drawHandFx(p); if (dream) ctx.restore(); });   // dream (M3-BOSS-03): he is not really there
+  players.forEach(p => { if (p.stocks <= 0) return; const dream = solo && dreams(solo.S, p.id); const slip = net.live ? net.glide[p.id] : null; if (dream || slip) ctx.save(); if (dream) ctx.globalAlpha = 0.6 + 0.35 * Math.sin(matchFrames * 0.13 + p.id * 2); if (slip) ctx.translate(slip.x * slip.t / 4, slip.y * slip.t / 4); drawStick(p); drawHandFx(p); if (dream || slip) ctx.restore(); });   // dream (M3-BOSS-03): he is not really there
   players.forEach(p => {
     if (p.diShowT > 0 && p.baseLaunch != null && p.launch != null) {
       const L = 140;
@@ -4323,10 +4351,10 @@ function render() {
     ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold ' + (96 * kg) + 'px ' + HUD_FACE; ctx.fillStyle = '#ffe36e'; ctx.strokeStyle = '#000'; ctx.lineWidth = 6;
     ctx.globalAlpha = goFlash / 40; ctx.strokeText('GO!', cssW / 2, cssH / 2); ctx.fillText('GO!', cssW / 2, cssH / 2); ctx.restore();
   }
-  if (cinema.on && cinema.inputs) drawCinemaInputs();
+  if (cinema.on && cinema.inputs) drawCinemaInputs(); if (net.live && settings.netStats) drawNetNumbers();
   if (poseViewer >= 0) { ctx.textAlign = 'center'; ctx.fillStyle = '#ff0'; ctx.font = '16px monospace'; ctx.fillText('POSE: ' + POSE_VIEW_LIST[poseViewer] + '  (P = next)', cssW / 2, cssH - 12); }
   ctx.textAlign = 'left';
-  msgEl.textContent = suddenDeathMsgT > 0 ? 'SUDDEN DEATH' : matchState === 'playing' && frame - pauseAsk <= 120 ? 'Pause is off: press again to pause' : '';
+  msgEl.textContent = net.live && net.word ? net.word : suddenDeathMsgT > 0 ? 'SUDDEN DEATH' : matchState === 'playing' && frame - pauseAsk <= 120 ? 'Pause is off: press again to pause' : '';
 }
 
 function snapshot() {   // M4-DET-03a (exact name): the sim state as plain data (no presentation)
@@ -4376,8 +4404,8 @@ function copyInto(dst, src, skip) {   // M4-DET-03b (exact name)
   }
   return dst;
 }
-function snapshotRing() {   // M4-DET-03b (exact name)
-  const i = snapHead, S = snapRing[i]; snapHead = (i + 1) % SNAP_RING;
+function snapshotRing(at = snapHead) {   // M4-DET-03b (exact name)
+  const i = at, S = snapRing[i]; snapHead = (i + 1) % SNAP_RING;
   if (!S.players) S.players = [];
   S.players.length = players.length;
   for (let j = 0; j < players.length; j++) S.players[j] = copyInto(S.players[j] || {}, players[j], 's');
@@ -4467,7 +4495,7 @@ let lastTime = 0;
 let goShown = true;
 let accumulator = 0;
 // M2-ENG-01al: MAX_STEPS_PER_FRAME lives in src/data/const.js
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (matchState === 'playing') togglePause(true); lastTime = 0; setTimeout(() => MUSIC.rest(), 300); } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
+document.addEventListener('visibilitychange', () => { netSleep(document.hidden); if (document.hidden) { if (matchState === 'playing') togglePause(true); lastTime = 0; setTimeout(() => MUSIC.rest(), 300); } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
 const step = 1000 / 60;
 let prevStart = false, padCapArmed = false;   // M1-INP-02e: padCapArmed = every pad button was up since the capture began
 function padTestText() {   // M3-UI-08a (exact name): per connected pad, the game action of each pressed button, the stick and the C-stick
@@ -4551,7 +4579,7 @@ function pollPadButtons() {
     const sel = menuItems()[menuSel];
     if (nav.a && !prevNav.a && sel && TAP[sel]) { TAP[sel]({ preventDefault() {} }); padMenuLock = true; }
     else if (nav.b && !prevNav.b && matchState === 'paused') { togglePause(); padMenuLock = true; }
-    else if (nav.b && !prevNav.b && screen) { stopCupSim(); openScreen(SCREEN_BACK[screen]); padMenuLock = true; }
+    else if (nav.b && !prevNav.b && screen) { stopCupSim(); openScreen(backFrom()); padMenuLock = true; }
     else if (nav.b && !prevNav.b && matchState === 'menu' && !controlsOpen) { openScreen('start'); padMenuLock = true; }   // M3-UI-14
     else if (nav.b && !prevNav.b && controlsOpen) { TAP['c-back']({ preventDefault() {} }); padMenuLock = true; }
     if (matchState === 'menu' && !controlsOpen && !screen) { if (nav.x && !prevNav.x) TAP['m-a1']({ preventDefault() {} }); if (nav.y && !prevNav.y) TAP['m-a2']({ preventDefault() {} }); }
@@ -4568,7 +4596,7 @@ let screen = null, kbNav = false, settingTab = 'controls', recordOf = 'all';   /
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
   if (cinema.on) return CINEMA_ITEMS;
-  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
@@ -4581,7 +4609,7 @@ function markMenuSel(off) {   // off: clear every highlight (no pad connected)
 }
 function loop(now) {
   const t0 = performance.now();   // M3-ART-04b: work time of this frame
-  if (screen === 'stages') stagePic('g-i-', STAGE_KEYS); else if (screen === 'tracks') { stagePic('z-i-', openStages()); roomNow(); }
+  if (screen === 'stages') stagePic('g-i-', STAGE_KEYS); else if (screen === 'tracks') { stagePic('z-i-', openStages()); roomNow(); } else if (screen === 'lobby') lobbyFrame();
   pollPadButtons();
   if (!lastTime) lastTime = now;
   let delta = now - lastTime;
@@ -4589,11 +4617,11 @@ function loop(now) {
   if (delta > 100) delta = 100;
   accumulator += delta;
   // Slow motion after a KO is a sim freeze on alternate frames (counted in sim frames).
-  const stepLen = step / (gameMode === 'versus' && matchState === 'playing' ? matchSpeed(rules) : 1) / (cinema.on ? cinema.speed : 1);   // M3-MODE-07: slow motion, lightning
+  const stepLen = step / (gameMode === 'versus' && matchState === 'playing' ? matchSpeed(rules) : 1) / (cinema.on ? cinema.speed : 1) * (net.live ? net.duel.pace() : 1);   // M3-MODE-07: slow motion, lightning; M4-NET-02: the one who is ahead waits a little
   if (cinema.on ? cinemaFrame() : cupNow && cupNow.sim && cupFrame()) accumulator = 0;   // M3-REP-02: a replay stands still or winds; M5-MODE-01: matches nobody watches
   let steps = 0;
   while (accumulator >= stepLen && steps < MAX_STEPS_PER_FRAME) {
-    update();
+    if (net.live) netTick(); else update();
     accumulator -= stepLen;
     steps++;
     if (countdown === 0 && matchState === 'playing' && !goShown) { goShown = true; }
@@ -4671,6 +4699,7 @@ function placePartners() {   // M2-ENG-04 (exact name): at the start of a match 
 }
 function matchRules() { return cleanRules(Object.assign({}, settings.rules, { items: settings.items || 'off', hazards: settings.hazards === true, teams: settings.teams === true, ff: settings.ff === true }), Object.keys(ITEM_FREQ)); }   // M3-RULE-01 (exact name): the rule set the menus ask for; items, hazards and teams have buttons of their own
 function startMatch(opts = {}) {
+  if (!net.live) net.me = -1;
   const R = opts.replay || null; if (!R) closeCinema(); if (!opts.cup && cupNow) endCupMatch(); reel = R || opts.mode === 'training' || (opts.cup && opts.cup.sim) ? null : { seeds: [], prints: [], tapes: [], t: 0, frame };   // M3-REP-01: every match is recorded, training is not
   dare = opts.dare || null; gameMode = opts.mode || 'versus'; solo = SOLO_MODES[gameMode] ? { key: gameMode, M: opts.tour ? classicMatch(opts.tour) : opts.adv ? advMode(opts.adv.id, opts.adv.plus) : SOLO_MODES[gameMode], f: SOLO_MODES[gameMode].f || (FIGHTER_KEYS.includes(opts.f) ? opts.f : settings.p1), alt: opts.alt === undefined ? settings.alt1 || 0 : opts.alt, S: {}, best: false, tour: opts.tour || null, adv: opts.adv || null } : null;
   trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
@@ -4697,7 +4726,7 @@ function startMatch(opts = {}) {
   closeScreen(); show('menu', false); show('pause', false); show('over', false); show('ui', isTouch && !padConnected); show('pausebtn', true); wipe(); if (enter) beginEntrance();
 }
 function openMenu() {
-  entrance = null; closeCinema(); if (cupNow) endCupMatch(); dare = null; reel = null; matchState = 'menu'; solo = null; closeScreen(); refreshMenu(); menuSelState = null; wipe();
+  entrance = null; closeCinema(); if (cupNow) endCupMatch(); if (net.me >= 0) { net.live = false; net.me = -1; net.reel = null; msgEl.textContent = ''; stepBack(); } dare = null; reel = null; matchState = 'menu'; solo = null; closeScreen(); refreshMenu(); menuSelState = null; wipe();
   MUSIC.start('title');
   show('menu', true); show('pause', false); show('over', false); show('ui', false); show('pausebtn', false);
 }
@@ -4730,19 +4759,21 @@ function stepFrame() {   // M3-REP-05c (exact name): training frame advance: exa
 }
 let pauseAsk = -999;   // M3-UI-04: the update of the first press while the rules switch pausing off; a second one within 2 seconds pauses after all
 function togglePause(force) {
+  if (net.live) { if (!force) netAsk(); return; }   // M4-NET-07: an online match cannot stand still
   if (cinema.on) { cinemaPlay(force ? true : undefined); return; }
   if (matchState === 'playing' && !rules.pause && gameMode === 'versus' && !force && frame - pauseAsk > 120) { pauseAsk = frame; return; }
   if (matchState === 'playing') { pauseAsk = -999; matchState = 'paused'; show('pause', true); }
   else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); }
 }
+function farAway(p) { return net.me >= 0 && leadOf(p).id !== net.me; }   // (exact name) M4-NET-06: somebody on the other device moves p
 function hasWon(p) { return winSide !== null ? teamOf(p) === winSide : p.stocks > 0 || (!!lineup && lineup.teams && mains.some(q => q.stocks > 0 && teamOf(q) === teamOf(p))); }   // M3-ENG-01 (exact name)
 // M2-ENG-01aq: WIRE_COL lives in src/data/fx.js
 function sideColor(p) { return lineup && lineup.teams && !solo ? TEAMS[slotOf(p).team].color : p.color; }   // (exact name) the colour of p's side: its team's, or its own
 function stranger(p) { return !!dare && p.id === 1 && countdown > 0 && matchState === 'playing'; }   // (exact name) M3-UNL-01: only an outline until the match begins
-function slotName(p) { if (cupNow && cup) return cup.who[cup.matches[cupNow.id].p[p.id]].name; return isCpu(p) ? (lineup ? 'CPU ' + (p.id + 1) : 'CPU') : 'P' + (p.id + 1); }   // (exact name)
+function slotName(p) { if (net.me >= 0) return farAway(p) ? farName().split(' ').pop() : 'You'; if (cupNow && cup) return cup.who[cup.matches[cupNow.id].p[p.id]].name; return isCpu(p) ? (lineup ? 'CPU ' + (p.id + 1) : 'CPU') : 'P' + (p.id + 1); }   // (exact name)
 function overText() {   // M3-ENG-01 (exact name): [headline, line below] of a line-up match
   const W = mains.filter(hasWon), hum = mains.filter(p => !isCpu(p)), S = lineup.slots;
-  const win = hum.length === 1 && hasWon(hum[0]) && !cupNow ? 'YOU WIN!' : lineup.teams ? TEAMS[S[W[0].id].team].name.toUpperCase() + ' TEAM WINS!' : (cupNow ? slotName(W[0]).toUpperCase() : slotName(W[0])) + ' WINS!';
+  const win = net.me >= 0 ? (hasWon(players[net.me]) ? 'YOU WIN!' : farName().toUpperCase() + ' WINS!') : hum.length === 1 && hasWon(hum[0]) && !cupNow ? 'YOU WIN!' : lineup.teams ? TEAMS[S[W[0].id].team].name.toUpperCase() + ' TEAM WINS!' : (cupNow ? slotName(W[0]).toUpperCase() : slotName(W[0])) + ' WINS!';
   const names = lineup.teams ? TEAMS.map((T, k) => mains.filter(p => S[p.id].team === k).map(p => p.s.name).join(' + ')).filter(Boolean).join(' vs ') : mains.map(p => p.s.name).join(' vs ');
   return [win, names];
 }
@@ -4753,7 +4784,7 @@ function showResults() {   // M3-UI-05 (exact name): the table (players in the o
   winners = L.filter(hasWon).slice(0, 2).map(poser);
 }
 function poser(p, i, W) { const n = isCpu(p) ? matchFrames % 3 : p.input && p.input.attackHeld ? 1 : p.input && p.input.specialHeld ? 2 : 0, d = Object.assign(JSON.parse(PLAYER_INIT[p.id]), { x: (i - (W.length - 1) / 2) * 84, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt: p.alt || 0, hat: p.hat }); setFighter(d, p.fighter); const V = d.s.victory[n]; d.action = { type: 'taunt', t: 0, dur: V.dur, poses: V.poses }; d.pick = n; return d; }   // (exact name) a copy of p in the victory pose its held button picks
-function overButtons() { const b = $('o-rematch'); if (b) b.textContent = cupNow ? (cupNow.done ? 'To the bracket' : 'Next game') : solo ? 'Retry' : 'Rematch'; { const k = $('o-save'); if (k) k.textContent = 'Save replay'; } show('o-chars', !solo && !cupNow); show('o-stage', !solo && !cupNow && !dare); show('o-modes', !!solo);
+function overButtons() { if (net.me >= 0) { netButtons(); return; } $('o-chars').textContent = 'Characters'; $('o-rematch').classList.remove('mute'); const b = $('o-rematch'); if (b) b.textContent = cupNow ? (cupNow.done ? 'To the bracket' : 'Next game') : solo ? 'Retry' : 'Rematch'; { const k = $('o-save'); if (k) k.textContent = 'Save replay'; } show('o-chars', !solo && !cupNow); show('o-stage', !solo && !cupNow && !dare); show('o-modes', !!solo);
   const N = cupNow ? [] : openNews(); show('o-dare', !dare && !cupNow && !!challenger()); const e = $('o-news'); if (e) e.textContent = N.length ? 'New: ' + N.slice(0, 4).map(u => u.name).join(', ') + (N.length > 4 ? ` and ${N.length - 4} more` : '') + ' (Records > Unlocks)' : ''; }
 function showSolo() {   // (exact name) the end of a solo match: the score, the record it may have set, and the way back
   if (cinema.on) return;   // a replay counts for nothing
@@ -4774,7 +4805,7 @@ function verdict() {   // M3-AUD-03 (exact name): what the announcer says when t
 }
 function stepWinners() { overT++; if (overT === 1) say(solo ? 'Finish!' : 'Game!'); if (overT === 75) say(verdict()); if (overT === 110) MUSIC.start('results'); if (overT > 110) emit('music', 'tick'); if (overT < 110) emit('age'); winners.forEach(d => { if (overT > 50 && d.action.t < d.action.dur) d.action.t++; updateArms(d); updateLegs(d); }); if (PRESENT.on) stepFlair(winners); }   // the last KO goes on glowing while the results come up
 function showOver() {
-  if (cinema.on || (cupNow && cupNow.sim)) return;   // a replay counts for nothing; a match nobody watched is told in the bracket
+  if (cinema.on || net.live || (cupNow && cupNow.sim)) return;   // a replay counts for nothing; an online match is over when both sides know it (netOver); a match nobody watched is told in the bracket
   if (cupNow) tellCup();
   if (rules.handicap === 'auto' && rules.hc && gameMode === 'versus') { const N = [1, 2, 3, 4].filter(n => settings['p' + n]); if (N.length === mains.length) mains.forEach((p, i) => { settings['hc' + N[i]] = Math.max(1, Math.min(9, rules.hc[i] + (hasWon(p) ? -1 : 1))); }); saveSettings(); }   // M3-RULE-07: the next match is a little closer
   const two = isTwoP();
@@ -4782,7 +4813,7 @@ function showOver() {
   $('over-title').textContent = lineup ? overText()[0] : win;
   showResults();
   $('over-sub').textContent = lineup ? overText()[1] : `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
-  if (gameMode !== 'training') { mains.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (hasWon(q)) saveData.wins[q.fighter]++; if (q.stats) { for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k]; saveData.secs[q.fighter] += Math.round(matchFrames / 60); } }); if (mains.some(q => !isCpu(q))) { const w = mains.filter(hasWon), l = mains.find(q => !hasWon(q)); if (mains.length === 2 && w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
+  if (gameMode !== 'training') { mains.forEach(q => { if (isCpu(q) || farAway(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (hasWon(q)) saveData.wins[q.fighter]++; if (q.stats) { for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k]; saveData.secs[q.fighter] += Math.round(matchFrames / 60); } }); if (mains.some(q => !isCpu(q))) { const w = mains.filter(hasWon), l = mains.find(q => !hasWon(q)); if (mains.length === 2 && w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
   if (dare) { const D = FIGHTERS[dare].name, won = hasWon(players[0]); if (won && !saveData.open[dare]) { saveData.open[dare] = 1; writeSave(); emit('sfx', 'star'); } $('over-title').textContent = won ? D.toUpperCase() + ' JOINS YOU!' : D.toUpperCase() + ' WALKS AWAY'; $('over-sub').textContent = won ? 'On the character screen from now on' : 'Once more? Or later: Records > Unlocks'; }   // M3-UNL-01
   overButtons(); if (dare && !hasWon(players[0])) $('o-rematch').textContent = 'Try again'; show('over', true); show('pausebtn', false); show('ui', false);
 }
@@ -4851,7 +4882,7 @@ bindTap('c-back', () => closeKeys());
 bindTap('m-start', () => startMatch());
 bindTap('m-training', () => startMatch({ mode: 'training' }));
 bindTap('p-resume', () => togglePause());
-function again() { if (dare) { startDare(dare); return; } if (solo && solo.tour) { nextTour(); return; } if (solo && solo.adv) { if (solo.won) toMap(); else goAdv(); return; } if (cupNow) { if (cupNow.done) leaveCupMatch(); else playCup(cupNow.id); return; } startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt } : {}); }   // (exact name) the same once more
+function again() { if (net.me >= 0) { netReady(); return; } if (dare) { startDare(dare); return; } if (solo && solo.tour) { nextTour(); return; } if (solo && solo.adv) { if (solo.won) toMap(); else goAdv(); return; } if (cupNow) { if (cupNow.done) leaveCupMatch(); else playCup(cupNow.id); return; } startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt } : {}); }   // (exact name) the same once more
 bindTap('p-restart', () => (cupNow ? playCup(cupNow.id) : solo ? again() : startMatch({ mode: gameMode })));
 bindTap('p-reset', () => { if (gameMode === 'training') { trainingReset(); togglePause(); } });
 bindTap('p-pct', () => {
@@ -4915,7 +4946,7 @@ bindTap('p-menu', () => { const back = cupNow ? 'cup' : solo ? soloHome() : null
 bindTap('o-rematch', () => again());
 bindTap('o-modes', () => { if (solo && solo.adv && solo.won) { goAdv(); return; } const back = soloHome(); openMenu(); openScreen(back); });
 function soloHome() { return solo && solo.tour ? 'tour' : solo && solo.adv ? 'adv' : solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
-bindTap('o-menu', () => { const back = cupNow ? 'cup' : null; openMenu(); if (back) openScreen(back); });
+bindTap('o-menu', () => { const back = cupNow ? 'cup' : net.me >= 0 ? 'online' : null; openMenu(); if (back) openScreen(back); });
 bindTap('pausebtn', () => togglePause());
 matchState = 'menu';
 refreshMenu();
@@ -5005,7 +5036,7 @@ czone.addEventListener('touchcancel', endCz, { passive: false });
 // ======================= Replays (M3-REP-01 to 03) =======================
 // A replay = how the match began and what every person pressed (src/sim/tape.js); the game plays it again, CPUs and all. It counts for no statistics and leaves the player's settings alone.
 function newSeed() {   // (exact name) the seed of a CPU's dice: drawn and written down, or read from the replay
-  if (cinema.on) return cinema.rec.seeds[cinema.seed++] >>> 0; const v = (Math.random() * 4294967296) >>> 0; if (reel) reel.seeds.push(v); return v;
+  if (cinema.on) return cinema.rec.seeds[cinema.seed++] >>> 0; const v = net.live ? net.seed : (Math.random() * 4294967296) >>> 0; if (reel) reel.seeds.push(v); return v;
 }
 function loadReel() {   // (exact name) the match is set up: write down how it began
   Object.assign(reel, { mode: gameMode, tour: solo && solo.tour ? JSON.parse(JSON.stringify(solo.tour)) : null, adv: solo ? solo.adv : null, f: solo ? solo.f : null, alt: solo ? solo.alt : 0, slots: lineup && !solo ? JSON.parse(JSON.stringify(lineup.slots)) : null, ff: !!(lineup && lineup.ff), rules: JSON.parse(JSON.stringify(rules)), set: Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]]).filter(q => q[1] !== undefined)), stage: currentStage, countdown });
@@ -5084,6 +5115,161 @@ function drawCinemaInputs() {   // (exact name) what everybody presses: both sti
     ctx.fillStyle = 'rgba(8,10,28,0.72)'; ctx.fillRect(x, y, w, 46); ctx.fillStyle = sideColor(p); ctx.fillRect(x, y, 4, 46); const ring = (cx, v, c) => { ctx.strokeStyle = '#8fa3d9'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, y + 23, 15 * k, 0, 7); ctx.stroke(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx + v.x * 13 * k, y + 23 + v.y * 13 * k, 5 * k, 0, 7); ctx.fill(); };
     ring(x + 24 * k, { x: I.stickX || 0, y: I.stickY || 0 }, '#fff'); ring(x + 60 * k, I.cstickHeld || { x: 0, y: 0 }, '#ffd23f'); ctx.font = '700 ' + Math.round(13 * k) + 'px ' + HUD_FACE; on.forEach(([t, v], n) => { const cx = x + (90 + n * 18) * k; ctx.fillStyle = v ? '#ffd23f' : 'rgba(143,163,217,0.25)'; ctx.fillRect(cx - 8 * k, y + 14, 16 * k, 18); ctx.fillStyle = v ? '#0b0e22' : '#8fa3d9'; ctx.fillText(t, cx, y + 24); }); });
   ctx.restore();
+}
+
+// ======================= Online (M4-NET) =======================
+// A match between two places. Each game plays all of it from the presses of both (src/net/rollback.js); nothing else is sent, so both must begin in the same state and stay in it.
+const NET_SEAT = { keys: '1p', pad: 0, touch: true };   // whoever plays here has all the controls of this device, first player or second
+function netMatch(M, send) {   // (exact name) both sides call it with the same M = { slots, rules, stage, seed, round, wear } and their own me, delay; send = where the packets go
+  const [a, b] = M.slots; stepBack(); stepAside({ p1: a.f, p2: b.f, alt1: a.alt, alt2: b.alt, players: 2, level: 1, stage: M.stage, hazards: M.rules.hazards === true, items: M.rules.items, chargeToggle: false, autoLCancel: false });   // M4-NET-07: nobody has help from the settings
+  Object.assign(net, { live: true, me: M.me, seed: M.seed >>> 0, echo: newEcho(), sense: mkInState(), slot: [], log: [], show: [], glide: [], marks: [], done: false, heardAt: performance.now(), askAt: -9999, word: '', send }); startMatch({ slots: M.slots.map(q => ({ f: q.f, alt: q.alt, cpu: false, lv: 0, team: -1 })), rules: M.rules, stage: M.stage, countdown: M.countdown });
+  frame = 0; touch.attackQueued = touch.specialQueued = 0; inState.forEach((q, i) => { inState[i] = mkInState(); }); lineup.seats.forEach(q => { q.touch = false; }); (M.wear || []).forEach((w, i) => { players[i].hat = w.hat || null; players[i].trailSet = w.trail || null; }); net.reel = Object.assign(reel, { frame: 0 }); reel = null;
+  net.duel = newDuel({ me: M.me, size: tapes.size, blank: tapes.still, next: tapes.follow, fit: tapes.fit, now: () => Math.round(performance.now()), save: i => { net.slot[i] = snapshotRing(); }, load: netBack, step: netStep, confirm: netSure }, { delay: M.delay, round: M.round });
+}
+function netPress() { const p = players[net.me]; net.hand.shielding = p.shielding; sampleP1Input(net.hand, net.me, NET_SEAT, net.sense); drainTouch(p); return tapes.pack(net.hand.input); }   // (exact name) what is pressed on this device now
+function netStep(B, k, again) {   // (exact name) update k of the match with both players' presses; again = it has been played before with a wrong guess
+  const live = matchState === 'playing', L = net.log[k & 63] || (net.log[k & 63] = {}); net.into = B; net.read[0] = net.read[1] = false; simStep();
+  Object.assign(L, { live, a: net.read[0] ? B[0] : null, b: net.read[1] ? B[1] : null, print: live && (k + 1) % 120 === 0 ? matchPrint() : 0, over: live && matchState === 'gameOver' }); net.show.push(...net.echo.pass(simEvents, k, again)); simEvents = [];
+}
+function netBack(i, k) {   // (exact name) the state before update k again, from slot i; what belongs to this device or to the picture alone stays as it is
+  net.echo.back(k);
+  const Q = [touch.attackQueued, touch.specialQueued], P = players.map(q => [q.hpShown, q.hpTarget, q.hpRoll, q.hudShake]); restoreFrom(net.slot[i]); [touch.attackQueued, touch.specialQueued] = Q;
+  players.forEach((q, j) => { ['hpShown', 'hpTarget', 'hpRoll', 'hudShake'].forEach((n, m) => { if (P[j][m] === undefined) delete q[n]; else q[n] = P[j][m]; }); });
+}
+function netSure(k) {   // (exact name) update k is final: into the recording; the last one ends the match
+  const L = net.log[k & 63], T = net.reel; if (!L.live) return; T.t++; [L.a, L.b].forEach((b, i) => { if (b) tapes.add(T.tapes[i] || (T.tapes[i] = tapes.blank()), tapes.unpack(b)); }); if (T.t % 120 === 0) { T.prints.push(L.print); netSum(T.t, L.print, 0); } if (L.over) net.done = true;
+}
+function netTick() {   // (exact name) in place of update() while an online match runs
+  const D = net.duel, was = players.map(q => [q.x, q.y]), n = D.stats.undone; net.glide = net.glide.map(g => (g && g.t > 1 ? { x: g.x, y: g.y, t: g.t - 1 } : null)); D.mend(); if (D.stats.undone > n) netGlide(was);
+  const went = D.tick(netPress); simEvents = net.show; net.show = []; presentEvents(); if (went && PRESENT.on) { stepFollow(); stepFlair(players); } net.send(D.packet()); if (net.done) netOver(); else netWatch();
+}
+function netGlide(was) {   // M4-NET-12 (exact name): the match went back and came out elsewhere: whoever is more than 8 away from where he was drawn slides over in three updates instead of jumping. Only the picture: the match knows nothing of it
+  net.marks.push([performance.now(), net.duel.stats.last]); if (net.marks.length > 600) net.marks.shift();
+  players.forEach((q, i) => { const g = net.glide[i], x = was[i][0] - q.x + (g ? g.x * g.t / 4 : 0), y = was[i][1] - q.y + (g ? g.y * g.t / 4 : 0), d = Math.hypot(x, y); if (d > 8 && d < 200) net.glide[i] = { x, y, t: 3 }; });
+}
+function netNumbers() {   // M4-NET-13 (exact name): what the line is like, in the words of the overlay
+  const now = performance.now(), S = net.duel.stats, L = net.marks.filter(m => now - m[0] < 10000); return [Math.round(S.ping) + ' ms', 'lost ' + Math.round(S.lost * 100) + '%', 'back ' + (L.length / 10).toFixed(1) + '/s, up to ' + L.reduce((a, m) => Math.max(a, m[1]), 0), 'delay ' + (net.duel.given - net.duel.update + 1)];
+}
+function drawNetNumbers() { ctx.save(); ctx.font = '700 13px ' + HUD_FACE; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(11, 14, 34, 0.72)'; const L = netNumbers(); ctx.fillRect(8, 8, 128, 12 + L.length * 16); ctx.fillStyle = '#8ff0c0'; L.forEach((t, i) => ctx.fillText(t, 16, 25 + i * 16)); ctx.restore(); if (!isTouch || padConnected) drawCinemaInputs(); }   // (exact name) Online > Numbers; what both press only where no buttons are in the way
+function netOver() {   // (exact name) this side knows every press of the match: the results. The other side may still wait for the last ones: they go out for another second
+  net.live = false; reel = net.reel; net.reel = null; keepReel(); showOver(); const D = net.duel, send = net.send; let n = 20; const more = () => { if (net.duel !== D || n-- <= 0) return; send(D.packet()); setTimeout(more, 50); }; more();
+}
+function netWatch() {   // (exact name) once per update: is the other side still there?
+  const now = performance.now(), quiet = now - net.heardAt; net.word = now - net.askAt < 2500 ? 'Press again to give up' : quiet > WAIT_SAY ? 'Waiting for ' + farName() + ' ...' : ''; if (quiet > (lobby.away ? WAIT_AWAY : WAIT_END)) { lobby.state = ''; hall.stop('left'); netStop(farName() + ' is gone: no result.'); }
+}
+function netAsk() { const now = performance.now(); if (now - net.askAt < 2500) { tellFar({ t: 'quit' }); netStop('You gave up: no result.'); } else net.askAt = now; }   // (exact name) pause, Escape or Start in an online match
+function netStop(note) { lobby.note = note; openMenu(); openScreen(hall && hall.line ? 'lobby' : 'online'); }   // (exact name) the match ends without a result
+function netSum(k, h, who) {   // (exact name) every two seconds of the match both sides compare a checksum of it; who: 0 = this side's, 1 = the other's
+  const S = lobby.sums[k] || (lobby.sums[k] = []); S[who] = h; if (!who) tellFar({ t: 'sum', k, h }); if (S[0] === undefined || S[1] === undefined) return; delete lobby.sums[k];
+  if (S[0] !== S[1] && net.live) { tellFar({ t: 'odd' }); netStop('The two games no longer showed the same match, so it was stopped: no result.'); }
+}
+
+// ---- the hall and the lobby: src/net/hall.js finds the other player, src/net/lobby.js checks what he sends, src/ui/online.js holds the screens
+let hall = null, codePrint = '';   // (exact names) the hall while the online screens are in use; a checksum of this version of the game
+const lobby = { state: '', host: false, code: '', mail: '', note: '', mine: null, far: null, ready: [false, false], stage: 'random', rules: 'competitive', theirs: null, round: 0, next: null, ping: 0, pingAt: 0, sums: {}, away: false, list: [], call: '', invited: '' };   // (exact name) state: '' (the hall), 'open' (waiting for somebody), 'join', 'hand', 'invite', 'reply', 'room' (both are here); ready: [me, the other]
+const word = { text: '', size: CODE_SIZE, set: CODE_LETTERS, title: '', note: '', back: 'online', done: null };   // (exact name) what is being typed on the letters screen, and what happens to it
+const NET_KNOWN = { fighters: FIGHTER_KEYS, stages: STAGE_KEYS, items: Object.keys(ITEM_FREQ), hats: Object.keys(HATS), trails: Object.keys(TRAILS) }, HERE = regionOf(new Date().getTimezoneOffset());
+function netVersion() {   // (exact name) two games can only play the same match when they are the same game: a checksum of the page's own code and of the tables it goes by
+  if (codePrint) return codePrint; let h = 0x811c9dc5; const put = t => { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } }, e = document.querySelector ? document.querySelector('script[type=module]') : null;
+  put(e ? e.textContent : ''); put(JSON.stringify([FIGHTERS, STAGES, attacks, HITBOXES, SPECIALS, SPECIAL_DEFAULT, ITEM_TYPES, ITEM_KINDS, ARM_POSES, ATTACK_ARMS, THROWS, RULES, STICK, FX_KINDS], (k, v) => (typeof v === 'function' ? String(v) : v))); return codePrint = h.toString(36);
+}
+function farName() { return lobby.far ? lobby.far.name : 'The other one'; }   // (exact name)
+function tellFar(o) { if (hall && hall.line) hall.line.say(o); }   // (exact name) something that must arrive
+function netPick() { const S = aside || settings; return { f: S.p1, alt: S.alt1 || 0, hat: hatFor(S.p1), trail: trailFor(S.p1) }; }
+function netRules() { if (lobby.state === 'room' && !lobby.host) return lobby.theirs || onlineRules({}, NET_KNOWN.items); const own = (settings.ruleSets || []).find(q => 'own ' + q.name === lobby.rules); return onlineRules(own ? own.set : presetRules(lobby.rules), NET_KNOWN.items); }   // (exact name) the host's set
+function netDelay() { return Number.isInteger(settings.netDelay) ? settings.netDelay : wantDelay(lobby.ping); }   // (exact name)
+function openHall() {   // (exact name) the list of open games. The first time the player is told what a direct connection means, and nothing connects before he has said yes
+  lobby.state = ''; openScreen('online'); if (!settings.netOk) return; lobby.mine = netPick();
+  if (!hall) hall = newHall({ relays: net.relays || RELAYS, stuns: net.stuns || STUNS, open: url => new WebSocket(url, 'mqtt'), facts: () => ({ v: netVersion(), f: lobby.mine.f, r: rulesShort(netRules(), NET_KNOWN.items) }), region: HERE, now: () => performance.now(), later: (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); }, change: () => { if (screen === 'online' || screen === 'lobby') refreshScreen(); }, line: netLine, sure: netWord, fast: B => { if (net.duel && net.duel.take(B)) net.heardAt = performance.now(); }, shut: netGone, fail: netFailed });
+  hall.look(); refreshScreen(); if (lobby.invited) { const c = lobby.invited; lobby.invited = ''; enterCode(c); }
+}
+function leaveLobby(to) {   // (exact name) back to the list, or out of the online screens altogether
+  const L = lobby.state; lobby.state = ''; if (L) { hall.unhost(); if (hall.line) tellFar({ t: 'bye' }); hall.stop('left'); } if (to !== 'online') { const H = hall; hall = null; H.close(); }
+}
+const NET_WHY = { silent: 'No answer. The game may be closed by now, or the code is wrong.', full: 'Somebody was faster: that game is taken.', damaged: 'That text is damaged. Copy all of it, from the first letter to the last.', 'no way': 'Your two networks let no direct connection through. It often works when one of you changes from mobile data to Wi-Fi, or the other way round.' };
+function netFailed(why) { if (why === 'left' || !lobby.state) return; lobby.state = ''; lobby.note = NET_WHY[why] || 'The connection did not work out.'; openScreen('online'); }   // (exact name) there was never a line
+function netGone(why) {   // (exact name) there was one, and it has gone
+  if (why === 'left') return; const note = farName() + ' has left.'; lobby.ready = [false, false]; lobby.next = null; if (net.live) { netStop(note); return; } lobby.note = note; if (net.me >= 0) { lobby.state = ''; netButtons(); return; } if (lobby.state) { lobby.state = ''; openScreen('online'); }
+}
+function netLine(host) {   // (exact name) the two devices are connected
+  hall.unhost(); Object.assign(lobby, { state: 'room', host, far: null, ready: [false, false], round: 0, next: null, ping: 0, pingAt: 0, sums: {}, away: false, note: '', theirs: null }); tellFar({ t: 'hi', v: netVersion(), id: hall.id, p: lobby.mine }); netSet(); SFX.star(); openScreen('lobby');
+}
+function netSet() { if (lobby.host) tellFar({ t: 'set', s: lobby.stage, r: netRules() }); }   // (exact name) the host says where and by which rules
+function netWord(o) {   // (exact name) something the other side says
+  if (o.t === 'hi') { if (o.v !== netVersion()) { tellFar({ t: 'old' }); netOld(); return; } const id = String(o.id).slice(0, 12); lobby.far = Object.assign(cleanPick(o.p, NET_KNOWN), { name: gameName(id) }); }
+  else if (o.t === 'old') { netOld(); return; } else if (o.t === 'pick' && lobby.far) { Object.assign(lobby.far, cleanPick(o.p, NET_KNOWN)); }
+  else if (o.t === 'set' && !lobby.host) { lobby.stage = STAGE_KEYS.includes(o.s) ? o.s : 'random'; lobby.theirs = onlineRules(o.r, NET_KNOWN.items); lobby.ready = [false, false]; }
+  else if (o.t === 'ready') { lobby.ready[1] = o.on === true; netStart(); } else if (o.t === 'ping') { tellFar({ t: 'pong', a: +o.a || 0 }); return; } else if (o.t === 'pong') { const p = Math.max(0, performance.now() - (+o.a || 0)); if (p < 9999) lobby.ping = lobby.ping ? lobby.ping + (p - lobby.ping) / 4 : p; }
+  else if (o.t === 'start' && !lobby.host && !net.live) { const M = cleanMatch(o.M, NET_KNOWN); if (M && lobby.ready[0]) { tellFar({ t: 'go', round: M.round }); netBegin(M); } return; } else if (o.t === 'go' && lobby.next && o.round === lobby.next.round) { const M = lobby.next; lobby.next = null; netBegin(M); return; }
+  else if (o.t === 'sum' && net.live && Number.isInteger(o.k) && Number.isInteger(o.h)) { netSum(o.k, o.h, 1); return; } else if (o.t === 'odd' && net.live) { netStop('The two games no longer showed the same match, so it was stopped: no result.'); return; } else if (o.t === 'away') { lobby.away = o.on === true; return; }
+  else if (o.t === 'quit' && net.live) { netStop(farName() + ' gave up: no result.'); return; } else if (o.t === 'bye') { const H = hall; if (H) H.stop('gone'); return; }
+  if (screen === 'lobby') refreshScreen(); else if (net.me >= 0 && !net.live) netButtons();
+}
+function netOld() { lobby.state = ''; hall.stop('left'); lobby.note = 'The two of you have different versions of the game. Both reload the page, then it works.'; openScreen('online'); }
+function netReady() {   // (exact name) READY, or Rematch after a match
+  if (!hall || !hall.line || !lobby.far) return; lobby.ready[0] = !lobby.ready[0]; tellFar({ t: 'ready', on: lobby.ready[0] }); netStart(); if (screen === 'lobby') refreshScreen(); else if (net.me >= 0 && !net.live) netButtons();
+}
+function netStart() {   // (exact name) both are ready: the host writes the match down and sends it; it begins there when it arrives, here when the answer is back
+  if (!lobby.host || !lobby.ready[0] || !lobby.ready[1] || lobby.next || net.live || !lobby.far) return; const L = lobby.stage === 'random' ? randomStages(settings, openStages(), ruleName(netRules()) === 'Competitive') : [lobby.stage], R = netRules();
+  lobby.next = cleanMatch({ slots: [lobby.mine, lobby.far], rules: R, stage: pickOne(L), seed: Math.floor(Math.random() * 4294967296), round: ++lobby.round & 255 }, NET_KNOWN); tellFar({ t: 'start', M: { slots: [lobby.mine, lobby.far], rules: R, stage: lobby.next.stage, seed: lobby.next.seed, round: lobby.next.round } });
+}
+function netBegin(M) { lobby.ready = [false, false]; lobby.sums = {}; lobby.away = false; lobby.note = ''; netMatch(Object.assign({ me: lobby.host ? 0 : 1, delay: netDelay(), countdown: 180 }, M), B => { const go = () => { if (hall && hall.line) hall.line.send(B); }, q = net.lag; if (!q) go(); else if (Math.random() * 100 >= q[2]) setTimeout(go, q[0] + (Math.random() * 2 - 1) * q[1]); }); }   // (exact name) net.lag (M4-NET-11): [ms, jitter in ms, % lost], from ?lag=100,20,2 in the address: a slow line on purpose, to try things out
+function netButtons() {   // (exact name) the buttons under the results of an online match
+  const b = $('o-rematch'), here = !!hall && !!hall.line; b.textContent = !here ? farName() + ' has left' : lobby.ready[0] ? 'Waiting for ' + farName() + ' ...' : lobby.ready[1] ? farName() + ' wants a rematch!' : 'Rematch'; b.classList.toggle('mute', !here); $('o-save').textContent = 'Save replay'; $('o-chars').textContent = here ? 'Characters' : 'Open games'; show('o-chars', true); show('o-stage', false); show('o-modes', false); show('o-dare', false); $('o-news').textContent = '';
+}
+function netStage(k) { lobby.stage = k; lobby.ready[0] = false; tellFar({ t: 'ready', on: false }); netSet(); openScreen('lobby'); }   // (exact name) the host has picked one on the stage screen
+function netSleep(off) { if (!hall) return; if (lobby.state === 'room') tellFar({ t: 'away', on: off }); if (!off) hall.wake(); }   // (exact name) this page goes into the background, or comes back
+function netChange(f) { return () => { f(); if (lobby.ready[0]) { lobby.ready[0] = false; tellFar({ t: 'ready', on: false }); } if (lobby.state === 'room') tellFar({ t: 'pick', p: lobby.mine }); refreshScreen(); }; }
+function sendText(text, url) { const n = typeof navigator !== 'undefined' ? navigator : {}; if (n.share) n.share(Object.assign({ title: 'Stick Melee', text }, url ? { url } : {})).catch(() => {}); else copyText(url || text); }   // (exact names)
+function copyText(text) { const n = typeof navigator !== 'undefined' ? navigator : {}, done = () => { lobby.call = 'Copied.'; refreshScreen(); }; if (n.clipboard && n.clipboard.writeText) n.clipboard.writeText(text).then(done, () => { if (typeof prompt === 'function') prompt('Copy this', text); }); else if (typeof prompt === 'function') prompt('Copy this', text); }
+function netLink() { return location.href.split(/[?#]/)[0] + '#play=' + lobby.code; }   // (exact name) opens the game and goes straight into the private one
+function openGame(code) { lobby.state = 'open'; lobby.code = code; lobby.host = true; lobby.note = lobby.call = ''; hall.host(code).catch(() => netFailed('damaged')); openScreen('lobby'); }   // (exact name) '' = for everybody
+function enterCode(code) { lobby.state = 'join'; lobby.code = code; lobby.host = false; lobby.note = lobby.call = ''; hall.enter(code).catch(() => netFailed('damaged')); openScreen('lobby'); }   // (exact name)
+function byHand(f) { const t = typeof prompt === 'function' ? prompt(f.ask, '') : ''; if (t && t.trim()) f.done(t); }
+const HAND = { ask: 'Paste the invitation here (it begins with SM1)', done: t => { hall.reply(t).then(m => { lobby.mail = m; lobby.state = 'reply'; refreshScreen(); }, () => { lobby.call = NET_WHY.damaged; refreshScreen(); }); } }, HAND_BACK = { ask: 'Paste the answer here (it begins with SM2)', done: t => { hall.accept(t).then(() => { lobby.call = 'Connecting ...'; refreshScreen(); }, () => { lobby.call = NET_WHY.damaged; refreshScreen(); }); } };
+function refreshOnline() {   // (exact name)
+  const ok = !!settings.netOk && !!hall, T = (id, t) => { const e = $(id); if (e && e.textContent !== t) e.textContent = t; }; show('l-ask', !ok); show('l-hall', ok); T('l-numbers', 'Numbers: ' + (settings.netStats ? 'On' : 'Off')); show('l-numbers', ok); T('l-net', !ok ? '' : hall.up ? 'Connected' : hall.down ? 'No list' : 'Connecting ...'); T('l-note', lobby.note); if (!ok) return;
+  const v = netVersion(), near = g => (g.z === HERE ? 0 : 1), L = lobby.list = hall.games().filter(g => FIGHTER_KEYS.includes(g.f)).sort((a, b) => (a.v !== v) - (b.v !== v) || (a.b ? 1 : 0) - (b.b ? 1 : 0) || near(a) - near(b) || (a.id < b.id ? -1 : 1)).slice(0, NET_ROWS);
+  show('l-none', !L.length); T('l-none', hall.up ? 'Nobody has a game open right now. Open one: whoever comes to look will see it.' : hall.down ? 'The free lists on the internet cannot be reached right now. By hand it still works.' : 'Asking around ...');
+  for (let i = 0; i < NET_ROWS; i++) { const g = L[i], id = 'l-' + i; show(id, !!g); if (!g) continue; const Q = rulesLong(g.r, NET_KNOWN.items), shut = g.v !== v ? 'Another version' : g.b ? 'Playing' : ''; fighterPic('l-i' + i, g.f, 0, 1, true); T('l-n' + i, gameName(g.id)); T('l-w' + i, Q.name + ', ' + ruleWords(Q.rules) + (Q.rules.items !== 'off' ? ', items' : '') + (Q.rules.hazards ? ', hazards' : '')); T('l-z' + i, shut || (near(g) ? REGIONS[g.z] || 'Far away' : 'Near you')); $(id).classList.toggle('mute', !!shut); }
+}
+function refreshLobby() {   // (exact name)
+  const S = lobby.state, room = S === 'room', T = (id, t) => { const e = $(id); if (e && e.textContent !== t) e.textContent = t; }, mark = (id, c, on) => { const e = $(id); if (e && e.classList) e.classList.toggle(c, !!on); }; show('b-wait', !room); show('b-room', room); T('b-ping', room && lobby.ping ? Math.round(lobby.ping) + ' ms, ' + pingWords(lobby.ping) : '');
+  if (!room) {
+    const words = { open: lobby.code ? 'Your friend chooses Online, then "Enter a code". Or send the link: it leads straight here.' : 'You are in the list now. As soon as somebody joins, the two of you pick your fighters.', join: lobby.code ? 'Knocking until your friend\'s game answers. It has to be open on the screen there.' : 'One moment.', hand: 'You pass two short texts back and forth, in any messenger. It works without the list.', invite: 'Send this to your friend. What comes back from there you paste here.', reply: 'Send this back. The rest happens by itself.' }[S] || '';
+    T('b-head', 'Online'); T('b-title', { open: lobby.code ? 'Your code' : gameName(hall ? hall.id : '') + ' is open', join: 'Connecting', hand: 'By hand', invite: 'Your invitation', reply: 'Your answer' }[S] || ''); T('b-text', lobby.call ? words + ' ' + lobby.call : words); $('b-code').innerHTML = lobby.code && (S === 'open' || S === 'join') ? wordHtml(lobby.code, CODE_SIZE) : ''; T('b-mail', S === 'invite' || S === 'reply' ? lobby.mail : '');
+    show('b-share', (S === 'open' && !!lobby.code) || S === 'hand' || S === 'invite' || S === 'reply'); T('b-share', S === 'hand' ? 'I invite somebody' : 'Send'); show('b-copy', (S === 'open' && !!lobby.code) || S === 'invite' || S === 'reply'); show('b-paste', S === 'hand' || S === 'invite'); T('b-paste', S === 'hand' ? 'I have an invitation' : 'Paste the answer'); return;
+  }
+  const P = [lobby.mine, lobby.far], R = netRules(), me = lobby.host ? 0 : 1, N = [lobby.host ? 0 : 1, lobby.host ? 1 : 0]; T('b-head', lobby.far ? 'You and ' + farName() : 'Connected');
+  P.forEach((q, i) => { const e = $('b-side' + i); if (e && e.style) e.style.borderColor = SLOT_COLORS[N[i]]; fighterPic('b-d' + i, q ? q.f : '?', q ? q.alt : 0, N[i]); T('b-n' + i, q ? FIGHTERS[q.f].name : ''); T('b-s' + i, lobby.ready[i] ? 'Ready!' : i ? farName() : 'You'); mark('b-s' + i, 'on', lobby.ready[i]); });
+  T('b-who', lobby.host ? 'You pick stage and rules' : farName() + ' picks stage and rules'); T('b-stage', lobby.stage === 'random' ? 'Random stage' : STAGES[lobby.stage].name); T('b-rules', 'Rules: ' + rulesLong(rulesShort(R, NET_KNOWN.items), NET_KNOWN.items).name); T('b-words', ruleWords(R) + (R.items !== 'off' ? ', items' : '') + (R.hazards ? ', hazards' : '')); mark('b-stage', 'mute', !lobby.host); mark('b-rules', 'mute', !lobby.host); lobbyStage();
+  FIGHTER_KEYS.forEach(k => { show('b-f-' + k, isOpen(k)); fighterPic('b-i-' + k, k, k === lobby.mine.f ? lobby.mine.alt : 0, me, true); mark('b-f-' + k, 'cur', k === lobby.mine.f); }); T('b-alt', 'Outfit ' + (lobby.mine.alt + 1)); T('b-delay', 'Delay: ' + (Number.isInteger(settings.netDelay) ? settings.netDelay : 'Auto')); T('b-ready', lobby.ready[0] ? 'Waiting for ' + farName() + ' ...' : 'READY'); mark('b-ready', 'mute', !lobby.far);
+}
+function lobbyStage() { const k = lobby.stage, c = $('b-pic'), key = 'g-i-' + (k === 'random' ? 'random' : k); if (k === 'random') fighterPic('b-pic', '?', 0, 1); else if (c && c.getContext && shown[key] === stageLook()) { const d = picTo('b-pic', key + stageLook()); if (d) d.drawImage($(key), 0, 0); } else stagePic('g-i-', [k]); }   // the picture of the chosen stage, drawn once for the stage screen
+function lobbyFrame() {   // (exact name) once per picture while the lobby is open
+  const now = performance.now(); if (lobby.state !== 'room') return; if (now - lobby.pingAt > 1000) { lobby.pingAt = now; tellFar({ t: 'ping', a: Math.round(now) }); } if (lobby.stage !== 'random' && shown['b-pic'] !== 'g-i-' + lobby.stage + stageLook()) lobbyStage();
+}
+function askWord(o) { Object.assign(word, { text: '', note: '' }, o); openScreen('letters'); }   // (exact name) o = { title, note, size, set, back, done(text) }
+function typeLetter(c) { if (word.set.includes(c) && word.text.length < word.size) word.text += c; refreshScreen(); }
+function refreshLetters() { $('a-title').textContent = word.title; $('a-note').textContent = word.note; $('a-word').innerHTML = wordHtml(word.text, word.size); Array.from(LETTERS).forEach((c, i) => show('a-' + i, word.set.includes(c))); }
+function letterKey(code) { const c = letterOf(code); if (code === 'Backspace') { word.text = word.text.slice(0, -1); refreshScreen(); return true; } if (code === 'Enter' && !kbNav) { TAP['a-ok']({ preventDefault() {} }); return true; } if (!c || !word.set.includes(c)) return false; typeLetter(c); return true; }   // (exact name)
+$('online').innerHTML = onlineHtml(); $('lobby').innerHTML = lobbyHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('letters').innerHTML = lettersHtml();
+function netAddress() {   // (exact name) what the address of the page asks for: #play=CODE = a friend's game
+  if (typeof location === 'undefined') return; const m = /^#play=([a-z0-9]{5})$/i.exec(location.hash || ''), q = /[?&]lag=(\d+),(\d+),(\d+)/.exec(location.search || ''); if (q) net.lag = q.slice(1).map(Number); if (!m || cleanCode(m[1]).length !== CODE_SIZE) return;
+  lobby.invited = cleanCode(m[1]); if (typeof history !== 'undefined') history.replaceState(null, '', location.href.split('#')[0]); if (matchState === 'menu' && screen !== 'start') { if (hall) leaveLobby('online'); openHall(); }
+}
+function wireOnline() {
+  netAddress(); if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('hashchange', netAddress);
+  bindTap('m-online', openHall); bindTap('l-back', () => openScreen(null)); bindTap('l-yes', () => { settings.netOk = true; openHall(); }); bindTap('l-numbers', () => { settings.netStats = !settings.netStats; refreshScreen(); });
+  bindTap('l-open', () => openGame('')); bindTap('l-friend', () => openGame(newCode())); bindTap('l-code', () => { lobby.note = ''; askWord({ title: 'Code', note: 'Five letters or numbers from your friend.', size: CODE_SIZE, set: CODE_LETTERS, back: 'online', done: t => { if (t.length === CODE_SIZE) enterCode(t); } }); }); bindTap('l-hand', () => { lobby.state = 'hand'; lobby.note = lobby.call = ''; openScreen('lobby'); });
+  for (let i = 0; i < NET_ROWS; i++) bindTap('l-' + i, () => { const g = lobby.list[i]; if (!g) return; if (g.v !== netVersion()) { lobby.note = 'That game runs in another version. Reload the page; if it still says so, the other one has to reload.'; refreshScreen(); return; } if (g.b) return; lobby.state = 'join'; lobby.code = ''; lobby.host = false; lobby.note = lobby.call = ''; hall.join(g); openScreen('lobby'); });
+  bindTap('b-back', () => openScreen('online')); bindTap('b-share', () => { if (lobby.state === 'hand') { hall.invite().then(t => { lobby.mail = t; lobby.state = 'invite'; refreshScreen(); }, () => netFailed('damaged')); return; } if (lobby.state === 'open') sendText('Play Stick Melee with me! Code ' + lobby.code, netLink()); else sendText(lobby.mail); });
+  bindTap('b-copy', () => copyText(lobby.state === 'open' ? netLink() : lobby.mail)); bindTap('b-paste', () => byHand(lobby.state === 'hand' ? HAND : HAND_BACK)); bindTap('b-ready', netReady);
+  FIGHTER_KEYS.forEach(k => bindTap('b-f-' + k, netChange(() => { if (!isOpen(k)) return; const same = lobby.mine.f === k; if (!same) { settings.p1 = k; delete settings.alt1; lobby.mine = netPick(); say(FIGHTERS[k].name); } })));
+  bindTap('b-alt', netChange(() => { settings.alt1 = (lobby.mine.alt + 1) % 6; if (!settings.alt1) delete settings.alt1; lobby.mine = netPick(); })); bindTap('b-delay', () => { const v = settings.netDelay; if (!Number.isInteger(v)) settings.netDelay = 0; else if (v >= 6) delete settings.netDelay; else settings.netDelay = v + 1; refreshScreen(); });
+  bindTap('b-stage', () => { if (lobby.host) openScreen('stages'); }); bindTap('b-rules', () => { if (!lobby.host) return; lobby.rules = cycle([...Object.keys(RULE_PRESETS), ...(settings.ruleSets || []).map(q => 'own ' + q.name)], lobby.rules); lobby.ready[0] = false; tellFar({ t: 'ready', on: false }); netSet(); refreshScreen(); });
+  bindTap('a-back', () => openScreen(word.back)); Array.from(LETTERS).forEach((c, i) => bindTap('a-' + i, () => typeLetter(c))); bindTap('a-del', () => { word.text = word.text.slice(0, -1); refreshScreen(); }); bindTap('a-ok', () => word.done(word.text));
+  bindTap('a-paste', () => { const n = typeof navigator !== 'undefined' ? navigator : {}, take = t => { word.text = Array.from(String(t || '').toUpperCase().replace(/^.*#PLAY=/, '')).filter(c => word.set.includes(c)).join('').slice(0, word.size); refreshScreen(); }; if (n.clipboard && n.clipboard.readText) n.clipboard.readText().then(take, () => {}); else if (typeof prompt === 'function') take(prompt('Paste it here', '')); });
 }
 
 // ======================= Tournaments (M5-MODE-01) =======================
@@ -5196,10 +5382,11 @@ function wipe() {   // (exact name) M3-UI-12: a dark sheet with two stripes swee
 }
 function openScreen(k) {   // (exact name) k = one of SCREENS, null = the title
   if (k !== screen) wipe();
-  const from = screen; if (from === 'tracks' && k !== from) leaveRoom(); screen = k; if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from)); menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
+  const from = screen; if (from === 'tracks' && k !== from) leaveRoom(); if (hall && (k === 'online' || !k || k === 'start')) leaveLobby(k); screen = k; if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from)); menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
 }
+function backFrom() { return screen === 'letters' ? word.back : screen === 'stages' && lobby.state === 'room' ? 'lobby' : SCREEN_BACK[screen]; }   // (exact name) where Back leads
 function closeScreen() { if (!screen) return; screen = roomTrack = null; SCREENS.forEach(id => show(id, false)); }
-bindTap('st-go', () => { openScreen(null); say('Stick Melee!'); });   // M3-UI-14
+bindTap('st-go', () => { if (lobby.invited) openHall(); else openScreen(null); say('Stick Melee!'); });   // M3-UI-14
 function saveNow() { refreshScreen(); saveSettings(); }
 function ruleWords(r) { return r.mode === 'time' ? r.time + ' min, points' : (r.mode === 'stamina' ? r.hp + ' HP, ' : '') + r.stocks + (r.stocks === 1 ? ' stock' : ' stocks') + (r.time ? ', ' + r.time + ' min' : ''); }
 function ruleName(r) { const k = presetOf(r), own = (settings.ruleSets || []).find(q => sameRules(q.set, r)); return k ? RULE_PRESETS[k].name : own ? own.name : 'Custom'; }
@@ -5217,8 +5404,8 @@ function refreshScreen() {
     }
     { const q = slotInfo(S, seatSel), now = q.ctl === 'off' ? null : q.rnd ? 'random' : q.f; FIGHTER_KEYS.concat('random').forEach(k => { show('s-f-' + k, isOpen(k)); fighterPic('s-i-' + k, k === 'random' ? '?' : k, 0, seatSel - 1, true); mark('s-f-' + k, 'cur', k === now); }); }   // the tiles wear the colour of the slot that picks
   } else if (screen === 'stages') {
-    const legal = ruleName(R) === 'Competitive', L = randomStages(S, openStages(), legal); T('g-hazards', 'Hazards: ' + (S.hazards ? 'On' : 'Off')); T('g-list', listEdit ? 'Done' : 'Random picks'); T('g-note', listEdit ? 'Tap the stages Random may pick.' : legal ? 'Competitive: Random picks one of the six legal stages (star).' : 'Star = legal in Competitive.');
-    STAGE_KEYS.forEach(k => { show('g-' + k, isOpen(k)); mark('g-' + k, 'cur', !listEdit && !S.rndStage && (S.stage || 'battlefield') === k); mark('g-' + k, 'out', listEdit && !L.includes(k)); show('g-on-' + k, listEdit && L.includes(k)); }); mark('g-random', 'cur', S.rndStage === true); fighterPic('g-i-random', '?', 0, 1);
+    const far = lobby.state === 'room', legal = ruleName(far ? netRules() : R) === 'Competitive', L = randomStages(S, openStages(), legal); show('g-hazards', !far); show('g-list', !far); T('g-hazards', 'Hazards: ' + (S.hazards ? 'On' : 'Off')); T('g-list', listEdit ? 'Done' : 'Random picks'); T('g-note', listEdit ? 'Tap the stages Random may pick.' : legal ? 'Competitive: Random picks one of the six legal stages (star).' : 'Star = legal in Competitive.');
+    STAGE_KEYS.forEach(k => { show('g-' + k, isOpen(k)); mark('g-' + k, 'cur', far ? lobby.stage === k : !listEdit && !S.rndStage && (S.stage || 'battlefield') === k); mark('g-' + k, 'out', listEdit && !L.includes(k)); show('g-on-' + k, listEdit && L.includes(k)); }); mark('g-random', 'cur', far ? lobby.stage === 'random' : S.rndStage === true); fighterPic('g-i-random', '?', 0, 1);
   } else if (screen === 'rules') {
     const k = presetOf(R), own = S.ruleSets || [], mine = own.findIndex(q => sameRules(q.set, R)); Object.keys(RULE_PRESETS).forEach(q => mark('r-set-' + q, 'cur', q === k));
     for (let i = 0; i < RULE_SETS_MAX; i++) { show('r-own' + (i + 1), i < own.length); if (own[i]) T('r-own' + (i + 1), own[i].name); mark('r-own' + (i + 1), 'cur', i === mine); }
@@ -5227,7 +5414,7 @@ function refreshScreen() {
     show('r-save', !k && mine < 0 && own.length < RULE_SETS_MAX); show('r-forget', mine >= 0); T('r-note', ruleName(R) + ': ' + ruleWords(R));
   } else if (screen === 'itemlist') {
     const off = R.without.split(','); T('i-freq', 'How often: ' + itemWord(R.items)); DROPS.forEach(k => { mark('i-' + k, 'out', off.includes(k)); itemPic(k); });
-  } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv();
+  } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv(); else if (screen === 'online') refreshOnline(); else if (screen === 'lobby') refreshLobby(); else if (screen === 'letters') refreshLetters();
   else if (screen === 'solo') {
     FIGHTER_KEYS.forEach(k => { show('q-f-' + k, isOpen(k)); fighterPic('q-i-' + k, k, k === S.p1 ? S.alt1 || 0 : 0, 0, true); mark('q-f-' + k, 'cur', k === S.p1); }); for (const k of Object.keys(SOLO_MODES)) { const v = (saveData.solo[k] || {})[S.p1]; T('q-r-' + k, v === undefined ? 'No record yet' : 'Record: ' + SOLO_MODES[k].show(v)); }
     T('q-r-events', EVENTS.filter((e, i) => eventDone(i, saveData.solo)).length + ' of ' + EVENTS.length + ' done');
@@ -5305,7 +5492,7 @@ function stagePic(id, keys) {   // one stage per call (a new 3D scene takes a mo
   [currentStage, platforms, stageForm] = keep; return true;
 }
 function stageLook() { return [settings.look, settings.flatStage, lowQuality()].join(); }
-bindTap('m-setup', () => openScreen('setup')); bindTap('o-chars', () => { openMenu(); openScreen('setup'); }); bindTap('o-stage', () => { openMenu(); openScreen('stages'); });
+bindTap('m-setup', () => openScreen('setup')); bindTap('o-chars', () => { const k = net.me < 0 ? 'setup' : hall && hall.line ? 'lobby' : 'online'; openMenu(); openScreen(k); }); bindTap('o-stage', () => { openMenu(); openScreen('stages'); });
 bindTap('s-back', () => openScreen(null)); bindTap('s-rules', () => openScreen('rules')); bindTap('s-stage', () => openScreen('stages')); bindTap('s-go', () => startMatch());
 bindTap('s-teams', () => { settings.teams = !settings.teams; refreshScreen(); }); bindTap('s-ff', () => { settings.ff = !settings.ff; refreshScreen(); });
 for (let n = 1; n <= MAX_SLOTS; n++) {
@@ -5313,11 +5500,11 @@ for (let n = 1; n <= MAX_SLOTS; n++) {
   bindTap('s-p' + n, act((S, i, K) => { if (slotInfo(S, i).ctl === 'off') nextControl(S, i, K); }));   // the picture: pick for this slot; an empty one is filled
 }
 FIGHTER_KEYS.concat('random').forEach(k => bindTap('s-f-' + k, () => { if (!isOpen(k)) return; pickFighter(settings, seatSel, k, openKeys()); refreshScreen(); say(k === 'random' ? 'Random' : FIGHTERS[k].name); }));
-STAGE_KEYS.forEach(k => bindTap('g-' + k, () => { if (!isOpen(k)) return;
+STAGE_KEYS.forEach(k => bindTap('g-' + k, () => { if (!isOpen(k)) return; if (lobby.state === 'room') { netStage(k); return; }
   if (listEdit) { const L = randomStages(settings, openStages(), false).slice(), i = L.indexOf(k); if (i < 0) L.push(k); else if (L.length > 1) L.splice(i, 1); settings.stageList = STAGE_KEYS.filter(q => L.includes(q)); if (settings.stageList.length === STAGE_KEYS.length) delete settings.stageList; refreshScreen(); return; }
   settings.stage = k; delete settings.rndStage; openScreen('setup');
 }));
-bindTap('g-random', () => { settings.rndStage = true; openScreen('setup'); }); bindTap('g-back', () => openScreen('setup')); bindTap('g-hazards', () => { settings.hazards = !settings.hazards; refreshScreen(); }); bindTap('g-list', () => { listEdit = !listEdit; refreshScreen(); });
+bindTap('g-random', () => { if (lobby.state === 'room') { netStage('random'); return; } settings.rndStage = true; openScreen('setup'); }); bindTap('g-back', () => openScreen(backFrom())); bindTap('g-hazards', () => { settings.hazards = !settings.hazards; refreshScreen(); }); bindTap('g-list', () => { listEdit = !listEdit; refreshScreen(); });
 bindTap('r-back', () => openScreen('setup')); bindTap('r-items', () => openScreen('itemlist')); bindTap('r-hazards', () => { settings.hazards = !settings.hazards; refreshScreen(); });
 Object.keys(RULE_PRESETS).forEach(k => bindTap('r-set-' + k, () => { setRules(presetRules(k)); refreshScreen(); }));
 for (let i = 0; i < RULE_SETS_MAX; i++) bindTap('r-own' + (i + 1), () => { const q = (settings.ruleSets || [])[i]; if (q) setRules(q.set); refreshScreen(); });
@@ -5328,7 +5515,7 @@ const setWithout = L => { settings.rules = Object.assign({}, settings.rules, { w
 DROPS.forEach(k => bindTap('i-' + k, () => { const L = matchRules().without.split(',').filter(Boolean); setWithout(L.includes(k) ? L.filter(q => q !== k) : L.length < DROPS.length - 1 ? L.concat(k) : L); }));
 bindTap('i-all', () => setWithout([])); bindTap('i-none', () => setWithout(DROPS.slice(1))); bindTap('i-back', () => openScreen('rules')); bindTap('i-freq', () => { const K = Object.keys(ITEM_FREQ); settings.items = K[(K.indexOf(settings.items || 'off') + 1) % K.length]; refreshScreen(); });
 // M2-ENG-01ap: TRAVEL lives in src/data/menus.js
-bindTap('m-settings', () => openScreen('settings')); bindTap('m-records', () => openScreen('records')); bindTap('m-credits', () => openScreen('credits')); ['n-back', 'h-back', 'k-back'].forEach(id => bindTap(id, () => openScreen(null))); wireUnlocks();   // M3-UI-03
+bindTap('m-settings', () => openScreen('settings')); bindTap('m-records', () => openScreen('records')); bindTap('m-credits', () => openScreen('credits')); ['n-back', 'h-back', 'k-back'].forEach(id => bindTap(id, () => openScreen(null))); wireUnlocks(); wireOnline();   // M3-UI-03
 SETTING_TABS.forEach(([k]) => bindTap('n-tab-' + k, () => { settingTab = k; refreshScreen(); })); ['all', ...FIGHTER_KEYS].forEach(k => bindTap('h-f-' + k, () => { recordOf = k; refreshScreen(); }));
 ['paddz', 'shieldT', 'chargeT', 'autoLC', 'quality', 'say', 'save', 'load'].forEach(k => bindTap('n-' + k, () => { ACT['c-' + k](); refreshScreen(); }));
 bindTap('n-master', () => { settings.vol.master = cycle(VOL_STEPS, settings.vol.master); refreshScreen(); }); bindTap('n-voice', () => { settings.vol.voice = cycle(VOL_STEPS, settings.vol.voice); refreshScreen(); say('Ready'); });   // M3-AUD-04c
@@ -5432,10 +5619,11 @@ if (navigator.serviceWorker && typeof location !== 'undefined') {
   else if (location.protocol === 'https:' || /[?&]app\b/.test(location.search)) S.register('./sw.js', { updateViaCache: 'none' }).then(() => S.ready).then(r => setTimeout(() => r.active.postMessage({ keep: [home, ...performance.getEntriesByType('resource').map(q => q.name).filter(u => !u.includes('/app/music/')), ...['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-180.png'].map(f => home + 'app/' + f)] }), 4000)).catch(() => {});   // this start went well: the shelf gets exactly these files
 }
 function screenKey(code) {   // (exact name) keys on the main menu and its screens: arrows or WASD move, Enter / Space / J press, Escape goes back; true = used
+  if (screen === 'letters' && letterKey(code)) return true;
   if (screen === 'start') { if (/^(F\d+|Tab|Shift|Control|Alt|Meta|CapsLock|Audio|Media|Volume|Browser)/.test(code)) return false; TAP['st-go']({ preventDefault() {} }); return true; }   // M3-UI-14: any key that is one
   const D = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] }[code];
   if (D) { if (!kbNav) { kbNav = true; menuSel = 0; markMenuSel(); } else moveSel(...D); return true; }
-  if (code === 'Escape') { if (screen) stopCupSim(); openScreen(screen ? SCREEN_BACK[screen] : 'start'); return true; }
+  if (code === 'Escape') { if (screen) stopCupSim(); openScreen(screen ? backFrom() : 'start'); return true; }
   if (/^(Enter|Space|KeyJ)$/.test(code)) { const id = kbNav ? menuItems()[menuSel] : screen === 'setup' ? 's-go' : !screen && code === 'Enter' ? 'm-start' : null; if (id && TAP[id]) TAP[id]({ preventDefault() {} }); return true; }
   return false;
 }

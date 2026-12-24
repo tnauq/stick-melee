@@ -25,8 +25,10 @@ export const tapes = (() => {
     const up = held & ~was[2], vx = un(x), vy = un(y), wx = un(was[0]), wy = un(was[1]), s = side(vx), o = oct(vx, vy);
     return [(up & 1 ? 1 : 0) | (up & 2 ? 2 : 0) | (up & 4 ? 4 : 0) | (up & 8 ? 8 : 0), (held & 16 ? (Math.abs(vx) > STICK.smash ? 1 : 0) : x === was[0] ? was[4] & 1 : 0) | (vy > STICK.smash && !(wy > STICK.smash) ? 2 : 0) | ((s !== 0 && s !== side(wx) ? s : 0) + 1) << 2 | (o >= 0 && o !== oct(wx, wy) ? o + 1 : 0) << 4];
   }
+  const follow = w => [w[0], w[1], w[2], ...edges(w, w[0], w[1], w[2]), w[5], NONE, NONE, w[8], w[9]];   // the update after w when nothing new is pressed
+  const axis = v => Math.min(160, v), fit = b => { const x = Array.from(b), pt = i => { if (x[i] > 160 || x[i + 1] > 160) x[i] = x[i + 1] = NONE; }; x[0] = axis(x[0]); x[1] = axis(x[1]); if ((x[4] >> 2 & 3) === 3) x[4] ^= 8; if (x[4] >> 4 > 8) x[4] &= 15; x[5] = Math.max(80, axis(x[5])); pt(6); pt(8); return x; };   // M4-NET-01: ten bytes from somewhere else, made valid
   return {
-    step, unpack, size: W,
+    step, pack, unpack, follow, fit, size: W, still: BLANK,
     blank: () => ({ out: [], run: 0, n: 0, was: BLANK.slice() }),   // an empty tape
     add(T, input) {
       const b = pack(input), w = T.was, dx = b[0] - w[0], dy = b[1] - w[1], E = edges(w, b[0], b[1], b[2]); let m = 0; const o = []; T.n++;
@@ -37,7 +39,7 @@ export const tapes = (() => {
     bytes: T => Uint8Array.from(T.run ? [...T.out, T.run - 1] : T.out),
     read(B) {   // -> ten bytes per update in one array; stops at the first damage
       const out = []; let w = BLANK.slice(), i = 0; const put = b => { out.push(...b); w = b; };
-      while (i < B.length) { const t = B[i++]; if (t < 64) { for (let k = 0; k <= t; k++) put([w[0], w[1], w[2], ...edges(w, w[0], w[1], w[2]), w[5], NONE, NONE, w[8], w[9]]); continue; }
+      while (i < B.length) { const t = B[i++]; if (t < 64) { for (let k = 0; k <= t; k++) put(follow(w)); continue; }
         const b = w.slice(); if (t < 128) { b[0] += (t >> 3 & 7) - 4; b[1] += (t & 7) - 4; [b[3], b[4]] = edges(w, b[0], b[1], b[2]); b[6] = b[7] = NONE; if (b[0] < 0 || b[1] < 0) break; put(b); continue; }
         if (t & 1) { b[0] += (B[i] >> 4) - 8; b[1] += (B[i++] & 15) - 8; } if (t & 2) { b[0] = B[i++]; b[1] = B[i++]; } if (t & 4) b[2] = B[i++]; [b[3], b[4]] = edges(w, b[0], b[1], b[2]); if (t & 8) { b[3] = B[i++]; b[4] = B[i++]; } b[6] = b[7] = NONE; if (t & 16) { b[6] = B[i++]; b[7] = B[i++]; } if (t & 32) { b[8] = B[i++]; b[9] = B[i++]; } if (t & 64) b[5] = B[i++];
         if (i > B.length || b.some(v => v === undefined || v < 0 || v > 255)) break; put(b); }
