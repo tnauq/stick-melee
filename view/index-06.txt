@@ -1,3 +1,9 @@
+function openItem(type, x, y, owner) {   // (exact name): a container opens: loot, a creature, or a bang; returns which
+  const K = ITEM_KINDS[type]; if (K.boom && itemRng() * K.boom < 1) { itemBlast(x, y, owner, ITEM_BOOM); return 'boom'; }
+  emit('fx', 'ring', x, y, { dur: 16, color: '#ffd23f', r: 46 }); emit('sfx', 'twinkle');
+  if (K.critters) { const c = spawnItem(K.critters[Math.floor(itemRng() * K.critters.length)], x, y - 6, true); if (c) { c.live = { owner }; c.age = 0; c.vy = -5; } return 'critter'; }
+  const n = K.all ? K.open : 1 + Math.floor(itemRng() * K.open); for (let i = 0; i < n; i++) { const kind = drawnItem(true), it = kind && spawnItem(kind, x + (i - (n - 1) / 2) * 18, y - 12, true); if (it) { it.vy = -5; it.vx = (i - (n - 1) / 2) * 1.7; } } return 'loot';
+}
 function fireSling(p, dir) {   // (exact name) M2-ITM-09: one pebble: an arc, not a line
   const it = heldItem(p); if (!it || !(it.n > 0)) return; it.n--; const P = PEBBLE, up = dir === 'up', d = (dir === 'back' ? -1 : 1) * p.facing;
   spawnProjectile(p, { x: p.x + d * (up ? 8 : 26), y: p.y - (up ? 56 : 22), vx: (up ? P.up[0] : P.vx) * d, vy: up ? P.up[1] : P.vy, g: P.g, life: P.life, r: P.r, dmg: P.dmg, bkb: P.bkb, kbg: P.kbg, kind: 'pebble' }); emit('sfx', 'throw');
@@ -110,6 +116,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
       victim.vx = 0; victim.intangible = Math.max(victim.intangible, C.inv || 12); victim.hitstop = lag; attacker.hitstop = Math.max(attacker.hitstop || 0, lag); victim.flash = 6;
       emit('sfx', 'lcancel'); emit('fx', 'ring', victim.x, victim.y - 20, { dur: 14, color: '#ffffff', r: 64 }); return;
     } }
+  if (victim.s && victim.s.trait && !opts.poke) { acting = victim.fighter; if (traitGuard(victim, attacker, dmg, opts, simApi)) { const lag = Math.min(8, hitlagFrames(dmg)); victim.hitstop = Math.max(victim.hitstop || 0, lag); attacker.hitstop = Math.max(attacker.hitstop || 0, lag); return; } }   // M2-FTR-MORE: a shield as big as its knight
   if (gameMode === 'training' && !isCpu(attacker)) training.adv = { a: attacker.id, v: victim.id, fa: -1, fv: -1, t: 0, val: null };
   victim.diPending = false; victim.dashT = 0; victim.running = false;
   victim.asdiPending = false;
@@ -143,6 +150,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     dealt = dmg * attacker.staleMult;
   }
   const hp0 = victim.hp; victim.hp = Math.min(999, victim.hp + dealt); creditHit(attacker, victim, victim.hp - hp0);   // M3-STAT-01a
+  if ((victim.s && victim.s.trait) || (attacker.id >= 0 && players[attacker.id] && players[attacker.id].s.trait)) { if (traitTold(players[attacker.id], victim, dealt, opts, simApi)) { const lag = hitlagFrames(dealt); victim.hitstop = lag; attacker.hitstop = Math.max(attacker.hitstop || 0, lag); victim.flash = 4; emit('particles', victim.x, victim.y - 20, 4, 0); return; } }   // M2-FTR-MORE: somebody who walks on through it
   emit('dmgnum', victim.x, victim.y - 75, victim.hp - hp0);   // M3-HUD-01a: the percent this hit added, for the optional popup (presentation decides)
   if (victim.overs && victim.overs.length) { const L = victim.overs.filter(q => q.until !== 'hit' && !(q.until === 'hard' && dmg >= 30)); if (L.length !== victim.overs.length) { victim.overs = L; setFighter(victim, victim.fighter); } }   // M2-ENG-05
   if (opts.noFlinch) { emit('particles', victim.x, victim.y - 20, 4, Math.sign(victim.x - attacker.x)); emit('hudshake', victim.id, 4); return; }   // M2-FTR-VOLT: damage only, the victim keeps acting (Fox's laser)

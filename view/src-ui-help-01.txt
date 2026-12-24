@@ -6,7 +6,7 @@ export const HELP_MOVES = [
   ['In the air', [['nair', '{attack}'], ['fair', 'forward {attack}'], ['bair', 'back {attack}'], ['uair', '{up} {attack}'], ['dair', '{down} {attack}']]],
   ['Specials', [['nspecial', '{special}'], ['sspecial', '{side} {special}'], ['uspecial', '{up} {special}'], ['dspecial', '{down} {special}']]],
 ];
-const HELP_KEYS = [['Move, dash', '{stick}'], ['Jump', '{jump}, short: only tap it'], ['Attack', '{attack}, hold it for a smash'], ['Special', '{special}'], ['Shield', '{shield}, with a direction: roll or dodge'], ['Grab', '{grab}, then a direction: throw'], ['Fall faster', '{down} in the air'], ['Pause', '{pause}']];
+const HELP_KEYS = [['Move, dash', '{stick}'], ['Jump', '{jump}, short: only tap it'], ['Attack', '{attack}, hold it for a strong attack'], ['Special', '{special}'], ['Shield', '{shield}, with a direction: roll or dodge'], ['Grab', '{grab}, then a direction: throw'], ['Fall faster', '{down} in the air'], ['Pause', '{pause}']];
 export function helpHtml() {
   return screenHead('hp-back', 'Help', btn('hp-who', '')) + '<div class="hp-cols"><div class="hp-side"><h3>Your controls</h3><div id="hp-keys" class="hp-table"></div><h3>This match</h3><div id="hp-rules" class="hp-table"></div></div><div id="hp-moves"></div></div>';
 }

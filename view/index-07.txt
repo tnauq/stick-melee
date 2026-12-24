@@ -50,7 +50,23 @@ const gadgetApi = {
   blast: (x, y, owner, B) => itemBlast(x, y, owner, B), drop(it) { items = items.filter(o => o !== it); }, shot: (p, o) => spawnProjectile(p, o), line(q) { platforms.push(q); }, stop: p => endAttack(p), wear(p, id, use) { if (use) addOverride(p, { id, use }); else dropOverride(p, id); },
   thin() { platforms = platforms.filter(q => !(q.ink <= 0)); players.forEach(p => { p.onPlat = -1; }); },
 };
-const simApi = { gadget: (p, f, m) => useGadget(p, f, m, gadgetApi), gadgetEnd: p => letGadgetGo(p, gadgetApi), emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, gust, ledgeNear, suck, copy: copyFrom, partner: partnerNear, pull: pullPartner, body: i => players[i] || null, mine: (p, kind) => projectiles.find(q => q.owner === p.id && q.kind === kind) || null, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], get pink() { return glowOf(acting); }, get hot() { return hotOf(glowOf(acting)); }, dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
+// M2-FTR-MORE: what the companions, traits and behaviours of the seventeen fighters of owner decision 47 may ask for on top (src/sim/crew.js).
+const crewApi = Object.assign({}, gadgetApi, {
+  shots: () => projectiles, body: i => players[i] || null, mf: () => matchFrames, zone: () => blastZone(), box: () => stageBox(), dim: p => p.hitstop > 0, over: (p, o) => addOverride(p, o), undo: (p, id) => dropOverride(p, id), holed: (s, x) => holed(s, x), team: (a, q) => allied(a, q.id), feet: p => p.y + 40, cpu: p => isCpu(p),
+  // Gust's wind: is v in the triangle between her hand, the kite and the ground under it?
+  inWind(p, q, v) { const ax = p.x, ay = p.y - 24, bx = q.x + p.facing * 24, by = q.y - 10, cx = bx, cy = p.y + 46, f = (x0, y0, x1, y1) => (x1 - x0) * (v.y - 12 - y0) - (y1 - y0) * (v.x - x0), s0 = f(ax, ay, bx, by), s1 = f(bx, by, cx, cy), s2 = f(cx, cy, ax, ay); return (s0 >= 0 && s1 >= 0 && s2 >= 0) || (s0 <= 0 && s1 <= 0 && s2 <= 0); },
+  gone(q) { projectiles = projectiles.filter(o => o !== q); }, crew: (p, kind) => projectiles.find(q => q.crew && q.owner === p.id && q.kind === kind) || null,
+  // H = { dmg, bkb, kbg, angle, electric, effect, stun, setKB, quiet (damage only) }; (x, y) = where it comes from, dir = which way it sends you (else away from x)
+  strike(owner, q, H, x, y, dir) { queueHit(projHitter({ owner, x: dir ? q.x - dir * 8 : x, y, vx: dir || q.x - x || 1 }), q, H.dmg, H.bkb || 0, H.angle === undefined ? 361 : H.angle, H.kbg === undefined ? 100 : H.kbg, Object.assign({ electric: !!H.electric }, H.effect ? { effect: H.effect, stun: H.stun } : null, H.quiet ? { noFlinch: true } : null, H.setKB ? { setKB: H.setKB } : null)); },
+  // Whose swing has just met this thing: { p, dmg, dir, type } or null, once per swing.
+  blow(q, r, tag = q.kind) {
+    for (const p of players) {
+      if (p.id === q.owner || p.stocks <= 0 || allied(q.owner, p.id) || !p.hitSnap) continue; const H = p.hitSnap, key = H.grp + ':' + tag + q.owner; if (p.hitLog && p.hitLog[key]) continue; const i = H.list.findIndex((h, j) => !H.ahs[j].grab && Math.hypot(h.x - q.x, h.y - q.y) < h.r + r); if (i < 0) continue;
+      const d = H.ahs[i].dmg; p.hitLog = Object.assign(p.hitLog || {}, { [key]: true }); p.hitstop = Math.max(p.hitstop || 0, Math.min(7, hitlagFrames(d))); emit('fx', 'star', q.x, q.y, { r: Math.min(26, 10 + d) }); emit('sfx', 'hit', d, false, hitSound(p, H.ahs[i])); return { p, dmg: d, dir: Math.sign(q.x - p.x) || p.facing, type: H.type };
+    } return null;
+  },
+});
+const simApi = { gadget: (p, f, m) => useGadget(p, f, m, gadgetApi), gadgetEnd: p => letGadgetGo(p, gadgetApi), emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, gust, ledgeNear, suck, copy: copyFrom, partner: partnerNear, pull: pullPartner, body: i => players[i] || null, mine: (p, kind) => projectiles.find(q => q.owner === p.id && q.kind === kind) || null, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], get pink() { return glowOf(acting); }, get hot() { return hotOf(glowOf(acting)); }, dark: '#9a5cff', darkPal: DARK_PAL, get G() { return crewApi; } };   // what a behaviour may call
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
@@ -233,49 +249,3 @@ function sampleP1Input(p, slot = 0, seat = null, S = inState[slot]) {   // seat 
 }
 
 // Melee mapping. kind: 'A' (normals) or 'B' (specials). Returns [type, heavyFlag].
-function chargeStoreStart(p, type) {   // M2-MECH-04a (exact name): after startAttack: a charge-storing special fires a stored charge, else (on the ground) charges from its chargeFrame
-  const d = p.attackType === type ? atkData(p) : null, C = d && d.charge;
-  if (!C || !C.store) return;
-  if ((p.storedCharge || 0) > 0) { p.chargeMult = 1 + CHARGE_BONUS * Math.min(p.storedCharge, C.max) / C.max; p.attackFrame = d.chargeFrame; p.storedCharge = 0; }
-  else if (p.onGround) p.chargeStore = true;
-}
-function endAttack(p) { if (p.attackType) { const B = specialOf(p); if (B && B.onEnd) B.onEnd(p, simApi); } p.sp = null; p.variant = null; p.chargeStore = false; p.attackFrame = 0; p.attackType = null; p.attackAir = false; p.heavy = false; p.chargeMult = 1; p.smashHold = false; p.bRevT = 0; }   // M1-ENG-02c: the attack family's exit (exact name)
-// M2-ENG-01y: DASH_ATK_SPEED lives in src/data/const.js
-function atkRoute(p, inp, kind, heavy) { return chooseAttack(p, inp, kind, heavy); }
-function runs(p) { return Math.abs(p.vx) > Math.min(DASH_ATK_SPEED, p.s.dash * 0.75); }   // (exact name) fast enough for a dash attack; Brick runs at 5.7, so the fixed 6.5 kept him from ever doing one
-function chooseAttack(p, inp, kind, heavy) {
-  const mx = inp.move;
-  const side = mx !== 0 && !inp.up && !inp.down;
-  if (kind === 'B') {
-    const L = (p.pending && p.pending.lock) || { up: inp.up, down: inp.down, move: mx };   // M1-ATK-12: press-frame direction
-    if (L.up) return ['uspecial', heavy];
-    if (L.down) return ['dspecial', heavy];
-    if (L.move) { p.facing = Math.sign(L.move); return ['sspecial', heavy]; } // side-B can turn you around
-    return ['nspecial', heavy];
-  }
-  if (!p.onGround) {
-    if (mx && Math.sign(mx) !== p.facing && !inp.up && !inp.down) return ['bair', heavy];
-    if (inp.down) return ['dair', heavy];
-    if (inp.up) return ['uair', heavy];
-    return [mx ? 'fair' : 'nair', heavy];
-  }
-  if (p.pending && p.pending.jcUp) return ['usmash', false];   // M1-ATK-03: up + A during jumpsquat = JC up-smash
-  const fwd = inp.analog && mx && Math.abs(inp.stickY) <= Math.abs(inp.stickX) * 1.2, up = inp.up && !fwd, down = inp.down && !fwd;   // M2-FTR-STICK: a stick within 50 degrees of level is forward (Melee); its height angles the move
-  if (heavy) {                         // smashes
-    if (up) return ['usmash', false];
-    if (down) return ['dsmash', false];
-    if (mx) p.facing = Math.sign(mx);
-    return ['fsmash', false];
-  }
-  if (p.pending && p.pending.flick) {
-    if (up) return ['usmash', false];
-    if (down) return ['dsmash', false];
-    if (mx) { p.facing = Math.sign(mx); return ['fsmash', false]; }
-  }
-  if (runs(p) || (p.pending && p.pending.dash)) return ['dashatk', false];
-  if (up) return ['utilt', false];
-  if (down) return ['dtilt', false];
-  if (mx) return ['ftilt', false];
-  return ['jab', false];
-}
-

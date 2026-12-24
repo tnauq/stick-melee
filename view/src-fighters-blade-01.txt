@@ -13,7 +13,7 @@ export const KIT_BLADE = {
   info: { look: 'Sword, cape, circlet', speed: 'Medium, long reach',   // words for the move list and the README (tools/move-list.js)
     moves: { jab: 'Two cuts', ftilt: 'Rising cut', utilt: 'Half moon', dtilt: 'Low poke', dashatk: 'Running cut', fsmash: 'Overhead cut', usmash: 'Skyward thrust', dsmash: 'Two-sided cut', nair: 'Double turn', fair: 'Arc', bair: 'Back arc', uair: 'High arc', dair: 'Low half moon', nspecial: 'Shield breaker', sspecial: 'Dancing blade', uspecial: 'Rising slash', dspecial: 'Counter' },
     specials: { nspecial: 'hold to charge; triple damage to shields', sspecial: 'press B again for up to 4 cuts, the stick aims them', uspecial: 'untouchable at the start, climbs fast', dspecial: 'turns a hit back on the attacker, 1.2 times as hard' } },
-  name: 'Blade', desc: 'Swordsman: long reach, strongest at the tip', weight: 87, power: 1.0, walk: 5.4, dash: 9.2, initialDash: 11, full: -17.4, short: -11.6, dj: -14.8, jumpsquat: 4, airJumps: 1, wallJump: false,
+  name: 'Blade', desc: 'Swordsman: long reach, strongest at the tip', weight: 82, power: 1.0, walk: 5.4, dash: 9.2, initialDash: 11, full: -17.4, short: -11.6, dj: -14.8, jumpsquat: 4, airJumps: 1, wallJump: false,
   gravity: 0.76, maxFall: 15.2, fastFall: 18.4, airMax: 4.8, airAccel: 0.56, line: 2.9, head: 14, look: 'cape', slideFriction: 0.93, grabReach: 12,
   weapon: { len: 60, grip: 0, rest: 42, style: 'sword' }, guard: [58, 22, -20, 30],
   actions: { spotdodge: { dur: 27, inv: [2, 17] }, runbrake: { dur: 17 }, runturn: { dur: 19 },

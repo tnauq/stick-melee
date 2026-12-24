@@ -1789,7 +1789,7 @@ spec: Weight 60. Looks: a pure black silhouette with no lines, drawn in "frames"
 done when: the general list plus: Judgement values 1-9 each appear in 900 seeded trials with frequency 1/9 ± 3%; the bucket absorbs 3 projectiles then fires; `noLCancel` aerials have equal landing lag with or without the L-cancel press.
 
 ### M2-FTR-MORE Seventeen more fighters
-status: ASSIGNED [MANUAL] owner session 2026-12-24 (built in batches; docs/concepts-1.0.md has all of them)
+status: DONE dac9519 (sections 514, 391, 399, 402, 482, 483)
 area: fighter   deps: M2-FTR-SHROOM   size: XL
 why: owner decision 47.
 spec: Boing, Rook, Mop, Snowball, Doodle, Hive, Rikishi, Hose, Gust, Dyno, Brolly, Burrow, Strings, Ribbon, Flambe, and the two that had just missed: Orbit (an astronaut with a moon) and Magnus (magnets for hands). Each with everything DEV_RULES "Fighter kits" asks for: kit, look, habits for the CPU, voice, six outfits, headgear and trail, a Target Test course with a proof that it can be cleared, an ending, a page, a place in Adventure, its numbers in the balance table.
@@ -2915,7 +2915,7 @@ done when: the checklist in REVIEW.md is all VERIFIED.
 ## M4 release (owner decision 12)
 
 ### M4-LEGAL-01 Trademark and naming pass
-status: TODO (verify run aa352e1: part a DONE 56e3340, section 279; part b settled by owner decision 39; left: README / itch page / manifest wording at release) Earlier: ASSIGNED 5b77197 (verify run: part a = REVIEW item 70, Lucas) Earlier: TODO (spec run 30ee13b: part a = Backlog 132 [READY], section 279: pad layout 'GameCube' -> 'Classic', page title without 'Low TTK'; part b = the game's public name: settled by owner decision 39 (keep "Stick Melee"); left after part a: the README / itch page / manifest wording at release) Earlier: TODO
+status: DONE dac9519 (sections 279, 516)
 area: legal   deps: M2-STG-01   size: M
 why: Owner decision 13: rename everything trademarked in player-facing text before any public release. The game's name "Stick Melee" contains "Melee", which is a common word but strongly associated with the Nintendo game; "Super Smash Bros." appears in the README.
 spec: List every player-facing string (title, menus, README, page `<title>`, manifest name, itch page) that names Nintendo products, characters or stages. Replace them with original names. The README may say "inspired by Super Smash Bros. Melee" with a "not affiliated with or endorsed by Nintendo" line (descriptive use), but the game itself doesn't use the marks. Decide the game's public name: keeping "Stick Melee" is the owner's call (the reviewer writes the options; this item is BLOCKED on an owner decision once reached).
@@ -3247,7 +3247,7 @@ spec: Melee's "Vs. Records": a matrix of wins between each pair of fighters (and
 done when: a scripted set of 5 matches gives the right matrix.
 
 ### M4-DOC-01 README for 1.0
-status: TODO
+status: DONE dac9519 (README, CONTRIBUTING; section 402 keeps the tables)
 area: docs   deps: M4-LEGAL-01   size: S
 spec: Rewrite the player-facing README for 1.0: what the game is, how to play on phone, keyboard and pad, a short move guide link (the in-game tutorial), online play instructions (room codes and manual codes), how to install the PWA, the disclaimer, credits, and the license. Developer notes move to a `CONTRIBUTING.md` (the agents' process, the tests).
 done when: README has no Nintendo trademarks except in the disclaimer (the M4-LEGAL-01 test covers it); every section exists.

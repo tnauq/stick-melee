@@ -276,7 +276,7 @@ function simStep() {
     if (p.flash > 0) p.flash--;
     if (p.powershieldT > 0) p.powershieldT--;
     if (p.twinkle > 0) p.twinkle--;
-    p.noGrav = false;
+    p.noGrav = false; if (p.s.trait) stepTrait(p, simApi);   // M2-FTR-MORE: what a fighter is all the time (src/sim/crew.js)
 
     // Shield health: drains while held, regenerates otherwise, breaks at 0.
     if (p.shielding) { p.shieldHP -= SHIELD_DRAIN * (1 - 0.94 * shieldLight(p)); if (p.shieldHP <= 0) shieldBreak(p); }

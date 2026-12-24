@@ -226,7 +226,7 @@ function respawn(p) {
   p.hitstun = 0;
   p.tumble = false;
   p.fastFalling = false;
-  p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null; p.airOnce = false; p.stored = null; p.trip = 0; p.dose = 0; p.cone = 0; p.pearls = null; p.actT = p.bumpT = 0; p.wet = false;
+  p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null; p.airOnce = false; p.stored = null; p.own = null; p.pole = null; projectiles = projectiles.filter(q => !(q.crew && q.owner === p.id && !q.stays)); p.trip = 0; p.dose = 0; p.cone = 0; p.pearls = null; p.actT = p.bumpT = 0; p.wet = false;
   p.action = null; endLedge(p); p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
   if (p.grabInfo) releaseGrab(p, false);
   startAction(p, 'respawn'); specialStart(p);
