@@ -602,7 +602,7 @@ Baseline for M1-PERF-01. Harness: 2 players (Stick vs Hard CPU Brick, Battlefiel
 - `update()` allocates little; per-hit bursts come from `spawnParticles` / `spawnBlood` objects and the per-frame CPU `p2.input = {...}` object (a pool would remove both).
 
 ## How fast it is (ROADMAP G7, M3-ART-01, M4-PERF-01, M4-PERF-02, M4-NET-10)
-Measured by `node tools/perf.js --write`: Chromium with its processor slowed down four times (about a phone with a Snapdragon 665), a phone's screen of 844 x 390 at two pixels to one, milliseconds per picture; 95 % = 19 of 20 are faster. The graphics card's share is not in it, the machine that measures has none. The budget: an update 2 ms, a picture at low quality 8 ms, a match that goes back eight updates 8 ms, the first visit under 1 MB, its title after 2 s.
+Measured by `node tools/perf.js --write`: Chromium, every time multiplied by four (about a phone with a Snapdragon 665 against one core here), a phone's screen of 844 x 390 at two pixels to one, milliseconds per picture; 95 % = 19 of 20 are faster. At 60 pictures a second there are 16.7 ms for all of it. The graphics card's share is not in it, the machine that measures has none. The budget: the rules of an update 2 ms, a picture at low quality 8 ms, a match that goes back eight updates 8 ms, the first visit under 1 MB, its title after 2 s.
 
 Four players at level 9 (Stick, Hive, Orbit, Twins), many items, hazards and blood on, on every stage, the slowest first:
 <!-- perf-stages:start -->

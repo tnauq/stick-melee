@@ -4608,32 +4608,23 @@ function restore(snap) {   // M4-DET-03a (exact name): sets the sim back to a sn
 // M2-ENG-01al: SNAP_RING lives in src/data/const.js
 const snapRing = Array.from({ length: SNAP_RING }, () => ({}));   // M4-DET-03b (exact name): preallocated slots, reused
 let snapHead = 0;
-function copyInto(dst, src, skip) {   // M4-DET-03b (exact name)
-  if (Array.isArray(src)) dst.length = src.length;
-  for (const k in src) {
-    if (k === skip) continue;
-    const v = src[k];
-    if (typeof v === 'function' || v === undefined) { delete dst[k]; continue; }
-    if (v == null || typeof v !== 'object') { dst[k] = v; continue; }
-    if (Array.isArray(v)) {
-      dst[k] = copyInto(Array.isArray(dst[k]) ? dst[k] : [], v);
-    } else {
-      dst[k] = copyInto(dst[k] && typeof dst[k] === 'object' && !Array.isArray(dst[k]) ? dst[k] : {}, v);
-    }
-  }
-  if (!Array.isArray(dst)) {
-    for (const k of Object.keys(dst)) {
-      if (k === skip) continue;
-      if (!(k in src) && typeof dst[k] !== 'function') delete dst[k];
-    }
-  }
+function copyInto(dst, src, skip) {   // M4-DET-03b (exact name): dst becomes a copy of src, down to the last list, in the objects it has already; functions and empty places are left out
+  const other = (d, v) => (d && typeof d === 'object' && Array.isArray(d) === Array.isArray(v) ? d : Array.isArray(v) ? [] : {});
+  if (Array.isArray(src)) { const n = src.length; if (dst.length !== n) dst.length = n; for (let i = 0; i < n; i++) { const v = src[i], t = typeof v; if (v === null || (t !== 'object' && t !== 'function' && t !== 'undefined')) dst[i] = v; else if (t === 'object') dst[i] = copyInto(other(dst[i], v), v); else delete dst[i]; } return dst; }
+  let n = 0, m = 0; for (const k in src) { if (k === skip) continue; const v = src[k], t = typeof v; if (v === null || (t !== 'object' && t !== 'function' && t !== 'undefined')) { dst[k] = v; n++; } else if (t === 'object') { dst[k] = copyInto(other(dst[k], v), v); n++; } else delete dst[k]; }
+  for (const k in dst) if (k !== skip) m++; if (m !== n) for (const k of Object.keys(dst)) if (k !== skip && !(k in src) && typeof dst[k] !== 'function') delete dst[k];   // as many names as before = the same names
   return dst;
+}
+function copyPlayer(dst, src, was) {   // the same for a player's hundred values; was = the names it wrote into dst the last time (null = never); returns the names
+  const K = Object.keys(src), n = K.length; let same = !!was && was.length === n;
+  for (let i = 0; i < n; i++) { const k = K[i]; if (same && was[i] !== k) same = false; if (k === 's') continue; const v = src[k], t = typeof v; if (v === null || (t !== 'object' && t !== 'function' && t !== 'undefined')) dst[k] = v; else if (t === 'object') { const d = dst[k]; dst[k] = copyInto(d && typeof d === 'object' && Array.isArray(d) === Array.isArray(v) ? d : Array.isArray(v) ? [] : {}, v); } else delete dst[k]; }
+  if (!same) for (const k of Object.keys(dst)) if (k !== 's' && !(k in src) && typeof dst[k] !== 'function') delete dst[k]; return K;
 }
 function snapshotRing(at = snapHead) {   // M4-DET-03b (exact name)
   const i = at, S = snapRing[i]; snapHead = (i + 1) % SNAP_RING;
   if (!S.players) S.players = [];
-  S.players.length = players.length;
-  for (let j = 0; j < players.length; j++) S.players[j] = copyInto(S.players[j] || {}, players[j], 's');
+  if (!S.names) S.names = []; S.players.length = S.names.length = players.length;
+  for (let j = 0; j < players.length; j++) { const old = S.players[j]; if (!old) S.players[j] = {}; S.names[j] = copyPlayer(S.players[j], players[j], old ? S.names[j] : null); }
   S.projectiles = copyInto(S.projectiles || [], projectiles);
   S.items = copyInto(S.items || [], items);
   S.platforms = copyInto(S.platforms || [], platforms);
