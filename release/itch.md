@@ -31,4 +31,4 @@ Keyboard, pads and touch; every button can be changed. No adverts, no accounts, 
 A fan's own game in a genre he loves. Not affiliated with or endorsed by Nintendo; everything in it is original.
 
 ## Pictures
-`node tools/page-pictures.js dist/pictures` takes them from the game itself (1280 x 720): the cover (630 x 500), five fights, the characters, the stages, the map of Adventure, the page of a fighter. None of them shows a secret fighter or the Secret Forest; pictures made before 2026-12-25 do and must not be uploaded.
+`node tools/page-pictures.js dist/pictures` takes them from the game itself (1280 x 720): the cover (630 x 500), five fights, the characters, the stages, the map of Adventure, the page of a fighter.
