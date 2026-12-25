@@ -1,3 +1,8 @@
+## 2026-12-25T09:10:05-06:00 [MANUAL] No secrets in the public pictures (Claude, at the owner's request)
+- The pictures of the README and those for itch.io showed Echo, Glitch, Shroom and the Secret Forest: start, cover, fight-3, characters, stages and the page of a fighter. The game itself is untouched.
+- `tools/page-pictures.js` no longer opens everything (`openAll`) but every unlock except the secrets, which it reads from the game's tables (`secret` in a kit; a stage that only Adventure+ opens). The start screen leaves the three out by itself, the headlines say "3 more hide somewhere". A fight in the list that names a secret stops the script (tried with the old fight-3).
+- fight-3 is Puff, Strings, Golem and Zip on Pinball now; start, fight-3, characters and stages in docs/pictures are new.
+
 ## 2026-12-25T08:23:00-06:00 [MANUAL] 1.5.1: Competitive as at newer events (Claude, at the owner's request)
 - Owner decision 52: `formsOn()` (src/sim/world.js) says whether Arena Shift changes its ground: with the hazards on, and in the solo modes. Without them (Competitive has them off) the base form stays, nothing shakes, no sign and no "SHIFT!" on the screen in the stadium (`getPlatforms`, `stepPlatforms`, the tremor in src/sim/match.js, `signsAt`, `scoreboard`). A replay of 1.5.0 on this stage without hazards says from 1:00 on that it no longer matches.
 - `STARTERS` = battlefield, storyheights, dreamfields, fountain, arena; `COUNTERPICKS` = fd (src/modes/series.js), for sets on one device, in tournaments and online.

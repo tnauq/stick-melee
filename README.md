@@ -4,14 +4,14 @@ A fast platform fighter for the browser. Thirty-four fighters in thick ink, thir
 
 **[Play it](https://tnauq.github.io/stick-melee/)**
 
-[![Two fists meet, the whole cast behind them](docs/pictures/start.jpg)](https://tnauq.github.io/stick-melee/)
+[![Two fists meet, the cast behind them](docs/pictures/start.jpg)](https://tnauq.github.io/stick-melee/)
 
 Nobody has a life bar. Every hit adds to your percentage, the higher it is the further you fly, and whoever flies out of the picture has lost a stock. Matches are short: a clean hit at 90 % is usually the last one.
 
 | | |
 |---|---|
-| ![Orbit, Rook, Stick and Flambé under a rocket](docs/pictures/fight-1.jpg) | ![Shroom, Strings, Golem and Zip between glowing mushrooms](docs/pictures/fight-3.jpg) |
-| ![The screen with all characters](docs/pictures/characters.jpg) | ![The screen with all stages](docs/pictures/stages.jpg) |
+| ![Orbit, Rook, Stick and Flambé under a rocket](docs/pictures/fight-1.jpg) | ![Puff, Strings, Golem and Zip on the lights of a pinball table](docs/pictures/fight-3.jpg) |
+| ![The screen with the characters](docs/pictures/characters.jpg) | ![The screen with the stages](docs/pictures/stages.jpg) |
 
 - [Your first minute](#your-first-minute)
 - [Controls](#controls)
