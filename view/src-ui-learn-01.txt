@@ -5,9 +5,9 @@ import { tr } from './words.js';
 const LEARN_BASICS = 7, keyCap = t => '<kbd>' + t + '</kbd>';
 const lessonTile = (L, i) => `<button id="f-${i}"><i id="f-m${i}">${i + 1}</i><b>${L.name}</b></button>`;
 export function learnHtml() {
-  return screenHead('f-back', 'How to play', btn('f-free', 'Free training')) + `<div class="f-cols"><div><h3>The basics</h3><div class="f-list">${LESSONS.slice(0, LEARN_BASICS).map(lessonTile).join('')}</div></div><div><h3>The tricks</h3><div class="f-list">${LESSONS.slice(LEARN_BASICS).map((L, i) => lessonTile(L, i + LEARN_BASICS)).join('')}</div></div></div><div class="row s-foot">${btn('f-go', 'Start', 'big')}</div><div class="desc" id="f-note"></div>`;
+  return screenHead('f-back', 'Practice') + `<div class="f-cols"><div><h3>The basics</h3><div class="f-list">${LESSONS.slice(0, LEARN_BASICS).map(lessonTile).join('')}</div></div><div><h3>The tricks</h3><div class="f-list">${LESSONS.slice(LEARN_BASICS).map((L, i) => lessonTile(L, i + LEARN_BASICS)).join('')}</div></div></div><div class="row s-foot">${btn('f-go', 'Start', 'big')}${btn('f-free', 'Free training')}</div><div class="desc" id="f-note"></div>`;
 }
-export function learnItems() { return ['f-go', ...LESSONS.map((L, i) => 'f-' + i), 'f-free', 'f-back']; }
+export function learnItems(all = false) { return [...(all ? ['f-free', 'f-go'] : ['f-go', 'f-free']), ...LESSONS.map((L, i) => 'f-' + i), 'f-back']; }   // all = every lesson has been done: free training comes first
 export function teachFrame() { return '<div id="te-text"></div><div id="te-side"><button id="te-skip">Skip</button><button id="te-list">Lessons</button></div>'; }
 // ---- the names of the buttons
 const KEY_LABELS = { ArrowLeft: '\u2190', ArrowRight: '\u2192', ArrowUp: '\u2191', ArrowDown: '\u2193', ShiftLeft: 'Shift', ShiftRight: 'Right Shift', AltLeft: 'Alt', AltRight: 'Right Alt', Semicolon: ';', Comma: ',', Period: '.', Slash: '/', Space: 'Space' };

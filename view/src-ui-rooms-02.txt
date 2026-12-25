@@ -23,6 +23,7 @@ export function fillScreens() {   // once, before the buttons are wired: what is
   $('rules').innerHTML = rulesHtml();
   $('itemlist').innerHTML = itemsHtml(DROPS);
   $('solo').innerHTML = soloHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name), SOLO_MODES);
+  $('crowd').innerHTML = crowdHtml(SOLO_MODES); $('more').innerHTML = moreHtml();
   $('events').innerHTML = eventsHtml(EVENTS);
   $('tour').innerHTML = tourHtml();
   $('adv').innerHTML = advHtml();

@@ -75,7 +75,7 @@ export function showCup() {   // (exact name) refreshScreen's part for this scre
 const cupEdit = f => () => { f(cupSet.who[cupSet.sel], cupSet.sel); saveCup(); refreshScreen(); }, stopThen = f => () => { stopCupSim(); f(); refreshScreen(); };
 export function wireCups() {   // once, when the page is there: its buttons and listeners
   bindTap('m-cup', () => { cupSet.seen = null; openScreen('cup'); });
-  bindTap('u-back', stopThen(() => openScreen(null)));
+  bindTap('u-back', stopThen(() => openScreen('more')));
   bindTap('u-less', cupEdit(() => { cupSet.n = Math.max(CUP_MIN, cupSet.n - 1); }));
   bindTap('u-more', cupEdit(() => { cupSet.n = Math.min(CUP_MAX, cupSet.n + 1); }));
   bindTap('u-count', cupEdit(() => { cupSet.n = [4, 8, 16, 32].find(n => n > cupSet.n) || 4; }));

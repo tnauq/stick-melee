@@ -64,6 +64,7 @@ export const SOLO_MODES = {
   mmcruel: multi('Cruel', 'They hit back, and they hardly fly', { cruel: true }),
   ...Object.fromEntries(EVENTS.map((e, i) => ['ev' + (i + 1), e])),
 };
+export const CROWD_MODES = Object.keys(SOLO_MODES).filter(k => /^mm/.test(k));   // the six kinds of Multi-Man
 export function betterScore(mode, a, b) { return b === undefined || b === null || (mode.more === 'low' ? a < b : a > b); }   // is a better than the record b?
 // Records: { mode key: { fighter: score } }; anything else is dropped. An empty object = nothing played yet.
 export function cleanRecords(raw, fighters) {
