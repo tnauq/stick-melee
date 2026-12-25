@@ -14,6 +14,7 @@ import { again, skipEntrance, startMatch, togglePause } from '../ui/flow.js';
 import { refreshControls } from '../ui/keys.js';
 import { cinemaPad, cinemaPlay } from '../ui/cinema.js';
 import { closePhoto, photo, photoPad } from '../ui/photo.js';
+import { buildPad, stepOut } from '../ui/builder.js';
 import { closeHelp, helpFor } from '../ui/aids.js';
 import { stopCupSim } from '../ui/cups.js';
 import { backFrom, openScreen, refreshScreen, saveNow, seatSelTo } from '../ui/rooms.js';
@@ -81,6 +82,7 @@ export function pollPadButtons() {
   if (cinema.on) { cinemaPad(pads, nav); prevNavTo(nav); return; }
   if (photo.on) { photoPad(pads, nav); prevNavTo(nav); return; }
   if (screen === 'shoot') { shootPad(pads, nav); prevNavTo(nav); return; }
+  if (screen === 'build') buildPad(pads);   // M5-STG-01: beside the buttons, which it walks like on every screen
   const items = anyPad ? menuItems() : [];
   if (items.length) {
     const curState = controlsOpen ? 'controls' : screen || matchState;
@@ -92,7 +94,7 @@ export function pollPadButtons() {
     if (nav.a && !prevNav.a && sel && TAP[sel]) { TAP[sel]({ preventDefault() {} }); padMenuLockTo(true); }
     else if (nav.b && !prevNav.b && helpFor) { closeHelp(); padMenuLockTo(true); }
     else if (nav.b && !prevNav.b && matchState === 'paused') { togglePause(); padMenuLockTo(true); }
-    else if (nav.b && !prevNav.b && screen) { stopCupSim(); openScreen(backFrom()); padMenuLockTo(true); }
+    else if (nav.b && !prevNav.b && screen) { stopCupSim(); if (screen === 'build') stepOut(); else openScreen(backFrom()); padMenuLockTo(true); }
     else if (nav.b && !prevNav.b && matchState === 'menu' && !controlsOpen) { openScreen('start'); padMenuLockTo(true); }   // M3-UI-14
     else if (nav.b && !prevNav.b && controlsOpen) { TAP['c-back']({ preventDefault() {} }); padMenuLockTo(true); }
     if (matchState === 'menu' && !controlsOpen && !screen) { if (nav.x && !prevNav.x) TAP['m-a1']({ preventDefault() {} }); if (nav.y && !prevNav.y) TAP['m-a2']({ preventDefault() {} }); }

@@ -19,6 +19,7 @@ import { STUNS } from '../data/relays.js';
 import { STAGES } from '../data/stages.js';
 import { STICK } from '../data/thresholds.js';
 import { presetRules, RULES } from '../sim/rules.js';
+import { packPlan, readPlan } from '../sim/plan.js';
 import { SPECIAL_DEFAULT, SPECIALS } from '../sim/specials.js';
 import { settings } from '../sim/world.js';
 import { newSeries, SERIES_BEST, seriesOver, seriesTurn } from '../modes/series.js';
@@ -42,15 +43,15 @@ export const ROOM = 4, WATCHERS = 6;   // (exact names) how many can play togeth
 export let hall = null;   // (exact name) the hall while the online screens are in use (src/net/hall.js)
 export function hallTo(v) { return (hall = v); }
 // (exact name) state: '' (the hall), 'open' (the host, waiting for somebody), 'join' (on the way in), 'hand', 'invite', 'reply', 'room' (somebody else is here), 'watch'; me: my number; all: who is in the room, the host first: { no, id, name, tag, f, alt, hat, trail, ready, team, ping };
-// places: how many may be; teams: 0 = none, 1 = teams, 2 = and hits count among mates; turn: how often the host has changed something that counts; fight: the numbers of those who are in a match now; seen: how many watch; theirs: the host's rules, for the others; mine: what I play
-export const lobby = { state: '', host: false, code: '', friend: false, mail: '', note: '', call: '', invited: '', list: [], mine: null, me: 0, all: [], count: 0, places: 2, stage: 'random', rules: 'competitive', theirs: null, best: 1, teams: 0, turn: 0, round: 0, fight: [], seen: 0, ping: 0, pingAt: 0, away: false, why: '' };
+// places: how many may be; teams: 0 = none, 1 = teams, 2 = and hits count among mates; turn: how often the host has changed something that counts; fight: the numbers of those who are in a match now; seen: how many watch; theirs: the host's rules, for the others; mine: what I play; plan: how the stage `own` is built (M5-STG-01)
+export const lobby = { state: '', host: false, code: '', friend: false, mail: '', note: '', call: '', invited: '', list: [], mine: null, me: 0, all: [], count: 0, places: 2, stage: 'random', plan: '', rules: 'competitive', theirs: null, best: 1, teams: 0, turn: 0, round: 0, fight: [], seen: 0, ping: 0, pingAt: 0, away: false, why: '' };
 let mesh = null, codePrint = '';   // who reaches whom (src/net/crew.js); a checksum of this version of the game
 export const feeds = new Map();   // (exact name) the host: every guest's line -> { no: his number (0 = he has not said hello yet, -1 = he only watches), on: he has got the beginning of the running match, see: he wants to see it }
 export const REPLAY_KNOWN = { fighters: FIGHTER_KEYS, stages: Object.keys(STAGES), modes: Object.keys(SOLO_MODES), versus: STAGE_KEYS, items: Object.keys(ITEM_FREQ) };   // (exact name) what a replay may speak of
 export const NET_KNOWN = { fighters: FIGHTER_KEYS, stages: STAGE_KEYS, items: Object.keys(ITEM_FREQ), hats: Object.keys(HATS), trails: Object.keys(TRAILS) };
 export function netVersion() {   // (exact name) two games can only play the same match when they are the same game: a checksum of what the deploy says about its files (SOURCE) and of the tables it goes by
   if (codePrint) return codePrint; let h = 0x811c9dc5; const put = t => { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } };
-  put(SOURCE); put(JSON.stringify([FIGHTERS, STAGES, attacks, HITBOXES, SPECIALS, SPECIAL_DEFAULT, ITEM_TYPES, ITEM_KINDS, ARM_POSES, ATTACK_ARMS, THROWS, RULES, STICK, FX_KINDS], (k, v) => (typeof v === 'function' ? String(v) : v))); return codePrint = h.toString(36);
+  put(SOURCE); put(JSON.stringify([FIGHTERS, Object.assign({}, STAGES, { own: undefined }), attacks, HITBOXES, SPECIALS, SPECIAL_DEFAULT, ITEM_TYPES, ITEM_KINDS, ARM_POSES, ATTACK_ARMS, THROWS, RULES, STICK, FX_KINDS], (k, v) => (typeof v === 'function' ? String(v) : v))); return codePrint = h.toString(36);
 }
 // ---- who is here
 export const member = no => lobby.all.find(q => q.no === no) || null, myself = () => member(lobby.me), mates = () => lobby.all.filter(q => q.no !== lobby.me);   // (exact names)
@@ -97,14 +98,15 @@ function leaves(no, why) {   // (exact name) he is gone from the room, and from 
 export function sendAway(no) { feeds.forEach((f, X) => { if (f.no !== no) return; feeds.delete(X); farewell(X, { t: 'bye', why: 'host' }); leaves(no, 'has left'); }); }   // (exact name) the host gives the place to somebody else
 let card = '';
 export function tellRoom() {   // (exact name) the host: this is how things stand
-  if (!lobby.host || !lobby.state) return; lobby.seen = watchers(); const o = { t: 'room', L: lobby.all.map(({ ping, name, tag, ...q }) => (lobby.friend && tag ? { ...q, tag } : q)), s: lobby.stage, r: netRules(), b: lobby.best, m: lobby.places, q: lobby.teams, n: lobby.turn, z: lobby.fight, w: lobby.seen, c: lobby.code };
+  if (!lobby.host || !lobby.state) return; lobby.seen = watchers(); const o = { t: 'room', L: lobby.all.map(({ ping, name, tag, ...q }) => (lobby.friend && tag ? { ...q, tag } : q)), s: lobby.stage, u: lobby.stage === 'own' ? planToSend() : undefined, r: netRules(), b: lobby.best, m: lobby.places, q: lobby.teams, n: lobby.turn, z: lobby.fight, w: lobby.seen, c: lobby.code };
   feeds.forEach((f, X) => { if (f.no) X.say(Object.assign({ you: f.no }, o)); }); const c = JSON.stringify(roomCard()); if (hall && c !== card) { card = c; hall.tell(); } if (screen === 'lobby') refreshScreen();
 }
+function planToSend() { const p = readPlan(lobby.plan); return !p ? '' : lobby.friend ? lobby.plan : packPlan(Object.assign(p, { name: 'Own stage' })); }   // (exact name) among strangers nobody can write a word to somebody else, not even as the name of a stage
 export function roomChanged() { if (!lobby.host) return; lobby.turn++; lobby.all.forEach(q => { q.ready = false; }); tellRoom(); }   // (exact name) another stage, other rules, other teams: everybody has to say yes again
 export function netStart() {   // (exact name) all are ready: the host writes the match down and sends it to those who play
   const L = lobby.all, R = netRules(); if (!lobby.host || net.live || lobby.fight.length || L.length < 2 || !L.every(q => q.ready) || !teamsFit()) return;
   if (lobby.best > 1 && !(series && series.how === 'net' && series.S.stage)) { const first = series && series.how === 'net' && seriesOver(series.S) < 0 ? -1 : Math.floor(Math.random() * 2); tellFar({ t: 'strikes', first }); netStrikes(first); return; }   // M4-NET-08
-  const S = lobby.stage === 'random' ? randomStages(settings, openStages(), ruleName(R) === 'Competitive') : [lobby.stage], o = { slots: L.map(({ f, alt, hat, trail, team }) => ({ f, alt, hat, trail, team })), who: L.map(q => q.no), rules: R, stage: lobby.best > 1 ? series.S.stage : pickOne(S), seed: Math.floor(Math.random() * 4294967296), round: ++lobby.round & 255 }, M = cleanMatch(o, NET_KNOWN);
+  const S = lobby.stage === 'random' ? randomStages(settings, openStages(), ruleName(R) === 'Competitive') : [lobby.stage], o = { slots: L.map(({ f, alt, hat, trail, team }) => ({ f, alt, hat, trail, team })), who: L.map(q => q.no), rules: R, stage: lobby.best > 1 ? series.S.stage : pickOne(S), plan: planToSend(), seed: Math.floor(Math.random() * 4294967296), round: ++lobby.round & 255 }, M = cleanMatch(o, NET_KNOWN);
   tellFar({ t: 'start', M: o }); netBegin(M);
 }
 export const teamsFit = () => !lobby.teams || new Set(lobby.all.map(q => q.team)).size > 1;   // (exact name) teams need two sides
@@ -116,7 +118,7 @@ function takeRoom(o) {   // (exact name) how things stand, from the host
   const int = (v, lo, hi, d) => (Number.isInteger(v) && v >= lo && v <= hi ? v : d), was = lobby.state, old = lobby.all, me = int(o.you, -1, 1e6, -1); if (me === 0) return; lobby.friend = lobby.friend || !!o.c;
   lobby.all = (Array.isArray(o.L) ? o.L : []).slice(0, ROOM).map(q => { const no = int(q && q.no, 0, 1e6, 1e6), id = String(q && q.id).slice(0, 12), p = old.find(x => x.no === no); return Object.assign(cleanPick(q, NET_KNOWN), { no, id, name: gameName(id), ready: q.ready === true, team: int(q.team, 0, 1, 0), ping: p ? p.ping : 0 }); });
   lobby.me = me; if (me > 0 && !myself()) return; if (me > 0) Object.assign(myself(), lobby.mine); const b = SERIES_BEST.includes(o.b) ? o.b : 1; if (b !== lobby.best || lobby.all.length !== 2) seriesTo(null); lobby.best = b;
-  Object.assign(lobby, { host: false, stage: STAGE_KEYS.includes(o.s) ? o.s : 'random', teams: int(o.q, 0, 2, 0), places: int(o.m, 2, ROOM, 2), turn: int(o.n, 0, 1e9, 0), seen: int(o.w, 0, WATCHERS, 0), fight: (Array.isArray(o.z) ? o.z : []).filter(k => lobby.all.some(q => q.no === k)), state: me > 0 ? 'room' : 'watch' }); lobby.theirs = onlineRules(o.r, NET_KNOWN.items, lobby.teams); lobby.code = lobby.friend ? String(o.c || '').slice(0, 5) : '';
+  Object.assign(lobby, { host: false, stage: STAGE_KEYS.includes(o.s) || (o.s === 'own' && readPlan(o.u)) ? o.s : 'random', plan: o.s === 'own' ? o.u : '', teams: int(o.q, 0, 2, 0), places: int(o.m, 2, ROOM, 2), turn: int(o.n, 0, 1e9, 0), seen: int(o.w, 0, WATCHERS, 0), fight: (Array.isArray(o.z) ? o.z : []).filter(k => lobby.all.some(q => q.no === k)), state: me > 0 ? 'room' : 'watch' }); lobby.theirs = onlineRules(o.r, NET_KNOWN.items, lobby.teams); lobby.code = lobby.friend ? String(o.c || '').slice(0, 5) : '';
   mesh.sit(me, everyone()); if (was !== 'room' && was !== 'watch') { SFX.star(); openScreen('lobby'); return; } if (screen === 'series' && !lobby.all.every(q => q.ready)) openScreen('lobby'); else if (screen === 'lobby') refreshScreen(); else netButtons();
 }
 export function netOld() { closeLine(); lobby.note = 'The two of you have different versions of the game. Both reload the page, then it works.'; openScreen('online'); }

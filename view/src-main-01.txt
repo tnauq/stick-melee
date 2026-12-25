@@ -34,6 +34,7 @@ import { crashed, halted, wireExtras } from './ui/extras.js';
 import { roomNow, wireJukeroom } from './ui/jukeroom.js';
 import { stagePic, unlockShots } from './ui/pictures.js';
 import { wireApp } from './ui/app.js';
+import { openLooks, stageAddress } from './ui/builder.js';
 
 let lastTime = 0;
 let accumulator = 0;
@@ -44,7 +45,7 @@ function loop(now) {   // M4-REL-03: a fault ends the match, not the game
 }
 function loopStep(now) {
   const t0 = performance.now();   // M3-ART-04b: work time of this frame
-  if (screen === 'stages' ? stagePic('g-i-', STAGE_KEYS) : screen === 'series' ? stagePic('sr-i-', SERIES_STAGES) : screen === 'unlocks' ? unlockShots() : screen === 'tracks' && stagePic('z-i-', openStages())) scenery.busy = 2; if (screen === 'tracks') roomNow(); else if (screen === 'lobby') lobbyFrame();   // busy: a frame that has drawn a stage's picture, and the one after it, say nothing about how fast the game runs
+  if (screen === 'stages' ? stagePic('g-i-', STAGE_KEYS) : screen === 'series' ? stagePic('sr-i-', SERIES_STAGES) : screen === 'looks' ? stagePic('bl-i-', openLooks()) : screen === 'unlocks' ? unlockShots() : screen === 'tracks' && stagePic('z-i-', openStages())) scenery.busy = 2; if (screen === 'tracks') roomNow(); else if (screen === 'lobby') lobbyFrame();   // busy: a frame that has drawn a stage's picture, and the one after it, say nothing about how fast the game runs
   if (clip.phase) scenery.busy = 2; pollPadButtons();
   if (!lastTime) lastTime = now;
   let delta = now - lastTime;
@@ -74,7 +75,7 @@ export function runGame() {
   wireTouch(); readTour(); readStar(); wireRooms(); wireExtras(); wireJukeroom(); wireCinema(); wireCups(); wireApp(); wireBoard();
   document.addEventListener('visibilitychange', () => { netSleep(document.hidden); if (document.hidden) { if (matchState === 'playing') togglePause(true); lastTime = 0; setTimeout(() => MUSIC.rest(), 300); } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
   requestAnimationFrame(loop);
-  openScreen('start'); linkAddress();
+  openScreen('start'); linkAddress(); stageAddress();
   { const e = $('start'); if (e.classList) e.classList.add('ready'); }
 }
 

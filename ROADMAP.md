@@ -3044,7 +3044,7 @@ spec: Candidate archetypes not covered by the 16: a stance-switcher (Zelda/Sheik
 done when: the owner picks which to build.
 
 ### M5-STG-01 Stage builder
-status: TODO
+status: DONE 3afa468 ([MANUAL] owner session 2026-12-24: section 527, tools/builder-pages.js)
 area: stage   deps: M2-STG-08   size: XL
 spec: An in-game editor: place the main stage (polylines), platforms, ledges, spawns, blast zones; save locally; share as a URL fragment (compact geometry). Custom stages are never legal in Competitive.
 done when: a built stage can be saved, loaded, played, and shared via URL.

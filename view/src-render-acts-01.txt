@@ -31,12 +31,20 @@ export function drawGround(c, P, sky, [solid, soft, body] = ['#3a3a4a', '#5a5a6a
   const m = P[0]; if (m && m.holes) m.holes.forEach(([a, b]) => { c.fillStyle = sky; c.fillRect(a, m.y - 1, b - a, (m.depth || 40) + 2); });
 }
 export function drawActs(c, key, o) {   // (exact name) on the flat stage only, before the fighters: marks on the ground, round bumpers, moving belts, every hazard
-  const S = STAGES[key], m = o.P[0]; if (!S || !S.lives || o.deep) return; c.save(); c.lineJoin = c.lineCap = 'round';
+  const S = STAGES[key], m = o.P[0]; if (!S || !S.lives || o.deep || S.own) return; c.save(); c.lineJoin = c.lineCap = 'round';
   o.P.forEach(q => { if (q.gone) return; if (q.roll) for (let i = 0; i < 4; i++) { const x = q.x + (((i / 4 + o.mf * q.roll / q.w) % 1) + 1) % 1 * q.w, d = Math.sign(q.roll) * 6; alLine(c, [[x - d, q.y + 2], [x + d, q.y + q.h / 2], [x - d, q.y + q.h - 2]], '#e8c078', 3); } if (q.bounce) alLine(c, Array.from({ length: 13 }, (_, i) => [q.x + q.w * i / 12, q.y + (i % 2 ? 3 : 12)]), '#ff8ac0', 4); if (q.tip && q.tipT > 0) alLine(c, [[q.x, q.y], [q.x + q.w, q.y]], '#ff8a3a', 5); if (q.look === 'rook') for (const k of [0.16, 0.5, 0.84]) { c.fillStyle = '#3a3a4a'; c.fillRect(q.x + q.w * k - 13, q.y - 15, 26, 16); } });
   if (S.ice && m.ice) S.ice.panels.forEach(([dx, w], i) => { const q = m.ice[i]; alLine(c, [[m.x + dx, m.y], [m.x + dx, m.y + 12]], '#9fd8f0', 2); if (q.n > 0 && !(q.t > 0)) for (const k of [0.25, 0.5, 0.72]) alLine(c, [[m.x + dx + w * k, m.y], [m.x + dx + w * (k + 0.06), m.y + 12], [m.x + dx + w * (k - 0.03), m.y + 26]], '#e8fbff', 3); });
   if (S.bumpers) S.bumpers.forEach((B, i) => { const hot = o.mf - ((m.kicked || [])[i] === undefined ? -99 : m.kicked[i]) < 10; alDot(c, m.x + B.dx, m.y - B.dy, B.r, hot ? '#fff0a0' : '#ff3f86', o.ink, 5); alDot(c, m.x + B.dx, m.y - B.dy, B.r * 0.55, hot ? '#ffffff' : '#2de2ff', o.ink, 3); });
   if (S.count && o.on) { const left = S.count.at - o.mf % S.count.every; if (left > 0 && left <= 600) { c.fillStyle = '#ff5a4f'; c.font = '800 44px sans-serif'; c.textAlign = 'center'; c.fillText(String(Math.ceil(left / 60)), m.x + m.w / 2, m.y - 300); } }
   if (o.on) { (S.holes || []).forEach(H => { const q = actAt(H, o.mf); if (q && q.t < 0) { c.globalAlpha = 0.5; alShape(c, [[m.x + q.A.dx, m.y - 3], [m.x + q.A.dx + q.A.w, m.y - 3], [m.x + q.A.dx + q.A.w, m.y + 8], [m.x + q.A.dx, m.y + 8]], '#fff0b8'); c.globalAlpha = 1; } }); actsAt(S, o.mf).forEach(q => { const f = drawingOf(q.A.id); if (f) f(c, q, alBox(actShape(q, m)), o, m); }); }
+  c.restore();
+}
+export function drawOwnMarks(c, o) {   // (exact name) M5-STG-01: on a built stage every piece shows what it does, in 3D too: belts, springs, what gives way, what drops two
+  c.save(); c.lineJoin = c.lineCap = 'round'; const both = (L, col, w) => { alLine(c, L, o.ink, w + 5); alLine(c, L, col, w); };
+  o.P.forEach(q => { if (q.gone || q.y > 5e4) return; const Y = x => q.y + (x - q.x) * (q.slope || 0), row = (gap, f) => { const n = Math.max(2, Math.round(q.w / gap)); for (let i = 0; i < n; i++) f(q.x + q.w * (i + 0.5) / n, i, n); };
+    if (q.roll) { const n = Math.max(2, Math.round(q.w / 62)), d = Math.sign(q.roll) * 7; for (let i = 0; i < n; i++) { const x = q.x + 10 + ((i + o.mf * q.roll * n / q.w) % n + n) % n / n * (q.w - 20), y = Y(x) + 4; both([[x - d, y], [x + d * 0.5, y + 7], [x - d, y + 14]], '#ffd23f', 3.5); } }
+    if (q.bounce) { const hot = q.boing !== undefined && o.mf - q.boing >= 0 && o.mf - q.boing < 12, n = 2 * Math.max(3, Math.round(q.w / 26)); both(Array.from({ length: n + 1 }, (_, i) => { const x = q.x + 5 + (q.w - 10) * i / n; return [x, Y(x) + (i % 2 ? 4 : hot ? 24 : 14)]; }), hot ? '#fff0a0' : '#ff8ac0', 4); }
+    if (q.load) row(54, x => { const y = Y(x) + 5; both([[x - 9, y], [x, y + 8], [x + 9, y]], '#8fe0ff', 3.5); }); if (q.tip) { row(40, x => { const y = Y(x) + 6; both([[x - 8, y], [x + 8, y]], '#ff8a3a', 4); }); if (q.tipT > 0) { const w = q.w * Math.min(1, q.tipT / q.tip.wobble) / 2, m = q.x + q.w / 2; both([[m - w, Y(m - w)], [m + w, Y(m + w)]], '#ff5a3a', 5); } } });
   c.restore();
 }
 export function drawTide(c, key, o) {   // (exact name) in front of the fighters, in 3D too: how deep they stand in the water is plain to see; o.x0, o.x1, o.y1 = the edges of the picture

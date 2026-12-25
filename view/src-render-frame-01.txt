@@ -7,7 +7,7 @@ import { countdown, currentStage, frame, gameMode, goFlash, livesOn, mains, matc
 import { lavaClock, lavaOn, lavaTop, leakEvery, pillarBox, wreckingBall } from '../sim/ground.js';
 import { HOMERUN } from '../modes/solo.js';
 import { dreams } from '../modes/wood.js';
-import { drawActs, drawGround, drawTide } from './acts.js';
+import { drawActs, drawGround, drawOwnMarks, drawTide } from './acts.js';
 import { drawEntrance, drawEntranceHud, drawLeaks, drawSlug, drawSpike } from './boss.js';
 import { poleRing } from './crew-c.js';
 import { drawCrew, drawShotMore } from './crew.js';
@@ -38,6 +38,7 @@ import { drawCopycat, drawPracticePanel } from '../ui/drill.js';
 import { drawWinners, overT } from '../ui/ending.js';
 import { drawCinemaInputs } from '../ui/cinema.js';
 import { photo } from '../ui/photo.js';
+import { drawBuild } from '../ui/builder.js';
 import { refreshTeach } from '../ui/aids.js';
 import { tour } from '../ui/journeys.js';
 import { credRun, drawGallery } from '../ui/extras.js';
@@ -58,9 +59,9 @@ export function render() {
   if (deep) ctx.clearRect(0, 0, canvas.width, canvas.height);
   else { ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (cam.ox + sxh), dpr * (cam.oy + syh));
-  markSTo(cam.s); if (menu) { if (screen === 'start') drawStart(); else if (screen === 'shoot' && credRun) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawShoot(ctx, credRun, cssW, cssH, HUD_FACE, flashMode() !== 'normal'); } else if (!screen) drawDolls(); return; }
+  markSTo(cam.s); if (menu) { if (screen === 'start') drawStart(); else if (screen === 'shoot' && credRun) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawShoot(ctx, credRun, cssW, cssH, HUD_FACE, flashMode() !== 'normal'); } else if (screen === 'build') { if (!deep) drawGround(ctx, platforms, '#1a1a2e'); drawBuild(); } else if (!screen) drawDolls(); return; }
   if (!deep) drawGround(ctx, platforms, '#1a1a2e');   // M2-STG-08a: a slope is drawn slanted
-  const acts = { P: platforms, mf: matchFrames, on: livesOn(), t: scenery.t || matchFrames / 60, deep, calm: flashMode() !== 'normal', ink: INK, x0: -cam.ox / cam.s, x1: (cssW - cam.ox) / cam.s, y1: (cssH - cam.oy) / cam.s }; drawActs(ctx, currentStage, acts);   // M2-STG-14
+  const acts = { P: platforms, mf: matchFrames, on: livesOn(), t: scenery.t || matchFrames / 60, deep, calm: flashMode() !== 'normal', ink: INK, x0: -cam.ox / cam.s, x1: (cssW - cam.ox) / cam.s, y1: (cssH - cam.oy) / cam.s }; drawActs(ctx, currentStage, acts); if ((STAGES[currentStage] || {}).own) drawOwnMarks(ctx, acts);   // M2-STG-14, M5-STG-01
   platforms.forEach(q => { if (q.warn > 0) drawSign(q.x + q.w / 2, q.y - 30, 0, 60 - q.warn); });   // M3-ART-07a: a car about to leave (q.warn, M2-STG-07d)
   if (matchState !== 'gameOver') { const W = signsAt(currentStage, currentStage === 'lavatemple' ? lavaClock(matchFrames) : matchFrames, platforms, settings.hazards === true || lavaOn()); W.signs.forEach(q => drawSign(q.x, q.y, q.dir, SIGN_LEAD - q.left)); if (W.ghosts.length) drawGhosts(W.ghosts); }   // M3-ART-07b
   if (!deep && currentStage === 'lavatemple') STAGES.lavatemple.pillars.forEach((q, i) => { if (platforms[1 + q.plat].gone) return; const B = pillarBox(i); ctx.fillStyle = platforms[1 + q.plat].hp < 18 ? '#7a4a3a' : '#5f4856'; ctx.fillRect(B.x, B.y, B.w, B.h); });

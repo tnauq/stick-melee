@@ -15,6 +15,9 @@ export function fillScreens() {   // once, before the buttons are wired: what is
   $('letters').innerHTML = lettersHtml();
   $('tags').innerHTML = tagsHtml();
   $('series').innerHTML = seriesHtml(SERIES_STAGES.map(k => STAGES[k].name), FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name));
+  $('plans').innerHTML = plansHtml();
+  $('build').innerHTML = buildHtml();
+  $('looks').innerHTML = looksHtml();
   $('setup').innerHTML = setupHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name));
   $('stages').innerHTML = stagesHtml(STAGE_KEYS, STAGE_KEYS.map(k => STAGES[k].name));
   $('rules').innerHTML = rulesHtml();

@@ -48,6 +48,7 @@ import { linked, playLinked, showReplays } from './cinema.js';
 import { closePhoto, homePhoto, openPhoto, photo, refreshPhoto, savePhoto } from './photo.js';
 import { closeHelp, helpWho, openHelp, refreshLearn, wireLearn } from './aids.js';
 import { hall, inRoom, lobby, netRules, setReady } from '../net/party.js';
+import { buildHtml, given, hushTune, looksHtml, openGiven, plansHtml, refreshBuild, refreshLooks, refreshPlans, wireBuilder } from './builder.js';
 import { askWord, leaveLobby, netStage, openHall, refreshLetters, refreshLobby, refreshOnline, wireOnline, word } from './lounge.js';
 import { newTag, putTag, refreshTags, tagGoing, tagGoingTo, tagSlot, tagSlotTo, tagWears } from './names.js';
 import { showCup } from './cups.js';
@@ -70,7 +71,7 @@ export function wipe() {   // (exact name) M3-UI-12: a dark sheet with two strip
 }
 export function openScreen(k) {   // (exact name) k = one of SCREENS, null = the title
   if (k !== screen) wipe();
-  const from = screen; if (from === 'tracks' && k !== from) leaveRoom(); if (from === 'series' && k !== from) leaveSeries(); if (hall && (k === 'online' || !k || k === 'start')) leaveLobby(k); screenTo(k); if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSelTo(k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from))); menuSelStateTo(k || matchState); listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
+  const from = screen; if (from === 'tracks' && k !== from) leaveRoom(); if (from === 'series' && k !== from) leaveSeries(); if (from === 'looks' && k !== from) hushTune(); if (hall && (k === 'online' || !k || k === 'start')) leaveLobby(k); screenTo(k); if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSelTo(k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from))); menuSelStateTo(k || matchState); listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
 }
 export function backFrom() { return screen === 'letters' ? word.back : screen === 'series' ? (series && series.how === 'net' ? 'lobby' : series && series.how === 'cup' ? 'cup' : 'setup') : screen === 'shoot' ? shotFrom : screen === 'crash' && crashAsk ? null : screen === 'stages' && lobby.state === 'room' ? 'lobby' : SCREEN_BACK[screen]; }   // (exact name) where Back leads
 function leaveSeries() { if (!series) return; if (series.how !== 'net') { seriesTo(null); return; } if (lobby.state === 'room') setReady(false); }   // (exact name) Back on the screen of a set: online both are in the room again, and what has been struck stays struck
@@ -78,13 +79,13 @@ export function closeScreen() { if (!screen) return; screenTo(roomTrackTo(null))
 export function saveNow() { refreshScreen(); saveSettings(); }
 export function ruleWords(r) { return r.mode === 'time' ? r.time + ' min, points' : (r.mode === 'stamina' ? r.hp + ' HP, ' : '') + r.stocks + (r.stocks === 1 ? ' stock' : ' stocks') + (r.time ? ', ' + r.time + ' min' : ''); }
 export function ruleName(r) { const k = presetOf(r), own = (settings.ruleSets || []).find(q => sameRules(q.set, r)); return k ? RULE_PRESETS[k].name : own ? own.name : 'Custom'; }
-function setRules(r) {   // a whole set into the settings; items, hazards, teams and friendly fire keep the fields they always had
+export function setRules(r) {   // a whole set into the settings; items, hazards, teams and friendly fire keep the fields they always had
   const { items: it, hazards, teams, ff, ...rest } = r; settings.rules = rest; settings.items = it; settings.hazards = hazards; settings.ff = ff; if (teams) settings.teams = true;
 }
 export function refreshScreen() { redrawScreen(); labelScreen(); }   // (exact name) the open screen, or the title, as the settings are now
 function redrawScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow settings.uiScale on every redraw (a tap, a loaded file, a reset)
   if (!screen) { if (matchState === 'menu') refreshMenu(); return; } const S = settings, T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, mark = (id, c, on) => { const e = $(id); if (e && e.classList) e.classList[on ? 'add' : 'remove'](c); }, R = matchRules();
-  if (screen === 'start') T('st-word', linked ? (isTouch ? 'Tap to watch the replay' : 'Press to watch the replay') : padConnected ? 'Press any button' : isTouch ? 'Tap to start' : 'Press any key'); else if (screen === 'setup') {
+  if (screen === 'start') T('st-word', linked ? (isTouch ? 'Tap to watch the replay' : 'Press to watch the replay') : given !== null ? (isTouch ? 'Tap to see the stage' : 'Press to see the stage') : padConnected ? 'Press any button' : isTouch ? 'Tap to start' : 'Press any key'); else if (screen === 'setup') {
     T('s-rules', 'Rules: ' + ruleName(R)); T('s-teams', 'Teams: ' + (S.teams ? 'On' : 'Off')); T('s-ff', 'Friendly fire: ' + (S.ff ? 'On' : 'Off')); show('s-ff', !!S.teams); T('s-stage', 'Stage: ' + (S.rndStage ? 'Random' : (STAGES[S.stage] || STAGES.battlefield).name)); show('s-stage', !seriesFits()); show('s-best', !S.p3 && !S.p4 && !S.teams); T('s-best', SERIES_NAMES[S.best || 1]);
     for (let n = 1; n <= MAX_SLOTS; n++) {
       const q = slotInfo(S, n), on = q.ctl !== 'off', e = $('s-slot' + n), col = S.teams ? TEAMS[q.team].color : SLOT_COLORS[n - 1]; if (e && e.style && e.style.setProperty) e.style.setProperty('--c', tint(col, 0.25)); mark('s-slot' + n, 'on', seatSel === n); mark('s-slot' + n, 'off', !on);
@@ -95,9 +96,9 @@ function redrawScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow set
     { const q = slotInfo(S, seatSel), now = q.ctl === 'off' ? null : q.rnd ? 'random' : q.f; FIGHTER_KEYS.concat('random').forEach(k => { show('s-f-' + k, isOpen(k)); fighterPic('s-i-' + k, k === 'random' ? '?' : k, 0, seatSel - 1, true); mark('s-f-' + k, 'cur', k === now); }); many('s-grid', openKeys().length + 1); T('s-more', moreToWin('fighter', isOpen)); }   // the tiles wear the colour of the slot that picks
   } else if (screen === 'stages') {
     T('g-more', moreToWin('stage', isOpen)); many('g-grid', openStages().length - 7);   // with all of them open the tiles are small enough for one phone screen
-    const far = lobby.state === 'room', legal = ruleName(far ? netRules() : R) === 'Competitive', L = randomStages(S, openStages(), legal); show('g-hazards', !far); show('g-list', !far); T('g-hazards', 'Hazards: ' + (S.hazards ? 'On' : 'Off')); T('g-list', listEdit ? 'Done' : 'Random picks'); T('g-note', listEdit ? 'Tap the stages Random may pick.' : legal ? 'Competitive: Random picks one of the six legal stages (star).' : 'Star = legal in Competitive.');
+    const far = lobby.state === 'room', legal = ruleName(far ? netRules() : R) === 'Competitive', L = randomStages(S, openStages(), legal); show('g-hazards', !far); show('g-list', !far); show('g-own', !listEdit && !(far && legal)); mark('g-own', 'cur', far ? lobby.stage === 'own' : !S.rndStage && S.stage === 'own'); T('g-hazards', 'Hazards: ' + (S.hazards ? 'On' : 'Off')); T('g-list', listEdit ? 'Done' : 'Random picks'); T('g-note', listEdit ? 'Tap the stages Random may pick.' : legal ? 'Competitive: Random picks one of the six legal stages (star).' : 'Star = legal in Competitive.');
     STAGE_KEYS.forEach(k => { show('g-' + k, isOpen(k)); mark('g-' + k, 'cur', far ? lobby.stage === k : !listEdit && !S.rndStage && (S.stage || 'battlefield') === k); mark('g-' + k, 'out', listEdit && !L.includes(k)); show('g-on-' + k, listEdit && L.includes(k)); }); mark('g-random', 'cur', far ? lobby.stage === 'random' : S.rndStage === true); fighterPic('g-i-random', '?', 0, 1);
-  } else if (screen === 'rules') {
+  } else if (screen === 'plans') refreshPlans(); else if (screen === 'build') refreshBuild(); else if (screen === 'looks') refreshLooks(); else if (screen === 'rules') {
     const k = presetOf(R), own = S.ruleSets || [], mine = own.findIndex(q => sameRules(q.set, R)); Object.keys(RULE_PRESETS).forEach(q => mark('r-set-' + q, 'cur', q === k));
     for (let i = 0; i < RULE_SETS_MAX; i++) { show('r-own' + (i + 1), i < own.length); if (own[i]) T('r-own' + (i + 1), own[i].name); mark('r-own' + (i + 1), 'cur', i === mine); }
     RULE_ROWS.forEach(([q, , f]) => { T('r-v-' + q, f(R[q])); mark('r-' + q, 'mute', (q === 'stocks' && R.mode === 'time') || (q === 'hp' && R.mode !== 'stamina') || (q === 'sd' && R.mode !== 'time') || (q === 'ledges' && (R.mode === 'time' || !R.time)) || (q === 'sudden' && !R.time)); });
@@ -126,7 +127,8 @@ function redrawScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow set
 }
 const setWithout = L => { settings.rules = Object.assign({}, settings.rules, { without: DROPS.filter(k => L.includes(k)).sort().join() }); refreshScreen(); };
 export function wireRooms() {   // once, when the page is there: its buttons and listeners
-  bindTap('st-go', () => { if (linked !== null) playLinked(); else if (lobby.invited) openHall(); else openScreen(null); say('Stick Melee!'); });   // M3-UI-14
+  wireBuilder();
+  bindTap('st-go', () => { if (linked !== null) playLinked(); else if (given !== null) openGiven(); else if (lobby.invited) openHall(); else openScreen(null); say('Stick Melee!'); });   // M3-UI-14
   bindTap('m-setup', () => openScreen('setup'));
   bindTap('o-chars', () => { const k = net.me < 0 ? 'setup' : inRoom() ? 'lobby' : 'online'; openMenu(); openScreen(k); });
   bindTap('o-stage', () => { openMenu(); openScreen('stages'); });
@@ -186,7 +188,7 @@ export function wireRooms() {   // once, when the page is there: its buttons and
   bindTap('r-back', () => openScreen('setup'));
   bindTap('r-items', () => openScreen('itemlist'));
   bindTap('r-hazards', () => { settings.hazards = !settings.hazards; refreshScreen(); });
-  Object.keys(RULE_PRESETS).forEach(k => bindTap('r-set-' + k, () => { setRules(presetRules(k)); refreshScreen(); }));
+  Object.keys(RULE_PRESETS).forEach(k => bindTap('r-set-' + k, () => { setRules(presetRules(k)); if (k === 'competitive' && settings.stage === 'own') settings.stage = STAGE_KEYS[0]; refreshScreen(); }));   // M5-STG-01: a built stage is never legal there
   for (let i = 0; i < RULE_SETS_MAX; i++) bindTap('r-own' + (i + 1), () => { const q = (settings.ruleSets || [])[i]; if (q) setRules(q.set); refreshScreen(); });
   RULE_ROWS.forEach(([k]) => bindTap('r-' + k, () => { const R = matchRules(); R[k] = stepRule(RULE_STEPS[k], R[k]); setRules(cleanRules(R, Object.keys(ITEM_FREQ))); refreshScreen(); }));
   bindTap('r-save', () => { const L = settings.ruleSets || (settings.ruleSets = []); let n = 1; while (L.some(q => q.name === 'My set ' + n)) n++; if (L.length < RULE_SETS_MAX) L.push({ name: 'My set ' + n, set: matchRules() }); refreshScreen(); });

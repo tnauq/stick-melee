@@ -47,7 +47,7 @@ const NET_SEAT = { keys: '1p', pad: 0, touch: true };   // whoever plays here ha
 export function netMatch(M, send) {   // (exact name) everybody calls it with the same M = { slots, rules, stage, seed, round, wear, who (their numbers in the room), names } and with his own me (his seat) and delay; send(seat, bytes) = where the packets go
   const [a, b] = M.slots, now = performance.now(); stepBack(); stepAside({ p1: a.f, p2: b.f, alt1: a.alt, alt2: b.alt, players: 2, level: 1, stage: M.stage, hazards: M.rules.hazards === true, items: M.rules.items, chargeToggle: false, autoLCancel: false });   // M4-NET-07: nobody has help from the settings
   Object.assign(net, { live: true, me: M.me, seat: M.me, seed: M.seed >>> 0, echo: newEcho(), sense: mkInState(), slot: [], log: [], show: [], glide: [], marks: [], done: false, heard: M.slots.map(() => now), away: [], askAt: -9999, word: '', said: ['', 0], send, from: 0, mended: 0, due: '', parts: [], sums: {}, chief: 0, lost: [], out: [], had: {}, why: {}, feed: null, M });
-  startMatch({ slots: M.slots.map(q => ({ f: q.f, alt: q.alt, cpu: false, lv: 0, team: q.team })), ff: M.rules.ff === true, rules: M.rules, stage: M.stage, countdown: M.countdown });
+  startMatch({ slots: M.slots.map(q => ({ f: q.f, alt: q.alt, cpu: false, lv: 0, team: q.team })), ff: M.rules.ff === true, rules: M.rules, stage: M.stage, plan: M.plan, countdown: M.countdown });
   frameTo(0); touch.attackQueued = touch.specialQueued = 0; inState.forEach((q, i) => { inState[i] = mkInState(); }); lineup.seats.forEach(q => { q.touch = false; }); (M.wear || []).forEach((w, i) => { players[i].hat = w.hat || null; players[i].trailSet = w.trail || null; }); net.reel = Object.assign(reel, { frame: 0 }); newReel(null);
   netDuel(M.round);
 }

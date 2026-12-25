@@ -8,6 +8,7 @@ import { ITEM_FREQ } from '../data/items.js';
 import { PROFILE_MAX, SAVE_KEYS, SAVE_STATS, SETTINGS_DEFAULTS } from '../data/save.js';
 import { UNLOCKS } from '../data/unlocks.js';
 import { MAX_SLOTS, TEAMS } from '../sim/lineup.js';
+import { readPlan } from '../sim/plan.js';
 import { cleanRules, RULE_SETS_MAX, RULES } from '../sim/rules.js';
 import { isCpu, lineup, mains, settings } from '../sim/world.js';
 import { cleanAdv } from '../modes/adventure.js';
@@ -23,6 +24,7 @@ import { unlockState, unlockValue } from './unlocks.js';
 import { aside, cupNow, net } from './now.js';
 import { refreshMenu } from './menu.js';
 import { startMatch } from './flow.js';
+import { putPlans, readPlans, writePlans } from './builder.js';
 
 export function sanitizeSettings(raw) {
   const out = Object.assign({}, SETTINGS_DEFAULTS);
@@ -34,7 +36,7 @@ export function sanitizeSettings(raw) {
   if (Number.isInteger(raw.uiScale) && raw.uiScale >= 80 && raw.uiScale <= 150 && raw.uiScale % 10 === 0) out.uiScale = raw.uiScale;   // M3-A11Y-03a (absent = 100)
   if (FIGHTER_KEYS.includes(raw.p1)) out.p1 = raw.p1;
   if (FIGHTER_KEYS.includes(raw.p2)) out.p2 = raw.p2;
-  if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage;
+  if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage; else if (raw.stage === 'own' && readPlan(raw.plan)) Object.assign(out, { stage: 'own', plan: raw.plan });   // M5-STG-01: a built stage, and how it is built
   for (const k of ['alt1', 'alt2', 'alt3', 'alt4']) if (Number.isInteger(raw[k]) && raw[k] >= 1 && raw[k] <= 5) out[k] = raw[k];   // M2-COS-01 (absent = 0, the player's colour)
   for (const k of ['p3', 'p4']) if (FIGHTER_KEYS.includes(raw[k])) out[k] = raw[k];   // M3-ENG-01 (absent = slot off)
   if (Object.keys(HATS).includes(raw.hat)) out.hat = raw.hat;   // M2-COS-02 (absent = none): the first person's hat
@@ -111,7 +113,7 @@ export function exportSave() {   // M3-SAVE-02a
   let save = null, profiles = null;
   try { const s = localStorage.getItem(SAVE_KEYS.save); if (s) save = JSON.parse(s); } catch (e) {}
   try { const p = localStorage.getItem(SAVE_KEYS.profiles); if (p) profiles = JSON.parse(p); } catch (e) {}
-  return JSON.stringify({ app: 'stick-melee', version: VERSION, settings, save, profiles });
+  return JSON.stringify(Object.assign({ app: 'stick-melee', version: VERSION, settings, save, profiles }, readPlans().length ? { plans: readPlans() } : {}));   // M5-STG-01: the stages one has built
 }
 export function importSave(text) {   // M3-SAVE-02a
   let obj;
@@ -128,6 +130,7 @@ export function importSave(text) {   // M3-SAVE-02a
     } catch (e) {}
   }
   profiles = sanitizeProfiles(obj.profiles);   // M3-SAVE-01c
+  if (obj.plans) { putPlans(obj.plans); writePlans(); }
   refreshMenu();
   return true;
 }
