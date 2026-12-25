@@ -14,6 +14,7 @@ import { boxesLabel, copyKeep, copyShow, loadState, saveState, stepFrame, traini
 import { closeKeys, refreshControls, showKeyTest } from '../ui/keys.js';
 import { cinemaKey } from '../ui/cinema.js';
 import { photo, photoKey } from '../ui/photo.js';
+import { buildKey } from '../ui/builder.js';
 import { closeHelp, helpFor, helpWho } from '../ui/aids.js';
 import { letterKey } from '../ui/lounge.js';
 import { stopCupSim } from '../ui/cups.js';
@@ -52,6 +53,7 @@ export function wireBoard() {   // once, when the page is there: its buttons and
     if (entrance && matchState === 'playing') { if (!e.repeat) skipEntrance(); if (e.preventDefault) e.preventDefault(); return; }   // M3-BOSS-02
     if (screen === 'start' && (e.ctrlKey || e.metaKey || e.altKey)) return;   // the browser's own shortcuts
     if (screen === 'shoot') { if (e.code === 'Escape') closeShoot(); else if (credRun && credRun.done && (e.code === 'Enter' || e.code === 'KeyJ' || e.code === 'Space')) openShoot(shotFrom); else trigger.keys[e.code] = true; if (e.preventDefault) e.preventDefault(); return; }   // M3-MODE-09
+    if (screen === 'build' && buildKey(e.code, e.shiftKey, e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); return; }   // M5-STG-01
     if ((screen || matchState === 'menu') && screenKey(e.code)) { if (e.preventDefault) e.preventDefault(); return; }
     if (helpFor) { if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space') closeHelp(); else if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') helpWho(); if (e.preventDefault) e.preventDefault(); return; }   // M4-DOC-02
     if (photo.on) { if (photoKey(e.code, e.repeat) && e.preventDefault) e.preventDefault(); return; }   // M3-UI-13

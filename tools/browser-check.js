@@ -230,6 +230,7 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     for (const k of ['chromium', 'firefox', 'webkit']) { let e = null; try { e = await require('playwright')[k].launch(); } catch (x) { got[k] = 'not installed'; continue; } try { const pg = await e.newPage(); await visit(pg, 300); got[k] = await pg.evaluate(c => __sm(c), game); } catch (x) { got[k] = 'error ' + x.message.slice(0, 80); } await e.close(); }
     const L = Object.values(got).filter(v => v !== 'not installed'); out.push('one match in every engine: ' + JSON.stringify(got)); if (new Set(L).size !== 1 || !/^\d+\/\d+$/.test(L[0])) fails.push('the same match differs between browsers: ' + JSON.stringify(got));
   }
+  await require('./builder-pages.js').builderPages({ browser: b, visit, out, fails });   // M5-STG-01: the stage builder, with fingers and with the mouse
   await require('./online-pages.js').onlinePages({ chromium, visit, out, fails });   // two, three and four pages that play with each other
   await b.close(); srv.close(); out.forEach(l => console.log(l));
   if (fails.length) { fails.forEach(f => console.log('FAIL  ' + f)); process.exitCode = 1; } else console.log('OK: browser check passed');

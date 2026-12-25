@@ -7,6 +7,7 @@ import { STAGES } from '../data/stages.js';
 import { tapes } from '../sim/tape.js';
 import { countdown, cpuBlankInput, cpuRng, currentStage, frameTo, gameMode, goFlashTo, isCpu, itemRng, items, lineup, mains, matchFrames, matchState, players, projectiles, rules, rulesTo, settings, simEventsTo, solo, stageView, winSideTo } from '../sim/world.js';
 import { restore, snapshot } from '../sim/snapshot.js';
+import { newPlan, readPlan } from '../sim/plan.js';
 import { SOLO_MODES } from '../modes/solo.js';
 import { bloodTo, decalsTo, effectsTo, impactTTo, particlesTo, screenFlashTo, shakeTo } from '../render/effects.js';
 import { follow, resetFollow } from '../render/view.js';
@@ -29,7 +30,7 @@ export function newSeed() {   // (exact name) the seed of a CPU's dice: drawn an
   if (cinema.on) return cinema.rec.seeds[cinema.seed++] >>> 0; const v = net.live ? net.seed : (Math.random() * 4294967296) >>> 0; if (reel) reel.seeds.push(v); return v;
 }
 export function loadReel() {   // (exact name) the match is set up: write down how it began
-  Object.assign(reel, { mode: gameMode, tour: solo && solo.tour ? JSON.parse(JSON.stringify(solo.tour)) : null, adv: solo ? solo.adv : null, star: solo && solo.star ? JSON.parse(JSON.stringify(solo.star)) : null, f: solo ? solo.f : null, alt: solo ? solo.alt : 0, slots: lineup && !solo ? JSON.parse(JSON.stringify(lineup.slots)) : null, ff: !!(lineup && lineup.ff), rules: JSON.parse(JSON.stringify(rules)), set: Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]]).filter(q => q[1] !== undefined)), stage: currentStage, countdown });
+  Object.assign(reel, { mode: gameMode, tour: solo && solo.tour ? JSON.parse(JSON.stringify(solo.tour)) : null, adv: solo ? solo.adv : null, star: solo && solo.star ? JSON.parse(JSON.stringify(solo.star)) : null, f: solo ? solo.f : null, alt: solo ? solo.alt : 0, slots: lineup && !solo ? JSON.parse(JSON.stringify(lineup.slots)) : null, ff: !!(lineup && lineup.ff), rules: JSON.parse(JSON.stringify(rules)), set: Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]]).filter(q => q[1] !== undefined)), stage: currentStage, countdown }, currentStage === 'own' ? { plan: STAGES.own.code } : {});
 }
 const printF = new Float64Array(1), printW = new Uint32Array(printF.buffer);
 export function matchPrint() {   // (exact name) a checksum (FNV-1a) of where everybody is, how fast, how hurt, and of the dice
@@ -123,7 +124,7 @@ function replayTitle(R) { return replayWho(R, whoName); }
 export function showReplays() {   // (exact name) refreshScreen's part for this screen
   if (!shelfOf) readShelf(); const L = shownReplays(), R = chosenReplay(), T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, nm = whoName, now = Date.now(); T('y-who', 'Fighter: ' + (ySel.who ? nm(ySel.who) : 'All')); T('y-where', 'Stage: ' + (ySel.where ? STAGES[ySel.where].name : 'All')); T('y-kept', 'Show: ' + (ySel.kept ? 'saved' : 'all')); T('y-note', ySel.note);
   T('y-none', !shelfOf ? 'Reading ...' : shelfOf.length ? 'Nothing here with these filters.' : 'No replays yet. The last 10 matches show up here by themselves.'); show('y-none', !L.length);
-  for (let i = 0; i < REPLAY_ROWS; i++) { const Q = L[i], e = $('y-' + i); show('y-' + i, !!Q); if (!Q) continue; T('y-t' + i, (Q.keep ? '\u2605 ' : '') + (Q.name || replayTitle(Q))); T('y-l' + i, replayClock(Q.len)); T('y-w' + i, (Q.name ? replayTitle(Q) + ', ' : '') + (Q.mode === 'versus' ? '' : SOLO_MODES[Q.mode].name + ', ') + STAGES[Q.stage].name + ', ' + replayDay(Q.at, now)); if (e && e.classList) e.classList.toggle('cur', Q === R); }
+  for (let i = 0; i < REPLAY_ROWS; i++) { const Q = L[i], e = $('y-' + i); show('y-' + i, !!Q); if (!Q) continue; T('y-t' + i, (Q.keep ? '\u2605 ' : '') + (Q.name || replayTitle(Q))); T('y-l' + i, replayClock(Q.len)); T('y-w' + i, (Q.name ? replayTitle(Q) + ', ' : '') + (Q.mode === 'versus' ? '' : SOLO_MODES[Q.mode].name + ', ') + (Q.stage === 'own' ? (readPlan(Q.plan) || newPlan()).name : STAGES[Q.stage].name) + ', ' + replayDay(Q.at, now)); if (e && e.classList) e.classList.toggle('cur', Q === R); }
   show('y-side', !!R); if (!R) return; for (let i = 0; i < 4; i++) { const w = R.who[i], on = !!w && !!FIGHTERS[w.f]; show('y-f' + i, on); if (on) fighterPic('y-f' + i, w.f, w.alt, w.id, true); }
   const W = R.who.filter(w => R.won.includes(w.id)); T('y-info', W.length ? W.map(w => nm(w.f)).join(' and ') + (W.length > 1 ? ' win' : ' wins') : R.mode === 'versus' ? '' : SOLO_MODES[R.mode].name); T('y-keep', R.keep ? '\u2605 Saved' : 'Save');
 }

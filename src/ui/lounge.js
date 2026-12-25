@@ -5,7 +5,8 @@ import { FIGHTERS } from '../data/fighters.js';
 import { RELAYS, STUNS } from '../data/relays.js';
 import { STAGES } from '../data/stages.js';
 import { SLOT_COLORS, TEAMS } from '../sim/lineup.js';
-import { RULE_PRESETS } from '../sim/rules.js';
+import { newPlan, readPlan } from '../sim/plan.js';
+import { presetOf, RULE_PRESETS } from '../sim/rules.js';
 import { matchState, settings } from '../sim/world.js';
 import { SERIES_NAMES, seriesOver } from '../modes/series.js';
 import { say } from '../audio/sound.js';
@@ -19,6 +20,7 @@ import { $, bindTap, cycle, many, show, TAP } from './page.js';
 import { kbNav, net, screen, series, seriesTo } from './now.js';
 import { isOpen, openKeys } from './saves.js';
 import { openScreen, refreshScreen, ruleWords, shown } from './rooms.js';
+import { planPic } from './builder.js';
 import { fighterPic, picTo, stageLook, stagePic } from './pictures.js';
 
 export const word = { text: '', size: CODE_SIZE, set: CODE_LETTERS, title: '', note: '', back: 'online', done: null };   // (exact name) what is being typed on the letters screen, and what happens to it
@@ -40,10 +42,10 @@ export function netButtons() {   // (exact name) the buttons under the results o
   b.textContent = !here ? (lobby.note || 'Everybody has left.').replace(/\.$/, '') : me && me.ready ? 'Waiting for ' + (not.length === 1 ? nameOf(not[0]) : not.length + ' more') + ' ...' : on && who ? who + (series ? ' is ready!' : ' wants a rematch!') : series ? (seriesOver(series.S) < 0 ? 'Next game' : 'New set') : on ? 'Rematch, ' + on + ' of ' + L.length + ' are ready' : 'Rematch';
   b.classList.toggle('mute', !here); $('o-save').textContent = 'Save replay'; $('o-chars').textContent = here ? 'Characters' : lobby.state === 'open' ? 'Back to the room' : 'Open games'; show('o-chars', true); show('o-stage', false); show('o-modes', false); show('o-dare', false); $('o-news').textContent = '';
 }
-export function netStage(k) { lobby.stage = k; roomChanged(); openScreen('lobby'); }   // (exact name) the host has picked one on the stage screen
+export function netStage(k, plan = '') { lobby.stage = k; lobby.plan = plan; if (k === 'own' && presetOf(netRules()) === 'competitive') lobby.rules = 'casual'; roomChanged(); openScreen('lobby'); }   // (exact name) the host has picked one on the stage screen
 export function netSleep(off) { if (!hall) return; lobby.away = off; if (lobby.state === 'room') tellFar({ t: 'away', on: off }); if (!off) hall.wake(); }   // (exact name) this page goes into the background, or comes back
-function sendText(text, url) { const n = typeof navigator !== 'undefined' ? navigator : {}; if (n.share) n.share(Object.assign({ title: 'Stick Melee', text }, url ? { url } : {})).catch(() => {}); else copyText(url || text); }   // (exact names)
-function copyText(text) { const n = typeof navigator !== 'undefined' ? navigator : {}, done = () => { lobby.call = 'Copied.'; refreshScreen(); }; if (n.clipboard && n.clipboard.writeText) n.clipboard.writeText(text).then(done, () => { if (typeof prompt === 'function') prompt('Copy this', text); }); else if (typeof prompt === 'function') prompt('Copy this', text); }
+export function sendText(text, url) { const n = typeof navigator !== 'undefined' ? navigator : {}; if (n.share) n.share(Object.assign({ title: 'Stick Melee', text }, url ? { url } : {})).catch(() => {}); else copyText(url || text); }   // (exact names)
+export function copyText(text) { const n = typeof navigator !== 'undefined' ? navigator : {}, done = () => { lobby.call = 'Copied.'; refreshScreen(); }; if (n.clipboard && n.clipboard.writeText) n.clipboard.writeText(text).then(done, () => { if (typeof prompt === 'function') prompt('Copy this', text); }); else if (typeof prompt === 'function') prompt('Copy this', text); }
 function netLink() { return location.href.split(/[?#]/)[0] + '#play=' + lobby.code; }   // (exact name) opens the game and goes straight into the private one
 function openGame(code) { openParty(code); hall.host(code).catch(() => netFailed('damaged')); openScreen('lobby'); }   // (exact name) '' = for everybody
 function comeTo(code) { closeParty(); Object.assign(lobby, { friend: !!code, state: 'join', code, note: '', call: '' }); }   // on the way into somebody else's game
@@ -89,13 +91,13 @@ export function refreshLobby() {   // (exact name)
     T('b-n' + i, q ? FIGHTERS[q.f].name : 'Free'); T('b-s' + i, !q ? (lobby.code ? 'Code ' + lobby.code : 'Waiting') : q.ready ? 'Ready!' : q === me ? 'You' : nameOf(q)); mark('b-s' + i, 'on', q && q.ready); show('b-y' + i, !!q && lobby.teams > 0); if (q) { T('b-y' + i, TEAM[q.team].name + (q === me ? ' >' : '')); const t = $('b-y' + i); if (t && t.style && t.style.setProperty) t.style.setProperty('--c', TEAM[q.team].color); mark('b-y' + i, 'mute', q !== me); }
     show('b-x' + i, host && !!q && q !== me && lobby.fight.length === 0); if (q) T('b-x' + i, askAway === q.no ? 'Remove?' : 'x');
   }
-  T('b-who', roomHint()); T('b-stage', lobby.best > 1 ? 'Stages in turns' : lobby.stage === 'random' ? 'Random stage' : STAGES[lobby.stage].name); show('b-best', two); T('b-best', SERIES_NAMES[lobby.best] + (series ? ', ' + series.S.score.slice()[host ? 'slice' : 'reverse']().join(' : ') : '')); show('b-teams', !two); T('b-teams', ['No teams', 'Teams', 'Teams (FF)'][lobby.teams]); T('b-places', two ? '2 players' : 'Up to ' + lobby.places);
+  T('b-who', roomHint()); T('b-stage', lobby.best > 1 ? 'Stages in turns' : lobby.stage === 'random' ? 'Random stage' : lobby.stage === 'own' ? (readPlan(lobby.plan) || newPlan()).name : STAGES[lobby.stage].name); show('b-best', two); T('b-best', SERIES_NAMES[lobby.best] + (series ? ', ' + series.S.score.slice()[host ? 'slice' : 'reverse']().join(' : ') : '')); show('b-teams', !two); T('b-teams', ['No teams', 'Teams', 'Teams (FF)'][lobby.teams]); T('b-places', two ? '2 players' : 'Up to ' + lobby.places);
   T('b-rules', 'Rules: ' + rulesLong(rulesShort(R, NET_KNOWN.items), NET_KNOWN.items).name); T('b-words', ruleWords(R) + (R.items !== 'off' ? ', items' : '') + (R.hazards ? ', hazards' : '') + (lobby.teams === 2 ? ', mates get hit too' : '')); ['b-best', 'b-teams', 'b-places', 'b-rules', 'b-stage'].forEach(id => mark(id, 'mute', !host || (id === 'b-stage' && lobby.best > 1))); lobbyStage();
   const mine = lobby.mine || me; FIGHTER_KEYS.forEach(k => { show('b-f-' + k, isOpen(k)); fighterPic('b-i-' + k, k, k === mine.f ? mine.alt : 0, L.indexOf(me), true); mark('b-f-' + k, 'cur', k === mine.f); }); many('b-grid', openKeys().length); T('b-alt', 'Outfit ' + (mine.alt + 1)); show('b-delay', !sitsOut()); T('b-delay', 'Delay: ' + (Number.isInteger(settings.netDelay) ? settings.netDelay : 'Auto')); show('b-watch', sitsOut() && !host);
   const not = L.filter(q => q !== me && !q.ready); T('b-ready', me && me.ready ? 'Waiting for ' + (not.length === 1 ? nameOf(not[0]) : not.length ? not.length + ' more' : 'the others') + ' ...' : 'READY');
 }
-function lobbyStage() { const k = lobby.best > 1 ? 'random' : lobby.stage, c = $('b-pic'), key = 'g-i-' + (k === 'random' ? 'random' : k); if (k === 'random') fighterPic('b-pic', '?', 0, 1); else if (c && c.getContext && shown[key] === stageLook()) { const d = picTo('b-pic', key + stageLook()); if (d) d.drawImage($(key), 0, 0); } else stagePic('g-i-', [k]); }   // the picture of the chosen stage, drawn once for the stage screen
-export function lobbyFrame() { if (lobby.state !== 'room') return; pingAll(performance.now()); if (lobby.best === 1 && lobby.stage !== 'random' && shown['b-pic'] !== 'g-i-' + lobby.stage + stageLook()) lobbyStage(); }   // (exact name) once per picture while the lobby is open
+function lobbyStage() { const k = lobby.best > 1 ? 'random' : lobby.stage, c = $('b-pic'), key = 'g-i-' + (k === 'random' ? 'random' : k); if (k === 'random') fighterPic('b-pic', '?', 0, 1); else if (k === 'own') planPic('b-pic', lobby.plan); else if (c && c.getContext && shown[key] === stageLook()) { const d = picTo('b-pic', key + stageLook()); if (d) d.drawImage($(key), 0, 0); } else stagePic('g-i-', [k]); }   // the picture of the chosen stage, drawn once for the stage screen
+export function lobbyFrame() { if (lobby.state !== 'room') return; pingAll(performance.now()); if (lobby.best === 1 && lobby.stage !== 'random' && lobby.stage !== 'own' && shown['b-pic'] !== 'g-i-' + lobby.stage + stageLook()) lobbyStage(); }   // (exact name) once per picture while the lobby is open
 export function askWord(o) { Object.assign(word, { text: '', note: '' }, o); openScreen('letters'); }   // (exact name) o = { title, note, size, set, back, done(text) }
 function typeLetter(c) { if (word.set.includes(c) && word.text.length < word.size) word.text += c; refreshScreen(); }
 export function refreshLetters() { $('a-title').textContent = word.title; $('a-note').textContent = word.note; $('a-word').innerHTML = wordHtml(word.text, word.size); Array.from(LETTERS).forEach((c, i) => show('a-' + i, word.set.includes(c))); }

@@ -5,6 +5,7 @@ import { FIGHTERS } from '../data/fighters.js';
 import { HUD_FACE } from '../data/hud.js';
 import { STAGES } from '../data/stages.js';
 import { hasSpecial } from '../sim/rules.js';
+import { layText } from '../sim/plan.js';
 import { arenaWarn } from '../sim/stage.js';
 import { countdown, currentStage, currentStageTo, gameMode, getPlatforms, isTwoP, mains, matchFrames, matchState, platforms, platformsTo, PLAYER_INIT, players, projectiles, rules, setFighter, settings, solo, stageForm, stageView } from '../sim/world.js';
 import { atkData, updateArms, updateLegs } from '../sim/body.js';
@@ -28,6 +29,7 @@ import { START_Y, startCamera, startT } from '../ui/opening.js';
 import { refreshMenu } from '../ui/menu.js';
 import { matchSlots, soloView } from '../ui/flow.js';
 import { photo } from '../ui/photo.js';
+import { buildCamera } from '../ui/builder.js';
 
 let filmSize = null;   // M5-SOC-01: while a clip is made the game is drawn at the clip's size { w, h, dpr }, and shown as large as the window lets it
 export function filmSizeTo(v) { if (filmSize === v) return; filmSize = v; resize(); resetFollow(); }
@@ -57,7 +59,7 @@ export function stepFollow() { if (scenery.cut > 0) scenery.cut--; if (entrance)
   followStep(follow, followTarget(boxes, stageView(), cssW / cssH));
 }
 export function viewCamera() {   // the 2D transform of this frame: { s, ox, oy } as getCamera()
-  if (matchState === 'menu') return screen === 'start' ? startCamera() : menuCamera();
+  if (matchState === 'menu') return screen === 'start' ? startCamera() : screen === 'build' ? buildCamera() : menuCamera();
   if (photo.on || (cinema.on && cinema.cam)) { const C = photo.on ? photo.cam : cinema.cam, s = cssH / C.h; return { s, ox: cssW / 2 - C.x * s, oy: cssH / 2 - C.y * s }; }   // M3-REP-02: the free camera of a replay
   if ((settings.fixedCam || (gameMode === 'versus' && hasSpecial(rules, 'fixed'))) && !soloView()) return getCamera();
   const s = cssH / follow.h; return { s, ox: cssW / 2 - follow.x * s, oy: cssH / 2 - follow.y * s };
@@ -88,8 +90,8 @@ export function drawScenery(cam, sx, sy) {
   if (screen === 'start') { const q = roundAt(startT); lines = q.hit < 0 ? 0.5 : 0.22 + 0.8 * Math.exp(-q.hit * 0.07); S.focus = { x: 0.5, y: 1 - START_Y }; }
   S.lines = lines * (calm ? 0.35 : 1); S.punch = S.lines; const look = settings.look || 'anime';
   const who = menu ? (screen ? [] : dolls) : players.filter(p => p.stocks > 0), view = { x: (cssW / 2 - cam.ox - sx) / cam.s, y: (cssH / 2 - cam.oy - sy) / cam.s, h: cssH / cam.s };
-  return backdrop.draw({ key: st.scene || (currentStage in STAGES ? currentStage : 'battlefield'), w: platforms[0].w, cssW, cssH, scale: Math.min(dpr, 1.5) * S.scale, view, time: S.t, wind: S.wind, spin: S.spin, excite: S.excite, pulse: S.excite * (calm ? 0 : 0.8), form, formK: S.formK, formLift: S.lift,
-    platforms: platforms.filter(q => !q.ink), lights, mf: menu ? 0 : currentStage === 'lavatemple' ? lavaClock(matchFrames) : matchFrames, hazards: !menu && (settings.hazards === true || lavaOn() || capsOn()), BALL: STAGES.craneyard.ball, gust: S.gust, warn: !menu && currentStage === 'arena' && arenaWarn(matchFrames), look, focus: S.focus, lines: S.lines, punch: S.punch, impact: S.cut > 0 && !menu ? (S.cut > S.cutAt ? 1 : 2) : 0, props: menu ? [] : shownProps().map(q => { const o = itemPose(q.type, q.state, S.t, q.vx, q.seed), k = (q.type === 'cabinet' ? 1.1 : q.type === 'teeth' ? 1.65 : 1.3) * q.r / q.base; o.s = k; o.dy += q.base * (k - 1); return Object.assign(q, o); }), figures: who.filter(p => menu || !unseen(p)).map(p => ({ x: p.x, y: p.y + 40, r: 30, a: 0.62 })), shadows: S.scale > 0.5, shut: !!entrance && entrance.t < 150, boss: menu ? null : theBoss(calm), giant: menu ? null : theGiant(), calm, board: currentStage === 'arena' ? scoreboard(menu) : null });
+  return backdrop.draw({ key: st.scene || (currentStage in STAGES ? currentStage : 'battlefield'), w: st.own ? Math.max(400, Math.min(1000, Math.round(platforms[0].w / 200) * 200)) : platforms[0].w, cssW, cssH, scale: Math.min(dpr, 1.5) * S.scale, view, time: S.t, wind: S.wind, spin: S.spin, excite: S.excite, pulse: S.excite * (calm ? 0 : 0.8), form, formK: S.formK, formLift: S.lift,
+    platforms: platforms.filter(q => !q.ink), lights, mf: menu || st.own ? 0 : currentStage === 'lavatemple' ? lavaClock(matchFrames) : matchFrames, hazards: !menu && !st.own && (settings.hazards === true || lavaOn() || capsOn()), BALL: STAGES.craneyard.ball, gust: S.gust, warn: !menu && currentStage === 'arena' && arenaWarn(matchFrames), look, focus: S.focus, lines: S.lines, punch: S.punch, impact: S.cut > 0 && !menu ? (S.cut > S.cutAt ? 1 : 2) : 0, props: menu ? [] : shownProps().map(q => { const o = itemPose(q.type, q.state, S.t, q.vx, q.seed), k = (q.type === 'cabinet' ? 1.1 : q.type === 'teeth' ? 1.65 : 1.3) * q.r / q.base; o.s = k; o.dy += q.base * (k - 1); return Object.assign(q, o); }), figures: who.filter(p => menu || !unseen(p)).map(p => ({ x: p.x, y: p.y + 40, r: 30, a: 0.62 })), shadows: S.scale > 0.5, shut: !!entrance && entrance.t < 150, boss: menu ? null : theBoss(calm), giant: menu ? null : theGiant(), calm, board: currentStage === 'arena' ? scoreboard(menu) : null });
 }
 function theBoss(calm) {   // M3-BOSS-02 (exact name): how CPU's 3D head stands in this picture, or null
   const m = platforms[0]; if (entrance) return entrancePose(entrance.t, { x: m.x + m.w / 2, y: m.y, me: players[0] }); const B = solo && solo.S && solo.S.boss; return B ? bossPose(B, { me: players[0], t: matchFrames + 180 - Math.min(180, countdown), calm, y: m.y, w: m.w, x0: m.x }) : null;
@@ -126,11 +128,11 @@ const DOLL_MOVES = ['fsmash', 'jab', 'usmash', 'ftilt', 'dtilt', 'utilt'].filter
 const dollPool = PLAYER_INIT.map((q, i) => Object.assign(JSON.parse(q), { x: i ? 862 : 738, y: 572, facing: i ? -1 : 1, onGround: true, wasGround: true, trail: [], rest: 90 + i * 70, turn: i * 2 }));
 export const dolls = dollPool.slice(0, 2);   // M3-ENG-01: one per slot of the line-up
 export function previewStage() {   // the title shows the stage and fighters picked in the menu
-  if (matchState !== 'menu') return;
+  if (matchState !== 'menu' || screen === 'build' || screen === 'looks') return;
   const outfits = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0), L = matchSlots() || [{ f: settings.p1, alt: outfits[0] }, { f: settings.p2, alt: outfits[1] }], n = L.length;
   dolls.length = 0; dolls.push(...dollPool.slice(0, n));
   dolls.forEach((d, i) => { const k = L[i].f; d.alt = L[i].alt; d.hat = i === 0 && settings.ctl1 !== 'cpu' ? hatFor(k) : null; d.trailSet = i === 0 && settings.ctl1 !== 'cpu' ? trailFor(k) : null; d.x = 800 + (i - (n - 1) / 2) * (n < 3 ? 124 : 96); d.facing = d.x > 800 ? -1 : 1; if (d.fighter !== k) { setFighter(d, k); d.rest = Math.min(d.rest, 12); d.attackFrame = 0; d.attackType = null; } });
-  const key = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (key !== currentStage) { currentStageTo(key); platformsTo(getPlatforms()); }
+  const key = STAGES[settings.stage] ? settings.stage : 'battlefield', other = key === 'own' && STAGES.own.code !== settings.plan; if (other) layText(settings.plan); if (other || key !== currentStage) { currentStageTo(key); platformsTo(getPlatforms()); }
 }
 export function stepDolls() {
   dolls.forEach(d => {

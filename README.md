@@ -214,6 +214,8 @@ There are 36, each with a scene and music of its own. Twenty-three of them move,
 | Balloon Regatta | Three baskets that rise and sink, and a flock of birds |
 | Two Ships | Two decks on one swell, a cannonball between them, and something with arms that takes the plank |
 
+**Build your own:** Versus, Stage, **My stages**. Drag ground, platforms and slopes into place, let them move, spring, carry or give way, choose the scenery and the music, try it, keep it, play on it here or online, and send it to anybody as a link. (Not with the Competitive rules.)
+
 The scenes are drawn live, without image files. If frames get slow, the scenery lowers its own resolution and at last turns itself off; **Settings > Picture** does the same by hand. None of it affects the match.
 
 ## Items
@@ -259,7 +261,7 @@ Off by default: **Items** (Settings > Quick match, or the rules of a versus matc
 
 **Settings** have six pages: controls (every key and pad button, the pad's layout, size and place of the touch buttons), sound, picture, comfort (flashes, shaking, colours, bigger menus, strong outlines, press once instead of hold), quick match, app and saves.
 
-**Your data** stays on your device: saves, records, replays, settings. There are no statistics, no cookies and no accounts. What an online match shows to the other side is written down in [PRIVACY.md](PRIVACY.md). **Settings > App and saves** exports everything as a file.
+**Your data** stays on your device: saves, records, replays, stages you have built, settings. There are no statistics, no cookies and no accounts. What an online match shows to the other side is written down in [PRIVACY.md](PRIVACY.md). **Settings > App and saves** exports everything as a file.
 
 What changed lately: [PATCHNOTES.md](PATCHNOTES.md).
 

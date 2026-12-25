@@ -50,7 +50,8 @@ export function resetPositions() {
   platformsTo(getPlatforms());
   const main = platforms[0];
   const SP = (STAGES[currentStage] || STAGES.battlefield).spawns || [-0.2 * main.w, 0.2 * main.w], cx = main.x + main.w / 2;   // M2-STG-00b: spawn x offsets from the main stage's centre, by slot
-  players.forEach((p, i) => { p.x = cx + SP[i % SP.length]; p.y = main.y - 40; });
+  const own = (STAGES[currentStage] || {}).starts, box = stageBox();   // M5-STG-01: on a built stage everybody has a place of his own, also on a side platform
+  players.forEach((p, i) => { const at = own && own[i % own.length]; p.x = at ? box.x + box.w / 2 + at[0] : cx + SP[i % SP.length]; p.y = at ? box.y - at[1] - 40 : main.y - 40; });
   players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; endAttack(p); p.airOnce = false; p.stored = null; p.jumps = 1 + p.s.airJumps; p.hitstun = 0; p.tumble = false; endLedge(p); p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; /* isolation: single-hit early-out strengthened */ p.wallJumped = false; p.wallT = 0; });
 }
 export function pickAlts(k1, a1, k2, a2) { const n = ((FIGHTERS[k2] || {}).alts || []).length || 1; if (k1 === k2 && a1 > 0 && a1 === a2) a2 = a2 + 1 < n ? a2 + 1 : 1; return [a1, a2]; }   // (exact name): the same fighter never wears the same outfit twice; outfit 0 is each player's own colour

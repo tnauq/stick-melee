@@ -5,9 +5,10 @@ import { cleanStar } from '../modes/star.js';
 import { btn, screenHead } from './screens.js';
 import { clipHtml } from './clips.js';
 import { cleanSlots } from '../sim/lineup.js';
+import { readPlan } from '../sim/plan.js';
 import { cleanRules } from '../sim/rules.js';
 // The replays (M3-REP-02): the shelf they are kept on (IndexedDB), the list with its filters, the file one shares, the bar under a running replay. index.html records and plays them.
-// A replay: { id, at (time of day), name, keep, mode, f, alt, slots, ff, rules, set (the settings the simulation reads), stage, frame, countdown, seeds, prints (one checksum every 2 s), len (updates), who, won, tapes (src/sim/tape.js) }
+// A replay: { id, at (time of day), name, keep, mode, f, alt, slots, ff, rules, set (the settings the simulation reads), stage, plan (of a built stage, src/sim/plan.js), frame, countdown, seeds, prints (one checksum every 2 s), len (updates), who, won, tapes (src/sim/tape.js) }
 export const REPLAY_ROWS = 60, REPLAY_ROLL = 10;   // rows on the screen; how many matches are kept by themselves
 export const SIM_SETTINGS = ['p1', 'p2', 'alt1', 'alt2', 'players', 'level', 'cpuLevel', 'stage', 'hazards', 'items', 'chargeToggle', 'autoLCancel'];   // what the simulation reads from the settings while it runs
 export const replayClock = t => Math.floor(t / 3600) + ':' + String(Math.floor(t / 60) % 60).padStart(2, '0');
@@ -31,14 +32,14 @@ const toText = B => { let s = ''; for (let i = 0; i < B.length; i += 8192) s += 
 export function replayFile(R) { return JSON.stringify(Object.assign({ game: 'stick-melee', kind: 'replay' }, R, { tapes: R.tapes.map(B => (B ? toText(B) : null)) })); }
 export function readReplay(text, K) {   // K = { fighters, stages, modes, items, versus (the stages of Classic) }: the keys this version of the game knows; null = not a replay it can play
   try {
-    const o = JSON.parse(text), int = (v, lo, hi, d) => (Number.isInteger(v) && v >= lo && v <= hi ? v : d), S = o.set || {}, solo = o.mode !== 'versus'; if (o.game !== 'stick-melee' || o.kind !== 'replay' || (solo && !K.modes.includes(o.mode)) || !K.stages.includes(o.stage) || !(int(o.len, 1, 432000, 0) > 0)) return null;
+    const o = JSON.parse(text), int = (v, lo, hi, d) => (Number.isInteger(v) && v >= lo && v <= hi ? v : d), S = o.set || {}, solo = o.mode !== 'versus'; if (o.game !== 'stick-melee' || o.kind !== 'replay' || (solo && !K.modes.includes(o.mode)) || !(K.stages.includes(o.stage) || (o.stage === 'own' && !solo && readPlan(o.plan))) || !(int(o.len, 1, 432000, 0) > 0)) return null;
     const words = v => (typeof v === 'string' ? v.replace(/[^\p{L}\p{N} .,!?+-]/gu, '').slice(0, 40) : ''), set = { p1: S.p1, p2: S.p2, alt1: int(S.alt1, 0, 5, 0), alt2: int(S.alt2, 0, 5, 0), players: S.players === 2 ? 2 : 1, level: int(S.level, 0, 2, 1), stage: o.stage, hazards: S.hazards === true, items: K.items.includes(S.items) ? S.items : 'off', chargeToggle: S.chargeToggle === true, autoLCancel: S.autoLCancel === true }; if (int(S.cpuLevel, 1, 10, 0)) set.cpuLevel = S.cpuLevel;
     const slots = o.slots === null || solo ? null : cleanSlots(o.slots, K.fighters); if (!K.fighters.includes(set.p1) || !K.fighters.includes(set.p2) || (o.slots && !solo && !slots) || (solo && !K.fighters.includes(o.f))) return null;
     const tour = o.mode === 'classic' ? cleanTour(o.tour, K.fighters, K.versus || K.stages) : null; if (o.mode === 'classic' && !tour) return null; const adv = o.mode === 'adventure' && o.adv && advPlace(o.adv.id) ? { id: o.adv.id, plus: !!o.adv.plus } : null; if (o.mode === 'adventure' && !adv) return null; const star = o.mode === 'star' ? cleanStar(o.star, K.fighters, K.versus || K.stages) : null; if (o.mode === 'star' && !star) return null;
     const rules = cleanRules(o.rules, K.items); if (Array.isArray(o.rules && o.rules.hc)) rules.hc = o.rules.hc.slice(0, 4).map(v => int(v, 1, 9, 5)); const nums = (L, n) => (Array.isArray(L) ? L.slice(0, n).map(v => int(v, 0, 4294967295, 0)) : []);
     const tapes = (Array.isArray(o.tapes) ? o.tapes : []).slice(0, 4).map(t => (typeof t === 'string' && t.length < 4e6 ? toBytes(t) : null)), at = int(o.at, 0, 8e15, 0); if (!tapes.some(Boolean) && !(slots && slots.every(q => q.cpu))) return null;
     const who = (Array.isArray(o.who) ? o.who : []).slice(0, 4).map(w => ({ f: K.fighters.includes(w && w.f) || (w && w.f === 'dummy') ? w.f : set.p1, alt: int(w && w.alt, 0, 5, 0), cpu: !!(w && w.cpu), id: int(w && w.id, 0, 3, 0), ...(cleanTag(w && w.tag) ? { tag: w.tag } : {}) }));
-    return { id: int(o.id, 1, 8e15, at || 1), at, name: words(o.name), keep: true, mode: o.mode, tour, adv, star, f: solo ? o.f : null, alt: int(o.alt, 0, 5, 0), slots, ff: o.ff === true, rules, set, stage: o.stage, frame: int(o.frame, 0, 4e9, 0), countdown: int(o.countdown, 0, 600, 180), seeds: nums(o.seeds, 400), prints: nums(o.prints, 4000), len: o.len, who, won: nums(o.won, 4), tapes };
+    return { id: int(o.id, 1, 8e15, at || 1), at, name: words(o.name), keep: true, mode: o.mode, tour, adv, star, f: solo ? o.f : null, alt: int(o.alt, 0, 5, 0), slots, ff: o.ff === true, rules, set, stage: o.stage, ...(o.stage === 'own' ? { plan: o.plan } : {}), frame: int(o.frame, 0, 4e9, 0), countdown: int(o.countdown, 0, 600, 180), seeds: nums(o.seeds, 400), prints: nums(o.prints, 4000), len: o.len, who, won: nums(o.won, 4), tapes };
   } catch (e) { return null; }
 }
 // ---- the shelf: IndexedDB where there is one, otherwise only this visit remembers

@@ -4,6 +4,7 @@ import { FIGHTER_KEYS } from '../sim/tables.js';
 import { ITEM_FREQ } from '../data/items.js';
 import { STAGES } from '../data/stages.js';
 import { cleanSlots, TEAMS } from '../sim/lineup.js';
+import { layText } from '../sim/plan.js';
 import { cleanRules, presetOf, RULES } from '../sim/rules.js';
 import { copycat, countdown, countdownTo, currentStage, currentStageTo, emit, frame, gameMode, gameModeTo, isCpu, leadOf, lineup, mains, matchState, matchStateTo, players, rules, rulesTo, settings, slotOf, solo, soloTo, teamOf, training, winSide } from '../sim/world.js';
 import { restartMatch, setLineup, simStep, soloApi } from '../sim/match.js';
@@ -38,6 +39,7 @@ import { goAdv, nextTour, toMap, tour } from './journeys.js';
 import { closeScreen, openScreen, wipe } from './rooms.js';
 import { simpleOn } from '../input/simple.js';
 import { stepGallery, stepShot } from './extras.js';
+import { build, tryPlan } from './builder.js';
 
 function beginEntrance() { entranceTo({ t: 0, held: true }); entranceSeenTo(true); show('ui', false); show('pausebtn', false); stepFollow(); }   // (exact name)
 function endEntrance() { if (!entrance) return; const early = entrance.t < BOSS.scene; entranceTo(null); show('ui', isTouch && !padConnected); show('pausebtn', true); if (early) { particlesTo([]); effectsTo([]); shakeTo(0); resetFollow(); const V = soloView(); if (V) Object.assign(follow, { x: V.x, y: V.y, h: Math.max(V.h, (V.w || 0) / (cssW / cssH)) }); wipe(); } }   // (exact name)
@@ -72,8 +74,8 @@ export function startMatch(opts = {}) {
   if (!R && rules.handicap !== 'off') rules.hc = opts.handicaps || [1, 2, 3, 4].filter(n => settings['p' + n]).map(n => settings['hc' + n] || 5);   // M3-RULE-07: by player
   setLineup(R && !solo ? R.slots : gameMode === 'versus' ? cleanSlots(opts.slots, FIGHTER_KEYS) || matchSlots(true) : solo ? solo.M.slots(solo.f, solo.alt).map(q => Object.assign({ alt: 0, cpu: true, lv: 0, team: -1 }, q)) : null, solo ? false : R ? R.ff : opts.ff);
   currentStageTo(STAGES[settings.stage] ? settings.stage : 'battlefield'); if (settings.rndStage && !(opts.settings && opts.settings.stage) && gameMode === 'versus') { const L = randomStages(settings, openStages(), presetOf(rules) === 'competitive'); currentStageTo(L[Math.floor(Math.random() * L.length)]); }   // M2-STG-11
-  if (R || opts.stage) currentStageTo(R ? R.stage : opts.stage); if (solo) currentStageTo(solo.M.stage(solo.f)); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; show('p-restart', !(solo && (solo.tour || solo.star))); }   // M3-UI-04
-  if (!(opts.cup && opts.cup.sim)) MUSIC.start((solo && solo.M.music) || (gameMode === 'training' ? 'training' : STAGES[currentStage].music || currentStage));   // M3-AUD-02
+  if (R || opts.stage) currentStageTo(R ? R.stage : opts.stage); build.trial = !!opts.trial; $('p-menu').textContent = build.trial ? 'Back to building' : 'Quit to menu'; if (currentStage === 'own' && !solo) layText(R ? R.plan : opts.plan || settings.plan); if (solo) currentStageTo(solo.M.stage(solo.f)); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; show('p-restart', !(solo && (solo.tour || solo.star))); }   // M3-UI-04
+  if (!(opts.cup && opts.cup.sim)) MUSIC.start((solo && solo.M.music) || (gameMode === 'training' && !build.trial ? 'training' : STAGES[currentStage].music || currentStage));   // M3-AUD-02
   restartMatch(); copyNew(); setTags(R, !solo && !opts.slots);
   countdownTo(opts.countdown !== undefined ? opts.countdown : 180); entranceTo(null); const enter = !!(solo && solo.M.entrance && countdown > 0 && !R && !entranceSeen && PRESENT.on); if (enter) countdownTo(60);   // M3-BOSS-02
   goShown = countdown === 0;
@@ -111,8 +113,8 @@ export function again() { if (net.me >= 0) { netReady(); return; } if (series) {
 function soloHome() { return solo && solo.M.learn ? 'learn' : solo && solo.tour ? 'tour' : solo && solo.adv ? 'adv' : solo && solo.star ? 'star' : solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
 export function wireFlow() {   // once, when the page is there: its buttons and listeners
   bindTap('p-resume', () => togglePause());
-  bindTap('p-restart', () => (cupNow ? playCup(cupNow.id) : solo ? again() : series ? seriesPlay() : startMatch({ mode: gameMode })));
-  bindTap('p-menu', () => { const back = cupNow ? 'cup' : solo ? soloHome() : null; openMenu(); if (back) openScreen(back); });
+  bindTap('p-restart', () => (cupNow ? playCup(cupNow.id) : solo ? again() : series ? seriesPlay() : build.trial ? tryPlan() : startMatch({ mode: gameMode })));
+  bindTap('p-menu', () => { const back = cupNow ? 'cup' : solo ? soloHome() : build.trial ? 'build' : null; openMenu(); if (back) openScreen(back); });
   bindTap('o-rematch', () => again());
   bindTap('o-modes', () => { if (solo && solo.adv && solo.won) { goAdv(); return; } const back = soloHome(); openMenu(); openScreen(back); });
   bindTap('o-menu', () => { const back = cupNow ? 'cup' : net.me >= 0 ? 'online' : null; openMenu(); if (back) openScreen(back); });

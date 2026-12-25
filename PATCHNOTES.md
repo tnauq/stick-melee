@@ -2,6 +2,12 @@
 
 For players. The long list, for people who build it, is [CHANGELOG.md](CHANGELOG.md).
 
+## 1.3.0
+**New**
+- **Build your own stage** (Versus, Stage, My stages): ground, platforms and slopes, dragged into place with a finger or the mouse; pieces that move, spring, carry, give way or drop two at once; the scenery and the music of any stage you have. "Try it" goes straight into training and back.
+- **Send it to anybody as a link.** Whoever opens it can play on it, change it and keep it. Online the host can pick one of his own stages; replays and their links know the stage they were fought on.
+- Room for 24 stages; the save file carries them too. Not with the Competitive rules.
+
 ## 1.2.0
 **New**
 - **Online for up to four**, everyone for himself or in teams. "Play with friends" has places for four; an open game is for two until you say otherwise.

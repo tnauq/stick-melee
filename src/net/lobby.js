@@ -1,5 +1,6 @@
 import { cleanTag } from '../ui/tags.js';
 import { cleanRules, presetRules, presetOf, RULE_PRESETS, RULE_STEPS } from '../sim/rules.js';
+import { readPlan } from '../sim/plan.js';
 // What the players settle before an online match (M4-NET-06, M4-NET-07, M5-NET-02). Pure. Whatever comes from the other side is taken apart here and put together again from known values.
 // K = what this version of the game knows: { fighters, stages, items (how often they fall), hats, trails (whose trails there are) }
 const whole = (v, lo, hi, d) => (Number.isInteger(v) && v >= lo && v <= hi ? v : d);
@@ -7,10 +8,10 @@ export const WAIT_SAY = 2500, WAIT_END = 12000, WAIT_AWAY = 30000;   // millisec
 export function onlineRules(set, items, teams = 0) { return Object.assign(cleanRules(set, items), { pause: false, handicap: 'off', teams: teams > 0, ff: teams === 2 }); }   // nobody can stop the clock, nobody has a handicap; teams (M5-NET-03): 0 = everybody for himself, 1 = teams, 2 = teams, and hits count among mates too
 export function cleanPick(o, K) { const q = o && typeof o === 'object' ? o : {}, f = K.fighters.includes(q.f) ? q.f : K.fighters[0]; return { f, alt: whole(q.alt, 0, 5, 0), hat: K.hats.includes(q.hat) ? q.hat : null, trail: q.trail === f && K.trails.includes(f) ? f : null, ...(cleanTag(q.tag) ? { tag: q.tag } : {}) }; }
 export function cleanMatch(o, K) {   // the match the host proposes -> one that all games can play, or null. who = the numbers of its players in the room, in the order of their seats
-  if (!o || typeof o !== 'object' || !Array.isArray(o.slots) || o.slots.length < 2 || o.slots.length > 4 || !o.slots.every(q => q && K.fighters.includes(q.f)) || !K.stages.includes(o.stage) || !Number.isInteger(o.seed) || !Number.isInteger(o.round)) return null;
+  if (!o || typeof o !== 'object' || !Array.isArray(o.slots) || o.slots.length < 2 || o.slots.length > 4 || !o.slots.every(q => q && K.fighters.includes(q.f)) || !(K.stages.includes(o.stage) || (o.stage === 'own' && readPlan(o.plan))) || !Number.isInteger(o.seed) || !Number.isInteger(o.round)) return null;
   const n = o.slots.length, who = Array.isArray(o.who) ? o.who : o.slots.map((q, i) => i); if (who.length !== n || !who.every((k, i) => Number.isInteger(k) && k >= 0 && who.indexOf(k) === i)) return null;
   const P = o.slots.map(q => cleanPick(q, K)), T = o.slots.map(q => whole(q.team, 0, 1, -1)), teams = !!o.rules && o.rules.teams === true && T.every(t => t >= 0) && new Set(T).size > 1 ? (o.rules.ff === true ? 2 : 1) : 0;
-  return { slots: P.map((q, i) => ({ f: q.f, alt: q.alt, team: teams ? T[i] : -1 })), wear: P.map(q => ({ hat: q.hat, trail: q.trail })), rules: onlineRules(o.rules, K.items, teams), stage: o.stage, seed: o.seed >>> 0, round: o.round & 255, who: who.slice() };
+  return { slots: P.map((q, i) => ({ f: q.f, alt: q.alt, team: teams ? T[i] : -1 })), wear: P.map(q => ({ hat: q.hat, trail: q.trail })), rules: onlineRules(o.rules, K.items, teams), stage: o.stage, ...(o.stage === 'own' ? { plan: o.plan } : {}), seed: o.seed >>> 0, round: o.round & 255, who: who.slice() };
 }
 // The rules of a game in the list: a few small numbers, so that nobody can write words there. The first one says which of the known sets it is (0 = one of the host's own).
 export function rulesShort(r, items) { return [Object.keys(RULE_PRESETS).findIndex(k => presetOf(Object.assign({}, r, { pause: RULE_PRESETS[k].set.pause !== false })) === k) + 1, RULE_STEPS.mode.indexOf(r.mode), r.stocks, r.time, Math.max(0, items.indexOf(r.items)), r.hazards ? 1 : 0]; }

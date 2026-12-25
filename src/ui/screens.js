@@ -2,8 +2,8 @@ import { SLOT_SHAPES, TEAMS } from '../sim/lineup.js';
 import { RULE_PRESETS, RULE_SETS_MAX, SPECIAL_MODES } from '../sim/rules.js';
 // The versus screens: characters (M3-UI-01), stages (M2-STG-11), rules (M3-RULE-01), items (M2-ITM-01). This module holds their markup, the order a pad or the arrow keys
 // walk through them, and pure functions that change the settings object; index.html draws the pictures and wires the buttons.
-export const SCREENS = ['start', 'setup', 'stages', 'rules', 'itemlist', 'solo', 'events', 'settings', 'records', 'credits', 'replays', 'cup', 'unlocks', 'tour', 'adv', 'star', 'tracks', 'online', 'lobby', 'letters', 'learn', 'tags', 'crash', 'privacy', 'gallery', 'shoot', 'series'];
-export const SCREEN_BACK = { setup: null, stages: 'setup', rules: 'setup', itemlist: 'rules', solo: null, events: 'solo', star: 'solo', settings: null, records: null, credits: null, replays: null, cup: null, tracks: 'settings', online: null, lobby: 'online', letters: 'online', learn: null, tags: 'setup', crash: 'settings', privacy: 'settings', gallery: 'records', shoot: 'credits', series: 'setup' };
+export const SCREENS = ['start', 'setup', 'stages', 'rules', 'itemlist', 'solo', 'events', 'settings', 'records', 'credits', 'replays', 'cup', 'unlocks', 'tour', 'adv', 'star', 'tracks', 'online', 'lobby', 'letters', 'learn', 'tags', 'crash', 'privacy', 'gallery', 'shoot', 'series', 'plans', 'build', 'looks'];
+export const SCREEN_BACK = { setup: null, stages: 'setup', rules: 'setup', itemlist: 'rules', solo: null, events: 'solo', star: 'solo', settings: null, records: null, credits: null, replays: null, cup: null, tracks: 'settings', online: null, lobby: 'online', letters: 'online', learn: null, tags: 'setup', crash: 'settings', privacy: 'settings', gallery: 'records', shoot: 'credits', series: 'setup', plans: 'stages', build: 'plans', looks: 'build' };
 export const LEGAL_STAGES = ['battlefield', 'fd', 'storyheights', 'dreamfields', 'arena', 'fountain'];   // Competitive: the six tournament layouts
 const SLOTS = [1, 2, 3, 4];
 export const btn = (id, text, cls = '', says = '') => `<button id="${id}"${cls ? ` class="${cls}"` : ''}${says ? ` aria-label="${says}"` : ''}>${text}</button>`;   // says = the words for a screen reader where the text is only a sign
@@ -15,7 +15,7 @@ export function setupHtml(keys, names) {
     + `<div class="row s-foot">${btn('s-stage', '')}${btn('s-best', '')}${btn('s-go', 'FIGHT!', 'big')}</div>`;
 }
 export function stagesHtml(keys, names) {
-  return screenHead('g-back', 'Stage <small id="g-more"></small>', btn('g-hazards', '') + btn('g-list', 'Random picks'))
+  return screenHead('g-back', 'Stage <small id="g-more"></small>', btn('g-hazards', '') + btn('g-list', 'Random picks') + btn('g-own', 'My stages'))
     + `<div id="g-grid">${keys.map((k, i) => `<button id="g-${k}"><canvas id="g-i-${k}" width="320" height="180"></canvas><span>${names[i]}</span>${LEGAL_STAGES.includes(k) ? '<i>&#9733;</i>' : ''}<b id="g-on-${k}" class="hidden">&#10003;</b></button>`).join('')}<button id="g-random"><canvas id="g-i-random" width="320" height="180"></canvas><span>Random</span></button></div>`
     + '<div class="desc" id="g-note"></div>';
 }
@@ -47,7 +47,7 @@ export function screenItems(screen, fighters, stages, types, modes = []) {   // 
   const ev = modes.filter(k => /^ev\d+$/.test(k)); if (screen === 'solo') return [...classicFirst(modes.filter(k => !ev.includes(k))).map(k => 'q-m-' + k), 'q-m-events', ...fighters.map(k => 'q-f-' + k), 'q-back'];
   if (screen === 'events') return [...ev.map((k, i) => 'e-' + i), 'e-back']; if (screen === 'records') return ['h-f-all', ...fighters.map(k => 'h-f-' + k), 'h-fighters', 'h-who', 'h-unlocks', 'h-back']; if (screen === 'credits') return ['k-run', 'k-privacy', 'k-back']; if (screen === 'privacy') return ['pv-back'];   // the settings: settingItems (src/ui/home.js); the replays: replayItems (src/ui/replays.js); the tournament: cupItems (src/ui/cup.js); the unlocks: unlockItems (src/ui/unlocks.js); Classic: tourItems (src/ui/classic.js); Adventure: advItems (src/ui/adventure.js)
   if (screen === 'start') return ['st-go']; if (screen === 'setup') return ['s-go', 's-stage', 's-best', ...fighters.map(k => 's-f-' + k), 's-f-random', ...SLOTS.flatMap(n => ['s-c' + n, 's-p' + n, 's-o' + n, 's-w' + n, 's-l' + n, 's-h' + n, 's-t' + n]), 's-back', 's-rules', 's-teams', 's-ff'];
-  if (screen === 'stages') return [...stages.map(k => 'g-' + k), 'g-random', 'g-back', 'g-hazards', 'g-list'];
+  if (screen === 'stages') return [...stages.map(k => 'g-' + k), 'g-random', 'g-back', 'g-hazards', 'g-list', 'g-own'];
   if (screen === 'rules') return [...Object.keys(RULE_PRESETS).map(k => 'r-set-' + k), ...Array.from({ length: RULE_SETS_MAX }, (_, i) => 'r-own' + (i + 1)), ...RULE_ROWS.map(q => 'r-' + q[0]), 'r-items', 'r-hazards', 'r-back', 'r-save', 'r-forget'];
   return screen === 'itemlist' ? [...types.map(k => 'i-' + k), 'i-back', 'i-freq', 'i-all', 'i-none'] : [];
 }
