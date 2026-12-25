@@ -11,6 +11,7 @@ import { scenery, wireView } from './render/view.js';
 import { render } from './render/frame.js';
 import { netTick } from './net/play.js';
 import { drainTouch, sampleP1Input } from './input/hands.js';
+import { momentsTo } from './input/moments.js';
 import { pollPadButtons, wirePads } from './input/pads.js';
 import { wireTouch } from './input/touch.js';
 import { wireBoard } from './input/board.js';
@@ -58,6 +59,7 @@ function loopStep(now) {
   if (cinema.on ? cinemaFrame() : cupNow && cupNow.sim && cupFrame()) accumulator = 0;   // M3-REP-02: a replay stands still or winds; M5-MODE-01: matches nobody watches
   let steps = 0;
   while (accumulator >= stepLen && steps < MAX_STEPS_PER_FRAME && !(cinema.on && cinema.rec.live && cinema.t >= cinema.rec.len)) {
+    momentsTo(accumulator < 2 * stepLen || steps === MAX_STEPS_PER_FRAME - 1 ? Infinity : now - accumulator + stepLen);   // M5-ENG-01: after a stall every update gets the presses of its own moment
     if (net.live) netTick(); else update();
     accumulator -= stepLen;
     steps++;

@@ -5,6 +5,7 @@ import { SAVESTATE_KEYS } from '../data/training.js';
 import { copycat, gameMode, matchState, settings, touch } from '../sim/world.js';
 import { MUSIC, SFX } from '../audio/sound.js';
 import { keys } from './hands.js';
+import { moment, momentsOver } from './moments.js';
 import { $, handTo, TAP } from '../ui/page.js';
 import { bindCapture, bindCaptureTo, bindSet, cinema, controlsOpen, debugHitboxes, debugHitboxesTo, entrance, kbNav, kbNavTo, menuSel, menuSelTo, screen } from '../ui/now.js';
 import { saveSettings } from '../ui/saves.js';
@@ -70,12 +71,12 @@ export function wireBoard() {   // once, when the page is there: its buttons and
     if (e.code === 'KeyU' && gameMode === 'training' && matchState === 'playing' && !e.repeat) { if (copycat.rec) copyKeep(); else copyShow(); return; }   // M3-REP-04
     if (e.code === 'KeyF' && gameMode === 'training' && matchState === 'paused') { stepFrame(); return; }   // M3-REP-05c
     if (e.code === 'KeyH' && !e.repeat) { debugHitboxesTo(!debugHitboxes); boxesLabel(); }   // M3-REP-05f: the pause button's label follows
-    keys[e.code] = true;
+    moment(e, e.code, e.repeat ? null : true, () => { keys[e.code] = true; });   // M5-ENG-01
     if (GAME_KEYS.has(e.code)) e.preventDefault();
   });
-  document.addEventListener('keyup', e => { keys[e.code] = false; if (controlsOpen) showKeyTest(); });   // M3-UI-08c
+  document.addEventListener('keyup', e => { if (controlsOpen) { momentsOver(); keys[e.code] = false; showKeyTest(); } else moment(e, e.code, false, () => { keys[e.code] = false; }); });   // M3-UI-08c
   window.addEventListener('blur', () => {
-    for (let k in keys) keys[k] = false;
+    momentsOver(); for (let k in keys) keys[k] = false;
     touch.shield = false; touch.attack = false; touch.special = false; touch.grab = false; touch.jump = false;
   });
 }
