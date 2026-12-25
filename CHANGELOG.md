@@ -1,3 +1,8 @@
+## 2026-12-25T10:39:29-06:00 [MANUAL] Link preview and the itch.io text (Claude, at the owner's request)
+- index.html: og: and twitter: lines in the head, so that a shared link shows a title, a line and a picture (`app/share.jpg`, 1200 x 630: the start screen without the secret fighters), and the canonical address. The game itself is unchanged.
+- release/itch.md: 2 to 4 online (it said 2), the six languages, where the finished zip is, no secrets on the pictures.
+- Section 453.
+
 ## 2026-12-25T09:33:27-06:00 [MANUAL] The internet check plays with four machines too (Claude, at the owner's request)
 - M5-NET-02: `tools/online-check.js a|b|c|d CODE 4` and the job `four` of the workflow online-check: four of GitHub's machines meet in a private game, find lines of their own to each other and play. Whoever has not come after 200 seconds is missed (the run fails and says so), and the others play. A match that had to be set right counts as a fault now, with two machines as well.
 - Four runs with 1.5.1: twice all four connected directly, the same checksums everywhere; twice one machine sat behind a strict network (a symmetric NAT) and stayed out, the other three played.
