@@ -3,6 +3,11 @@
 - release/itch.md: 2 to 4 online (it said 2), the six languages, where the finished zip is, no secrets on the pictures.
 - Section 453.
 
+## 2026-12-25T09:33:27-06:00 [MANUAL] The internet check plays with four machines too (Claude, at the owner's request)
+- M5-NET-02: `tools/online-check.js a|b|c|d CODE 4` and the job `four` of the workflow online-check: four of GitHub's machines meet in a private game, find lines of their own to each other and play. Whoever has not come after 200 seconds is missed (the run fails and says so), and the others play. A match that had to be set right counts as a fault now, with two machines as well.
+- Four runs with 1.5.1: twice all four connected directly, the same checksums everywhere; twice one machine sat behind a strict network (a symmetric NAT) and stayed out, the other three played.
+- The field "more" of Run workflow tries other relays (`MORE`). test.mosquitto.org did not open in any run of the day, broker.connectmq.com stopped answering during it; broker.emqx.io and broker.hivemq.com always worked. `src/data/relays.js` is as it was.
+
 ## 2026-12-25T09:10:05-06:00 [MANUAL] No secrets in the public pictures (Claude, at the owner's request)
 - The pictures of the README and those for itch.io showed Echo, Glitch, Shroom and the Secret Forest: start, cover, fight-3, characters, stages and the page of a fighter. The game itself is untouched.
 - `tools/page-pictures.js` no longer opens everything (`openAll`) but every unlock except the secrets, which it reads from the game's tables (`secret` in a kit; a stage that only Adventure+ opens). The start screen leaves the three out by itself, the headlines say "3 more hide somewhere". A fight in the list that names a secret stops the script (tried with the old fight-3).
