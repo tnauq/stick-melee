@@ -1,7 +1,7 @@
 // A set of games between two (ROADMAP M4-NET-08, M5-MODE-01): who chooses the stage, and when it is over. Plain data and pure functions; both ends of a line hold the same one and check each other's steps with it.
 // The flow of the tournaments: for the first game the five starters are struck one after the other (one, two, one) and what is left is played. For every later game the winner bans a stage (not in a best of five),
 // the loser picks one of the others, only not the one he last won on; then the winner may change his fighter, and after him the loser.
-export const SERIES_BEST = [1, 3, 5], SERIES_NAMES = { 1: 'One game', 3: 'Best of 3', 5: 'Best of 5' }, STARTERS = ['battlefield', 'fd', 'storyheights', 'dreamfields', 'fountain'], COUNTERPICKS = ['arena'];
+export const SERIES_BEST = [1, 3, 5], SERIES_NAMES = { 1: 'One game', 3: 'Best of 3', 5: 'Best of 5' }, STARTERS = ['battlefield', 'storyheights', 'dreamfields', 'fountain', 'arena'], COUNTERPICKS = ['fd'];   // owner decision 52: as at newer events, which play the model of Arena Shift frozen (formsOn)
 export function newSeries({ best = 3, first = 0, stages, fixed = false }) {   // first = the seat (0 or 1) that strikes first; stages = what is open here; fixed = nobody may change his fighter (a tournament)
   return { best: SERIES_BEST.includes(best) ? best : 3, first: first === 1 ? 1 : 0, fixed: !!fixed, start: STARTERS.filter(k => stages.includes(k)), all: [...STARTERS, ...COUNTERPICKS].filter(k => stages.includes(k)), score: [0, 0], games: [], gone: [], stage: null, turn: 0 };   // games: [stage, who won], the last one at the end
 }
