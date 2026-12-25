@@ -4,7 +4,7 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 
 | Chunk | index.html lines | Top-level declarations (name:line) |
 |---|---|---|
-| `index-01.txt` | 1-430 |  |
+| `index-01.txt` | 1-434 |  |
 
 ## `src/audio/disc.js` (35 lines; edit it with a `FILE: src/audio/disc.js` line, edits/README.md)
 
@@ -552,6 +552,12 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-modes-wood-01.txt` | 1-95 | WOOD:6, WTURN:7, wFloor:8, newWood:9, wPart:10, wThud:11, wPuff:12, wCloud:13, woodX:16, wRoots:17, WOOD_RINGS:23, WOOD_MOVES:24, woodPhases:43, wClear:44, woodPace:45, wForest:46, wSpots:54, wMid:55, wEnter:56, wCount:57, wDeal:58, stepWood:61, WOOD_MODE:80, wTime:93, dreams:94 |
 
+## `src/net/crew.js` (45 lines; edit it with a `FILE: src/net/crew.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-net-crew-01.txt` | 1-45 | PASS:6, newCrew:7 |
+
 ## `src/net/echo.js` (19 lines; edit it with a `FILE: src/net/echo.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
@@ -570,11 +576,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-net-link-01.txt` | 1-42 | lineHex:3, packLine:5, packAddress:10, unpackLine:14, newLine:24 |
 
-## `src/net/lobby.js` (21 lines; edit it with a `FILE: src/net/lobby.js` line, edits/README.md)
+## `src/net/lobby.js` (23 lines; edit it with a `FILE: src/net/lobby.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-net-lobby-01.txt` | 1-21 | whole:5, WAIT_SAY:6, onlineRules:7, cleanPick:8, cleanMatch:9, rulesShort:14, rulesLong:15, wantDelay:19, pingWords:20 |
+| `src-net-lobby-01.txt` | 1-23 | whole:5, WAIT_SAY:6, onlineRules:7, cleanPick:8, cleanMatch:9, rulesShort:16, rulesLong:17, wantDelay:21, pingWords:22 |
 
 ## `src/net/mqtt.js` (48 lines; edit it with a `FILE: src/net/mqtt.js` line, edits/README.md)
 
@@ -582,17 +588,23 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-net-mqtt-01.txt` | 1-48 | mqBytes:3, mqShort:4, mqttPack:5, mqttReader:13, newPost:27 |
 
-## `src/net/play.js` (141 lines; edit it with a `FILE: src/net/play.js` line, edits/README.md)
+## `src/net/party.js` (164 lines; edit it with a `FILE: src/net/party.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-net-play-01.txt` | 1-141 | desync:29, desyncTick:30, desyncCheck:36, desyncFile:41, NET_SEAT:47, netMatch:48, netDuel:54, netPress:57, netStep:58, netBack:62, netSure:67, netTick:70, netGlide:76, netNumbers:80, drawNetNumbers:83, netOver:84, netWatch:87, netAsk:90, netStop:91, NET_ODD:92, netSum:93, netOdd:97, netRepair:101, netPart:104, netResume:108, WATCHERS:114, mayWatch:115, tellGuests:116, netGuest:117, netStand:121, netFeed:122, netSeen:127, leaveWatch:139, netOld:140 |
+| `src-net-party-01.txt` | 1-164 | ROOM:41, hall:42, hallTo:43, lobby:46, mesh:47, feeds:48, REPLAY_KNOWN:49, NET_KNOWN:50, netVersion:51, member:56, nameOf:57, farName:58, inRoom:59, sitsOut:60, mayWatch:61, watchers:62, watching:63, tellFeeds:64, tellHost:65, tellFar:66, netPick:67, netRules:68, roomCard:69, roomFor:70, newParty:71, everyone:72, alone:73, openParty:74, closeParty:78, farewell:80, netGuest:81, netQuick:85, comesIn:86, leaves:93, sendAway:97, card:98, tellRoom:99, roomChanged:103, netStart:104, teamsFit:110, netLine:112, netSaid:113, netFast:114, takeRoom:115, netOld:122, closeLine:123, netGone:124, MATCH_WORDS:130, netWord:131, leftFight:144, fightOver:145, netDelay:146, netBegin:147, setReady:151, netReady:152, setPick:153, setTeam:156, netStrikes:157, pingAll:160, leaveWatch:161 |
 
-## `src/net/rollback.js` (44 lines; edit it with a `FILE: src/net/rollback.js` line, edits/README.md)
+## `src/net/play.js` (166 lines; edit it with a `FILE: src/net/play.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-net-rollback-01.txt` | 1-44 | DUEL:6, newDuel:7 |
+| `src-net-play-01.txt` | 1-166 | desync:28, desyncTick:29, desyncCheck:35, desyncFile:40, NET_SEAT:46, netMatch:47, netDuel:54, netPress:57, netStep:58, netBack:62, netSure:67, netTick:70, netPost:75, netTake:76, netGlide:77, netNumbers:81, drawNetNumbers:84, netOver:85, netName:90, netAlive:91, netChief:92, netSay:93, netEach:94, netWatch:95, netLost:99, netAskAll:103, netSettle:107, netGoneAt:110, NET_BYE:114, netHear:115, netBytes:124, netAsk:125, netStop:128, NET_ODD:129, netSum:130, netOdd:135, netRepair:136, netPart:139, netResume:143, WATCH_BEHIND:150, netFeed:151, netSeen:156 |
+
+## `src/net/rollback.js` (54 lines; edit it with a `FILE: src/net/rollback.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-net-rollback-01.txt` | 1-54 | DUEL:6, newDuel:7 |
 
 ## `src/net/seal.js` (18 lines; edit it with a `FILE: src/net/seal.js` line, edits/README.md)
 
@@ -1003,12 +1015,12 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-sim-living-01.txt` | 1-104 | smoothK:14, pathAt:16, livesBy:24, putPiece:25, weighs:29, giveWay:30, actAt:39, actsAt:42, actShape:43, touches:47, holesAt:51, holed:54, tideAt:55, wetAt:58, stepLiving:61, swim:82, bump:86, hardLanding:89, badGround:94 |
 
-## `src/sim/match.js` (452 lines; edit it with a `FILE: src/sim/match.js` line, edits/README.md)
+## `src/sim/match.js` (453 lines; edit it with a `FILE: src/sim/match.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-sim-match-01.txt` | 1-422 | deriveState:31, freshWorld:48, resetPositions:49, pickAlts:56, outOfBounds:57, koKind:58, losePartner:59, fallOut:62, koEffects:74, respawn:84, specialStart:103, timeUp:106, staminaOut:113, bombRain:118, suddenDeath:122, stepSlots:127, lender:136, shareStock:137, leaveMatch:140, soloApi:145, stepSolo:161, simStep:164 |
-| `src-sim-match-02.txt` | 423-452 | restartMatch:423, setLineup:438, placePartners:449 |
+| `src-sim-match-01.txt` | 1-423 | deriveState:31, freshWorld:48, resetPositions:49, pickAlts:56, outOfBounds:57, koKind:58, losePartner:59, fallOut:62, koEffects:74, respawn:84, specialStart:103, timeUp:106, staminaOut:113, bombRain:118, suddenDeath:122, stepSlots:127, handOver:136, lender:137, shareStock:138, leaveMatch:141, soloApi:146, stepSolo:162, simStep:165 |
+| `src-sim-match-02.txt` | 424-453 | restartMatch:424, setLineup:439, placePartners:450 |
 
 ## `src/sim/moves.js` (424 lines; edit it with a `FILE: src/sim/moves.js` line, edits/README.md)
 
@@ -1113,11 +1125,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-ui-app-01.txt` | 1-28 | installAsk:6, isApp:7, canFull:8, isFull:9, fullScreen:10, installWords:14, showApp:15, wireApp:16 |
 
-## `src/ui/cinema.js` (183 lines; edit it with a `FILE: src/ui/cinema.js` line, edits/README.md)
+## `src/ui/cinema.js` (184 lines; edit it with a `FILE: src/ui/cinema.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-cinema-01.txt` | 1-183 | newSeed:28, loadReel:31, printF:34, matchPrint:35, tapeTick:39, shelfOf:45, lastReelTo:46, reelCopy:47, keepReel:51, toShelf:55, rollShelf:56, readShelf:57, cinemaInput:58, putSettings:59, stepAside:60, stepBack:61, playReplay:62, closeCinema:67, leaveCinema:71, markCinema:72, cinemaSeek:73, cinemaFrame:77, freshPicture:86, cinemaPlay:87, cinemaStep:90, cinemaSpeed:91, cinemaCam:92, panCinema:93, refreshCinema:94, cinemaKey:100, cinemaPad:104, drawCinemaInputs:109, ySel:116, pickReplay:117, shownReplays:118, chosenReplay:119, whoName:120, replayTitle:121, showReplays:122, shareReplay:129, takeReplay:134, shareLink:138, linked:142, linkAddress:143, playLinked:146, withReplay:149, wireCinema:150 |
+| `src-ui-cinema-01.txt` | 1-184 | newSeed:28, loadReel:31, printF:34, matchPrint:35, tapeTick:39, shelfOf:45, lastReelTo:46, reelCopy:47, keepReel:51, toShelf:55, rollShelf:56, readShelf:57, cinemaInput:58, putSettings:59, stepAside:60, stepBack:61, playReplay:62, closeCinema:67, leaveCinema:71, markCinema:72, cinemaSeek:73, cinemaFrame:77, freshPicture:87, cinemaPlay:88, cinemaStep:91, cinemaSpeed:92, cinemaCam:93, panCinema:94, refreshCinema:95, cinemaKey:101, cinemaPad:105, drawCinemaInputs:110, ySel:117, pickReplay:118, shownReplays:119, chosenReplay:120, whoName:121, replayTitle:122, showReplays:123, shareReplay:130, takeReplay:135, shareLink:139, linked:143, linkAddress:144, playLinked:147, withReplay:150, wireCinema:151 |
 
 ## `src/ui/classic.js` (43 lines; edit it with a `FILE: src/ui/classic.js` line, edits/README.md)
 
@@ -1251,11 +1263,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-ui-links-01.txt` | 1-43 | LINK_MAX:5, squeezer:9, PRIME:28, linkText:29, linkCode:30, linkOf:31, readLink:36 |
 
-## `src/ui/lounge.js` (157 lines; edit it with a `FILE: src/ui/lounge.js` line, edits/README.md)
+## `src/ui/lounge.js` (121 lines; edit it with a `FILE: src/ui/lounge.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-lounge-01.txt` | 1-157 | hall:42, lobby:43, word:44, REPLAY_KNOWN:45, NET_KNOWN:46, netVersion:47, farName:51, tellFar:52, netPick:53, netRules:54, netDelay:55, openHall:56, leaveLobby:61, NET_WHY:64, netFailed:65, netGone:66, netLine:69, netSet:72, netWord:73, netReady:85, netStart:88, netStrikes:93, netBegin:96, netButtons:97, netStage:100, netSleep:101, netChange:102, sendText:103, copyText:104, netLink:105, openGame:106, enterCode:107, byHand:108, HAND:109, refreshOnline:110, linkPicture:116, refreshLobby:120, lobbyStage:132, lobbyFrame:133, askWord:136, typeLetter:137, refreshLetters:138, letterKey:139, netAddress:140, wireOnline:144 |
+| `src-ui-lounge-01.txt` | 1-121 | word:24, HERE:25, askAway:26, openHall:27, leaveLobby:33, NET_WHY:36, netFailed:37, netButtons:38, netStage:43, netSleep:44, sendText:45, copyText:46, netLink:47, openGame:48, comeTo:49, enterCode:50, nextPlaces:51, byHand:55, HAND:56, refreshOnline:57, linkPicture:66, TEAM:70, roomView:71, roomHint:74, refreshLobby:77, lobbyStage:97, lobbyFrame:98, askWord:99, typeLetter:100, refreshLetters:101, letterKey:102, netAddress:103, wireOnline:107 |
 
 ## `src/ui/menu.js` (110 lines; edit it with a `FILE: src/ui/menu.js` line, edits/README.md)
 
@@ -1275,11 +1287,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-ui-now-01.txt` | 1-39 | reel:3, newReel:4, cinema:5, aside:6, asideTo:7, net:8, series:9, seriesTo:10, cup:11, cupTo:12, cupNowTo:13, debugHitboxes:14, debugHitboxesTo:15, bindSet:16, bindSetTo:17, bindCaptureTo:18, controlsOpenTo:19, dare:21, dareTo:22, PRESENT:23, entrance:25, entranceTo:26, entranceSeenTo:27, screen:28, screenTo:29, kbNavTo:30, settingTabTo:31, recordOfTo:32, recordWhoTo:33, menuSel:34, menuSelTo:35, menuSelStateTo:36, prevNavTo:37, padMenuLockTo:38 |
 
-## `src/ui/online.js` (19 lines; edit it with a `FILE: src/ui/online.js` line, edits/README.md)
+## `src/ui/online.js` (21 lines; edit it with a `FILE: src/ui/online.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-online-01.txt` | 1-19 | NET_ROWS:3, twoLines:4, onlineHtml:5, onlineItems:11, lobbyHtml:12, lobbyItems:18 |
+| `src-ui-online-01.txt` | 1-21 | NET_ROWS:3, twoLines:4, onlineHtml:5, onlineItems:11, ROOM_SIDES:12, side:13, lobbyHtml:14, lobbyItems:20 |
 
 ## `src/ui/opening.js` (46 lines; edit it with a `FILE: src/ui/opening.js` line, edits/README.md)
 
@@ -1335,11 +1347,12 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-ui-results-01.txt` | 1-20 | placings:5, share:10, resultRows:12, PLACE:19 |
 
-## `src/ui/rooms.js` (282 lines; edit it with a `FILE: src/ui/rooms.js` line, edits/README.md)
+## `src/ui/rooms.js` (283 lines; edit it with a `FILE: src/ui/rooms.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-rooms-01.txt` | 1-282 | seatSel:63, seatSelTo:64, shown:65, DROPS:66, wipe:67, openScreen:70, backFrom:74, leaveSeries:75, closeScreen:76, saveNow:77, ruleWords:78, ruleName:79, setRules:80, refreshScreen:83, redrawScreen:84, setWithout:126, wireRooms:127, fillScreens:250 |
+| `src-ui-rooms-01.txt` | 1-250 | seatSel:64, seatSelTo:65, shown:66, DROPS:67, wipe:68, openScreen:71, backFrom:75, leaveSeries:76, closeScreen:77, saveNow:78, ruleWords:79, ruleName:80, setRules:81, refreshScreen:84, redrawScreen:85, setWithout:127, wireRooms:128 |
+| `src-ui-rooms-02.txt` | 251-283 | fillScreens:251 |
 
 ## `src/ui/saves.js` (194 lines; edit it with a `FILE: src/ui/saves.js` line, edits/README.md)
 

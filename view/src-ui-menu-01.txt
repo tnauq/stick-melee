@@ -22,6 +22,7 @@ import { settingItems } from './home.js';
 import { roomItems } from './jukebox.js';
 import { learnItems } from './learn.js';
 import { letterItems } from './letters.js';
+import { lobby } from '../net/party.js';
 import { lobbyItems, onlineItems } from './online.js';
 import { CINEMA_ITEMS, replayItems } from './replays.js';
 import { screenItems } from './screens.js';
@@ -35,7 +36,6 @@ import { clip, CLIP_ITEMS } from './clips.js';
 import { challenger, flashMode, openKeys, openStages, saveData } from './saves.js';
 import { startMatch } from './flow.js';
 import { helpFor } from './aids.js';
-import { lobby } from './lounge.js';
 import { DROPS } from './rooms.js';
 
 export function menuItems() {

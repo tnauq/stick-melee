@@ -2990,13 +2990,13 @@ spec: Needs identity (an anonymous key pair generated on the device, the public 
 done when: Worker tests for queue and rating updates; two pages matched by the queue; a falsified result (mismatched reports) changes no ratings.
 
 ### M5-NET-02 4-player online
-status: TODO
+status: DONE 7b73454 ([MANUAL] owner session 2026-12-24: section 526, tools/online-pages.js)
 area: net   deps: M4-NET-01, M3-ENG-01   size: L
 spec: Mesh of peers (each peer sends inputs to all others) for up to 4. The rollback depth is driven by the slowest link. The host chooses rules. A player dropping out is replaced by a level 5 CPU (deterministically: from the next confirmed frame all peers run the CPU for that slot).
 done when: a 4-page Playwright test with simulated latency ends with matching hashes; a dropout becomes a CPU on all peers on the same frame.
 
 ### M5-NET-03 Online doubles with teams
-status: TODO
+status: DONE 7b73454 ([MANUAL] owner session 2026-12-24: section 526)
 area: net   deps: M5-NET-02, M3-RULE-06   size: S
 done when: a 2v2 online test.
 

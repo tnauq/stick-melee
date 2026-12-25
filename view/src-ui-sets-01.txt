@@ -12,7 +12,7 @@ import { $, bindTap, cycle, many, show } from './page.js';
 import { cup, net, series, seriesTo } from './now.js';
 import { isOpen, openKeys, openStages } from './saves.js';
 import { openMenu, startMatch } from './flow.js';
-import { farName, lobby, netPick, netSet, netStart, tellFar } from './lounge.js';
+import { farName, lobby, netStart, roomChanged, setPick, tellFar } from '../net/party.js';
 import { tagWears } from './names.js';
 import { pickOne, playCup } from './cups.js';
 import { backFrom, openScreen, refreshScreen } from './rooms.js';
@@ -33,7 +33,7 @@ export function seriesName(seat, k) {   // (exact name) seat names a stage, or a
 }
 function seriesTap(k) {   // (exact name) somebody at this device presses a stage, a fighter or "Keep"
   const q = series && seriesTurn(series.S); if (!q || seriesIsCpu(q.seat) || (series.how === 'net' && q.seat !== seriesMe()) || (q.what === 'fighter') === SERIES_STAGES.includes(k)) return;
-  if (q.what === 'fighter' && k !== 'keep') { if (!isOpen(k)) return; const n = series.how === 'net' ? 1 : q.seat + 1; settings['p' + n] = k; delete settings['alt' + n]; delete settings['rnd' + n]; tagWears(n); say(FIGHTERS[k].name); if (series.how === 'net') { lobby.mine = netPick(); tellFar({ t: 'pick', p: lobby.mine }); } }
+  if (q.what === 'fighter' && k !== 'keep') { if (!isOpen(k)) return; const n = series.how === 'net' ? 1 : q.seat + 1; settings['p' + n] = k; delete settings['alt' + n]; delete settings['rnd' + n]; tagWears(n); say(FIGHTERS[k].name); if (series.how === 'net') setPick(true); }
   seriesName(q.seat, k);
 }
 export function stepSeries() {   // (exact name) once per update while the screen is open: a CPU takes its time, and at the end everybody sees for a moment what came out
@@ -53,6 +53,6 @@ export function refreshSeries() {   // (exact name)
 export function wireSeries() {
   bindTap('sr-back', () => openScreen(backFrom())); SERIES_STAGES.forEach(k => bindTap('sr-' + k, () => seriesTap(k))); FIGHTER_KEYS.forEach(k => bindTap('sr-f-' + k, () => seriesTap(k))); bindTap('sr-keep', () => seriesTap('keep'));
   bindTap('s-best', () => { const b = cycle(SERIES_BEST, settings.best || 1); if (b > 1) settings.best = b; else delete settings.best; refreshScreen(); });
-  bindTap('b-best', () => { if (lobby.state !== 'room' || !lobby.host) return; lobby.best = cycle(SERIES_BEST, lobby.best); seriesTo(null); lobby.ready[0] = false; tellFar({ t: 'ready', on: false }); netSet(); refreshScreen(); });
+  bindTap('b-best', () => { if (lobby.state !== 'room' || !lobby.host || lobby.places > 2) return; lobby.best = cycle(SERIES_BEST, lobby.best); seriesTo(null); roomChanged(); refreshScreen(); });
 }
 

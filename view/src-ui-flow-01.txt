@@ -18,7 +18,8 @@ import { MUSIC } from '../audio/sound.js';
 import { stepFlair } from '../render/figure.js';
 import { effectsTo, particlesTo, presentEvents, shakeTo } from '../render/effects.js';
 import { dolls, follow, resetFollow, stepDolls, stepFollow } from '../render/view.js';
-import { desyncTick, netAsk } from '../net/play.js';
+import { lobby, netReady } from '../net/party.js';
+import { desyncTick, netAsk, netName } from '../net/play.js';
 import { randomStages } from './screens.js';
 import { $, bindTap, cssH, cssW, isTouch, msgEl, padConnected, show, tellReader } from './page.js';
 import { cinema, cup, cupNow, dare, dareTo, entrance, entranceSeen, entranceSeenTo, entranceTo, kbNav, kbNavTo, menuSelStateTo, net, newReel, PRESENT, reel, screen, series, seriesTo } from './now.js';
@@ -30,7 +31,6 @@ import { stepWinners } from './ending.js';
 import { cinemaPlay, closeCinema, loadReel, stepBack, tapeTick } from './cinema.js';
 import { photo } from './photo.js';
 import { helpForTo, taughtTo } from './aids.js';
-import { farName, lobby, netReady } from './lounge.js';
 import { endCupMatch, leaveCupMatch, playCup } from './cups.js';
 import { openSeries, seriesPlay, showSeries, stepSeries } from './sets.js';
 import { toStar } from './allstar.js';
@@ -100,10 +100,10 @@ export function farAway(p) { return net.me >= 0 && leadOf(p).id !== net.me; }   
 export function hasWon(p) { return winSide !== null ? teamOf(p) === winSide : p.stocks > 0 || (!!lineup && lineup.teams && mains.some(q => q.stocks > 0 && teamOf(q) === teamOf(p))); }   // M3-ENG-01 (exact name)
 export function sideColor(p) { return lineup && lineup.teams && !solo ? TEAMS[slotOf(p).team].color : p.color; }   // (exact name) the colour of p's side: its team's, or its own
 export function stranger(p) { return !!dare && p.id === 1 && countdown > 0 && matchState === 'playing'; }   // (exact name) M3-UNL-01: only an outline until the match begins
-export function slotName(p) { if (net.me >= 0) return farAway(p) ? farName().split(' ').pop() : 'You'; if (cupNow && cup) return cup.who[cup.matches[cupNow.id].p[p.id]].name; return isCpu(p) ? (lineup ? 'CPU ' + (p.id + 1) : 'CPU') : tagsOn[p.id] || 'P' + (p.id + 1); }   // (exact name)
+export function slotName(p) { if (net.me >= 0) return !farAway(p) ? 'You' : leadOf(p).auto ? 'CPU ' + (leadOf(p).id + 1) : netName(leadOf(p).id).split(' ').pop(); if (cupNow && cup) return cup.who[cup.matches[cupNow.id].p[p.id]].name; return isCpu(p) ? (lineup ? 'CPU ' + (p.id + 1) : 'CPU') : tagsOn[p.id] || 'P' + (p.id + 1); }   // (exact name)
 export function overText() {   // M3-ENG-01 (exact name): [headline, line below] of a line-up match
   const W = mains.filter(hasWon), hum = mains.filter(p => !isCpu(p)), S = lineup.slots;
-  const win = net.me >= 0 ? (hasWon(players[net.me]) ? 'YOU WIN!' : farName().toUpperCase() + ' WINS!') : hum.length === 1 && hasWon(hum[0]) && !cupNow ? 'YOU WIN!' : lineup.teams ? TEAMS[S[W[0].id].team].name.toUpperCase() + ' TEAM WINS!' : (cupNow ? slotName(W[0]).toUpperCase() : slotName(W[0])) + ' WINS!';
+  const win = net.me >= 0 && hasWon(players[net.me]) ? 'YOU WIN!' : net.me >= 0 && !lineup.teams ? (W[0].auto ? slotName(W[0]) : netName(W[0].id)).toUpperCase() + ' WINS!' : net.me < 0 && hum.length === 1 && hasWon(hum[0]) && !cupNow ? 'YOU WIN!' : lineup.teams ? TEAMS[S[W[0].id].team].name.toUpperCase() + ' TEAM WINS!' : (cupNow ? slotName(W[0]).toUpperCase() : slotName(W[0])) + ' WINS!';
   const names = lineup.teams ? TEAMS.map((T, k) => mains.filter(p => S[p.id].team === k).map(p => p.s.name).join(' + ')).filter(Boolean).join(' vs ') : mains.map(p => p.s.name).join(' vs ');
   return [win, names];
 }

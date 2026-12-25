@@ -10,7 +10,8 @@ import { restore, snapshot } from '../sim/snapshot.js';
 import { SOLO_MODES } from '../modes/solo.js';
 import { bloodTo, decalsTo, effectsTo, impactTTo, particlesTo, screenFlashTo, shakeTo } from '../render/effects.js';
 import { follow, resetFollow } from '../render/view.js';
-import { leaveWatch, WATCH_BEHIND } from '../net/play.js';
+import { leaveWatch, lobby, REPLAY_KNOWN } from '../net/party.js';
+import { WATCH_BEHIND } from '../net/play.js';
 import { overflowing, PLAY_SPEEDS, readReplay, REPLAY_ROWS, replayClock, replayDay, replayFile, replayList, replayWho, SIM_SETTINGS, vault } from './replays.js';
 import { $, bindTap, canvas, cssH, cssW, ctx, cycle, isTouch, show } from './page.js';
 import { aside, asideTo, cinema, debugHitboxes, debugHitboxesTo, net, newReel, padMenuLock, padMenuLockTo, PRESENT, prevNav, reel, screen } from './now.js';
@@ -18,7 +19,6 @@ import { tagsOn } from './saves.js';
 import { hasWon, openMenu, sideColor, startMatch, update } from './flow.js';
 import { overT, overTTo, winnersTo } from './ending.js';
 import { photo } from './photo.js';
-import { REPLAY_KNOWN } from './lounge.js';
 import { openScreen, refreshScreen } from './rooms.js';
 import { fighterPic } from './pictures.js';
 import { linkOf, readLink } from './links.js';
@@ -61,7 +61,7 @@ export function stepAside(S) { if (!aside) asideTo(Object.fromEntries(SIM_SETTIN
 export function stepBack() { if (!aside) return; putSettings(aside); asideTo(null); }
 export function playReplay(R) {   // (exact name) from the start; the viewer's settings step aside until closeCinema
   closeCinema(); stepAside(R.set);
-  Object.assign(cinema, { on: true, rec: R, data: R.tapes.map(B => (B ? tapes.read(B) : null)), at: [0, 0, 0, 0], seed: 0, t: 0, goal: -1, speed: 1, paused: false, over: false, marks: [], odd: -1, cam: null, idle: 0, hold: false, said: '' });
+  Object.assign(cinema, { on: true, rec: R, data: R.tapes.map(B => (B ? tapes.read(B) : null)), at: [0, 0, 0, 0], seed: 0, t: 0, goal: -1, speed: 1, paused: false, over: false, marks: [], odd: -1, cam: null, idle: 0, hold: false, said: '', wait: 0 });
   startMatch({ mode: R.mode, tour: R.tour, adv: R.adv, star: R.star, f: R.f, alt: R.alt, replay: R, countdown: R.countdown }); frameTo(R.frame || 0); winnersTo([]); overTTo(0); markCinema(); show('ui', false); show('pausebtn', false); show('cinema', true); refreshCinema();
 }
 export function closeCinema() {   // (exact name)
@@ -80,6 +80,7 @@ export function cinemaFrame() {   // (exact name) once per picture: winds toward
     if (C.t >= C.goal || matchState !== 'playing' || C.over) { C.goal = -1; if (matchState !== 'playing') { C.over = C.paused = true; overTTo(100); } freshPicture(); } refreshCinema(); return true;
   }
   if (clip.phase) return clipTurn();   // M5-SOC-01
+  if (C.rec.watch && !C.rec.live && C.over && lobby.state === 'room' && ++C.wait > 240) { leaveWatch(); return true; }   // M5-NET-02: whoever plays the next match is led back to the room
   if (C.rec.live) { const left = C.rec.len - C.t; C.hold = C.hold ? left < 40 : left < 1; if (C.hold) { refreshCinema(); return true; } }   // M4-NET-09: nothing more has come yet
   if (matchState === 'gameOver' && overT >= 100 && !C.over) { C.over = C.paused = true; } if (!C.paused) C.idle++; if (C.t % 10 === 0 || C.paused) refreshCinema(); return C.paused;
 }

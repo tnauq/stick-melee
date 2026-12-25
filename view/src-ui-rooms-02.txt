@@ -1,0 +1,33 @@
+export function fillScreens() {   // once, before the buttons are wired: what is inside every screen
+  $('settings').innerHTML = settingsHtml();
+  $('records').innerHTML = recordsHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name));
+  $('credits').innerHTML = creditsHtml(VERSION, BUILD);
+  $('crash').innerHTML = crashHtml();
+  $('privacy').innerHTML = privacyHtml();
+  $('help').innerHTML = helpHtml();
+  $('gallery').innerHTML = galleryHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name));
+  $('tracks').innerHTML = roomHtml(STAGE_KEYS);
+  $('unlocks').innerHTML = unlocksHtml();   // M3-UI-02, M3-STAT-01, M3-UI-07 (before the buttons are wired)
+  $('learn').innerHTML = learnHtml();
+  $('teach').innerHTML = teachFrame();
+  $('online').innerHTML = onlineHtml();
+  $('lobby').innerHTML = lobbyHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name));
+  $('letters').innerHTML = lettersHtml();
+  $('tags').innerHTML = tagsHtml();
+  $('series').innerHTML = seriesHtml(SERIES_STAGES.map(k => STAGES[k].name), FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name));
+  $('setup').innerHTML = setupHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name));
+  $('stages').innerHTML = stagesHtml(STAGE_KEYS, STAGE_KEYS.map(k => STAGES[k].name));
+  $('rules').innerHTML = rulesHtml();
+  $('itemlist').innerHTML = itemsHtml(DROPS);
+  $('solo').innerHTML = soloHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name), SOLO_MODES);
+  $('events').innerHTML = eventsHtml(EVENTS);
+  $('tour').innerHTML = tourHtml();
+  $('adv').innerHTML = advHtml();
+  $('star').innerHTML = starHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name));
+  // The replays' screen and the bar under a running replay (M3-REP-02)
+  $('replays').innerHTML = replaysHtml();
+  $('cinema').innerHTML = cinemaHtml();
+  // The tournament's screen (M5-MODE-01)
+  $('cup').innerHTML = cupHtml();
+}
+

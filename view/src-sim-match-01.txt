@@ -126,13 +126,14 @@ function suddenDeath(who = mains) {
 }
 function stepSlots() {   // M3-ENG-01 (exact name): everybody of a line-up who is still in acts, in slot order
   mains.forEach((p, i) => {
-    const seat = lineup.seats[i]; if (p.stocks <= 0) { if (seat && lineup.teams) { HOST.press(p, i, seat); if (p.input.attackPressed && matchFrames > p.outAt + 30) shareStock(p); } return; }
-    if (seat) { HOST.press(p, i, seat); controlPlayer(p, p.input); if (seat.touch) HOST.pressed(p); return; }
+    const seat = p.auto ? null : lineup.seats[i]; if (p.stocks <= 0) { if (seat && lineup.teams) { HOST.press(p, i, seat); if (p.input.leave) handOver(p); else if (p.input.attackPressed && matchFrames > p.outAt + 30) shareStock(p); } return; }
+    if (seat) { HOST.press(p, i, seat); if (p.input.leave) handOver(p); else { controlPlayer(p, p.input); if (seat.touch) HOST.pressed(p); return; } }
     if (slotOf(p).idle || slotOf(p).guard) { p.input = cpuBlankInput(); if (slotOf(p).guard && p.onGround && (matchFrames + i * 37) % 130 < 96 && p.shieldHP > 20) p.input.shield = p.input.shieldPressed = true; controlPlayer(p, p.input); return; }   // the straw dummy; an event's opponent that only shields
     if (slotOf(p).puppet) { const I = solo.M.foe(solo.S, soloApi, p); if (I) { p.input = Object.assign(cpuBlankInput(), I); controlPlayer(p, p.input); return; } }   // M3-UI-06: the partner of a lesson does what the lesson says
     thinkingTo(p); cpuThink(p, cpuTarget(p)); if (cpuEnabled) controlPlayer(p, p.input); thinkingTo(null);
   });
 }
+function handOver(p) { p.auto = true; p.lv = 5; p.input = cpuBlankInput(); delete p.cpu; }   // M5-NET-02 (exact name): whoever played p is gone: from this update on he is a CPU
 function lender(p) { return mains.filter(q => q !== p && q.stocks > 1 && teamOf(q) === teamOf(p)).sort((a, b) => b.stocks - a.stocks || a.id - b.id)[0]; }   // (exact name) the team mate p could take a stock from
 function shareStock(p) {   // M3-RULE-06 (exact name): somebody who is out takes a stock of the team mate who has the most, and is back
   const q = lender(p); if (!q) return false; q.stocks--; p.stocks = 1; p.hp = 0; p.outAt = undefined; respawn(p); emit('sfx', 'heal'); return true;

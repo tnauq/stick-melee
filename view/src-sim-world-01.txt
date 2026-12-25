@@ -28,7 +28,7 @@ export let solo = null;   // M3-MODE-04 (exact name): { key (of SOLO_MODES), M (
 export function soloTo(v) { return (solo = v); }
 export function slotOf(p) { return (lineup && lineup.slots[p.lead === undefined ? p.id : p.lead]) || {}; }   // (exact name) idle: nobody plays it; wire: an outline enemy
 export function byPerson(q) { return q.id >= 0 && !isCpu(q); }   // (exact name) somebody at the controls did it, not a CPU and not the stage (id -1)
-export function isCpu(p) { const id = p.lead === undefined ? p.id : p.lead; return cpuEnabled && (lineup ? lineup.slots[id].cpu : !isTwoP() && id === cpuSlot); }
+export function isCpu(p) { const id = p.lead === undefined ? p.id : p.lead; return cpuEnabled && (lineup ? lineup.slots[id].cpu || players[id].auto === true : !isTwoP() && id === cpuSlot); }   // auto (M5-NET-02): whoever played here has gone and a CPU goes on in his place
 export function teamOf(p) { const id = p.lead === undefined ? p.id : p.lead; return lineup && lineup.teams ? lineup.slots[id].team : id; }   // (exact name) without teams everybody is a side of their own
 export function allied(a, b) { return (mains !== players && a !== b && a >= 0 && b >= 0 && leadOf(players[a]) === leadOf(players[b])) || !!lineup && lineup.teams && !lineup.ff && a !== b && a >= 0 && b >= 0 && teamOf(players[a]) === teamOf(players[b]); }   // (exact name) M3-RULE-06: two players' ids (-1 = nobody) whose hits pass through each other: team mates without friendly fire
 export function mayHit(from, p) { return !allied(from, p.id); }   // (exact name) from = whose hit it is
