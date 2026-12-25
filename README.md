@@ -10,7 +10,7 @@ Nobody has a life bar. Every hit adds to your percentage, the higher it is the f
 
 | | |
 |---|---|
-| ![Orbit, Rook, Stick and Flambé under a rocket](docs/pictures/fight-1.jpg) | ![Shroom, Strings, Golem and Zip between glowing mushrooms](docs/pictures/fight-3.jpg) |
+| ![Orbit, Rook, Stick and Flambé under a rocket](docs/pictures/fight-1.jpg) | ![Mop, Strings, Golem and Zip in a hothouse full of vines](docs/pictures/fight-3.jpg) |
 | ![The screen with all characters](docs/pictures/characters.jpg) | ![The screen with all stages](docs/pictures/stages.jpg) |
 
 - [Your first minute](#your-first-minute)
