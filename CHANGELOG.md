@@ -2,6 +2,7 @@
 - M5-ENG-01, in a smaller way than a worker: when several updates are played for one picture (30 pictures a second, a stall), each gets the keys and touches of its own moment (`moment`, `momentsTo`, `momentsOver` in the new src/input/moments.js; hooks in src/input/board.js, src/input/touch.js, src/main.js, src/ui/drill.js). The last update of a picture gets everything, so nothing shows a picture later. A tap that began and ended in between is held for one update. Gamepads have no times and are as before.
 - `MAX_STEPS_PER_FRAME` 6 instead of 4: a stall of up to 100 ms is made up for in full. With 4 the rest was dropped, and wavedashes around stalls of 84 to 100 ms came out less often with the new timing than without.
 - Measured before and after with the same attempts (simulation; taps of 20 ms lost): 30 pictures a second 19 % to 0, a weak phone 29 % to 0; short hops at 30 61 % to 81 %; steady 60 and 120 unchanged. In Chromium 82 of 150 quick taps were lost before, none after (with 4). Known cost: at 30 pictures a second some presses count one update later than before, because they counted too early.
+- app/lang/ja.json: three long names of music may break between their two words (a space of no width), so they fit into their buttons on a narrow phone (`words-check.js ja --size=390x844`).
 - Section 531, a block in tools/browser-check.js; section 73 and the golden of section 381 follow the new number.
 
 ## 2026-12-25T09:10:05-06:00 [MANUAL] No secrets in the public pictures (Claude, at the owner's request)

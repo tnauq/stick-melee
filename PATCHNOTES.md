@@ -6,6 +6,7 @@ For players. The long list, for people who build it, is [CHANGELOG.md](CHANGELOG
 **Better**
 - **Your presses count when you make them:** when the picture stutters, or a phone shows only 30 pictures a second, quick taps are no longer lost, and two presses keep the time between them. Short hops and wavedashes come out much more often there. At a steady 60 pictures a second everything feels as before.
 - After a short stutter the game catches up instead of running slow for a moment.
+- In Japanese, long names of music fit into their buttons on a narrow phone.
 
 ## 1.5.1
 **Changed**
