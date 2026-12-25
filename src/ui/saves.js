@@ -25,6 +25,7 @@ import { aside, cupNow, net } from './now.js';
 import { refreshMenu } from './menu.js';
 import { startMatch } from './flow.js';
 import { putPlans, readPlans, writePlans } from './builder.js';
+import { TONGUES } from './words.js';
 
 export function sanitizeSettings(raw) {
   const out = Object.assign({}, SETTINGS_DEFAULTS);
@@ -43,6 +44,7 @@ export function sanitizeSettings(raw) {
   for (const k of ['wear', 'trail']) if (raw[k] && typeof raw[k] === 'object') for (const f of FIGHTER_KEYS) { const u = UNLOCKS.find(q => q.f === f && q.id === raw[k][f]); if (u && u.kind === (k === 'wear' ? 'hat' : 'trail')) (out[k] = out[k] || {})[f] = u.id; }   // M2-COS-02 (absent = none): what belongs to one fighter
   if (raw.ctl1 === 'cpu') out.ctl1 = 'cpu'; for (const k of ['ctl3', 'ctl4']) if (raw[k] === 'human') out[k] = 'human';   // absent = P1 is a person, 3 and 4 are CPUs; slot 2 follows `players`
   for (let n = 1; n <= MAX_SLOTS; n++) { const l = raw['lv' + n], t = raw['team' + n]; if (Number.isInteger(l) && l >= 1 && l <= 10) out['lv' + n] = l; if (Number.isInteger(t) && t >= 0 && t < TEAMS.length) out['team' + n] = t; const h = raw['hc' + n]; if (Number.isInteger(h) && h >= 1 && h <= 9) out['hc' + n] = h; }
+  if (typeof raw.lang === 'string' && raw.lang in TONGUES) out.lang = raw.lang;   // M5-L10N-01 (absent = the language of the device)
   for (const k of ['simple1', 'simple2', 'simple3', 'simple4']) if (raw[k] === true) out[k] = true;   // M5-A11Y-01 (absent = off)
   for (const k of ['teams', 'ff', 'rndStage', 'rnd1', 'rnd2', 'rnd3', 'rnd4']) if (typeof raw[k] === 'boolean') out[k] = raw[k];   // M3-RULE-06, M3-UI-01, M2-STG-11 (absent = off)
   for (const k of ['netOk', 'netStats', 'seenCode', 'seenOpen']) if (typeof raw[k] === 'boolean') out[k] = raw[k]; if (Number.isInteger(raw.netDelay) && raw.netDelay >= 0 && raw.netDelay <= 6) out.netDelay = raw.netDelay; for (const k of ['roomCode', 'roomOpen']) if ([2, 3, 4].includes(raw[k])) out[k] = raw[k];   // M4-NET-06, M4-NET-09, M4-NET-13: online: he knows what a direct connection means; the numbers; who may watch; the delay (absent = by itself); M5-NET-02: for how many a room with a code is, and one in the list
