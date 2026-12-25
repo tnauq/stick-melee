@@ -114,6 +114,10 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 48. **The music passes for now** (M3-AUD-07), to be taken up again later, and then judged in another way: not "is this good?", which a model cannot say (the owner put proven, popular pieces into such a loop before, and they scored below what models had made: it can only compare with what it knows), but "is this similar enough to the references?", with a stack of references in which the popular ones weigh most. Item M5-AUD-01.
 49. **M5 is open**: first the rest of the module split (M2-ENG-01), then the items of M5.
 
+## Owner decisions (2026-12-24, shortly before midnight, binding; given by the owner in an owner session)
+50. **The title and the Solo screen are tidied** (the owner's yes to a proposal of the session). How it was done: the title has seven buttons instead of eleven: FIGHT!, Versus, Online, Solo, Practice (the lessons and the free training) and, quieter, More (tournament, replays, records, credits) and Settings. Solo has seven tiles instead of twelve: the six kinds of Multi-Man share one. Nothing was cut, and nothing is more than one tap further away. Whatever comes later goes into one of these rooms, not onto the title.
+51. **New features are frozen** (the same yes). There is more in the game than anybody has played yet. For whoever works on it (a session, a reviewer, an implementer) that means: no new modes, items, fighters, stages, screens or settings, and no new entries for them in this file, until the owner says otherwise. Nothing is taken out without his word either. What goes on: faults, balance, how it feels in the hands, readability, speed, words, older phones. The features of M5 that are not built yet wait for his word. (What the session proposed with it: something new only when it takes the place of something that is there, or when people who play the game ask for it.)
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
@@ -2983,7 +2987,7 @@ done when: grep finds no `eval`/`new Function` in `src/`; a `PRIVACY.md` exists 
 Written in full now so nothing is lost, but no M5 item is assigned before 1.0 ships unless the owner says so.
 
 ### M5-NET-01 Ranked matchmaking
-status: TODO
+status: BLOCKED (owner decision 51; it would also need a server, against decision 46)
 area: net   deps: M4-NET-06   size: XL
 why: Owner decision 6: ranked comes after 1.0.
 spec: Needs identity (an anonymous key pair generated on the device, the public key as the player ID, an optional display name), a matchmaking queue on the Worker (Durable Object per region), a rating system (Glicko-2), anti-cheat basics (both peers report the result signed with their keys; a mismatch = no rating change; the replay hash is exchanged so disputes can be checked). Seasons, a leaderboard page. Privacy: the public leaderboard shows only display names; the owner must publish a privacy policy covering the IDs (owner decision 12 still says no analytics).
@@ -3007,20 +3011,20 @@ spec: Encode a short replay into a URL fragment (compressed inputs; works for ~1
 done when: a 60-second 2P replay fits in a URL under 8 KB and plays when opened.
 
 ### M5-REL-01 Steam release (Electron or Tauri)
-status: TODO
+status: BLOCKED (owner decision 51; it needs the owner's Steamworks account and its fee)
 area: release   deps: 1.0   size: XL
 spec: Choose Tauri (smaller) or Electron (more consistent Chromium) — the reviewer writes a comparison, the owner decides. Steam needs: a Steamworks partner account (owner, $100 fee), store page assets, Steam Input support (or keep the web Gamepad API: test with Steam Input on and off), achievements (optional; would need mapping the unlock system), Steam Cloud for the save file, Steam Deck verification (1280×800, controller-only menus, text size ≥ 9 px at that resolution).
 done when: a packaged build runs on Windows, Linux and the Steam Deck with pads only; the owner completes the store process.
 
 ### M5-REL-01b Steam supporter cosmetic (owner decision 38)
-status: TODO
+status: BLOCKED (on M5-REL-01)
 area: release   deps: M5-REL-01, M2-COS-01   size: M
 why: Owner decision 38: the Steam version offers one optional paid cosmetic (about $5) to support the game.
 spec: One Steam DLC (Steamworks, through the M5-REL-01 wrapper) that unlocks a supporter cosmetic set (for example an extra colour alt per fighter and a supporter badge on the HUD name tag). Purely visual: the sim never reads it (G6). Ownership is checked through Steamworks at start and cached in the save; offline play keeps it. The web, PWA and itch.io builds hide the option entirely. The "Unlock all" toggle (decision 8) does not unlock it on Steam. No ads, no analytics.
 done when: the cosmetic is absent from the web build; on Steam it is offered only to non-owners; a test shows the sim state hash is identical with and without it.
 
 ### M5-REL-02 iOS and Android app stores (Capacitor)
-status: TODO
+status: BLOCKED (owner decision 51; it needs the owner's developer accounts and their fees)
 area: release   deps: 1.0, M4-REL-07   size: XL
 spec: Capacitor wrapper, native haptics plugin (replacing `navigator.vibrate`, which iOS lacks), safe-area handling, an app icon set, store listings, privacy labels ("no data collected", but WebRTC peer IP exposure must be disclosed), App Store review notes (the game is free with no IAP). Apple requires a developer account ($99/year, owner); Google Play $25 once (owner).
 done when: TestFlight and Play internal testing builds install and run a match with touch and with a Bluetooth pad.
@@ -3093,13 +3097,13 @@ spec:
 done when: every style has its stack with controls that hold, every piece has passed as one of them, and the owner has agreed.
 
 ### M5-ENG-01 Sim in a Web Worker
-status: TODO
+status: TODO (no new feature, so decision 51 leaves it open; a smaller way to the same end, presses that keep their time, is begun on the branch parked/press-time)
 area: perf   deps: M4-DET-02   size: L
 spec: Move the sim (and the rollback loop) into a Worker so render-thread stalls (GC, layout) don't delay input processing. Presentation receives world snapshots via transferable buffers.
 done when: perf harness: sim timing unaffected by a forced 30 ms render stall.
 
 ### M5-ENG-02 WebGL renderer (optional)
-status: TODO
+status: BLOCKED (on a measurement that shows the need, as its spec says)
 area: perf   deps: M1-PERF-01   size: XL
 spec: If the canvas 2D renderer can't hold 60 fps at high quality on the floor device after M3-ART-04, add a WebGL line renderer (instanced quads for lines and circles). Only if measurements require it.
 done when: the reviewer has measured the need; then a renderer with pixel-diff < 5% from the 2D one.

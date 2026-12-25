@@ -1,3 +1,12 @@
+## 2026-12-25T01:27:00-06:00 [MANUAL] 1.5.0: a shorter title, a tidier Solo, and new features are frozen (Claude, at the owner's request)
+- Owner decision 50: the title has seven buttons instead of eleven (FIGHT!, Versus, Online, Solo, Practice; quieter, side by side: More and Settings). `more` (src/ui/screens.js, `MORE`) holds the tournament, the replays, the records and the credits; their Back leads there. Somebody who waits to be beaten is told of on the button More (`m-news`).
+- Solo: seven tiles instead of twelve. `crowd` holds the six kinds of Multi-Man (`CROWD_MODES` in src/modes/solo.js); its button changes the fighter; a match of these modes ends there.
+- Practice (the screen `learn`): the free training stands beside Start and comes first when all lessons are done (`learnItems`); leaving it leads back here. The way to the unlocks is "More > Records > Unlocks" now, in all six languages.
+- `openScreen`: the highlight goes to whatever led to the screen one comes from, on the title, in More and in Solo.
+- Looks: the rows of the title take their height from the window (`--h`, `--g`), at 150 % everything is on the screen at 1280x720; the version stands beside the logo on wide screens too; two fighters one above the other on upright tablets.
+- Owner decision 51: new features are frozen; those of M5 that are not built yet wait for the owner's word.
+- Section 529; the pad test of the title, the hash of `MENU_ITEMS` and the browser check go the new ways.
+
 ## 2026-12-25T00:31:00-06:00 [MANUAL] 1.4.0: six languages (Claude, at the owner's request)
 - M5-L10N-01: the code stays English and knows of no other language. `src/ui/words.js` stands where words leave the game (every text and label of the page, by a MutationObserver; `fillText`, `strokeText`, `measureText`; `prompt` and `confirm`; the announcer) and exchanges them: `tr`. The key is the English text itself. A text that is not known as a whole is matched against those with holes ({n} a number, {0} anything), then taken apart at stops, colons, commas and brackets. In English nothing of this runs.
 - `app/lang/<key>.json`, about 140 kB each, is fetched only when it is spoken; the first start takes the language of the device (`ownTongue`), Settings keeps another (`settings.lang`). The service worker keeps it (`keepFiles` in src/ui/app.js; it now also takes the list of modules from the head of the page, because browsers stop counting what they have fetched at 250).

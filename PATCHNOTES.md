@@ -2,6 +2,14 @@
 
 For players. The long list, for people who build it, is [CHANGELOG.md](CHANGELOG.md).
 
+## 1.5.0
+**Better**
+- **A shorter main menu:** Versus, Online, Solo and Practice under the big button. The tournament, the replays, the records and the credits are behind **More**.
+- **Solo is on one screen:** the six kinds of Multi-Man share a tile.
+- **Practice** holds the lessons and the free training. When you have done all lessons, the training comes first, and leaving it brings you back there.
+- Going back puts the highlight on the button you came from, also in Solo.
+- On a tablet held upright the two fighters of the menu stand one above the other, so that their names fit.
+
 ## 1.4.0
 **New**
 - **Six languages:** English, German, Spanish, French, Portuguese (Brazil) and Japanese. All of it: the menus, every move, the lessons, the stories of the fighters, and the announcer. The game begins in the language of your device; you change it at the top of the settings.
