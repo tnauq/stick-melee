@@ -22,6 +22,7 @@ import { drawShoot } from './shoot.js';
 import { drawFlyingCap, drawMindRing, drawSpores } from './shroom.js';
 import { SIGN_LEAD, signsAt } from './signs.js';
 import { drawSoloWorld } from './solo.js';
+import { drawCamp, drawWaiting } from './camp.js';
 import { drawPlane } from './twins.js';
 import { bodyColor, crewLook, drawAura, drawGadgets, drawHandFx, drawHurtboxes, drawPuffs, drawStick, drawTrail, markSTo, silhouetteTo, unseen } from './figure.js';
 import { drawBlood, drawEffects, drawShots, drawSky, fxRandom, impactT, keepSnap, particles, screenFlash, shake, shownProps, snapDue } from './effects.js';
@@ -66,6 +67,7 @@ export function render() {
   if ((STAGES[currentStage] || {}).leaks) drawLeaks(ctx, leaksAt(matchFrames, STAGES.mainframe.leaks, leakEvery()), { m: platforms[0], L: STAGES.mainframe.leaks, t: matchFrames, calm: flashMode() !== 'normal', deep, was: leaksAt(Math.max(0, matchFrames - 16), STAGES.mainframe.leaks, leakEvery()).wire });   // M3-BOSS-02
   if (entrance) drawEntrance(ctx, entrance.t, { x: platforms[0].x + platforms[0].w / 2, y: platforms[0].y, view: { x: (cssW / 2 - cam.ox) / cam.s, y: (cssH / 2 - cam.oy) / cam.s, h: cssH / cam.s }, me: players[0], deep });
   else if (solo) drawSoloWorld(ctx, solo.key, solo.S, { platforms, x0: -cam.ox / cam.s, x1: (cssW - cam.ox) / cam.s, t: matchFrames + 180 - Math.min(180, countdown), face: HUD_FACE, best: (saveData.solo[solo.key] || {})[solo.f] || 0, calm: flashMode() !== 'normal', hit: HOMERUN.hit, me: players[0], deep });
+  if (solo && solo.S.camp && !menu) { const V = { t: matchFrames, face: HUD_FACE, deep }; drawWaiting(ctx, solo.S.camp, matchFrames); drawCamp(ctx, solo.S.camp, V); }   // M5-MODE-03
   drawBlood();
   drawEffects();
   drawGadgets(); if (!deep) shownProps().forEach(q => itemIcon(ctx, q.type, q.x, q.y - (q.state === 'live' ? q.r - q.base : 0), q.r, scenery.t + matchFrames / 60, INK));
@@ -121,7 +123,7 @@ export function render() {
   if (gameMode === 'training' && matchState !== 'menu') drawCopycat();
   if (gameMode === 'training' && matchState === 'playing') drawPracticePanel();
   if (matchState === 'gameOver' && overT < 75) {
-    ctx.save(); ctx.textAlign = 'center'; ctx.font = '800 ' + (110 + 60 * Math.max(0, 1 - overT / 9)) + 'px ' + HUD_FACE; ctx.fillStyle = '#ffe36e'; ctx.strokeStyle = '#0b0e22'; ctx.lineWidth = 12; ctx.lineJoin = 'round'; const word = !solo ? 'GAME!' : solo.S.done.score === null ? 'FAILED' : solo.S.done.lost ? 'GAME OVER' : 'FINISH!'; ctx.strokeText(word, cssW / 2, cssH / 2 + 20, cssW * 0.94); ctx.fillText(word, cssW / 2, cssH / 2 + 20, cssW * 0.94); ctx.restore();
+    ctx.save(); ctx.textAlign = 'center'; ctx.font = '800 ' + (110 + 60 * Math.max(0, 1 - overT / 9)) + 'px ' + HUD_FACE; ctx.fillStyle = '#ffe36e'; ctx.strokeStyle = '#0b0e22'; ctx.lineWidth = 12; ctx.lineJoin = 'round'; const word = !solo ? 'GAME!' : solo.M.camp ? '' : solo.S.done.score === null ? 'FAILED' : solo.S.done.lost ? 'GAME OVER' : 'FINISH!'; ctx.strokeText(word, cssW / 2, cssH / 2 + 20, cssW * 0.94); ctx.fillText(word, cssW / 2, cssH / 2 + 20, cssW * 0.94); ctx.restore();
   }
   if (countdown > 0 && matchState === 'playing') {
     const n = Math.ceil(countdown / 60);

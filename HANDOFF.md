@@ -17,6 +17,9 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Tournaments:** 3 to 32 people and CPUs, single or double elimination, CPU matches watched or skipped.
 - **Classic:** eleven stages and a boss (CPU, a floating mechanical head with a cutscene and a stage of his own), five difficulties, saved between the stages, an ending per fighter (Solo > Classic).
 - **Adventure and Adventure+:** a map of fights that opens fighters, stages and hats, then the same map harder, where the two secret fighters hide (Solo > Adventure). New fighters and stages are to be won there (owner decision 42).
+- **All-Star** (M5): everybody on one life, a camp with a fire and three hearts between the rounds; opens after Classic with ten fighters.
+- **Replay links and clips** (M5): a replay in the address of the page; its last seconds as a film with sound or a GIF.
+- **Simple controls** (M5): one button, and help on the way back; per player.
 - **Unlocks:** three secret fighters (Echo, Glitch, Shroom) who have to be beaten, ten stages, 13 hats, and for every fighter two pieces of headgear and a trail of his own (Records > Unlocks); Settings opens everything at once.
 - **Colours:** the specials of every fighter have a colour of their own; ordinary swings stay white.
 - **Balance:** every pair of fighters is measured: at which percentage smashes take a stock, who wins between two CPUs, which throws lead into the next grab (GDD.md "The roster in numbers", `node tools/balance.js`). Between CPUs everybody wins between 28 and 74 % of the matches; Hook, Glitch, Golem, Mimic and Shade are the weakest, Zip, Volt and Brick the strongest.

@@ -82,6 +82,8 @@ Forward tilts and forward strong attacks can be angled: hold the stick (or C-sti
 
 **Classic** is a run of eleven stages on one set of stocks, on five difficulties: single fights, a team fight, a giant, ten outlines, one of metal, and at the end CPU, the floating mechanical head who has been playing all of them. The run is saved between the stages; a continue costs half of the points.
 
+**All-Star** opens when you have cleared Classic with ten fighters: everybody there is, one by one, in twos and in threes, on a single life. What hurts stays with you; between the rounds a camp fire and three hearts are all the help there is.
+
 | Mode | What to do |
 |---|---|
 | Target Test | Break ten targets as fast as you can, on a course built for each fighter. Falling ends the run |
@@ -105,7 +107,7 @@ The computer has nine levels and a tenth for those who want to lose. It never re
 - Others can watch: whoever enters the code when both places are taken sees the match a second later, can wind back and move the camera. A game in the open list shows "Watch" if whoever opened it allows it.
 - If none of the relays answers, two messages sent by hand (chat, mail) connect you all the same: **Online > By hand**.
 
-**Replays:** the game remembers your last ten matches and keeps the ones you save. They can be wound back and forth, watched frame by frame with a free camera, and sent to somebody as a small file.
+**Replays:** the game remembers your last ten matches and keeps the ones you save. They can be wound back and forth, watched frame by frame with a free camera, and sent to somebody as a small file or as a **link** that opens the fight itself. The last seconds of one can be saved as a **film with sound** (wide, tall or square) or as a GIF.
 
 ## Fighters
 <!-- generated: fighters (node tools/move-list.js), do not edit by hand -->
@@ -251,6 +253,8 @@ Off by default: **Items** (Settings > Quick match, or the rules of a versus matc
 
 ## Your phone, your settings, your data
 **Like an app:** on Android, menu of the browser > **Install app**; on iPhone and iPad, open the page in Safari, **Share > Add to Home Screen**. It then fills the whole screen and plays without a network once it has been opened with one.
+
+**New here, or six years old?** *Simple controls* (Settings, Comfort, or beside a player in Versus): one button hits whoever is near, and your fighter finds his own way back to the stage.
 
 **Settings** have six pages: controls (every key and pad button, the pad's layout, size and place of the touch buttons), sound, picture, comfort (flashes, shaking, colours, bigger menus, strong outlines, press once instead of hold), quick match, app and saves.
 

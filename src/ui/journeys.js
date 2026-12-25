@@ -20,6 +20,7 @@ import { endingOf, levelWords, tourWords } from './classic.js';
 import { $, canvas, ctx, show } from './page.js';
 import { hatFor, isOpen, openKeys, openStages, saveData, writeSave } from './saves.js';
 import { openMenu, startMatch } from './flow.js';
+import { starNews } from './allstar.js';
 import { openOver, overButtons, overTTo, poser, winners, winnersTo } from './ending.js';
 import { openScreen, refreshScreen } from './rooms.js';
 import { fighterPic, picTo } from './pictures.js';
@@ -40,11 +41,11 @@ function keepTour() {   // (exact name) a tour is over: its points and how far i
 export function showTour() {   // (exact name) the end of a stage: what it was worth; the last one closes the tour
   const T = solo.tour, S = solo.S, me = players[0], q = T.list[T.at], at = T.at, st = me.stats, W = { kind: q.kind, won: q.kind === 'targets' || !S.done.lost, s: matchFrames / 60, given: st.dealt, taken: st.taken, falls: q.kind === 'targets' ? 0 : T.stocks - Math.max(0, me.stocks), stocks: me.stocks, sds: st.sds, peak: me.tally.peak, combo: me.tally.combo, comboDmg: me.tally.comboDmg, shield: me.tally.shield, moves: st.moves, broken: S.targets ? S.targets.filter(k => !k.on).length : 0, mate: q.kind === 'team' && players[1].stocks > 0, snap: (S.snapAt || 0) / 60 };
   const P = tourStep(T, W), plus = v => (v < 0 ? '\u2212' : '+') + Math.abs(v).toLocaleString('en-US'), rows = P.rows.map(([l, v]) => [l, plus(v)]).concat(P.x > 1 && P.rows.length ? [[TOUR_LEVELS[T.diff - 1].name, '\u00d7 ' + P.x]] : [], (P.end || []).map(([l, v]) => [l, plus(v)]), [['Score', T.score.toLocaleString('en-US')]]), O = $('o-table'); overTTo(0);
-  if (T.over === 'won') solo.best = keepTour(); saveTour(); if (!W.won) emit('sfx', 'shieldBreak');
+  const fresh = T.over === 'won' && !(saveData.tour[T.f] || {}).diff; if (T.over === 'won') solo.best = keepTour(); saveTour(); if (!W.won) emit('sfx', 'shieldBreak');
   $('over-title').textContent = !W.won ? 'Continue?' : T.over === 'won' ? 'CPU is shut down!' : q.kind === 'targets' ? W.broken + ' of 10 targets' : 'Stage ' + (at + 1) + ' cleared'; $('over-sub').textContent = solo.M.name + ', ' + me.s.name + (W.won ? '' : '. A continue costs half of the points.');
   if (O && O.style) { O.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; O.innerHTML = rows.map(([l, v]) => `<span class="l">${l}</span><span>${v}</span>`).join(''); }
   winnersTo(W.won ? [me].map(poser) : []); { const e = $('o-pic'), c = e && e.getContext && !winners.length ? e.getContext('2d') : null; if (c && c.clearRect) c.clearRect(0, 0, e.width, e.height); }
-  overButtons(); { const b = $('o-rematch'); if (b) b.textContent = W.won ? 'Next' : 'Continue'; } show('o-modes', false); openOver();
+  overButtons(); { const b = $('o-rematch'); if (b) b.textContent = W.won ? 'Next' : 'Continue'; } show('o-modes', false); if (T.over === 'won' && fresh) starNews(); openOver();
 }
 function tourPic(id, f, alt, slot, how) {   // (exact name) somebody on the screen between the stages; how = 'giant' | 'metal' | 'small'; f = 'boss' | 'many' | 'targets' for what is no fighter
   const c = picTo(id, [f, alt, slot, how].join()); if (!c) return; const cv = $(id), W = cv.width, H = cv.height;

@@ -39,6 +39,7 @@ export const UNLOCKS = [
   { id: 'halo', kind: 'hat', name: 'Halo', hint: 'Target Test: all ten with 3 fighters', any: [['done', 'targets', 3]] },
   { id: 'top', kind: 'hat', name: 'Top hat', hint: 'Win a tournament yourself', any: [['cups', 'all', 1]] },
   { id: 'pencil', kind: 'hat', name: 'Pencil behind the ear', hint: 'Clear Classic with any fighter', any: [['tour', 'all', 1]] },
+  { id: 'campfire', kind: 'hat', name: 'Campfire', hint: 'All-Star: beat everybody with any fighter', any: [['star', 'all', 1]] },
   { id: 'goldstar', kind: 'hat', name: 'Gold star', hint: 'Collect 40 stars in Adventure', any: [['stars', 'adv', 40]] },
   { id: 'laurel', kind: 'hat', name: 'Laurel wreath', hint: 'Shut CPU down in Adventure+', any: [['advp', 'c6', 1]] },
   { id: 'crown', kind: 'hat', name: 'Crown', hint: 'Beat the first one who waits for you', any: [['open', 'echo', 1]] },

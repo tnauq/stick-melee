@@ -40,6 +40,7 @@ exports.SONGS_PRESSED = {
   ships: { render: o => require('./songs/ships.js').render(o), tone: [['hi', 5400, 0.7, 2], ['bell', 3200, 0.9, -1.5]], want: { part: 'broadside', lufs: -10.2, peak: -1.2 }, quality: 5 },   // folk metal
   // M3-AUD-02: between the fights
   title: { render: o => require('./songs/title.js').render(o), tone: [['hi', 3000, 0.7, 2]], want: { part: 'show', lufs: -11, peak: -1.2 }, quality: 5 },   // the menus: a funk band
+  camp: { render: o => require('./songs/camp.js').render(o), tone: [['hi', 3200, 0.7, 1.5]], want: { part: 'stars', lufs: -14, peak: -1.2 }, quality: 4 },   // the camp of All-Star: a guitar by the fire
   training: { render: o => require('./songs/training.js').render(o), tone: [['hi', 2600, 0.7, 1]], want: { part: 'rain', lufs: -13, peak: -1.2 }, quality: 5 },   // training: a desk lamp and rain
   results: { render: o => require('./songs/results.js').render(o), tone: [['hi', 3000, 0.7, 2]], want: { part: 'vibes', lufs: -12, peak: -1.2 }, quality: 5 },   // the results: a bossa nova
   targets: { render: o => require('./songs/targets.js').render(o), tone: [['hi', 3000, 0.7, 2]], want: { part: 'fuego', lufs: -11, peak: -1.2 }, quality: 5 },   // Target Test: a rumba

@@ -15,7 +15,7 @@ import { meleeKB } from './hit.js';
 import { haveMove, kitMove, ownMove } from './kit.js';
 import { badGround } from './living.js';
 import { leaksAt } from './stage.js';
-import { actionable, allied, cpuBlankInput, cpuEnabled, cpuLevelNum, cpuLv, cpuRand, currentStage, foesOf, gameMode, items, mains, matchFrames, partnerOf, platforms, PLAYER_INIT, players, projectiles, rules, setFighter, thinking, thinkingTo, training } from './world.js';
+import { actionable, allied, cpuBlankInput, cpuEnabled, cpuLevelNum, cpuLv, cpuRand, cpuRng, currentStage, foesOf, gameMode, items, mains, matchFrames, partnerOf, platforms, PLAYER_INIT, players, projectiles, rules, setFighter, thinking, thinkingTo, training } from './world.js';
 import { activeHitboxes, atkData, hurtCapsule, moveBoxes, updateArms, updateLegs } from './body.js';
 import { isIntangible, ledgeSide } from './blows.js';
 import { heldItem, holdsTool } from './things.js';
@@ -149,12 +149,18 @@ function cpuBody(c) {   // M2-STG-07e (exact name): the solid body the CPU plays
 function cpuAdrift(c, stage) {   // M2-STG-10 (exact name): on an island that leaves: runs to the side the next one comes from and only jumps once the gap is one he can cross; true = jump now
   const q = platforms[c.onPlat], edge = q.x + q.w; return stage.x - edge < 420 && edge - c.x < 60;
 }
+let advising = false;   // M5-A11Y-01: a CPU's thoughts for a person with simple controls
+export function cpuAdvice(c, t, m, hit) {   // (exact name) what a CPU of level 9 would press in c's place, or null; hit = only which move reaches t from here. Nothing of it stays in the match: level, memory, input and dice of c are as before, so a replay (which only knows what was pressed) goes the same way
+  const had = 'cpu' in c, was = [c.cpu, c.lv, c.input, cpuRng[c.id].s, thinking]; let out = null; if (m.of !== c.fighter) { m.of = c.fighter; m.cpu = null; } c.cpu = m.cpu || undefined; c.lv = 9; advising = true; thinkingTo(c);
+  try { if (hit) { const k = cpuPick(c, t, null, false); if (k) { out = cpuBlankInput(); cpuPress(c, out, k.mv, Math.sign(t.x - c.x) || c.facing); } } else { cpuThink(c, t); m.cpu = c.cpu; out = c.input; } } finally { advising = false; thinkingTo(was[4]); c.cpu = was[0]; if (!had) delete c.cpu; c.lv = was[1]; if (c.lv === undefined) delete c.lv; c.input = was[2]; cpuRng[c.id].s = was[3]; } return out;
+}
+export function overVoid(c) { return !c.onGround && !c.ledge && cpuFloor(c) === null; }   // (exact name) no ground below, however far down
 export function cpuThink(c, t) {
   const M = c.cpu || (c.cpu = { shield: false, prevShield: false, jumpHold: 0, holdB: 0, ledgeWait: -1, giveUp: false, delay: [], frames: 0 });
   const inp = c.input = cpuBlankInput();
   if (!c.ledge) M.ledgeWait = -1;
   if (M.holdB > 0) { M.holdB--; inp.specialHeld = true; if (M.keepB && c.attackType !== 'nspecial') M.keepB = false; if (M.keepB && (M.holdB === 0 || Math.abs(t.x - c.x) < 170)) { M.holdB = 0; M.keepB = false; inp.shieldPressed = true; } }   // M1-CPU-01b3: keep B held for a heavy up-B; M2-CPU-SHADE: a rule with `keep` ends in a shield press, so what was collected is kept
-  const dummy = gameMode === 'training' && training.cpuMode !== 'cpu';
+  const dummy = !advising && gameMode === 'training' && training.cpuMode !== 'cpu';
   const stage = cpuBody(c), WALL = !!(c.s.cpu && c.s.cpu.wall) && cpuLevelNum() >= 8;
   // M1-CPU-02: basic reaction delay for reactive decisions
   const rf = cpuLv().reactFrames || 20;
@@ -182,7 +188,7 @@ export function cpuThink(c, t) {
   if (!tTech || !cpuEnabled) { M.tcGo = null; M.tcT = 0; } else { M.tcT = (M.tcT || 0) + 1; if (M.tcGo == null) M.tcGo = !dummy && cpuLevelNum() >= 8 && cpuRand(c) < CPU_TECHCHASE[cpuLevelNum() - 1]; }   // one dice per tech; tcT = updates the CPU has watched it
   if (t.hitstun > 0 && t.lastHitBy === c.id && cpuEnabled) { if (M.cb == null) M.cb = !dummy && cpuLevelNum() >= 5 && cpuRand(c) < CPU_COMBO[cpuLevelNum() - 1]; } else M.cb = null;   // M2-CPU: one dice per hit: does it follow up?
   if (!t.attackFrame || !cpuEnabled) M.rd = null; else if (M.rd == null && c.s.cpu && c.s.cpu.reads) M.rd = !dummy && cpuRand(c) < CPU_READ[cpuLevelNum() - 1];   // M2-CPU: one dice per enemy attack: is it read?
-  const tdi = gameMode === 'training' ? training.di : 'cpu';   // M1-CPU-10b: the training DI option replaces the level's DI (any cpuMode)
+  const tdi = gameMode === 'training' && !advising ? training.di : 'cpu';   // M1-CPU-10b: the training DI option replaces the level's DI (any cpuMode)
   if (tdi !== 'cpu' && c.diPending) { const td = Math.sign(t.x - c.x) || -c.facing; cpuStick(inp, tdi === 'in' ? td : tdi === 'out' ? -td : 0, 0); }
   if (c.action && c.action.type === 'respawn' && c.action.t >= 20) cpuStick(inp, 0, 0.5);   // M1-HIT-08: leave the respawn platform after 20 frames (stick down: drop, no drift)
   const cpuOffstage = !c.onGround && !c.ledge && (c.x < stage.x + 10 || c.x > stage.x + stage.w - 10 || c.y - 30 > stage.y + (stage.depth || stage.h));   // M2-STG-07e: also airborne with the head below the body's bottom (the recovery branch's under logic drifts it out and up)
@@ -237,7 +243,7 @@ export function cpuThink(c, t) {
     cpuStick(inp, under && gap < 25 ? (gap < 0 ? -toStage : 0) : toStage, 0);   // next to the wall below the body: rise straight up, never drift under it
     if (M.hogT > 0) { M.hogT--; cpuStick(inp, toStage, 0); }   // M1-CPU-06a: just ran off the edge to hog the ledge: drift back onto it (no jump, no up-B); recovers normally once HOG_DRIFT runs out
     else if (!c.helpless && c.attackFrame === 0 && !c.pending) {
-      const rh = gameMode === 'training' ? training.recover : 'none', djY = rh === 'low' ? stage.y + 60 : rh === 'high' ? -Infinity : stage.y - 140, upY = rh === 'low' ? stage.y + 60 : stage.y - 60;   // M1-CPU-10e: high = double jump at once; low = wait 60 below the stage top
+      const rh = gameMode === 'training' && !advising ? training.recover : 'none', djY = rh === 'low' ? stage.y + 60 : rh === 'high' ? -Infinity : stage.y - 140, upY = rh === 'low' ? stage.y + 60 : stage.y - 60;   // M1-CPU-10e: high = double jump at once; low = wait 60 below the stage top
       const KF = c.s.cpu && c.s.cpu.far, TL = rh === 'none' && c.s.cpu && c.s.cpu.tether && !c.onGround && c.vy > 0 && c.y > stage.y - 30 && c.facing === toStage && kitMove(c.s, 'zair') ? ledgeNear(c, c.x, c.y - 20, c.s.cpu.tether - 6) : null;
       if (TL) { inp.grabPressed = true; }   // M2-CPU-HOOK: a chain that reaches the ledge from here
       else if (KF && rh === 'none' && gap > KF.gap && c.vy > -1 && c.y < stage.y - (c.jumps > 0 ? 40 : 110)) cpuB(inp, KF.s, toStage);   // M2-CPU-OGRE: far out: a special that carries him in, while there is height left for the jump and the climb

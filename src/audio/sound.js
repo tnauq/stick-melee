@@ -8,7 +8,7 @@ import { countdown, gameMode, matchFrames, matchState, players, rules, settings,
 import { openDisc } from './disc.js';
 import { fxRandom } from '../render/effects.js';
 import { ROOM_MOODS } from '../ui/jukebox.js';
-import { entrance, screen } from '../ui/now.js';
+import { entrance, PRESENT, screen } from '../ui/now.js';
 import { roomMood } from '../ui/jukeroom.js';
 
 // Background music: one synthesized 16-step loop per stage on its own AudioContext + gain, so settings.music
@@ -28,11 +28,14 @@ const AUDIO = (() => {
     }
     if (ac.state === 'suspended' && ac.resume) ac.resume();
     const vol = settings.vol || {};
-    for (const k of ['master', 'music', 'sfx', 'voice']) if (buses[k]) buses[k].gain.value = (vol[k] == null ? 100 : vol[k]) / 100;
+    for (const k of ['master', 'music', 'sfx', 'voice']) if (buses[k]) buses[k].gain.value = (k === 'master' && PRESENT.mute ? 0 : vol[k] == null ? 100 : vol[k]) / 100;
     return ac;
   }
   return { ctx, buses };
 })();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
+export function soundTap() {   // (exact name) M5-SOC-01: everything that is heard once more as a stream, for the film of a clip; null = there is no sound
+  const ac = AUDIO.ctx(); if (!ac || !ac.createMediaStreamDestination) return null; const d = ac.createMediaStreamDestination(); AUDIO.buses.master.connect(d); return { stream: d.stream, end() { AUDIO.buses.master.disconnect(d); } };
+}
 function musicHeat(calm) {   // (exact name) M3-AUD-05: 2 = the end is near (somebody's last stock, the last 30 s, sudden death, the boss at half his health, the last three targets); 0 = nobody has hit anybody for 8 s (calm = updates since); 1 = a fight
   if (screen === 'tracks') return ROOM_MOODS[roomMood][1]; if (matchState !== 'playing' || gameMode === 'training' || countdown > 0 || entrance) return 1; const B = solo && solo.S && (solo.S.boss || solo.S.wood), live = players.filter(p => p.stocks > 0 && !slotOf(p).idle && !slotOf(p).wire);
   if (B ? (B.part ? B.part === 'three' : B.hp <= B.max / 2) : suddenDeathOn || (rules.time > 0 && rules.time * 3600 - matchFrames <= 1800) || (rules.stocks > 1 && live.some(p => p.stocks === 1)) || (solo && solo.S.targets && solo.S.left <= 3)) return 2; return calm > 480 ? 0 : 1;

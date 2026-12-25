@@ -2,6 +2,7 @@
 const hmSway = (t, k, a) => Math.sin(t * k) * a;
 const hmStar = (x, y, r, q = 0.45, n = 5) => { const L = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, d = i % 2 ? r * q : r; L.push(x + Math.cos(a) * d, y + Math.sin(a) * d); } return L; };
 export const MORE_HATS = {
+
   boing1(b, t) {   // the party is wherever he lands
     const y = hmSway(t, 0.2, 0.1); b.p('#ff5a8a', [-0.62, -0.7, 0, -2.3 + y, 0.62, -0.7]); b.f('#ffd23f', [-0.44, -1.12, -0.3, -1.46, 0.34, -1.4, 0.44, -1.1]); b.f('#5fd0ff', [-0.18, -1.76, -0.08, -2, 0.12, -1.98, 0.2, -1.74]); b.d('#ffffff', 0, -2.36 + y, 0.26, 2.2); if (!b.sil) for (let i = 0; i < 6; i++) { const k = (t * 0.02 + i / 6) % 1, a = i * 1.1 - 2.8; b.d(['#ffd23f', '#ff5a8a', '#5fd0ff'][i % 3], Math.cos(a) * k * 1.4, -2.4 + Math.sin(a) * k * 0.8 + k * k * 1.4, 0.09, 0.8); }
   },

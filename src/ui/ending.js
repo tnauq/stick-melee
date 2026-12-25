@@ -22,6 +22,7 @@ import { farAway, hasWon, overText, sideColor, slotName } from './flow.js';
 import { netButtons } from './lounge.js';
 import { tellCup } from './cups.js';
 import { seriesEnd } from './sets.js';
+import { goStar, showStar } from './allstar.js';
 import { showAdv, showTour } from './journeys.js';
 import { stagePic } from './pictures.js';
 
@@ -44,7 +45,7 @@ export function overButtons() { gift = null; if (net.me >= 0) { netButtons(); re
   const N = cupNow ? [] : openNews(); showGift(giftOf(N)); show('o-dare', !dare && !cupNow && !!challenger()); const e = $('o-news'); if (e) e.textContent = N.length ? 'New: ' + N.slice(0, 3).map(u => u.name).join(', ') + (N.length > 3 ? ` and ${N.length - 3} more` : '') + ' (Records > Unlocks)' : ''; }
 export function showSolo() {   // (exact name) the end of a solo match: the score, the record it may have set, and the way back
   if (cinema.on) return;   // a replay counts for nothing
-  if (solo.tour) { showTour(); return; } if (solo.adv) { showAdv(); return; } const M = solo.M, D = solo.S.done, all = saveData.solo, old = (all[solo.key] || {})[solo.f], T = $('o-table'), failed = D.score === null; overT = 0;
+  if (solo.tour) { showTour(); return; } if (solo.adv) { showAdv(); return; } if (solo.star) { showStar(); return; } const M = solo.M, D = solo.S.done, all = saveData.solo, old = (all[solo.key] || {})[solo.f], T = $('o-table'), failed = D.score === null; overT = 0;
   solo.best = !failed && (D.score > 0 || M.more === 'low') && betterScore(M, D.score, old); if (solo.best) { (all[solo.key] || (all[solo.key] = {}))[solo.f] = D.score; writeSave(); emit('sfx', 'twinkle'); }
   $('over-title').textContent = failed ? 'Not this time' : solo.best ? 'New record: ' + M.show(D.score) : M.show(D.score); $('over-sub').textContent = M.name + ', ' + players[0].s.name;
   const now = (all[solo.key] || {})[solo.f], rows = [...M.rows(solo.S, soloApi), ['Record', now === undefined ? '-' : M.show(now)], ...(solo.best && old !== undefined ? [['Before', M.show(old)]] : [])];
@@ -57,9 +58,9 @@ export function drawWinners() {   // the winners' figures on the results screen,
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.9 - 40 * k); ctx.scale(k, k); pictureTo(true); silhouetteTo(hid ? '#0b0e22' : null); winners.forEach(drawStick); pictureTo(false); silhouetteTo(null); ctx.restore(); c.clearRect(0, 0, cv.width, cv.height); if (gift) drawGiftBack(c, cv.width, cv.height, overT, calm); if (gift && gift.kind === 'stage') drawGiftCard(c, cv.width, cv.height, overT, $('g-i-' + gift.id), HUD_FACE); else c.drawImage(canvas, 0, 0, W, H, 0, 0, cv.width, cv.height); if (gift) drawGiftBurst(c, cv.width, cv.height, overT, calm);
 }
 function verdict() {   // M3-AUD-03 (exact name): what the announcer says when the results come up
-  if (solo && solo.tour) return solo.S.done.lost ? 'Continue?' : solo.tour.over === 'won' ? 'Congratulations!' : 'Complete!'; if (solo) return solo.S.done.score === null ? 'Failed' : solo.best ? 'New record!' : 'Complete!'; const W = mains.filter(hasWon); if (!W.length) return ''; return lineup && lineup.teams ? TEAMS[lineup.slots[W[0].id].team].name + ' team wins!' : W[0].s.name + ' wins!';
+  if (solo && solo.tour) return solo.S.done.lost ? 'Continue?' : solo.tour.over === 'won' ? 'Congratulations!' : 'Complete!'; if (solo && solo.star) return solo.star.over === 'won' ? 'Congratulations!' : solo.best ? 'New record!' : 'Game over'; if (solo) return solo.S.done.score === null ? 'Failed' : solo.best ? 'New record!' : 'Complete!'; const W = mains.filter(hasWon); if (!W.length) return ''; return lineup && lineup.teams ? TEAMS[lineup.slots[W[0].id].team].name + ' team wins!' : W[0].s.name + ' wins!';
 }
-export function stepWinners() { overT++; if (overT === 1) say(solo ? 'Finish!' : 'Game!'); if (overT === 75 && !gift) say(verdict()); if (gift && overT === GIFT_AT) { emit('sfx', 'star'); say(giftWords(gift)); } if (overT === 110) MUSIC.start('results'); if (overT > 110) emit('music', 'tick'); if (overT < 110) emit('age'); winners.forEach(d => { if (overT > (gift ? GIFT_AT : 50) && d.action.t < d.action.dur) d.action.t++; updateArms(d); updateLegs(d); }); if (PRESENT.on) stepFlair(winners); }   // the last KO goes on glowing while the results come up
+export function stepWinners() { overT++; if (solo && solo.star && !solo.star.over && !cinema.on) { if (overT === 1 && !solo.M.camp) say('Finish!'); emit('age'); if (overT >= (solo.M.camp ? 1 : 100)) goStar(); return; } if (overT === 1) say(solo ? 'Finish!' : 'Game!'); if (overT === 75 && !gift) say(verdict()); if (gift && overT === GIFT_AT) { emit('sfx', 'star'); say(giftWords(gift)); } if (overT === 110) MUSIC.start('results'); if (overT > 110) emit('music', 'tick'); if (overT < 110) emit('age'); winners.forEach(d => { if (overT > (gift ? GIFT_AT : 50) && d.action.t < d.action.dur) d.action.t++; updateArms(d); updateLegs(d); }); if (PRESENT.on) stepFlair(winners); }   // the last KO goes on glowing while the results come up
 export function showOver() {
   if (cinema.on || net.live || (cupNow && cupNow.sim)) return;   // a replay counts for nothing; an online match is over when both sides know it (netOver); a match nobody watched is told in the bracket
   if (cupNow) tellCup();

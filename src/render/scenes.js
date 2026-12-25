@@ -15,6 +15,7 @@ import { SCENES_E } from './scenes-e.js';
 import { lavaLevel } from '../sim/stage.js';
 import { olmecParts, olmecTools } from './olmec.js';
 import { SCENE_FOREST } from './forest.js';
+import { SCENE_CAMP } from './scene-camp.js';
 
 // Crane Yard's hazard, as the scene sees it. Two tower cranes stand behind the stage; before each strike one of them slews its boom out of the
 // background until the tip hangs exactly over the sim's pivot, so the ball it drags arrives on the fight's plane the moment the sim says it hits.
@@ -39,7 +40,7 @@ function scBook(b, x, y, z, w, h, d, col, o = {}) {
 
 export const TRAIN_V = 1200;   // Train Top: scene units per second (20 per update)
 export const SCENES = {
-  forest: SCENE_FOREST, ...SCENES_A, ...SCENES_B, ...SCENES_C, ...SCENES_D, ...SCENES_E,
+  forest: SCENE_FOREST, camp: SCENE_CAMP, ...SCENES_A, ...SCENES_B, ...SCENES_C, ...SCENES_D, ...SCENES_E,
   // Proving Grounds: a ruined training ground on a floating rock above a sea of clouds, at sunrise.
   battlefield: {
     look: () => ({ zenith: linColor('#27377f'), mid: linColor('#b9577f'), horizon: linColor('#ffab5e'), below: linColor('#a55d72'), sun: [-0.62, 0.46, -0.42], sunCol: SC.glow('#ffb877', 2.5), ambTop: SC.glow('#8f93e0', 0.6), ambBot: SC.glow('#d97a72', 0.36), fog: 0.00016, clouds: 0.46, exposure: 0.8, disc3: [0.20, 0.115, -1], disc: 0.9905, discGain: 1.5, bands: 24, rays: 0.3, bloom: 0.6, glowFrom: 1, grade: { lift: [0.05, 0, 0.13], gain: [1.05, 0.99, 0.9], con: 1.06 } }),

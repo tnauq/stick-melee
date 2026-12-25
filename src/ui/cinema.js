@@ -21,13 +21,15 @@ import { photo } from './photo.js';
 import { REPLAY_KNOWN } from './lounge.js';
 import { openScreen, refreshScreen } from './rooms.js';
 import { fighterPic } from './pictures.js';
+import { linkOf, readLink } from './links.js';
+import { clip, clipSecs, clipShape, clipTurn, closeClip, openClip, saveClip, shareClip, startClip } from './clips.js';
 
 // A replay = how the match began and what every person pressed (src/sim/tape.js); the game plays it again, CPUs and all. It counts for no statistics and leaves the player's settings alone.
 export function newSeed() {   // (exact name) the seed of a CPU's dice: drawn and written down, or read from the replay
   if (cinema.on) return cinema.rec.seeds[cinema.seed++] >>> 0; const v = net.live ? net.seed : (Math.random() * 4294967296) >>> 0; if (reel) reel.seeds.push(v); return v;
 }
 export function loadReel() {   // (exact name) the match is set up: write down how it began
-  Object.assign(reel, { mode: gameMode, tour: solo && solo.tour ? JSON.parse(JSON.stringify(solo.tour)) : null, adv: solo ? solo.adv : null, f: solo ? solo.f : null, alt: solo ? solo.alt : 0, slots: lineup && !solo ? JSON.parse(JSON.stringify(lineup.slots)) : null, ff: !!(lineup && lineup.ff), rules: JSON.parse(JSON.stringify(rules)), set: Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]]).filter(q => q[1] !== undefined)), stage: currentStage, countdown });
+  Object.assign(reel, { mode: gameMode, tour: solo && solo.tour ? JSON.parse(JSON.stringify(solo.tour)) : null, adv: solo ? solo.adv : null, star: solo && solo.star ? JSON.parse(JSON.stringify(solo.star)) : null, f: solo ? solo.f : null, alt: solo ? solo.alt : 0, slots: lineup && !solo ? JSON.parse(JSON.stringify(lineup.slots)) : null, ff: !!(lineup && lineup.ff), rules: JSON.parse(JSON.stringify(rules)), set: Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]]).filter(q => q[1] !== undefined)), stage: currentStage, countdown });
 }
 const printF = new Float64Array(1), printW = new Uint32Array(printF.buffer);
 export function matchPrint() {   // (exact name) a checksum (FNV-1a) of where everybody is, how fast, how hurt, and of the dice
@@ -48,8 +50,9 @@ export function reelCopy(q, id, at) {   // (exact name) a recording as a replay,
 }
 export function keepReel() {   // (exact name) the match is over: onto the shelf, the oldest unsaved one rolls off
   const at = Date.now(), q = reel; newReel(null); lastReel = reelCopy(q, Math.max(at, lastReel ? lastReel.id + 1 : 0), at);
-  const R = lastReel; vault.put(R); if (shelfOf) { shelfOf.push(R); rollShelf(); } else { shelfNew.push(R); readShelf(); }
+  toShelf(lastReel);
 }
+function toShelf(R) { if (shelfOf && shelfOf.some(q => q.id === R.id)) return; vault.put(R); if (shelfOf) { shelfOf.push(R); rollShelf(); } else { shelfNew.push(R); readShelf(); } }
 function rollShelf() { overflowing(shelfOf).forEach(id => { shelfOf = shelfOf.filter(R => R.id !== id); vault.del(id); }); }
 function readShelf() { return shelfAsk || (shelfAsk = vault.all().then(L => { shelfOf = L.filter(R => R && Array.isArray(R.tapes) && !shelfNew.some(q => q.id === R.id)).concat(shelfNew); shelfNew = []; rollShelf(); if (screen === 'replays') refreshScreen(); })); }
 export function cinemaInput(p) { const D = cinema.data[p.id], k = cinema.at[p.id]++ * tapes.size; return D && k + tapes.size <= D.length ? tapes.unpack(D, k) : cpuBlankInput(); }   // (exact name) what this person pressed in this update
@@ -59,10 +62,10 @@ export function stepBack() { if (!aside) return; putSettings(aside); asideTo(nul
 export function playReplay(R) {   // (exact name) from the start; the viewer's settings step aside until closeCinema
   closeCinema(); stepAside(R.set);
   Object.assign(cinema, { on: true, rec: R, data: R.tapes.map(B => (B ? tapes.read(B) : null)), at: [0, 0, 0, 0], seed: 0, t: 0, goal: -1, speed: 1, paused: false, over: false, marks: [], odd: -1, cam: null, idle: 0, hold: false, said: '' });
-  startMatch({ mode: R.mode, tour: R.tour, adv: R.adv, f: R.f, alt: R.alt, replay: R, countdown: R.countdown }); frameTo(R.frame || 0); winnersTo([]); overTTo(0); markCinema(); show('ui', false); show('pausebtn', false); show('cinema', true); refreshCinema();
+  startMatch({ mode: R.mode, tour: R.tour, adv: R.adv, star: R.star, f: R.f, alt: R.alt, replay: R, countdown: R.countdown }); frameTo(R.frame || 0); winnersTo([]); overTTo(0); markCinema(); show('ui', false); show('pausebtn', false); show('cinema', true); refreshCinema();
 }
 export function closeCinema() {   // (exact name)
-  if (!cinema.on) return; stepBack();
+  if (!cinema.on) return; closeClip(); stepBack();
   Object.assign(cinema, { on: false, rec: null, data: [], marks: [], cam: null, goal: -1, drag: null }); PRESENT.on = true; show('cinema', false);
 }
 function leaveCinema() { if (cinema.rec && cinema.rec.watch) { leaveWatch(); return; } const id = cinema.rec && cinema.rec.id; openMenu(); openScreen('replays'); pickReplay(id); }
@@ -76,10 +79,11 @@ export function cinemaFrame() {   // (exact name) once per picture: winds toward
     const t0 = performance.now(); PRESENT.on = false; while (C.t < C.goal && matchState === 'playing' && performance.now() - t0 < 24) { update(); if (C.over && C.t < C.goal) break; } PRESENT.on = true;
     if (C.t >= C.goal || matchState !== 'playing' || C.over) { C.goal = -1; if (matchState !== 'playing') { C.over = C.paused = true; overTTo(100); } freshPicture(); } refreshCinema(); return true;
   }
+  if (clip.phase) return clipTurn();   // M5-SOC-01
   if (C.rec.live) { const left = C.rec.len - C.t; C.hold = C.hold ? left < 40 : left < 1; if (C.hold) { refreshCinema(); return true; } }   // M4-NET-09: nothing more has come yet
   if (matchState === 'gameOver' && overT >= 100 && !C.over) { C.over = C.paused = true; } if (!C.paused) C.idle++; if (C.t % 10 === 0 || C.paused) refreshCinema(); return C.paused;
 }
-function freshPicture() { particlesTo([]); effectsTo([]); bloodTo([]); decalsTo([]); shakeTo(0); screenFlashTo(0); impactTTo(0); simEventsTo([]); players.forEach(q => { q.hpShown = q.hpTarget = q.hp; q.hudShake = 0; }); resetFollow(); }   // after a jump: nothing of the old place stays on the picture
+export function freshPicture() { particlesTo([]); effectsTo([]); bloodTo([]); decalsTo([]); shakeTo(0); screenFlashTo(0); impactTTo(0); simEventsTo([]); players.forEach(q => { q.hpShown = q.hpTarget = q.hp; q.hudShake = 0; }); resetFollow(); }   // after a jump: nothing of the old place stays on the picture
 export function cinemaPlay(stop) {   // (exact name) pause and go on; at the end: once more from the start
   const C = cinema; C.idle = 0; if (stop === undefined && C.over) { cinemaSeek(0); C.over = C.paused = false; } else C.paused = stop === undefined ? !C.paused : stop; refreshCinema();
 }
@@ -94,11 +98,11 @@ export function refreshCinema() {   // (exact name) the bar
   const e = $('cinema'); if (e && e.classList) e.classList.toggle('away', C.idle > 240 && !C.paused);   // four seconds without a touch: out of the picture
 }
 export function cinemaKey(code, again) {   // (exact name) true = used
-  const D = { ArrowLeft: () => cinemaSeek(cinema.t - 600), ArrowRight: () => cinemaSeek(cinema.t + 600), Comma: () => cinemaStep(-1), Period: () => cinemaStep(1), KeyA: () => panCinema(-60, 0), KeyD: () => panCinema(60, 0), KeyW: () => panCinema(0, -60), KeyS: () => panCinema(0, 60), Equal: () => panCinema(0, 0, 0.9), Minus: () => panCinema(0, 0, 1.1) }, O = { Space: () => cinemaPlay(), Enter: () => cinemaPlay(), KeyK: () => cinemaPlay(), ArrowUp: () => cinemaSpeed(1), ArrowDown: () => cinemaSpeed(-1), KeyI: () => { cinema.inputs = !cinema.inputs; }, KeyH: () => { debugHitboxesTo(!debugHitboxes); }, KeyC: () => cinemaCam(), Home: () => cinemaSeek(0), End: () => cinemaSeek(cinema.rec.len), Escape: () => leaveCinema() };
-  const f = D[code] || (again ? null : O[code]); if (!f) return !!O[code]; cinema.idle = 0; f(); refreshCinema(); return true;
+  const D = { ArrowLeft: () => cinemaSeek(cinema.t - 600), ArrowRight: () => cinemaSeek(cinema.t + 600), Comma: () => cinemaStep(-1), Period: () => cinemaStep(1), KeyA: () => panCinema(-60, 0), KeyD: () => panCinema(60, 0), KeyW: () => panCinema(0, -60), KeyS: () => panCinema(0, 60), Equal: () => panCinema(0, 0, 0.9), Minus: () => panCinema(0, 0, 1.1) }, O = { Space: () => cinemaPlay(), Enter: () => cinemaPlay(), KeyK: () => cinemaPlay(), ArrowUp: () => cinemaSpeed(1), ArrowDown: () => cinemaSpeed(-1), KeyI: () => { cinema.inputs = !cinema.inputs; }, KeyH: () => { debugHitboxesTo(!debugHitboxes); }, KeyC: () => cinemaCam(), Home: () => cinemaSeek(0), End: () => cinemaSeek(cinema.rec.len), KeyV: () => openClip(), Escape: () => leaveCinema() };
+  if (clip.phase) { if (code === 'Escape' && !again) closeClip(); return true; } const f = D[code] || (again ? null : O[code]); if (!f) return !!O[code]; cinema.idle = 0; f(); refreshCinema(); return true;
 }
 export function cinemaPad(pads, nav) {   // (exact name) A pause, B back, left / right 10 s, up / down speed, X inputs, Y hitboxes, R one update, C-stick and triggers the camera, L the camera follows again
-  const n = k => nav[k] && !prevNav[k]; if (n('a') && !padMenuLock) cinemaPlay(); if (n('b')) { padMenuLockTo(true); leaveCinema(); return; } if (n('L')) cinemaSeek(cinema.t - 600); if (n('R')) cinemaSeek(cinema.t + 600); if (n('U')) cinemaSpeed(1); if (n('D')) cinemaSpeed(-1); if (n('x')) cinema.inputs = !cinema.inputs; if (n('y')) debugHitboxesTo(!debugHitboxes);
+  const n = k => nav[k] && !prevNav[k]; if (clip.phase) { if (n('b')) { padMenuLockTo(true); closeClip(); } else if (n('a') && !padMenuLock) startClip('film'); else if (n('y')) startClip('gif'); else if (n('R')) clipSecs(); else if (n('U')) clipShape(); else if (n('x')) saveClip(); return; } if (n('a') && !padMenuLock) cinemaPlay(); if (n('b')) { padMenuLockTo(true); leaveCinema(); return; } if (n('L')) cinemaSeek(cinema.t - 600); if (n('R')) cinemaSeek(cinema.t + 600); if (n('U')) cinemaSpeed(1); if (n('D')) cinemaSpeed(-1); if (n('x')) cinema.inputs = !cinema.inputs; if (n('y')) debugHitboxesTo(!debugHitboxes);
   const gp = Array.prototype.find.call(pads || [], Boolean), v = i => (gp && gp.buttons && gp.buttons[i] ? Math.max(gp.buttons[i].value || 0, gp.buttons[i].pressed ? 1 : 0) : 0), ax = i => { const x = (gp && gp.axes && gp.axes[i]) || 0; return Math.abs(x) > 0.25 ? x : 0; }; if (!gp) return;
   nav.step = v(5) > 0.5; nav.home = v(4) > 0.5; if (n('step')) cinemaStep(1); if (n('home')) cinemaCam(false); const z = v(6) - v(7); if (ax(2) || ax(3) || Math.abs(z) > 0.3) panCinema(ax(2) * 14, ax(3) * 14, 1 + 0.03 * (Math.abs(z) > 0.3 ? z : 0));
 }
@@ -131,6 +135,17 @@ function takeReplay(text) {   // (exact name) a file somebody sent
   const R = readReplay(text, REPLAY_KNOWN); if (!R) { ySel.note = 'This is not a replay this version can play.'; refreshScreen(); return false; }
   shelfOf = (shelfOf || []).filter(q => q.id !== R.id).concat(R); vault.put(R); Object.assign(ySel, { who: null, where: null, kept: false }); pickReplay(R.id); ySel.note = 'Added.'; refreshScreen(); return true;
 }
+function shareLink(R) {   // (exact name) M5-NET-04: the whole fight in an address
+  const url = linkOf(R, location.href.split(/[?#]/)[0]), done = () => { ySel.note = 'The link is copied. Whoever opens it sees the fight.'; if (screen === 'replays') refreshScreen(); }, ask = () => { if (typeof prompt === 'function') prompt('Copy this', url); }, n = typeof navigator !== 'undefined' ? navigator : {};
+  if (!url) { ySel.note = 'Too long for a link. "File" has room for any length.'; return; } if (isTouch && n.share) { n.share({ title: 'Stick Melee: ' + replayTitle(R), url }).catch(() => {}); return; } if (n.clipboard && n.clipboard.writeText) n.clipboard.writeText(url).then(done, ask); else ask();
+}
+export let linked = null;   // (exact name) what came with the address: a replay, or false = one that this version cannot play; null = nothing
+export function linkAddress() {   // (exact name) #r=... : at the start, and when a link is pasted into a page that is open already
+  if (typeof location === 'undefined' || !/^#r=/.test(location.hash || '')) return; linked = readLink(location.hash, REPLAY_KNOWN) || false; if (typeof history !== 'undefined') history.replaceState(null, '', location.href.split('#')[0]); if (matchState === 'menu' && screen !== 'start') playLinked(); else refreshScreen();
+}
+export function playLinked() {   // (exact name) the first tap: straight into it; it lies on the shelf afterwards, like a match of one's own
+  const R = linked; linked = null; if (!R) { ySel.note = 'The replay in this link cannot be played by this version.'; openScreen('replays'); return; } R.at = Date.now(); toShelf(R); Object.assign(ySel, { who: null, where: null, kept: false }); pickReplay(R.id); playReplay(R);
+}
 const withReplay = f => () => { const R = chosenReplay(); if (R) f(R); if (screen === 'replays') refreshScreen(); };
 export function wireCinema() {   // once, when the page is there: its buttons and listeners
   bindTap('m-replays', () => { ySel.note = ''; openScreen('replays'); });
@@ -142,6 +157,10 @@ export function wireCinema() {   // once, when the page is there: its buttons an
   bindTap('y-play', withReplay(R => playReplay(R)));
   bindTap('y-keep', withReplay(R => { R.keep = !R.keep; ySel.id = R.id; vault.put(R); }));
   bindTap('y-share', withReplay(shareReplay));
+  bindTap('y-link', withReplay(shareLink));
+  bindTap('y-clip', withReplay(R => { playReplay(R); cinemaSeek(R.len); openClip(); }));   // the last seconds: how it ended
+  bindTap('d-clip-go', openClip); bindTap('d-c-secs', clipSecs); bindTap('d-c-shape', clipShape); bindTap('d-c-film', () => startClip('film')); bindTap('d-c-gif', () => startClip('gif')); bindTap('d-c-save', saveClip); bindTap('d-c-share', shareClip); bindTap('d-c-stop', closeClip);
+  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('hashchange', linkAddress);
   bindTap('y-del', withReplay(R => { if (typeof confirm === 'function' && !confirm('Delete this replay?')) return; shelfOf = shelfOf.filter(q => q !== R); vault.del(R.id); if (lastReel === R) lastReel = null; ySel.id = null; }));
   bindTap('y-name', withReplay(R => { const t = typeof prompt === 'function' ? prompt('A name for this replay', R.name || replayTitle(R)) : null; if (t === null) return; R.name = t.replace(/\s+/g, ' ').trim().slice(0, 40); R.keep = true; vault.put(R); }));
   bindTap('y-open', () => $('y-file').click());

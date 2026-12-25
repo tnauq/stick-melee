@@ -2,6 +2,21 @@
 
 For players. The long list, for people who build it, is [CHANGELOG.md](CHANGELOG.md).
 
+## 1.1.0
+**New**
+- **All-Star** (Solo; opens when you have cleared Classic with ten fighters): everybody there is, one by one, then in twos, then in threes, on a single life. What hurts stays with you. Between the rounds you sit by a camp fire, with three hearts for the whole way, and see who waits behind the gate.
+- **Replays as a link:** Replays, Link. Whoever opens it sees the fight, in the browser, without a file and without a server.
+- **Clips:** the last 5, 10 or 15 seconds of a replay as a film with sound or as a GIF; wide, tall or square. "Clip" on the replay screen goes straight to how a match ended.
+- **Simple controls** for whoever is new or young (Settings, Comfort, or beside the player in Versus): one button hits whoever is near, and beside the stage your fighter finds his own way back. Not online, not with the Competitive rules.
+- A piece of music for the camp, and a hat for whoever beats everybody.
+
+**Repaired**
+- Online: two copies of the game that are not exactly the same tell you so before a match, not in the middle of it.
+- Online: "Go online", the delay, the numbers and who may watch are remembered when you come back.
+
+**Better**
+- The game has been taken apart and put together again on the inside: smaller pieces, nothing you should notice. If you do, tell us.
+
 ## 1.0.3
 **Repaired**
 - When one of the game's files did not arrive, "Loading" stayed for ever. Now the page fetches everything once more by itself, and asks for a tap if that does not help.

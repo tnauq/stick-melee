@@ -15,7 +15,7 @@ const TOUR_TARGETS_TIME = 90 * 60;
 export function tourKind(q) { return TOUR_KIND[q.kind]; }
 export function tourLevel(T, q = T.list[T.at]) { return Math.min(9, TOUR_LEVELS[T.diff - 1].lv + Math.floor(T.list.indexOf(q) / 5)); }   // the CPUs get a little better on the way
 const tourTime = f => { const s = Math.max(0, f) / 60; return Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
-const tourMix = (L, rnd) => { const A = L.slice(); for (let i = A.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [A[i], A[j]] = [A[j], A[i]]; } return A; };
+export const tourMix = (L, rnd) => { const A = L.slice(); for (let i = A.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [A[i], A[j]] = [A[j], A[i]]; } return A; };
 export function newTour({ f, alt, diff, keys, stages, rnd }) {   // keys = the fighters there are, stages = the versus stages; nobody and nowhere twice as long as there is something new
   const deck = (L, no) => { let A = []; return () => { if (!A.length) A = tourMix(L.filter(k => k !== no || L.length === 1), rnd); return A.pop(); }; }, foe = deck(keys, f), place = deck(stages);
   const list = TOUR_KINDS.map(kind => (kind === 'one' || kind === 'giant' || kind === 'metal' ? { kind, stage: place(), foes: [foe()] } : kind === 'team' ? { kind, stage: place(), foes: tourMix(keys.filter(k => k !== f), rnd).slice(0, 2), mates: [keys[Math.floor(rnd() * keys.length)]] } : { kind }));

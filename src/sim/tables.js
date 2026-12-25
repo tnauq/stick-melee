@@ -6,6 +6,7 @@ import { FIGHTERS } from '../data/fighters.js';
 import { SOLO_MODES } from '../modes/solo.js';
 import { BOSS } from '../modes/boss.js';
 import { ADVENTURE } from '../modes/adventure.js';
+import { STAR } from '../modes/star.js';
 import { ITEM_TYPES } from '../data/items.js';
 import { ITEM_KINDS } from '../data/item-kinds.js';
 import { PEARL } from '../data/gadgets.js';
