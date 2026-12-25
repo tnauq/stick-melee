@@ -1,9 +1,3 @@
-## 2026-12-25T09:10:29-06:00 [MANUAL] The words and pictures of the public pages (Claude, at the owner's request)
-- index.html: og: and twitter: lines in the head, so that a shared link shows a title, a line and a picture (`app/share.jpg`, 1200 x 630, made with `node tools/page-pictures.js app --share`), and the canonical address. The game itself is unchanged.
-- tools/page-pictures.js: no picture shows a secret fighter or the Secret Forest any more. It used to open everything, so Shroom and Glitch stood on the cover; now everything is won except the secrets. The third fight has other fighters on another stage. The README's pictures are taken anew.
-- release/itch.md: 2 to 4 online (it said 2), the six languages, where the finished zip is.
-- Section 453.
-
 ## 2026-12-25T08:23:00-06:00 [MANUAL] 1.5.1: Competitive as at newer events (Claude, at the owner's request)
 - Owner decision 52: `formsOn()` (src/sim/world.js) says whether Arena Shift changes its ground: with the hazards on, and in the solo modes. Without them (Competitive has them off) the base form stays, nothing shakes, no sign and no "SHIFT!" on the screen in the stadium (`getPlatforms`, `stepPlatforms`, the tremor in src/sim/match.js, `signsAt`, `scoreboard`). A replay of 1.5.0 on this stage without hazards says from 1:00 on that it no longer matches.
 - `STARTERS` = battlefield, storyheights, dreamfields, fountain, arena; `COUNTERPICKS` = fd (src/modes/series.js), for sets on one device, in tournaments and online.
