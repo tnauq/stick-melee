@@ -8536,7 +8536,7 @@ const callersAtHead = mathCallers();
     if (typeof af !== 'function' || typeof aw !== 'function' || !C) return { missing: true, af: typeof af, aw: typeof aw, C: !!C };
     const forms = [0, 3599, 3600, 5399, 5400, 9000, 10799, 10800, 14400, 19800, 25200, 27000].map(af).join(' ');
     const warns = [3419, 3420, 3599, 3600, 5219, 5220, 5399, 5400, 8819, 8820].map(f => aw(f) ? 1 : 0).join('');
-    const tremor = stage => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage } }); g.setCpu(false); ground(g);
+    const tremor = stage => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage, hazards: true } }); g.setCpu(false); ground(g);
       const m = g.platforms()[0]; p(g, 0).x = m.x + 100; p(g, 1).x = m.x + m.w - 100; g.opt('matchFrames = 3380'); g.opt('shake = 0');
       let n = 0, early = 0, late = 0; for (let i = 0; i < 260; i++) { g.update(); const mf = g.opt('matchFrames'), sh = g.opt('shake');
         if (sh > 0) { n++; if (mf < 3420) early++; if (mf >= 3603) late++; } } return { n, early, late, form: af(g.opt('matchFrames')) }; };
@@ -8700,7 +8700,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
   const R = tryVal(() => {
     const D = boot(1280, 720, { noStart: true }).opt('STAGES').arena; if (!D) return { missing: true };
     const plats = JSON.stringify(D.plats);
-    const geoAt = (stage, mf) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage } }); g.setCpu(false);
+    const geoAt = (stage, mf) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage, hazards: true } }); g.setCpu(false);
       const m0 = g.platforms()[0]; p(g, 0).x = m0.x + 30; p(g, 1).x = m0.x + m0.w - 30; g.opt('matchFrames = ' + (mf - 1)); g.update();
       const pl = g.platforms(), m = pl[0]; return JSON.stringify(pl.slice(1).map(q => [+(q.x - m.x).toFixed(3), +(m.y - q.y).toFixed(3), q.w, !!q.soft])) + (g.opt('stageForm') || ''); };
     const want = f => JSON.stringify(FORMS[f].map(a => a.concat([true]))) + f;
@@ -8708,7 +8708,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     const ok = { b0: geo.b0 === want('base'), fire: geo.fire === want('fire'), b2: geo.b2 === want('base'), grass: geo.grass === want('grass'), rock: geo.rock === want('rock') || geo.rock === JSON.stringify([[120, 90, 140, false]].concat(FORMS.rock.map(a => a.concat([true])))) + 'rock',   /* spec run 973327c: M2-STG-05d adds the solid rock first */ water: geo.water === want('water') };
     const bfA = geoAt('battlefield', 1), bfB = geoAt('battlefield', 3600);
     // a player standing on a platform when its form ends falls (airborne on the change update or the next, then drops > 60)
-    const fall = (k, mfChange, onForm) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena' } }); g.setCpu(false);
+    const fall = (k, mfChange, onForm) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena', hazards: true } }); g.setCpu(false);
       const m0 = g.platforms()[0]; p(g, 1).x = m0.x + m0.w - 30; g.opt('matchFrames = ' + (mfChange - 40)); g.update();
       const pl = g.platforms(), m = pl[0], T = pl[1 + k], a = p(g, 0); if (!T) return { plats: pl.length, onForm };
       Object.assign(a, { x: T.x + T.w / 2, y: T.y - 60, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false, action: null }); steps(g, 20);
@@ -8717,7 +8717,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
       return { onBefore, air, drop: +(a.y - y0).toFixed(1) }; };
     const F = { baseToFire: fall(0, 3600), fireToBase: fall(0, 5400) };
     // 2400 random updates vs a CPU across two changes stay finite
-    const f = boot(); f.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'zip', level: 3, stage: 'arena' } }); f.setCpu(true); f.opt('matchFrames = 3400');
+    const f = boot(); f.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'zip', level: 3, stage: 'arena', hazards: true } }); f.setCpu(true); f.opt('matchFrames = 3400');
     let sane = true; seed = 9701; const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL'];
     for (let i = 0; i < 2400; i++) { if (i % 3 === 0) for (const k of K) f.keys[k] = Math.random() < 0.18; f.update(); if (f.state() === 'gameOver') break; if (!f.players.every(q => Number.isFinite(q.x) && Number.isFinite(q.y) && Number.isFinite(q.hp))) sane = false; }
     return { plats, geo, ok, bf: bfA === bfB, F, sane };
@@ -8744,7 +8744,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
       return { mx, hp: +hp.toFixed(2) }; };
     const H1 = run(true, 'hit'), H0 = run(false, 'hit'), S0 = run(false, 'shield'), K0 = (() => { const g = boot(); g.setCpu(false); ground(g); g.opt('PRESENT').on = false; g.opt('shake = 0'); g.opt('koEffects')(p(g, 1)); g.update(); return g.opt('shake'); })();
     const K1 = (() => { const g = boot(); g.setCpu(false); ground(g); g.opt('shake = 0'); g.opt('koEffects')(p(g, 1)); g.update(); return g.opt('shake'); })();
-    const T0 = (() => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena' } }); g.setCpu(false); ground(g); g.opt('PRESENT').on = false; g.opt('matchFrames = 3440'); g.opt('shake = 0'); let mx = 0; for (let i = 0; i < 60; i++) { g.update(); mx = Math.max(mx, g.opt('shake')); } return mx; })();
+    const T0 = (() => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena', hazards: true } }); g.setCpu(false); ground(g); g.opt('PRESENT').on = false; g.opt('matchFrames = 3440'); g.opt('shake = 0'); let mx = 0; for (let i = 0; i < 60; i++) { g.update(); mx = Math.max(mx, g.opt('shake')); } return mx; })();
     return { H1, H0, S0, K0, K1, T0, n: Math.min(8, 3 + Math.floor(H1.hp / 4)) };
   });
   check('M4-DET-02a: with PRESENT.on false nothing in the sim sets shake: an fsmash hit, an fsmash on a shield, a KO (koEffects) and Arena Shift\'s tremor leave shake 0; with presentation on, the fsmash hit shakes exactly min(8, 3 + floor(dmg / 4)) at its peak and koEffects gives 24 on its update',
@@ -10601,7 +10601,7 @@ function hitsOf(f, mv, o = {}) {
 {
   const R = tryVal(() => {
     const out = {}, D = boot(1280, 720, { noStart: true }).opt('STAGES').arena; out.bodies = D && JSON.stringify(D.bodies);
-    const at = (mf, cpu) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'arena', cpuLevel: 9 } }); g.setCpu(!!cpu);
+    const at = (mf, cpu) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'arena', cpuLevel: 9, hazards: true } }); g.setCpu(!!cpu);
       const m0 = g.platforms()[0]; p(g, 0).x = m0.x + 600; p(g, 1).x = m0.x + m0.w - 60; g.opt('matchFrames = ' + (mf - 1)); g.update(); return g; };
     const geo = g => { const pl = g.platforms(), m = pl[0]; return pl.slice(1).map(q => [+(q.x - m.x).toFixed(3), +(m.y - q.y).toFixed(3), q.w, !!q.main, q.depth || 0, JSON.stringify(q.ledges || null)]); };
     out.rock = JSON.stringify(geo(at(14500))); out.others = [1, 3600, 9000, 19800].map(mf => geo(at(mf)).filter(q => q[3]).length);
@@ -12130,6 +12130,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
 {
   const R = tryVal(() => {
     const g = boot(1280, 720, { noStart: true }), S0 = g.opt('STAGES'), later = tryVal(() => g.opt('Object.keys(MORE_COURSES)')) || [], keys = Object.keys(S0).filter(k => !S0[k].lives && k !== 'camp' && !later.includes(k.replace('targets_', ''))), o = {};   // the stages of the time before the living ones (section 513), the courses of M2-FTR-MORE and the camp of All-Star
+    g.settings.hazards = true;   // Arena Shift changes its ground only with the hazards on (owner decision 52)
     o.game = platGold(keys.map(k => PLAT_MF.map(mf => [g.opt(`(currentStage = ${JSON.stringify(k)}, matchFrames = ${mf}, getPlatforms())`), g.opt('stageForm')])));
     const sp = g.opt('typeof stagePlatforms === "function" ? stagePlatforms : null'), sf = g.opt('typeof stageFormAt === "function" ? stageFormAt : null');
     o.mod = sp && sf ? platGold(keys.map(k => PLAT_MF.map(mf => [sp(k, mf), sf(k, mf)]))) : null;
@@ -12139,7 +12140,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
     o.oneLine = html.split('\n').some(l => l.startsWith('function getPlatforms() {') && l.includes('stageForm = stageFormAt(currentStage, mf)') && l.includes('return stagePlatforms(currentStage, mf') && l.trimEnd().replace(/\/\/.*$/, '').trimEnd().endsWith('}')) && !/^function isleTo\(/m.test(html);
     o.imported = imports(['stagePlatforms', 'stageFormAt'], 'src/sim/stage.js');
     o.errors = GS.errors.length;
-    { const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'arena', cpuLevel: 9 } }); h.setCpu(true); h.opt('(matchFrames = 14390, 0)'); let bad = 0, forms = new Set();
+    { const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'arena', cpuLevel: 9, hazards: true } }); h.setCpu(true); h.opt('(matchFrames = 14390, 0)'); let bad = 0, forms = new Set();
       for (let i = 0; i < 600; i++) { h.update(); forms.add(h.opt('stageForm')); if (h.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y))) bad++; } o.arena = { bad, forms: [...forms].join() }; }
     return o;
   });
@@ -12468,7 +12469,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
     o.isles = lead('isles', mf => mf % (I.stay + I.move) >= I.stay, (I.stay + I.move) * 3); { let f = ''; o.arena = lead('arena', mf => { const now = g.opt(`stageFormAt('arena', ${mf})`), c = f && now !== f; f = now; return !!c; }, (C.base + C.form) * 2); }
     o.own = [ST.mainframe.leaks.warn >= 60, ST.forest.caps.warn >= 60].join();
     o.quiet = ['craneyard', 'dreamfields', 'lavatemple', 'isles'].map(k => { g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: k, hazards: false } }); let n = 0; for (let mf = 0; mf < 2600; mf += 7) n += signs(k, mf, g.platforms(), false).signs.length; return n; }).join();
-    { g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'arena' } }); const q = signs('arena', C.base - 10, g.platforms(), false), next = g.opt(`stagePlatforms('arena', ${C.base})`); o.ghosts = q.ghosts.length > 0 && q.ghosts.every(z => next.some(y => y.x === z.x && y.y === z.y && y.w === z.w)); }
+    { g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'arena' } }); const q = signs('arena', C.base - 10, g.platforms(), true), off = signs('arena', C.base - 10, g.platforms(), false), next = g.opt(`stagePlatforms('arena', ${C.base})`); o.ghosts = off.ghosts.length + off.signs.length === 0 && q.ghosts.length > 0 && q.ghosts.every(z => next.some(y => y.x === z.x && y.y === z.y && y.w === z.w)); }
     { const texts = [], h = boot(1280, 720, { noStart: true, texts }); h.settings.flashes = 'reduced'; h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'craneyard', hazards: true } }); h.opt(`(matchFrames = ${B.every - B.dur - 30}, 0)`); texts.length = 0; h.render(); o.drawn = texts.filter(t => t[0] === '!').length; }
     return o; });
   check('M3-ART-07b: a sign stands for 90 updates before the wrecking ball swings, the wind blows, the lava rises and the islands leave, and for 180 before the Arena changes (with dashed lines where platforms will appear); the Mainframe and the Secret Forest warn for at least 60 by themselves; without hazards there is none; it is drawn on the flat stage too',
@@ -12582,12 +12583,12 @@ if (failures) process.exitCode = 1;
 {
   const g = boot(1280, 720, { noStart: true }), S = s => g.opt(s), all = S('STAGE_KEYS'), mk = (best, first, fixed) => S('newSeries')({ best, first, stages: all, fixed }), turn = S('seriesTurn'), take = S('seriesTake'), won = S('seriesWon'), over = S('seriesOver');
   const walk = (Q, pick) => { const L = []; for (let q; (q = turn(Q));) { const k = q.what === 'fighter' ? 'keep' : pick ? pick(q) : q.list[0]; L.push([q.seat, q.what, q.n, q.list.length].join('')); if (!take(Q, q.seat, k)) { L.push('stuck'); break; } } return L.join(' '); }, r = {};
-  const a = mk(3, 1); r.one = walk(a); r.left = [a.stage, a.gone.join()].join('|'); const b = mk(3, 0); r.cheat = [take(b, 1, 'fd'), take(b, 0, 'craneyard'), take(b, 0, 'arena'), take(b, 0, 'fd'), take(b, 1, 'fd')].join(); r.end = [won(a, 0), over(a), a.score.join('')].join();
-  r.two = walk(a, q => (q.what === 'ban' ? 'arena' : 'battlefield')); r.stage2 = a.stage; won(a, 1); const q3 = [turn(a).seat, turn(a).what].join(); take(a, 1, 'dreamfields'); r.three = [q3, turn(a).seat, turn(a).what, turn(a).list.includes('dreamfields'), turn(a).list.includes('fountain'), turn(a).list.includes('battlefield')].join(); take(a, 0, 'fd'); walk(a); r.done = [won(a, 0), over(a), a.score.join('')].join();
+  const a = mk(3, 1); r.one = walk(a); r.left = [a.stage, a.gone.join()].join('|'); const b = mk(3, 0); r.cheat = [take(b, 1, 'arena'), take(b, 0, 'craneyard'), take(b, 0, 'fd'), take(b, 0, 'arena'), take(b, 1, 'arena')].join(); r.end = [won(a, 0), over(a), a.score.join('')].join();
+  r.two = walk(a, q => (q.what === 'ban' ? 'arena' : 'battlefield')); r.stage2 = a.stage; won(a, 1); const q3 = [turn(a).seat, turn(a).what].join(); take(a, 1, 'dreamfields'); r.three = [q3, turn(a).seat, turn(a).what, turn(a).list.includes('dreamfields'), turn(a).list.includes('arena'), turn(a).list.includes('battlefield')].join(); take(a, 0, 'fd'); walk(a); r.done = [won(a, 0), over(a), a.score.join('')].join();
   const c = mk(5, 0); walk(c); won(c, 0); r.five = walk(c); [1, 0].forEach(w => { won(c, w); walk(c); }); r.long = [over(c), won(c, 0), over(c)].join(); const d = mk(3, 0, true); walk(d); won(d, 1); r.fixed = walk(d); const e = mk(1, 0); r.single = walk(e) + ' ' + won(e, 1);
   const back = S('cleanSeries'), copy = JSON.parse(JSON.stringify(d)); r.kept = JSON.stringify(back(copy, 3, all, [0, 1])) === JSON.stringify(Object.assign({}, d, { gone: [], stage: null, turn: 0 })); r.bad = [back(copy, 3, all, [1, 1]), back(null, 3, all, [0, 0]), back({ games: [['moon', 0]] }, 3, all, [1, 0]), back({ games: [['fd', 7]] }, 3, all, [0, 0])].every(q => q === null);
   check('M4-NET-08: the first game: one, two, one stage are struck from the five starters and the last one is played; nobody strikes out of turn, twice, or a stage that is not there; later the winner bans one (not in a best of five), the loser picks from all six, only not the one he last won on, then the winner and after him the loser may change fighters; two wins decide a best of three, three a best of five; in a tournament the fighters stay; a stored set comes back only when it fits the score',
-    r.one === '1strike15 0strike24 0strike13 1strike12' && r.left === 'fountain|battlefield,fd,storyheights,dreamfields' && r.cheat === 'false,false,false,true,false' && r.end === 'false,-1,10' && r.two === '0ban16 1pick15 0fighter10 1fighter10' && r.stage2 === 'battlefield' && r.three === '1,ban,0,pick,false,false,true' && r.done === 'true,0,21' && r.five === '1pick16 0fighter10 1fighter10' && r.long === '-1,true,0' && r.fixed === '1ban16 0pick15' && r.single === '0strike15 1strike24 1strike13 0strike12 true' && r.kept && r.bad, JSON.stringify(r));
+    r.one === '1strike15 0strike24 0strike13 1strike12' && r.left === 'arena|battlefield,storyheights,dreamfields,fountain' && r.cheat === 'false,false,false,true,false' && r.end === 'false,-1,10' && r.two === '0ban16 1pick15 0fighter10 1fighter10' && r.stage2 === 'battlefield' && r.three === '1,ban,0,pick,false,false,true' && r.done === 'true,0,21' && r.five === '1pick16 0fighter10 1fighter10' && r.long === '-1,true,0' && r.fixed === '1ban16 0pick15' && r.single === '0strike15 1strike24 1strike13 0strike12 true' && r.kept && r.bad, JSON.stringify(r));
 }
 {
   // On one device: a person and a CPU, best of 3
@@ -13111,4 +13112,20 @@ const langFile = k => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'app
   check('Owner decision 50: the title has seven buttons (FIGHT!, Versus, Online, Solo, Practice, More, Settings); the tournament, the replays, the records and the credits are behind More and lead back there; the six kinds of Multi-Man are behind one tile of Solo, and no mode has lost its way; a match ends where it was started, also free training; whoever has done all lessons finds free training first; the title says when somebody is waiting',
     !!o && o.title === 'm-start,m-setup,m-online,m-solo,m-learn,m-more,m-settings' && o.items === o.title && o.more === 'm-cup,m-replays,m-records,m-credits' && o.shown && o.back === 'cup>more/m-cup replays>more/m-replays records>more/m-records credits>more/m-credits' && o.home === 'null/m-more' && o.solo === 'q-m-adventure,q-m-classic,q-m-star,q-m-targets,q-m-homerun,q-m-crowd,q-m-events' && o.crowd === 'q-m-mm10,q-m-mm100,q-m-mm3,q-m-mm15,q-m-mmendless,q-m-mmcruel' && o.ways === '' &&
     o.who === 'true,true' && o.marks === 'true,No record yet' && o.count === 'solo/q-m-crowd 2 of 6 done' && o.leave === 'mm10>crowd homerun>solo training>learn' && o.learn === 'f-go+f-free f-go | f-free+f-go f-free' && o.end === 'null/m-learn' && o.news === 'true,false,true', JSON.stringify(o));
+}
+
+// ---------- 530. Owner decision 52 (2026-12-25): Arena Shift keeps its ground where the hazards are off, so in Competitive; the stage lists of a set are those of newer events ----------
+{
+  const o = tryVal(() => { const o = {}, g = boot(1280, 720, { noStart: true }), S = q => g.opt(q), T = (...L) => L.forEach(id => g.tapBtn(id)), C = S('STAGES.arena.cycle');
+    // one round of the clock, from just before the first tremor into the first form: what the ground is, how often it shook, what was announced
+    const round = () => { ground(g); const m = g.platforms()[0], base = JSON.stringify(g.platforms().map(q => [q.x, q.y, q.w])); p(g, 0).x = m.x + 60; p(g, 1).x = m.x + m.w - 60; g.players.forEach(q => { q.invincible = 9999; }); g.setCpu(false); S(`(matchFrames = ${C.base - C.warn - 5}, shake = 0)`); const forms = new Set(), signs = []; let shook = 0, moved = 0;
+      for (let i = 0; i < C.warn + 40; i++) { g.update(); forms.add(S('stageForm')); if (S('shake') > 0) shook++; if (JSON.stringify(g.platforms().map(q => [q.x, q.y, q.w])) !== base) moved++; } return [[...forms].join('>'), shook > 0, moved > 0].join(); };
+    o.off = (g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'arena', hazards: false } }), round()); o.on = (g.startMatch({ countdown: 0, settings: { stage: 'arena', hazards: true } }), round());
+    // the rules a player takes, through the buttons
+    const by = k => { S('(openMenu(), 0)'); T('m-setup', 's-rules', 'r-set-' + k, 'r-back', 's-stage', 'g-arena'); g.startMatch({ countdown: 0 }); return [S('currentStage'), S("ruleName(rules)"), round()].join(' '); }; o.legal = by('competitive'); o.plain = by('standard');
+    // a solo mode keeps the changing ground, whatever the settings say
+    const k = Object.keys(S('SOLO_MODES')).find(q => S('SOLO_MODES')[q].name === 'Arena Champion'); g.settings.hazards = false; g.startMatch({ mode: k, countdown: 0 }); S(`(matchFrames = ${C.base + 5}, 0)`); g.update(); o.solo = [S('solo.key') === k, S('currentStage'), S('stageForm')].join();
+    o.lists = [S('STARTERS').join(), S('COUNTERPICKS').join(), S('SERIES_STAGES').slice().sort().join() === S('LEGAL_STAGES').slice().sort().join()].join('|'); return o; });
+  check('Owner decision 52: where the hazards are off, and so in Competitive, Arena Shift never shakes and never changes its ground (the frozen model of newer events); with them on it does, and in the solo modes as before; a set starts on one of Proving Grounds, Story Heights, Dream Fields, Fountain Steps and Arena Shift, Last Stand can be picked later, and these six are the stages of Competitive',
+    !!o && o.off === 'base,false,false' && o.on === 'base>fire,true,true' && o.legal === 'arena Competitive base,false,false' && o.plain === 'arena Standard base>fire,true,true' && o.solo === 'true,arena,fire' && o.lists === 'battlefield,storyheights,dreamfields,fountain,arena|fd|true', JSON.stringify(o));
 }

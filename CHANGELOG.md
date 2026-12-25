@@ -1,3 +1,9 @@
+## 2026-12-25T08:23:00-06:00 [MANUAL] 1.5.1: Competitive as at newer events (Claude, at the owner's request)
+- Owner decision 52: `formsOn()` (src/sim/world.js) says whether Arena Shift changes its ground: with the hazards on, and in the solo modes. Without them (Competitive has them off) the base form stays, nothing shakes, no sign and no "SHIFT!" on the screen in the stadium (`getPlatforms`, `stepPlatforms`, the tremor in src/sim/match.js, `signsAt`, `scoreboard`). A replay of 1.5.0 on this stage without hazards says from 1:00 on that it no longer matches.
+- `STARTERS` = battlefield, storyheights, dreamfields, fountain, arena; `COUNTERPICKS` = fd (src/modes/series.js), for sets on one device, in tournaments and online.
+- Checked against the rules of current events: Battlefield, Yoshi's Story, Dream Land, Fountain of Dreams and frozen Pokemon Stadium to start with, Final Destination later.
+- Section 530; the tests of the changing ground (291 to 408, 505, 507) switch the hazards on.
+
 ## 2026-12-25T01:27:00-06:00 [MANUAL] 1.5.0: a shorter title, a tidier Solo, and new features are frozen (Claude, at the owner's request)
 - Owner decision 50: the title has seven buttons instead of eleven (FIGHT!, Versus, Online, Solo, Practice; quieter, side by side: More and Settings). `more` (src/ui/screens.js, `MORE`) holds the tournament, the replays, the records and the credits; their Back leads there. Somebody who waits to be beaten is told of on the button More (`m-news`).
 - Solo: seven tiles instead of twelve. `crowd` holds the six kinds of Multi-Man (`CROWD_MODES` in src/modes/solo.js); its button changes the fighter; a match of these modes ends there.
