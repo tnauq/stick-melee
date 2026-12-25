@@ -60,7 +60,7 @@ import { advAt, advAtTo, advDone, advLook, advLookTo, advPlus, advPlusTo, dropTo
 import { closeShoot, crashAsk, crashAskTo, crashListTo, flipPose, gal, keepCrashes, openCrash, openGallery, openShoot, refreshCrash, refreshGallery, saveCrashes, shotFrom, showFighter, trigger } from './extras.js';
 import { leaveRoom, roomTrackTo, showRoom } from './jukeroom.js';
 import { fighterPic, itemPic, itemWord, showUnlocks, wireUnlocks } from './pictures.js';
-import { showApp } from './app.js';
+import { keepFiles, showApp } from './app.js';
 
 // Markup, walking order and the functions that change the settings: src/ui/screens.js. Here: what the buttons say, the pictures, the taps.
 export let seatSel = 1, listEdit = false;
@@ -216,7 +216,7 @@ export function wireRooms() {   // once, when the page is there: its buttons and
   bindTap('n-tap', () => { settings.tapJump = settings.tapJump === false; refreshScreen(); });
   bindTap('n-dmg', () => { if (settings.dmgNumbers === undefined) settings.dmgNumbers = true; else if (settings.dmgNumbers) settings.dmgNumbers = false; else delete settings.dmgNumbers; refreshScreen(); });
   bindTap('n-hud', () => { if (settings.hudPos === 'bottom') delete settings.hudPos; else settings.hudPos = 'bottom'; refreshScreen(); });   // M3-HUD-01c
-  bindTap('n-lang', () => { const k = cycle(Object.keys(TONGUES), tongue.busy || tongue.key); settings.lang = k; saveSettings(); learnTongue(k).then(ok => { if (!ok && tongue.key !== k && !tongue.busy) say('No network'); if (matchState === 'menu') refreshScreen(); }); refreshScreen(); });   // M5-L10N-01
+  bindTap('n-lang', () => { const k = cycle(Object.keys(TONGUES), tongue.busy || tongue.key); settings.lang = k; saveSettings(); learnTongue(k).then(ok => { if (ok) keepFiles(); if (!ok && tongue.key !== k && !tongue.busy) say('No network'); if (matchState === 'menu') refreshScreen(); }); refreshScreen(); });   // M5-L10N-01
   bindTap('n-simple', () => { if (settings.simple1) delete settings.simple1; else settings.simple1 = true; refreshScreen(); });   // M5-A11Y-01
   bindTap('n-contrast', () => { if (settings.contrast) delete settings.contrast; else settings.contrast = true; refreshScreen(); });   // M3-A11Y-01c
   bindTap('n-hsize', () => { const v = settings.hudSize || 100, nx = v >= 130 ? 80 : v + 10; if (nx === 100) delete settings.hudSize; else settings.hudSize = nx; refreshScreen(); });   // M3-HUD-01d
