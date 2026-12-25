@@ -11,6 +11,7 @@ import { scenery, wireView } from './render/view.js';
 import { render } from './render/frame.js';
 import { netTick } from './net/play.js';
 import { drainTouch, sampleP1Input } from './input/hands.js';
+import { momentsOver, momentsTo } from './input/moments.js';
 import { pollPadButtons, wirePads } from './input/pads.js';
 import { wireTouch } from './input/touch.js';
 import { wireBoard } from './input/board.js';
@@ -58,12 +59,13 @@ function loopStep(now) {
   if (cinema.on ? cinemaFrame() : cupNow && cupNow.sim && cupFrame()) accumulator = 0;   // M3-REP-02: a replay stands still or winds; M5-MODE-01: matches nobody watches
   let steps = 0;
   while (accumulator >= stepLen && steps < MAX_STEPS_PER_FRAME && !(cinema.on && cinema.rec.live && cinema.t >= cinema.rec.len)) {
+    momentsTo(accumulator < 2 * stepLen || steps === MAX_STEPS_PER_FRAME - 1 ? Infinity : now - accumulator + stepLen);   // M5-ENG-01: after a stall every update gets the presses of its own moment
     if (net.live) netTick(); else update();
     accumulator -= stepLen;
     steps++;
     if (countdown === 0 && matchState === 'playing' && !goShown) { goShownTo(true); }
   }
-  if (steps === MAX_STEPS_PER_FRAME) accumulator = 0;
+  if (steps === MAX_STEPS_PER_FRAME) accumulator = 0; if (!steps && (cinema.on || matchState !== 'playing')) momentsOver();   // nobody waits for these
   const calm = !(scenery.busy > 0); if (!calm) scenery.busy--; scenery.scale = sceneryScale(scenery.q, calm && (scenery.shown || scenery.scale === 0) ? delta : 0);
   render(); if (clip.phase === 'film') clipShot();
   if (calm) qualityTick(performance.now() - t0); MUSIC.rest();   // M3-ART-04b

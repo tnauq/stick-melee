@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Stick Melee - Platform Fighter</title>
 <meta name="description" content="A fast stick-figure platform fighter in the browser: versus for up to four, tournaments, solo modes, training, replays. Free, on phones and computers.">
+<link rel="canonical" href="https://tnauq.github.io/stick-melee/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stick Melee">
+<meta property="og:title" content="Stick Melee - Platform Fighter">
+<meta property="og:description" content="34 fighters in thick ink, 36 stages. Alone, on one screen or online for up to four. Free, in the browser, on phones and computers.">
+<meta property="og:url" content="https://tnauq.github.io/stick-melee/">
+<meta property="og:image" content="https://tnauq.github.io/stick-melee/app/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two stick fighters meet fist to fist under the name Stick Melee, a crowd of fighters behind them">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="app/manifest.webmanifest">
 <link rel="icon" type="image/png" href="app/icon-192.png">
 <link rel="apple-touch-icon" href="app/apple-180.png">

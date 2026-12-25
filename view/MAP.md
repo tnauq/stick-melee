@@ -4,7 +4,7 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 
 | Chunk | index.html lines | Top-level declarations (name:line) |
 |---|---|---|
-| `index-01.txt` | 1-450 |  |
+| `index-01.txt` | 1-462 |  |
 
 ## `src/audio/disc.js` (35 lines; edit it with a `FILE: src/audio/disc.js` line, edits/README.md)
 
@@ -426,17 +426,23 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-fighters-zip-01.txt` | 1-66 | ZIP_IDLE:3, KIT_ZIP:4 |
 
-## `src/input/board.js` (82 lines; edit it with a `FILE: src/input/board.js` line, edits/README.md)
+## `src/input/board.js` (83 lines; edit it with a `FILE: src/input/board.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-input-board-01.txt` | 1-82 | moveSel:24, pauseKey:30, screenKey:33, wireBoard:42 |
+| `src-input-board-01.txt` | 1-83 | moveSel:25, pauseKey:31, screenKey:34, wireBoard:43 |
 
 ## `src/input/hands.js` (193 lines; edit it with a `FILE: src/input/hands.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
 | `src-input-hands-01.txt` | 1-193 | keys:13, joyActive:14, joyActiveTo:15, joyId:16, joyIdTo:17, joyOrigin:18, joyOriginTo:19, joyDx:20, joyDxTo:21, joyDyTo:22, activeKeymap:23, bindingConflicts:30, sampleP1Input:42, PAD_LAYOUT_KEYS:177, activePadMap:178, padLayout:179, drainTouch:180, padTestText:181, keyTestText:189 |
+
+## `src/input/moments.js` (13 lines; edit it with a `FILE: src/input/moments.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-input-moments-01.txt` | 1-13 | waiting:3, moment:4, momentsTo:7, momentsOver:12 |
 
 ## `src/input/pads.js` (122 lines; edit it with a `FILE: src/input/pads.js` line, edits/README.md)
 
@@ -450,17 +456,17 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-input-simple-01.txt` | 1-31 | SIMPLE_HANG:12, helper:13, simpleSeat:14, simpleOn:15, simpleHands:16 |
 
-## `src/input/touch.js` (109 lines; edit it with a `FILE: src/input/touch.js` line, edits/README.md)
+## `src/input/touch.js` (105 lines; edit it with a `FILE: src/input/touch.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-input-touch-01.txt` | 1-109 | stick:12, joy:13, endJoy:14, czone:24, czId:25, endCz:26, bindButton:34, wireTouch:42 |
+| `src-input-touch-01.txt` | 1-105 | stick:13, joy:14, endJoy:15, czone:25, czId:26, endCz:27, bindButton:35, wireTouch:43 |
 
-## `src/main.js` (82 lines; edit it with a `FILE: src/main.js` line, edits/README.md)
+## `src/main.js` (84 lines; edit it with a `FILE: src/main.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-main-01.txt` | 1-82 | lastTime:40, accumulator:41, step:42, loop:43, loopStep:47, runGame:71 |
+| `src-main-01.txt` | 1-84 | lastTime:41, accumulator:42, step:43, loop:44, loopStep:48, runGame:73 |
 
 ## `src/modes/adventure.js` (85 lines; edit it with a `FILE: src/modes/adventure.js` line, edits/README.md)
 
@@ -1173,11 +1179,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-ui-cups-01.txt` | 1-101 | cupSet:25, CUP_KEY:26, pickOne:27, cupCpu:28, fillCup:29, saveCup:30, loadCup:31, startCup:36, cupNext:39, playCup:40, tellCup:46, endCupMatch:50, leaveCupMatch:51, stopCupSim:52, cupFrame:53, showCup:57, cupEdit:75, wireCups:76 |
 
-## `src/ui/drill.js` (131 lines; edit it with a `FILE: src/ui/drill.js` line, edits/README.md)
+## `src/ui/drill.js` (133 lines; edit it with a `FILE: src/ui/drill.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-drill-01.txt` | 1-131 | trainingReset:17, trainingStates:24, trainingStatesTo:25, saveState:26, loadState:30, trainRestore:35, copySide:36, copyBefore:37, copyNew:42, copyShow:43, copyKeep:44, copyLabels:47, drawPracticePanel:50, drawCopycat:54, stepFrame:59, boxesLabel:66, wireDrill:67 |
+| `src-ui-drill-01.txt` | 1-133 | trainingReset:18, trainingStates:25, trainingStatesTo:26, saveState:27, loadState:31, trainRestore:36, copySide:37, copyBefore:38, copyNew:43, copyShow:44, copyKeep:45, copyLabels:48, drawPracticePanel:51, drawCopycat:55, stepFrame:60, boxesLabel:68, wireDrill:69 |
 
 ## `src/ui/editor.js` (30 lines; edit it with a `FILE: src/ui/editor.js` line, edits/README.md)
 

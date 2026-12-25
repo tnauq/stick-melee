@@ -3,6 +3,7 @@ import { Math } from '../sim/exact.js';
 import { HUD_FACE } from '../data/hud.js';
 import { TRAINING_DI, TRAINING_OOS, TRAINING_PCTS, TRAINING_RECOVER, TRAINING_SPEEDS, TRAINING_TECH } from '../data/training.js';
 import { copycat, copycatTo, cpuSlot, currentStage, frame, gameMode, isCpu, matchState, matchStateTo, players, settings, training } from '../sim/world.js';
+import { momentsOver } from '../input/moments.js';
 import { resetPositions } from '../sim/match.js';
 import { restore, snapshot } from '../sim/snapshot.js';
 import { newCopycat, roundOver, roundStart, TAKE_LEN, takeEnd, takeModes, TAKES, takeStart } from '../modes/copycat.js';
@@ -57,6 +58,7 @@ export function drawCopycat() {   // (exact name) what he is doing, under the pl
   if (more) { ctx.font = '700 13px ' + HUD_FACE; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(11, 14, 34, 0.9)'; ctx.strokeText(more, x, y + 64); ctx.fillText(more, x, y + 64); } ctx.restore();
 }
 export function stepFrame() {   // M3-REP-05c (exact name): training frame advance: exactly one sim update while paused
+  momentsOver();   // M5-ENG-01: what was pressed for this step counts in it
   if (gameMode !== 'training' || matchState !== 'paused') return false;
   const sp = training.speed; training.speed = 1; matchStateTo('playing');
   update();

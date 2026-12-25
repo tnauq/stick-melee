@@ -3100,7 +3100,7 @@ spec:
 done when: every style has its stack with controls that hold, every piece has passed as one of them, and the owner has agreed.
 
 ### M5-ENG-01 Sim in a Web Worker
-status: TODO (no new feature, so decision 51 leaves it open; a smaller way to the same end, presses that keep their time, is begun on the branch parked/press-time)
+status: DONE 177a8c3 (in a smaller way than a worker: presses keep their time, src/input/moments.js, and stalls of up to 100 ms are made up for; measured in simulation and in Chromium; section 531 and a block in tools/browser-check.js; gamepads have no times)
 area: perf   deps: M4-DET-02   size: L
 spec: Move the sim (and the rollback loop) into a Worker so render-thread stalls (GC, layout) don't delay input processing. Presentation receives world snapshots via transferable buffers.
 done when: perf harness: sim timing unaffected by a forced 30 ms render stall.

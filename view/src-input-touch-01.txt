@@ -4,6 +4,7 @@ import { TOUCH_BUFFER } from '../data/input.js';
 import { matchState, settings, touch } from '../sim/world.js';
 import { MUSIC, SFX } from '../audio/sound.js';
 import { joyActiveTo, joyDxTo, joyDyTo, joyId, joyIdTo, joyOrigin, joyOriginTo } from './hands.js';
+import { moment } from './moments.js';
 import { $, canvas } from '../ui/page.js';
 import { entrance } from '../ui/now.js';
 import { skipEntrance } from '../ui/flow.js';
@@ -15,28 +16,28 @@ function endJoy(e) {
   if (joyId === null) return;
   for (let i = 0; i < e.changedTouches.length; i++) {
     if (e.changedTouches[i].identifier === joyId) {
-      joyActiveTo(false); joyIdTo(null); joyDxTo(0); joyDyTo(0);
+      joyIdTo(null); joyFar = 0; moment(e, 'joy', false, () => { joyActiveTo(false); joyDxTo(0); joyDyTo(0); });
       stick.style.left = '36px'; stick.style.top = '36px'; if (joy.style.setProperty) joy.style.setProperty('--k', 0);
     }
   }
 }
 // C-stick zone
 const czone = document.getElementById('czone');
-let czId = null, czOrigin = null, czFired = false;
+let czId = null, czOrigin = null, czFired = false, joyFar = 0;   // joyFar = how far the stick was pushed at last, 0 to 1
 function endCz(e) {
   e.preventDefault();
   if (czId === null) return;
   for (let i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === czId) {
-    czId = null; czOrigin = null; czFired = false; touch.cstickHold = null; czone.classList.remove('on');
+    czId = null; czOrigin = null; czFired = false; moment(e, 'cz', false, () => { touch.cstickHold = null; }); czone.classList.remove('on');
   }
 }
 // Buttons only record state; update() samples it once per frame.
 function bindButton(id, onDown, onUp) {
   const el = document.getElementById(id);
-  el.addEventListener('touchstart', e => { e.preventDefault(); onDown(); }, { passive: false });
+  el.addEventListener('touchstart', e => { e.preventDefault(); moment(e, id, true, onDown); }, { passive: false });
   if (onUp) {
-    el.addEventListener('touchend', e => { e.preventDefault(); onUp(); }, { passive: false });
-    el.addEventListener('touchcancel', () => onUp());
+    el.addEventListener('touchend', e => { e.preventDefault(); moment(e, id, false, onUp); }, { passive: false });
+    el.addEventListener('touchcancel', e => moment(e, id, false, onUp));
   }
 }
 export function wireTouch() {   // once, when the page is there: its buttons and listeners
@@ -44,8 +45,7 @@ export function wireTouch() {   // once, when the page is there: its buttons and
     e.preventDefault();
     if (joyId !== null) return;
     const t = e.changedTouches[0];
-    joyIdTo(t.identifier);
-    joyActiveTo(true);
+    joyIdTo(t.identifier); moment(e, 'joy', null, () => { joyActiveTo(true); });
     if (settings.touchStick === 'fixed') {
       const r = joy.getBoundingClientRect();
       joyOriginTo({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
@@ -67,8 +67,7 @@ export function wireTouch() {   // once, when the page is there: its buttons and
     const knob = dist * 48 / R;
     stick.style.left = (36 + Math.cos(ang) * knob) + 'px';
     stick.style.top = (36 + Math.sin(ang) * knob) + 'px'; if (joy.style.setProperty) { joy.style.setProperty('--a', ang + 'rad'); joy.style.setProperty('--k', dist / R > 0.35 ? dist / R : 0); }
-    joyDxTo((dist / R) * Math.cos(ang));
-    joyDyTo((dist / R) * Math.sin(ang));
+    const far = dist / R, x = far * Math.cos(ang), y = far * Math.sin(ang); moment(e, 'joy', far > 0.6 && joyFar <= 0.6 ? true : null, () => { joyDxTo(x); joyDyTo(y); }); joyFar = far;   // a flick is a press
   }, { passive: false });
   joy.addEventListener('touchend', endJoy, { passive: false });
   joy.addEventListener('touchcancel', endJoy, { passive: false });
@@ -90,11 +89,8 @@ export function wireTouch() {   // once, when the page is there: its buttons and
     const dx = t.clientX - czOrigin.x, dy = t.clientY - czOrigin.y;
     const d = Math.hypot(dx, dy);
     if (d >= 24) {
-      touch.cstickHold = { x: dx / d, y: dy / d };
-      if (!czFired) { touch.cstickQ = { x: dx / d, y: dy / d }; czFired = true; }
-    } else {
-      touch.cstickHold = null;
-    }
+      const x = dx / d, y = dy / d, first = !czFired; czFired = true; moment(e, 'cz', first ? true : null, () => { touch.cstickHold = { x, y }; if (first) touch.cstickQ = { x, y }; });
+    } else moment(e, 'cz', null, () => { touch.cstickHold = null; });
   }, { passive: false });
   czone.addEventListener('touchend', endCz, { passive: false });
   czone.addEventListener('touchcancel', endCz, { passive: false });
