@@ -1,8 +1,13 @@
-# Online play over the real internet (ROADMAP M4-NET-03, M4-NET-06): tools/online-check.js with the free public relays of src/data/relays.js, first two pages on one machine, then one page each on two machines.
+# Online play over the real internet (ROADMAP M4-NET-03, M4-NET-06): tools/online-check.js with the free public relays of src/data/relays.js, first two pages on one machine, then one page each on two machines, then one each on four (M5-NET-02).
 # By hand (Actions > online-check > Run workflow), or a push to a check/online branch. It changes nothing.
 name: online-check
 on:
   workflow_dispatch:
+    inputs:
+      more:
+        description: 'Other relays to try as well (wss://... wss://...); the match does not use them'
+        required: false
+        default: ''
   push:
     branches: ['check/online**']
 permissions:
@@ -16,6 +21,7 @@ jobs:
       - run: npm i --no-save --no-package-lock playwright-core > /dev/null && node tools/online-check.js
         env:
           CHANNEL: chrome
+          MORE: ${{ inputs.more }}
   two:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -27,5 +33,18 @@ jobs:
       - uses: actions/checkout@v4
       # the same code on both machines, another one for every run: letters and digits without I, O, 0 and 1
       - run: npm i --no-save --no-package-lock playwright-core > /dev/null && node tools/online-check.js ${{ matrix.side }} "$(printf '%05d' $(( ${{ github.run_number }} * 7 % 100000 )) | tr '0123456789' 'ABCDEFGHJK')"
+        env:
+          CHANNEL: chrome
+  four:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [a, b, c, d]
+    steps:
+      - uses: actions/checkout@v4
+      # as above; 3 more than the code of the two machines, so that no run ever meets another one
+      - run: npm i --no-save --no-package-lock playwright-core > /dev/null && node tools/online-check.js ${{ matrix.side }} "$(printf '%05d' $(( (${{ github.run_number }} * 7 + 3) % 100000 )) | tr '0123456789' 'ABCDEFGHJK')" 4
         env:
           CHANNEL: chrome
