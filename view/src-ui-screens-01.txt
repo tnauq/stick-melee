@@ -2,8 +2,8 @@ import { SLOT_SHAPES, TEAMS } from '../sim/lineup.js';
 import { RULE_PRESETS, RULE_SETS_MAX, SPECIAL_MODES } from '../sim/rules.js';
 // The versus screens: characters (M3-UI-01), stages (M2-STG-11), rules (M3-RULE-01), items (M2-ITM-01). This module holds their markup, the order a pad or the arrow keys
 // walk through them, and pure functions that change the settings object; index.html draws the pictures and wires the buttons.
-export const SCREENS = ['start', 'setup', 'stages', 'rules', 'itemlist', 'solo', 'events', 'settings', 'records', 'credits', 'replays', 'cup', 'unlocks', 'tour', 'adv', 'tracks', 'online', 'lobby', 'letters', 'learn', 'tags', 'crash', 'privacy', 'gallery', 'shoot', 'series'];
-export const SCREEN_BACK = { setup: null, stages: 'setup', rules: 'setup', itemlist: 'rules', solo: null, events: 'solo', settings: null, records: null, credits: null, replays: null, cup: null, tracks: 'settings', online: null, lobby: 'online', letters: 'online', learn: null, tags: 'setup', crash: 'settings', privacy: 'settings', gallery: 'records', shoot: 'credits', series: 'setup' };
+export const SCREENS = ['start', 'setup', 'stages', 'rules', 'itemlist', 'solo', 'events', 'settings', 'records', 'credits', 'replays', 'cup', 'unlocks', 'tour', 'adv', 'star', 'tracks', 'online', 'lobby', 'letters', 'learn', 'tags', 'crash', 'privacy', 'gallery', 'shoot', 'series'];
+export const SCREEN_BACK = { setup: null, stages: 'setup', rules: 'setup', itemlist: 'rules', solo: null, events: 'solo', star: 'solo', settings: null, records: null, credits: null, replays: null, cup: null, tracks: 'settings', online: null, lobby: 'online', letters: 'online', learn: null, tags: 'setup', crash: 'settings', privacy: 'settings', gallery: 'records', shoot: 'credits', series: 'setup' };
 export const LEGAL_STAGES = ['battlefield', 'fd', 'storyheights', 'dreamfields', 'arena', 'fountain'];   // Competitive: the six tournament layouts
 const SLOTS = [1, 2, 3, 4];
 export const btn = (id, text, cls = '', says = '') => `<button id="${id}"${cls ? ` class="${cls}"` : ''}${says ? ` aria-label="${says}"` : ''}>${text}</button>`;   // says = the words for a screen reader where the text is only a sign
@@ -35,10 +35,10 @@ export function rulesHtml() {
 export function itemsHtml(types) {
   return screenHead('i-back', 'Items', btn('i-freq', '') + btn('i-all', 'All on') + btn('i-none', 'All off')) + `<div id="i-grid">${types.map(k => `<button id="i-${k}" aria-label="${ITEM_NAMES[k] || k}"><canvas id="i-i-${k}" width="96" height="72"></canvas><span>${ITEM_NAMES[k] || k}</span></button>`).join('')}</div>`;
 }
-const classicFirst = L => ['adventure', 'classic', ...L.filter(k => k !== 'classic' && k !== 'adventure')];
+const BIG_MODES = ['adventure', 'classic', 'star'], classicFirst = L => [...BIG_MODES, ...L.filter(k => !BIG_MODES.includes(k))];
 export function soloHtml(keys, names, modes) {   // M3-UI-03 (the solo part): the fighter, then the modes with that fighter's records
   return screenHead('q-back', 'Solo') + `<div id="q-grid">${keys.map((k, i) => `<button id="q-f-${k}" aria-label="${names[i]}"><canvas id="q-i-${k}" width="150" height="112"></canvas><span>${names[i]}</span></button>`).join('')}</div>`
-    + `<div id="q-modes">${classicFirst(Object.keys(modes).filter(k => !modes[k].event)).map(k => `<button id="q-m-${k}"><b>${modes[k].name}</b><span>${modes[k].words}</span><i id="q-r-${k}"></i></button>`).join('')}<button id="q-m-events"><b>Events</b><span>Set pieces with a goal of their own</span><i id="q-r-events"></i></button></div>`;
+    + `<div id="q-modes">${classicFirst(Object.keys(modes).filter(k => !modes[k].event)).map(k => `<button id="q-m-${k}"><b>${modes[k].name}</b><span id="q-w-${k}">${modes[k].words}</span><i id="q-r-${k}"></i></button>`).join('')}<button id="q-m-events"><b>Events</b><span>Set pieces with a goal of their own</span><i id="q-r-events"></i></button></div>`;
 }
 export function eventsHtml(list) { return screenHead('e-back', 'Events') + `<div id="e-list">${list.map((e, i) => `<button id="e-${i}"><b id="e-n${i}"></b><span id="e-w${i}"></span><i id="e-r${i}"></i></button>`).join('')}</div>`; }   // M3-MODE-06
 export const ITEM_NAMES = { capsule: 'Capsule', boombox: 'Boombox', disco: 'Disco mine', vinyl: 'Record', cabinet: 'Cabinet', ramen: 'Ramen', mixtape: 'Mixtape', bat: 'Bat', neon: 'Neon tube', fan: 'Paper fan', sling: 'Slingshot', skate: 'Skateboard', onigiri: 'Rice ball', burger: 'Burger', heart: 'Heart', soda: 'XXL soda', espresso: 'Espresso', feather: 'Feather', gacha: 'Gacha ball', potato: 'Hot potato', marker: 'Marker', duck: 'Rubber duck', camera: 'Camera', magnet: 'Magnet', rocket: 'Bottle rocket', teeth: 'Chattering teeth', umbrella: 'Umbrella', mega: 'Megaphone', jack: 'Jack-in-the-box', boba: 'Bubble tea', pinata: 'Pi\u00f1ata', cone: 'Traffic cone', tramp: 'Trampoline', pan: 'Frying pan' };
@@ -75,7 +75,7 @@ export function nextOutfit(S, n) {   // the next outfit nobody with the same fig
   const taken = SLOTS.filter(k => k !== n && S['p' + k] === S['p' + n]).map(k => S['alt' + k] || 0); let i = S['alt' + n] || 0;
   do i = (i + 1) % 6; while (i > 0 && taken.includes(i)); if (i) S['alt' + n] = i; else delete S['alt' + n];
 }
-export function nextLevel(S, n) { const v = slotInfo(S, n).lv % 10 + 1; if (n === 2) S.cpuLevel = v; else S['lv' + n] = v; }
+export function nextLevel(S, n) { if (slotInfo(S, n).ctl === 'human') { if (S['simple' + n]) delete S['simple' + n]; else S['simple' + n] = true; return; } const v = slotInfo(S, n).lv % 10 + 1; if (n === 2) S.cpuLevel = v; else S['lv' + n] = v; }
 export function nextHandicap(S, n) { S['hc' + n] = slotInfo(S, n).hc % 9 + 1; }
 export function nextTeam(S, n) { S['team' + n] = (slotInfo(S, n).team + 1) % TEAMS.length; }
 export function stepRule(steps, v, d = 1) { let i = steps.indexOf(v); if (i < 0) i = steps.findIndex(q => q > v) - (d > 0 ? 1 : 0); return steps[(i + d + steps.length) % steps.length]; }

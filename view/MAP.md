@@ -4,7 +4,7 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 
 | Chunk | index.html lines | Top-level declarations (name:line) |
 |---|---|---|
-| `index-01.txt` | 1-421 |  |
+| `index-01.txt` | 1-430 |  |
 
 ## `src/audio/disc.js` (35 lines; edit it with a `FILE: src/audio/disc.js` line, edits/README.md)
 
@@ -12,11 +12,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-audio-disc-01.txt` | 1-35 | discNext:4, discCut:8, openDisc:11 |
 
-## `src/audio/sound.js` (158 lines; edit it with a `FILE: src/audio/sound.js` line, edits/README.md)
+## `src/audio/sound.js` (161 lines; edit it with a `FILE: src/audio/sound.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-audio-sound-01.txt` | 1-158 | AUDIO:17, musicHeat:36, MUSIC:40, say:96, SFX:100 |
+| `src-audio-sound-01.txt` | 1-161 | AUDIO:17, soundTap:36, musicHeat:39, MUSIC:43, say:99, SFX:103 |
 
 ## `src/data/actions.js` (44 lines; edit it with a `FILE: src/data/actions.js` line, edits/README.md)
 
@@ -42,11 +42,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-data-cast-01.txt` | 1-39 | CAST:3 |
 
-## `src/data/const.js` (52 lines; edit it with a `FILE: src/data/const.js` line, edits/README.md)
+## `src/data/const.js` (53 lines; edit it with a `FILE: src/data/const.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-data-const-01.txt` | 1-52 | MELEE_SCALE:1, MOONWALK_ACCEL:2, STAGE_DEPTH:3, WALL_BOUNCE:4, SLOPE_SNAP:5, SQUAT_FRAMES:6, HEAVY_HOLD:7, DJ_CANCEL:8, KB_SPEED:9, AMSAH_MAX_ANGLE:10, LAND_CANCEL_SPEED:11, SLEEP_BASE:12, BURY_BASE:13, FREEZE_BASE:14, STUN_BASE:15, SHIELD_MAX:16, SHIELD_LIGHT_PRESS:17, SHIELD_TILT:18, AIR_RELEASE_VX:19, LCANCEL_WINDOW:20, CHARGE_MAX:21, ROLL_DIST:22, PROJ_MAX:23, PROJ_BOUNCE:24, POWERSHIELD_REFLECT:25, DASH_ATK_SPEED:26, LEDGE_HANG_MAX:27, CLANK_RANGE:28, SNAP_RING:29, MAX_STEPS_PER_FRAME:30, WORLD_W:31, WORLD_H:32, BLAST_TOP:33, gravity:34, maxFall:35, fastFall:36, groundFriction:37, airFriction:38, walkSpeed:39, dashSpeed:40, fullJump:41, shortHop:42, doubleJump:43, airMax:44, airAccel:45, PARTNER_DELAY:46, START_STOCKS:47, VERSION:48, BUILD:49, TIME_LIMIT:50, DESYNC_N:51 |
+| `src-data-const-01.txt` | 1-53 | MELEE_SCALE:1, MOONWALK_ACCEL:2, STAGE_DEPTH:3, WALL_BOUNCE:4, SLOPE_SNAP:5, SQUAT_FRAMES:6, HEAVY_HOLD:7, DJ_CANCEL:8, KB_SPEED:9, AMSAH_MAX_ANGLE:10, LAND_CANCEL_SPEED:11, SLEEP_BASE:12, BURY_BASE:13, FREEZE_BASE:14, STUN_BASE:15, SHIELD_MAX:16, SHIELD_LIGHT_PRESS:17, SHIELD_TILT:18, AIR_RELEASE_VX:19, LCANCEL_WINDOW:20, CHARGE_MAX:21, ROLL_DIST:22, PROJ_MAX:23, PROJ_BOUNCE:24, POWERSHIELD_REFLECT:25, DASH_ATK_SPEED:26, LEDGE_HANG_MAX:27, CLANK_RANGE:28, SNAP_RING:29, MAX_STEPS_PER_FRAME:30, WORLD_W:31, WORLD_H:32, BLAST_TOP:33, gravity:34, maxFall:35, fastFall:36, groundFriction:37, airFriction:38, walkSpeed:39, dashSpeed:40, fullJump:41, shortHop:42, doubleJump:43, airMax:44, airAccel:45, PARTNER_DELAY:46, START_STOCKS:47, VERSION:48, BUILD:49, SOURCE:50, TIME_LIMIT:51, DESYNC_N:52 |
 
 ## `src/data/copies.js` (6 lines; edit it with a `FILE: src/data/copies.js` line, edits/README.md)
 
@@ -72,11 +72,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-data-cpu-01.txt` | 1-36 | CPU_LEVELS:1, CPU_DD:6, CPU_ANCHORS:7, CPU_LEVELS10:14, CPU_HOG:15, CPU_DTCOMBO:16 |
 
-## `src/data/discs.js` (71 lines; edit it with a `FILE: src/data/discs.js` line, edits/README.md)
+## `src/data/discs.js` (73 lines; edit it with a `FILE: src/data/discs.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-data-discs-01.txt` | 1-71 | nine:5, DISCS:6 |
+| `src-data-discs-01.txt` | 1-73 | nine:5, DISCS:6 |
 
 ## `src/data/fighters.js` (47 lines; edit it with a `FILE: src/data/fighters.js` line, edits/README.md)
 
@@ -162,11 +162,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-data-relays-01.txt` | 1-4 | RELAYS:2, STUNS:3 |
 
-## `src/data/save.js` (6 lines; edit it with a `FILE: src/data/save.js` line, edits/README.md)
+## `src/data/save.js` (7 lines; edit it with a `FILE: src/data/save.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-data-save-01.txt` | 1-6 | SAVE_KEYS:1, SETTINGS_DEFAULTS:2, SAVE_STATS:3, PROFILE_MAX:4, TOUR_KEY:5 |
+| `src-data-save-01.txt` | 1-7 | SAVE_KEYS:1, SETTINGS_DEFAULTS:2, SAVE_STATS:3, PROFILE_MAX:4, STAR_KEY:5, TOUR_KEY:6 |
 
 ## `src/data/songs.js` (7 lines; edit it with a `FILE: src/data/songs.js` line, edits/README.md)
 
@@ -192,11 +192,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-data-thresholds-01.txt` | 1-3 | STICK:1, SHIELD_DROP_Y:2 |
 
-## `src/data/tracks.js` (37 lines; edit it with a `FILE: src/data/tracks.js` line, edits/README.md)
+## `src/data/tracks.js` (38 lines; edit it with a `FILE: src/data/tracks.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-data-tracks-01.txt` | 1-37 | SCALES:5, TRACKS:6, STAND_IN:27, composed:28, compose:30 |
+| `src-data-tracks-01.txt` | 1-38 | SCALES:5, TRACKS:6, STAND_IN:28, composed:29, compose:31 |
 
 ## `src/data/training.js` (8 lines; edit it with a `FILE: src/data/training.js` line, edits/README.md)
 
@@ -204,11 +204,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-data-training-01.txt` | 1-8 | TRAINING_PCTS:1, TRAINING_RECOVER:2, TRAINING_OOS:3, TRAINING_DI:4, TRAINING_TECH:5, SAVESTATE_KEYS:6, KO_CALC_FRAMES:7 |
 
-## `src/data/unlocks.js` (50 lines; edit it with a `FILE: src/data/unlocks.js` line, edits/README.md)
+## `src/data/unlocks.js` (51 lines; edit it with a `FILE: src/data/unlocks.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-data-unlocks-01.txt` | 1-50 | OWN:4, castHere:10, UNLOCKS:14 |
+| `src-data-unlocks-01.txt` | 1-51 | OWN:4, castHere:10, UNLOCKS:14 |
 
 ## `src/data/voices.js` (26 lines; edit it with a `FILE: src/data/voices.js` line, edits/README.md)
 
@@ -432,11 +432,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-input-board-01.txt` | 1-80 | moveSel:23, pauseKey:29, screenKey:32, wireBoard:41 |
 
-## `src/input/hands.js` (191 lines; edit it with a `FILE: src/input/hands.js` line, edits/README.md)
+## `src/input/hands.js` (193 lines; edit it with a `FILE: src/input/hands.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-input-hands-01.txt` | 1-191 | keys:12, joyActive:13, joyActiveTo:14, joyId:15, joyIdTo:16, joyOrigin:17, joyOriginTo:18, joyDx:19, joyDxTo:20, joyDyTo:21, activeKeymap:22, bindingConflicts:29, sampleP1Input:41, PAD_LAYOUT_KEYS:175, activePadMap:176, padLayout:177, drainTouch:178, padTestText:179, keyTestText:187 |
+| `src-input-hands-01.txt` | 1-193 | keys:13, joyActive:14, joyActiveTo:15, joyId:16, joyIdTo:17, joyOrigin:18, joyOriginTo:19, joyDx:20, joyDxTo:21, joyDyTo:22, activeKeymap:23, bindingConflicts:30, sampleP1Input:42, PAD_LAYOUT_KEYS:177, activePadMap:178, padLayout:179, drainTouch:180, padTestText:181, keyTestText:189 |
 
 ## `src/input/pads.js` (120 lines; edit it with a `FILE: src/input/pads.js` line, edits/README.md)
 
@@ -444,17 +444,23 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-input-pads-01.txt` | 1-120 | prevStart:22, padPrev:23, padSeats:24, pollPadButtons:34, wirePads:106 |
 
+## `src/input/simple.js` (31 lines; edit it with a `FILE: src/input/simple.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-input-simple-01.txt` | 1-31 | SIMPLE_HANG:12, helper:13, simpleSeat:14, simpleOn:15, simpleHands:16 |
+
 ## `src/input/touch.js` (109 lines; edit it with a `FILE: src/input/touch.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
 | `src-input-touch-01.txt` | 1-109 | stick:12, joy:13, endJoy:14, czone:24, czId:25, endCz:26, bindButton:34, wireTouch:42 |
 
-## `src/main.js` (78 lines; edit it with a `FILE: src/main.js` line, edits/README.md)
+## `src/main.js` (80 lines; edit it with a `FILE: src/main.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-main-01.txt` | 1-78 | lastTime:36, accumulator:37, step:38, loop:39, loopStep:43, runGame:67 |
+| `src-main-01.txt` | 1-80 | lastTime:38, accumulator:39, step:40, loop:41, loopStep:45, runGame:69 |
 
 ## `src/modes/adventure.js` (85 lines; edit it with a `FILE: src/modes/adventure.js` line, edits/README.md)
 
@@ -521,6 +527,12 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
 | `src-modes-solo-01.txt` | 1-74 | soloTime:11, HOMERUN:16, HOMERUN_MODE:17, WIRE_ENTER:42, multi:43, SOLO_MODES:56, betterScore:67, cleanRecords:69 |
+
+## `src/modes/star.js` (81 lines; edit it with a `FILE: src/modes/star.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-modes-star-01.txt` | 1-81 | STAR:11, CAMP:15, starSizes:17, newStar:20, starCount:25, starLevel:26, starNames:27, cleanStar:28, starRound:36, starCamp:43, starMatch:61, starStep:66, cleanStars:71, starRecord:75, starOpen:79, starReady:80 |
 
 ## `src/modes/targets-b.js` (39 lines; edit it with a `FILE: src/modes/targets-b.js` line, edits/README.md)
 
@@ -613,6 +625,12 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-render-camera-01.txt` | 1-28 | FOLLOW:4, fitHeight:11, followTarget:13, followStep:23 |
 
+## `src/render/camp.js` (34 lines; edit it with a `FILE: src/render/camp.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-render-camp-01.txt` | 1-34 | HEART_DOTS:8, campHeart:9, campPost:13, drawCamp:14, crowd:28, drawWaiting:29 |
+
 ## `src/render/crew-b.js` (37 lines; edit it with a `FILE: src/render/crew-b.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
@@ -631,11 +649,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-render-crew-01.txt` | 1-54 | crewPen:7, crSwarm:8, crHoney:14, CREW_ART:19, SHOT_ART:33, LINE_ART:41, BACK_ART:45, drawCrew:46, drawShotMore:47, drawLineMore:48, drawCrewLines:49, PROP_ART:51 |
 
-## `src/render/effects.js` (176 lines; edit it with a `FILE: src/render/effects.js` line, edits/README.md)
+## `src/render/effects.js` (177 lines; edit it with a `FILE: src/render/effects.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-render-effects-01.txt` | 1-176 | particles:21, particlesTo:22, shake:23, shakeTo:24, fxSeed:25, fxRandom:26, spawnParticles:27, effects:40, effectsTo:41, blood:43, bloodTo:44, decalsTo:45, spawnBlood:46, updateBlood:56, drawBlood:71, screenFlash:76, screenFlashTo:77, impactTTo:78, dmgNumbersOn:79, echoes:80, takeBack:81, freshSight:82, presentEvents:83, snapDue:105, keepSnap:106, toSky:109, stepSky:113, drawSky:114, drawShots:123, shownProps:127, drawStar:133, edgeBlast:139, drawEffects:144 |
+| `src-render-effects-01.txt` | 1-177 | particles:21, particlesTo:22, shake:23, shakeTo:24, fxSeed:25, fxRandom:26, spawnParticles:27, effects:40, effectsTo:41, blood:43, bloodTo:44, decalsTo:45, spawnBlood:46, updateBlood:56, drawBlood:71, screenFlash:76, screenFlashTo:77, impactTTo:78, dmgNumbersOn:79, echoes:80, takeBack:81, freshSight:82, presentEvents:83, snapDue:106, keepSnap:107, toSky:110, stepSky:114, drawSky:115, drawShots:124, shownProps:128, drawStar:134, edgeBlast:140, drawEffects:145 |
 
 ## `src/render/fighters.js` (275 lines; edit it with a `FILE: src/render/fighters.js` line, edits/README.md)
 
@@ -657,11 +675,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-render-forest-01.txt` | 1-90 | FO_TURN:6, foHash:7, foRound:8, foShroom:10, foDome:17, foTrunk:23, foFern:28, foGiant:33, foSpiral:34, foGiants:35, foPetals:48, foWheel:49, FO_BIG:51, FO_SMALL:52, SCENE_FOREST:53 |
 
-## `src/render/frame.js` (141 lines; edit it with a `FILE: src/render/frame.js` line, edits/README.md)
+## `src/render/frame.js` (143 lines; edit it with a `FILE: src/render/frame.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-render-frame-01.txt` | 1-141 | drawLava:44, render:49 |
+| `src-render-frame-01.txt` | 1-143 | drawLava:45, render:50 |
 
 ## `src/render/gadgets.js` (82 lines; edit it with a `FILE: src/render/gadgets.js` line, edits/README.md)
 
@@ -681,11 +699,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-render-golem-01.txt` | 1-47 | GO_ROCK:4, goBoulder:5, goCracks:10, goMoss:11, goArm:15, goSeg:22, goLeg:23, drawRockHead:29, drawRock:37 |
 
-## `src/render/hats-more.js` (108 lines; edit it with a `FILE: src/render/hats-more.js` line, edits/README.md)
+## `src/render/hats-more.js` (109 lines; edit it with a `FILE: src/render/hats-more.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-render-hats-more-01.txt` | 1-108 | hmSway:2, hmStar:3, MORE_HATS:4 |
+| `src-render-hats-more-01.txt` | 1-109 | hmSway:2, hmStar:3, MORE_HATS:4 |
 
 ## `src/render/hats-own.js` (133 lines; edit it with a `FILE: src/render/hats-own.js` line, edits/README.md)
 
@@ -693,11 +711,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-render-hats-own-01.txt` | 1-133 | HAT_GOLD:4, hatSway:5, hatFlower:6, hatStar:7, OWN_HATS:8 |
 
-## `src/render/hats.js` (45 lines; edit it with a `FILE: src/render/hats.js` line, edits/README.md)
+## `src/render/hats.js` (51 lines; edit it with a `FILE: src/render/hats.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-render-hats-01.txt` | 1-45 | GOLD:4, hatPart:5, hatInk:8, hatFlat:12, hatDot:13, HATS:14, pairs:32, brushes:33, WORN:38, hatOn:41, drawHat:42 |
+| `src-render-hats-01.txt` | 1-51 | GOLD:4, hatPart:5, hatInk:8, hatFlat:12, hatDot:13, HATS:14, pairs:33, brushes:34, campfireHat:39, WORN:44, hatOn:47, drawHat:48 |
 
 ## `src/render/hook.js` (48 lines; edit it with a `FILE: src/render/hook.js` line, edits/README.md)
 
@@ -765,6 +783,12 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-render-props-01.txt` | 1-121 | ITEM_MODELS:6, LIVELY:72, itemPose:77, itemIcon:91, ITEM_GLOW:118, propTint:120 |
 
+## `src/render/scene-camp.js` (47 lines; edit it with a `FILE: src/render/scene-camp.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-render-scene-camp-01.txt` | 1-47 | FIRE:5, campPine:6, campLog:7, campTent:8, SCENE_CAMP:12 |
+
 ## `src/render/scene-kit.js` (59 lines; edit it with a `FILE: src/render/scene-kit.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
@@ -801,12 +825,12 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-render-scenes-e-01.txt` | 1-160 | due:6, cog:7, hull:8, SCENES_E:10 |
 
-## `src/render/scenes.js` (482 lines; edit it with a `FILE: src/render/scenes.js` line, edits/README.md)
+## `src/render/scenes.js` (483 lines; edit it with a `FILE: src/render/scenes.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-render-scenes-01.txt` | 1-478 | craneState:22, CRANE_LEAD:29, BOOKS:30, scBook:32, TRAIN_V:40, SCENES:41 |
-| `src-render-scenes-02.txt` | 479-482 | scRock2:479 |
+| `src-render-scenes-01.txt` | 1-479 | craneState:23, CRANE_LEAD:30, BOOKS:31, scBook:33, TRAIN_V:41, SCENES:42 |
+| `src-render-scenes-02.txt` | 480-483 | scRock2:480 |
 
 ## `src/render/shade.js` (59 lines; edit it with a `FILE: src/render/shade.js` line, edits/README.md)
 
@@ -856,11 +880,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-render-twins-01.txt` | 1-50 | TW_PAPER:4, twShape:5, twFill:6, twStrip:7, twArm:8, twLeg:11, drawPaperHead:14, twHead:18, twFigure:29, drawPaper:37, drawUnfold:42, drawPlane:47 |
 
-## `src/render/view.js` (155 lines; edit it with a `FILE: src/render/view.js` line, edits/README.md)
+## `src/render/view.js` (157 lines; edit it with a `FILE: src/render/view.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-render-view-01.txt` | 1-155 | resize:32, getCamera:41, backdrop:48, scenery:49, follow:50, resetFollow:51, stepFollow:52, viewCamera:57, drawSign:64, drawGhosts:69, drawScenery:70, theBoss:92, theGiant:95, scoreboard:98, drawTargetHints:107, drawOffscreen:113, DOLL_MOVES:123, dollPool:124, dolls:125, previewStage:126, stepDolls:133, menuCamera:140, drawDolls:145, wireView:146 |
+| `src-render-view-01.txt` | 1-157 | filmSize:32, filmSizeTo:33, resize:34, getCamera:43, backdrop:50, scenery:51, follow:52, resetFollow:53, stepFollow:54, viewCamera:59, drawSign:66, drawGhosts:71, drawScenery:72, theBoss:94, theGiant:97, scoreboard:100, drawTargetHints:109, drawOffscreen:115, DOLL_MOVES:125, dollPool:126, dolls:127, previewStage:128, stepDolls:135, menuCamera:142, drawDolls:147, wireView:148 |
 
 ## `src/render/weapons.js` (29 lines; edit it with a `FILE: src/render/weapons.js` line, edits/README.md)
 
@@ -888,12 +912,12 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 | `src-sim-body-01.txt` | 1-254 | activeHitboxes:16, moveBoxes:34, heavyShift:35, heavyOf:39, powerIn:46, atkData:47, clampE:66, armTarget:68, kitPose:103, poseClock:107, updateArms:109, capTarget:121, lidTarget:124, armJoints:130, clampK:139, isCrouched:142, isCrawling:145, isLowProfile:147, bodyPose:150, solveLeg:179, plantFoot:189, legTarget:196 |
 | `src-sim-body-02.txt` | 255-461 | updateLegs:255, sized:272, ballBody:274, ballPoint:275, LIMB_OF:277, reachOf:278, longer:282, handWorld:283, weaponAngle:291, weaponLen:292, weaponGrip:293, weaponLine:294, weaponAt:299, updateTrail:301, legJoints:320, feetWorld:326, footWorld:335, headWorld:336, hurtCapsule:338, bodyCapsule:341, circleHitsCapsule:348, capsulesTouch:354, ease:382, actionPose:383 |
 
-## `src/sim/brain.js` (449 lines; edit it with a `FILE: src/sim/brain.js` line, edits/README.md)
+## `src/sim/brain.js` (455 lines; edit it with a `FILE: src/sim/brain.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-sim-brain-01.txt` | 1-404 | cpuOosGrab:26, cpuTarget:36, cpuStick:45, CPU_REACH:47, cpuReach:48, cpuBig:59, cpuStuck:68, cpuFloor:69, cpuTooDeep:70, cpuPick:74, cpuB:89, cpuPress:90, cpuWants:94, cpuGadget:98, cpuItem:106, COPY_RULES:126, cpuRules:127, cpuBusy:131, cpuMain:143, cpuBody:144, cpuAdrift:149, cpuThink:152 |
-| `src-sim-brain-02.txt` | 405-449 | cpuGround:405, cpuLeaks:412, cpuLava:417, partnerCopy:426, partnerAlone:435, stepPartners:442 |
+| `src-sim-brain-01.txt` | 1-410 | cpuOosGrab:26, cpuTarget:36, cpuStick:45, CPU_REACH:47, cpuReach:48, cpuBig:59, cpuStuck:68, cpuFloor:69, cpuTooDeep:70, cpuPick:74, cpuB:89, cpuPress:90, cpuWants:94, cpuGadget:98, cpuItem:106, COPY_RULES:126, cpuRules:127, cpuBusy:131, cpuMain:143, cpuBody:144, cpuAdrift:149, advising:152, cpuAdvice:153, overVoid:157, cpuThink:158 |
+| `src-sim-brain-02.txt` | 411-455 | cpuGround:411, cpuLeaks:418, cpuLava:423, partnerCopy:432, partnerAlone:441, stepPartners:448 |
 
 ## `src/sim/control.js` (276 lines; edit it with a `FILE: src/sim/control.js` line, edits/README.md)
 
@@ -1041,11 +1065,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-sim-stage-01.txt` | 1-45 | arenaForm:4, arenaWarn:5, surfaceY:6, stageFormAt:7, isleTo:8, PIECE:9, livingPlatforms:10, stagePlatforms:15, lavaLevel:23, isleAt:28, leaksAt:36, capsAt:44 |
 
-## `src/sim/tables.js` (18 lines; edit it with a `FILE: src/sim/tables.js` line, edits/README.md)
+## `src/sim/tables.js` (19 lines; edit it with a `FILE: src/sim/tables.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-sim-tables-01.txt` | 1-18 | FIGHTER_KEYS:16, STAGE_KEYS:17 |
+| `src-sim-tables-01.txt` | 1-19 | FIGHTER_KEYS:17, STAGE_KEYS:18 |
 
 ## `src/sim/tape.js` (50 lines; edit it with a `FILE: src/sim/tape.js` line, edits/README.md)
 
@@ -1077,23 +1101,35 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-ui-aids-01.txt` | 1-39 | helpFor:18, helpForTo:19, openHelp:20, closeHelp:21, helpWho:22, refreshHelp:23, taught:28, taughtTo:29, inHand:30, refreshTeach:31, nextLesson:32, goLearn:33, refreshLearn:34, wireLearn:35 |
 
+## `src/ui/allstar.js` (63 lines; edit it with a `FILE: src/ui/allstar.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-ui-allstar-01.txt` | 1-63 | HEART:18, starHtml:19, starItems:25, star:28, starDiffTo:29, readStar:30, saveStar:31, goStar:32, dropStar:35, keepStar:36, showStar:39, toStar:49, starNews:50, starTile:52, refreshStar:53 |
+
 ## `src/ui/app.js` (28 lines; edit it with a `FILE: src/ui/app.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
 | `src-ui-app-01.txt` | 1-28 | installAsk:6, isApp:7, canFull:8, isFull:9, fullScreen:10, installWords:14, showApp:15, wireApp:16 |
 
-## `src/ui/cinema.js` (164 lines; edit it with a `FILE: src/ui/cinema.js` line, edits/README.md)
+## `src/ui/cinema.js` (183 lines; edit it with a `FILE: src/ui/cinema.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-cinema-01.txt` | 1-164 | newSeed:26, loadReel:29, printF:32, matchPrint:33, tapeTick:37, shelfOf:43, lastReelTo:44, reelCopy:45, keepReel:49, rollShelf:53, readShelf:54, cinemaInput:55, putSettings:56, stepAside:57, stepBack:58, playReplay:59, closeCinema:64, leaveCinema:68, markCinema:69, cinemaSeek:70, cinemaFrame:74, freshPicture:82, cinemaPlay:83, cinemaStep:86, cinemaSpeed:87, cinemaCam:88, panCinema:89, refreshCinema:90, cinemaKey:96, cinemaPad:100, drawCinemaInputs:105, ySel:112, pickReplay:113, shownReplays:114, chosenReplay:115, whoName:116, replayTitle:117, showReplays:118, shareReplay:125, takeReplay:130, withReplay:134, wireCinema:135 |
+| `src-ui-cinema-01.txt` | 1-183 | newSeed:28, loadReel:31, printF:34, matchPrint:35, tapeTick:39, shelfOf:45, lastReelTo:46, reelCopy:47, keepReel:51, toShelf:55, rollShelf:56, readShelf:57, cinemaInput:58, putSettings:59, stepAside:60, stepBack:61, playReplay:62, closeCinema:67, leaveCinema:71, markCinema:72, cinemaSeek:73, cinemaFrame:77, freshPicture:86, cinemaPlay:87, cinemaStep:90, cinemaSpeed:91, cinemaCam:92, panCinema:93, refreshCinema:94, cinemaKey:100, cinemaPad:104, drawCinemaInputs:109, ySel:116, pickReplay:117, shownReplays:118, chosenReplay:119, whoName:120, replayTitle:121, showReplays:122, shareReplay:129, takeReplay:134, shareLink:138, linked:142, linkAddress:143, playLinked:146, withReplay:149, wireCinema:150 |
 
 ## `src/ui/classic.js` (43 lines; edit it with a `FILE: src/ui/classic.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
 | `src-ui-classic-01.txt` | 1-43 | man:5, TOUR_ICONS:6, tourHtml:9, tourItems:16, tourWords:17, levelWords:20, ENDINGS:22, endingOf:42 |
+
+## `src/ui/clips.js` (70 lines; edit it with a `FILE: src/ui/clips.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-ui-clips-01.txt` | 1-70 | CLIP_SECS:15, CLIP_SHAPES:16, clip:17, CLIP_ITEMS:18, clipHtml:19, canFilm:20, work:21, openClip:23, closeClip:26, dropWork:29, startClip:30, sheet:34, clipTurn:35, gifStep:42, windOn:48, startFilm:50, endFilm:54, clipShot:55, ready:56, saveClip:59, clipFile:60, canShare:61, shareClip:62, refreshClip:63, clipSecs:68, clipShape:69 |
 
 ## `src/ui/crash.js` (27 lines; edit it with a `FILE: src/ui/crash.js` line, edits/README.md)
 
@@ -1125,11 +1161,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-ui-editor-01.txt` | 1-30 | ED_W:3, ED_NUMBERS:4, edRound:5, openEditor:6 |
 
-## `src/ui/ending.js` (84 lines; edit it with a `FILE: src/ui/ending.js` line, edits/README.md)
+## `src/ui/ending.js` (85 lines; edit it with a `FILE: src/ui/ending.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-ending-01.txt` | 1-84 | showSnap:28, winners:29, winnersTo:30, overTTo:31, showGift:32, showResults:35, poser:41, openOver:42, overButtons:43, showSolo:45, drawWinners:55, verdict:59, stepWinners:62, showOver:63, countMatch:81 |
+| `src-ui-ending-01.txt` | 1-85 | showSnap:29, winners:30, winnersTo:31, overTTo:32, showGift:33, showResults:36, poser:42, openOver:43, overButtons:44, showSolo:46, drawWinners:56, verdict:60, stepWinners:63, showOver:64, countMatch:82 |
 
 ## `src/ui/extras.js` (102 lines; edit it with a `FILE: src/ui/extras.js` line, edits/README.md)
 
@@ -1137,17 +1173,23 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-ui-extras-01.txt` | 1-102 | gal:30, showFighter:31, openGallery:32, stepGallery:33, drawGallery:41, refreshGallery:45, unlockPicOf:50, flipPose:51, debugTools:53, editing:54, startEditor:55, credRun:61, trigger:62, openShoot:63, closeShoot:64, stepShot:65, refreshShot:69, shootPad:72, halted:74, crashAskTo:75, crashListTo:76, crashSeen:77, crashed:78, readCrashes:87, refreshCrash:88, keepCrashes:93, openCrash:94, saveCrashes:95, wireExtras:96 |
 
-## `src/ui/flow.js` (118 lines; edit it with a `FILE: src/ui/flow.js` line, edits/README.md)
+## `src/ui/flow.js` (121 lines; edit it with a `FILE: src/ui/flow.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-flow-01.txt` | 1-118 | beginEntrance:39, endEntrance:40, skipEntrance:41, stepEntrance:42, soloView:43, update:44, goShown:45, goShownTo:46, matchSlots:48, startMatch:52, openMenu:81, pauseAsk:87, togglePause:88, farAway:96, hasWon:97, sideColor:98, stranger:99, slotName:100, overText:101, again:107, soloHome:108, wireFlow:109 |
+| `src-ui-flow-01.txt` | 1-121 | beginEntrance:42, endEntrance:43, skipEntrance:44, stepEntrance:45, soloView:46, update:47, goShown:48, goShownTo:49, matchSlots:51, startMatch:55, openMenu:84, pauseAsk:90, togglePause:91, farAway:99, hasWon:100, sideColor:101, stranger:102, slotName:103, overText:104, again:110, soloHome:111, wireFlow:112 |
 
 ## `src/ui/gallery.js` (38 lines; edit it with a `FILE: src/ui/gallery.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
 | `src-ui-gallery-01.txt` | 1-38 | BIOS:5, BUILTIN:24, GALLERY_POSES:26, poseName:27, galleryHtml:28, galleryItems:33, BARS:34, barsHtml:35 |
+
+## `src/ui/gif.js` (35 lines; edit it with a `FILE: src/ui/gif.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-ui-gif-01.txt` | 1-35 | GIF_CLEAR:3, gifColors:4, gifIndex:14, gifMaker:18 |
 
 ## `src/ui/gift.js` (21 lines; edit it with a `FILE: src/ui/gift.js` line, edits/README.md)
 
@@ -1167,11 +1209,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-ui-home-01.txt` | 1-42 | SETTING_TABS:4, settingsHtml:12, settingItems:16, recordsHtml:17, creditsHtml:21, MOVE_NAMES:29, shareOf:31, recordRows:32, versusRows:38, stageRows:41 |
 
-## `src/ui/journeys.js` (96 lines; edit it with a `FILE: src/ui/journeys.js` line, edits/README.md)
+## `src/ui/journeys.js` (97 lines; edit it with a `FILE: src/ui/journeys.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-journeys-01.txt` | 1-96 | tour:28, tourDiffTo:29, saveTour:30, nextTour:31, goTour:32, dropTour:36, keepTour:37, showTour:40, tourPic:49, refreshTour:57, advPlus:68, advPlusTo:69, advAtTo:70, advLookTo:71, advDone:72, goAdv:73, toMap:74, showAdv:77, refreshAdv:86, readTour:93 |
+| `src-ui-journeys-01.txt` | 1-97 | tour:29, tourDiffTo:30, saveTour:31, nextTour:32, goTour:33, dropTour:37, keepTour:38, showTour:41, tourPic:50, refreshTour:58, advPlus:69, advPlusTo:70, advAtTo:71, advLookTo:72, advDone:73, goAdv:74, toMap:75, showAdv:78, refreshAdv:87, readTour:94 |
 
 ## `src/ui/jukebox.js` (15 lines; edit it with a `FILE: src/ui/jukebox.js` line, edits/README.md)
 
@@ -1203,17 +1245,23 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-ui-letters-01.txt` | 1-8 | LETTERS:3, lettersHtml:4, letterItems:5, wordHtml:6, letterOf:7 |
 
-## `src/ui/lounge.js` (156 lines; edit it with a `FILE: src/ui/lounge.js` line, edits/README.md)
+## `src/ui/links.js` (43 lines; edit it with a `FILE: src/ui/links.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-lounge-01.txt` | 1-156 | hall:41, lobby:42, word:43, REPLAY_KNOWN:44, NET_KNOWN:45, netVersion:46, farName:50, tellFar:51, netPick:52, netRules:53, netDelay:54, openHall:55, leaveLobby:60, NET_WHY:63, netFailed:64, netGone:65, netLine:68, netSet:71, netWord:72, netReady:84, netStart:87, netStrikes:92, netBegin:95, netButtons:96, netStage:99, netSleep:100, netChange:101, sendText:102, copyText:103, netLink:104, openGame:105, enterCode:106, byHand:107, HAND:108, refreshOnline:109, linkPicture:115, refreshLobby:119, lobbyStage:131, lobbyFrame:132, askWord:135, typeLetter:136, refreshLetters:137, letterKey:138, netAddress:139, wireOnline:143 |
+| `src-ui-links-01.txt` | 1-43 | LINK_MAX:5, squeezer:9, PRIME:28, linkText:29, linkCode:30, linkOf:31, readLink:36 |
 
-## `src/ui/menu.js` (108 lines; edit it with a `FILE: src/ui/menu.js` line, edits/README.md)
+## `src/ui/lounge.js` (157 lines; edit it with a `FILE: src/ui/lounge.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-menu-01.txt` | 1-108 | menuItems:39, marked:45, markMenuSel:46, labelScreen:52, cycleAlt:56, refreshMenu:57, wireMenu:80 |
+| `src-ui-lounge-01.txt` | 1-157 | hall:42, lobby:43, word:44, REPLAY_KNOWN:45, NET_KNOWN:46, netVersion:47, farName:51, tellFar:52, netPick:53, netRules:54, netDelay:55, openHall:56, leaveLobby:61, NET_WHY:64, netFailed:65, netGone:66, netLine:69, netSet:72, netWord:73, netReady:85, netStart:88, netStrikes:93, netBegin:96, netButtons:97, netStage:100, netSleep:101, netChange:102, sendText:103, copyText:104, netLink:105, openGame:106, enterCode:107, byHand:108, HAND:109, refreshOnline:110, linkPicture:116, refreshLobby:120, lobbyStage:132, lobbyFrame:133, askWord:136, typeLetter:137, refreshLetters:138, letterKey:139, netAddress:140, wireOnline:144 |
+
+## `src/ui/menu.js` (110 lines; edit it with a `FILE: src/ui/menu.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-ui-menu-01.txt` | 1-110 | menuItems:41, marked:47, markMenuSel:48, labelScreen:54, cycleAlt:58, refreshMenu:59, wireMenu:82 |
 
 ## `src/ui/names.js` (24 lines; edit it with a `FILE: src/ui/names.js` line, edits/README.md)
 
@@ -1275,11 +1323,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-ui-qr-01.txt` | 1-31 | QR_DATA:3, qrExp:4, qrMul:5, qrMend:6, QR_MASKS:10, qrPrice:11, qrCode:16 |
 
-## `src/ui/replays.js` (53 lines; edit it with a `FILE: src/ui/replays.js` line, edits/README.md)
+## `src/ui/replays.js` (55 lines; edit it with a `FILE: src/ui/replays.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-replays-01.txt` | 1-53 | REPLAY_ROWS:9, SIM_SETTINGS:10, replayClock:11, PLAY_SPEEDS:12, replaysHtml:13, cinemaHtml:18, CINEMA_ITEMS:21, replayItems:22, replayList:23, replayWho:24, replayDay:25, overflowing:26, toText:28, replayFile:29, readReplay:30, vault:43 |
+| `src-ui-replays-01.txt` | 1-55 | REPLAY_ROWS:11, SIM_SETTINGS:12, replayClock:13, PLAY_SPEEDS:14, replaysHtml:15, cinemaHtml:20, CINEMA_ITEMS:23, replayItems:24, replayList:25, replayWho:26, replayDay:27, overflowing:28, toText:30, replayFile:31, readReplay:32, vault:45 |
 
 ## `src/ui/results.js` (20 lines; edit it with a `FILE: src/ui/results.js` line, edits/README.md)
 
@@ -1287,23 +1335,23 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-ui-results-01.txt` | 1-20 | placings:5, share:10, resultRows:12, PLACE:19 |
 
-## `src/ui/rooms.js` (273 lines; edit it with a `FILE: src/ui/rooms.js` line, edits/README.md)
+## `src/ui/rooms.js` (282 lines; edit it with a `FILE: src/ui/rooms.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-rooms-01.txt` | 1-273 | seatSel:61, seatSelTo:62, shown:63, DROPS:64, wipe:65, openScreen:68, backFrom:72, leaveSeries:73, closeScreen:74, saveNow:75, ruleWords:76, ruleName:77, setRules:78, refreshScreen:81, redrawScreen:82, setWithout:124, wireRooms:125, fillScreens:242 |
+| `src-ui-rooms-01.txt` | 1-282 | seatSel:63, seatSelTo:64, shown:65, DROPS:66, wipe:67, openScreen:70, backFrom:74, leaveSeries:75, closeScreen:76, saveNow:77, ruleWords:78, ruleName:79, setRules:80, refreshScreen:83, redrawScreen:84, setWithout:126, wireRooms:127, fillScreens:250 |
 
-## `src/ui/saves.js` (191 lines; edit it with a `FILE: src/ui/saves.js` line, edits/README.md)
+## `src/ui/saves.js` (194 lines; edit it with a `FILE: src/ui/saves.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-saves-01.txt` | 1-191 | sanitizeSettings:26, applyUiScale:95, autoQ:96, lowQuality:97, qualityTick:98, flashMode:105, saveSettings:106, exportSave:107, importSave:113, sanitizeSave:131, isOpen:144, openStages:145, wonIt:146, wearer:147, wearerTo:148, hatFor:149, trailFor:150, openKeys:151, challenger:152, openNews:153, startDare:154, saveData:155, writeSave:156, tagNumbers:157, sanitizeProfiles:158, profiles:169, profilesTo:170, tagsOn:171, setTags:172, writeProfiles:175, matchRules:176, readSaves:177 |
+| `src-ui-saves-01.txt` | 1-194 | sanitizeSettings:27, applyUiScale:98, autoQ:99, lowQuality:100, qualityTick:101, flashMode:108, saveSettings:109, exportSave:110, importSave:116, sanitizeSave:134, isOpen:147, openStages:148, wonIt:149, wearer:150, wearerTo:151, hatFor:152, trailFor:153, openKeys:154, challenger:155, openNews:156, startDare:157, saveData:158, writeSave:159, tagNumbers:160, sanitizeProfiles:161, profiles:172, profilesTo:173, tagsOn:174, setTags:175, writeProfiles:178, matchRules:179, readSaves:180 |
 
 ## `src/ui/screens.js` (84 lines; edit it with a `FILE: src/ui/screens.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-screens-01.txt` | 1-84 | SCREENS:5, SCREEN_BACK:6, LEGAL_STAGES:7, SLOTS:8, btn:9, screenHead:10, setupHtml:11, stagesHtml:17, factor:23, RULE_ROWS:24, rulesHtml:28, itemsHtml:35, classicFirst:38, soloHtml:39, eventsHtml:43, ITEM_NAMES:44, screenItems:46, slotInfo:55, freeFighter:59, nextControl:60, pickFighter:68, stepFighter:73, nextOutfit:74, nextLevel:78, nextHandicap:79, nextTeam:80, stepRule:81, randomStages:83 |
+| `src-ui-screens-01.txt` | 1-84 | SCREENS:5, SCREEN_BACK:6, LEGAL_STAGES:7, SLOTS:8, btn:9, screenHead:10, setupHtml:11, stagesHtml:17, factor:23, RULE_ROWS:24, rulesHtml:28, itemsHtml:35, BIG_MODES:38, soloHtml:39, eventsHtml:43, ITEM_NAMES:44, screenItems:46, slotInfo:55, freeFighter:59, nextControl:60, pickFighter:68, stepFighter:73, nextOutfit:74, nextLevel:78, nextHandicap:79, nextTeam:80, stepRule:81, randomStages:83 |
 
 ## `src/ui/series.js` (24 lines; edit it with a `FILE: src/ui/series.js` line, edits/README.md)
 

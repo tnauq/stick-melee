@@ -61,6 +61,8 @@ export const DISCS = {
     follow: { start: 'desk', desk: 'rain', rain: 'lamp', lamp: 'out', out: 'desk' }, hot: null, top: [], calm: null, leave: [], say: { lamp: 'the quiet part' } },
   results: { words: 'The hotel bar next door', v: 1, bpm: 128, lead: 0.05, gain: 0.4, bars: { start: 2, bar: 16, vibes: 16 }, first: 'start',
     follow: { start: 'bar', bar: 'vibes', vibes: 'bar' }, hot: null, top: [], calm: null, leave: [] },
+  camp: { words: 'A guitar by the fire', v: 1, bpm: 76, lead: 0.05, gain: 0.4, bars: { start: 2, tale: 8, stars: 8, embers: 4 }, first: 'start',
+    follow: { start: 'tale', tale: 'stars', stars: 'embers', embers: 'tale' }, hot: null, top: [], calm: null, leave: [], say: { tale: 'the mouth organ tells', stars: 'the one that is whistled', embers: 'the embers' } },
   targets: { words: 'Two guitars, a box, heels', v: 1, bpm: 120, lead: 0.05, gain: 0.4, bars: { start: 4, taro: 16, copla: 16, heels: 8, fuego: 16, out: 4, rush: 2 }, first: 'start',
     follow: { start: 'taro', taro: 'copla', copla: 'heels', heels: 'fuego', fuego: 'out', out: 'taro', rush: 'fuego' }, hot: 'rush', top: ['fuego', 'copla'], calm: null, leave: [], say: { copla: 'the second tune', heels: 'the heels alone' } },
   homerun: { words: 'A ballpark in summer', v: 1, bpm: 126, lead: 0.05, gain: 0.4, bars: { start: 2, inning: 8, rally: 8, stands: 8, out: 2 }, first: 'start',

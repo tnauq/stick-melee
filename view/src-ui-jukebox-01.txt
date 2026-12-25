@@ -1,6 +1,6 @@
 import { btn, screenHead } from './screens.js';
 // The sound room (ROADMAP M3-UI-09): the music of every stage, the tracks between the fights and the noises, to listen to. Markup, words, and the order a pad walks through them; index.html draws the pictures, wires the buttons and plays.
-export const SIDE_TRACKS = { title: 'Title', training: 'Training', results: 'Results', targets: 'Target Test', homerun: 'Home-Run', multiman: 'Multi-Man' };
+export const SIDE_TRACKS = { title: 'Title', training: 'Training', camp: 'The Camp', results: 'Results', targets: 'Target Test', homerun: 'Home-Run', multiman: 'Multi-Man' };
 export const ROOM_MOODS = [['As in a fight', 1], ['As at the last stock', 2], ['As when nobody hits', 0]];   // what the fight does, and how hot that is (musicHeat)
 export const NOISES = [['Light hit', 'hit', 4], ['Hard hit', 'hit', 20], ['Blade', 'hit', 14, false, 'blade'], ['Special', 'hit', 14, true], ['Shield', 'block'], ['Shield break', 'shieldBreak'], ['Grab', 'grab'], ['Throw', 'throw'], ['Tech', 'tech'], ['Knock-out', 'ko'], ['Blast', 'boom'], ['Food', 'heal'], ['Star', 'star'], ['Train', 'horn'], ['Steam', 'hiss'], ['Springboard', 'boing'], ['Spores', 'puff']];   // [name, one of SFX, with what]
 export function roomHtml(keys) {

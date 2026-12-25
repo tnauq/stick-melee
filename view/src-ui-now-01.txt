@@ -20,7 +20,7 @@ export function controlsOpenTo(v) { return (controlsOpen = v); }
 // M3-UNL-01: secret fighters and hats. A secret fighter is on no list until it is open; dare = the one this match is against (null in every other match).
 export let dare = null;
 export function dareTo(v) { return (dare = v); }
-export const PRESENT = { on: true };
+export const PRESENT = { on: true, mute: false };   // on = what the match says becomes light and sound; mute = only light (a clip is being made)
 // The last boss's entrance (M3-BOSS-02): a picture before the countdown (what it shows: src/modes/boss.js sceneAt). It stands outside the match: no clock runs, nothing is recorded, no snapshot and no replay knows it.
 export let entrance = null, entranceSeen = false;   // (exact names) { t, held (a pad button was down already) }; it runs once per visit to the page, any key, tap or button ends it
 export function entranceTo(v) { return (entrance = v); }

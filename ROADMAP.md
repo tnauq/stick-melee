@@ -3001,7 +3001,7 @@ area: net   deps: M5-NET-02, M3-RULE-06   size: S
 done when: a 2v2 online test.
 
 ### M5-NET-04 Replay sharing links
-status: TODO
+status: DONE 9ff8bfa ([MANUAL] owner session 2026-12-24: src/ui/links.js, section 523)
 area: replay   deps: M3-REP-01   size: M
 spec: Encode a short replay into a URL fragment (compressed inputs; works for ~1-minute clips) so a player can share a clip without a server. Longer replays as files only.
 done when: a 60-second 2P replay fits in a URL under 8 KB and plays when opened.
@@ -3062,19 +3062,19 @@ spec (owner decision 42): a map of fights against the CPU on three pages of a sk
 done when: every place can be reached and won in a scripted walk; the rewards open; a lost fight costs nothing.
 
 ### M5-MODE-03 All-Star mode
-status: TODO
+status: DONE 9ff8bfa ([MANUAL] owner session 2026-12-24: section 522)
 area: mode   deps: M3-MODE-01   size: M
 spec: Melee's All-Star: fight every fighter in sequence with limited healing between rounds (3 heart items for the whole run). Unlocked by clearing Classic with 10 fighters.
 done when: a scripted run completes; the healing count is enforced.
 
 ### M5-A11Y-01 One-button and assisted modes
-status: TODO
+status: DONE 9ff8bfa ([MANUAL] owner session 2026-12-24: src/input/simple.js, section 524)
 area: a11y   deps: M3-A11Y-04   size: L
 spec: A "simple controls" mode for younger or new players: one attack button with context moves, auto-recovery assist (non-competitive). Never available online or in Competitive.
 done when: tests: simple controls produce a full match vs CPU; the mode is disabled in online and Competitive presets.
 
 ### M5-SOC-01 Clips and GIF export
-status: TODO
+status: DONE 9ff8bfa ([MANUAL] owner session 2026-12-24: src/ui/clips.js, gif.js, section 525; tools/browser-check.js makes a film and a GIF)
 area: replay   deps: M3-REP-02   size: M
 spec: From a replay, export a clip as WebM (MediaRecorder on the canvas) or GIF (a small encoder written in JS, since there are no dependencies) at 30 fps, up to 15 s.
 done when: an exported clip of a scripted replay has the right frame count and plays.

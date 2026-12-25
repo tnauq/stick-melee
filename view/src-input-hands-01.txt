@@ -6,6 +6,7 @@ import { STICK } from '../data/thresholds.js';
 import { tapes } from '../sim/tape.js';
 import { gameMode, inState, isTwoP, settings, touch } from '../sim/world.js';
 import { bindSet, cinema, net, padMenuLock, reel } from '../ui/now.js';
+import { simpleHands, simpleOn } from './simple.js';
 import { seatTags } from '../ui/saves.js';
 import { cinemaInput } from '../ui/cinema.js';
 
@@ -169,6 +170,7 @@ export function sampleP1Input(p, slot = 0, seat = null, S = inState[slot]) {   /
   S.prevShield = shield; S.prevSide = side; S.prevDown = downNow; S.prevGrab = grabHeld;
   S.kbTapJump = p.input.kbTapJump;
   S.prevJump = jump; S.prevKeyAttack = attackHeld; S.prevKeySpecial = specialHeld; S.prevTaunt = tauntHeld;
+  if (simpleOn(p.id)) simpleHands(p);   // M5-A11Y-01
   if (reel) tapes.add(reel.tapes[p.id] || (reel.tapes[p.id] = tapes.blank()), p.input);
 }
 // Gamepad button layouts (standard mapping indices). Title button 'm-pad' cycles them; menus always use A = 0, B = 1.

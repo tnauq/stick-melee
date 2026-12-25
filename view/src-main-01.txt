@@ -23,9 +23,11 @@ import { goShown, goShownTo, togglePause, update, wireFlow } from './ui/flow.js'
 import { wireDrill } from './ui/drill.js';
 import { showOver, showSolo } from './ui/ending.js';
 import { wireKeys } from './ui/keys.js';
-import { cinemaFrame, newSeed, wireCinema } from './ui/cinema.js';
+import { cinemaFrame, linkAddress, newSeed, wireCinema } from './ui/cinema.js';
 import { lobbyFrame, netSleep } from './ui/lounge.js';
 import { cupFrame, wireCups } from './ui/cups.js';
+import { readStar } from './ui/allstar.js';
+import { clip, clipShot } from './ui/clips.js';
 import { readTour } from './ui/journeys.js';
 import { fillScreens, openScreen, wireRooms } from './ui/rooms.js';
 import { crashed, halted, wireExtras } from './ui/extras.js';
@@ -43,7 +45,7 @@ function loop(now) {   // M4-REL-03: a fault ends the match, not the game
 function loopStep(now) {
   const t0 = performance.now();   // M3-ART-04b: work time of this frame
   if (screen === 'stages' ? stagePic('g-i-', STAGE_KEYS) : screen === 'series' ? stagePic('sr-i-', SERIES_STAGES) : screen === 'unlocks' ? unlockShots() : screen === 'tracks' && stagePic('z-i-', openStages())) scenery.busy = 2; if (screen === 'tracks') roomNow(); else if (screen === 'lobby') lobbyFrame();   // busy: a frame that has drawn a stage's picture, and the one after it, say nothing about how fast the game runs
-  pollPadButtons();
+  if (clip.phase) scenery.busy = 2; pollPadButtons();
   if (!lastTime) lastTime = now;
   let delta = now - lastTime;
   lastTime = now;
@@ -61,7 +63,7 @@ function loopStep(now) {
   }
   if (steps === MAX_STEPS_PER_FRAME) accumulator = 0;
   const calm = !(scenery.busy > 0); if (!calm) scenery.busy--; scenery.scale = sceneryScale(scenery.q, calm && (scenery.shown || scenery.scale === 0) ? delta : 0);
-  render();
+  render(); if (clip.phase === 'film') clipShot();
   if (calm) qualityTick(performance.now() - t0); MUSIC.rest();   // M3-ART-04b
 }
 export function runGame() {
@@ -69,10 +71,10 @@ export function runGame() {
   wireView(); readSaves(); fillScreens();
   wirePads(); wirePage(); wireMenu(); wireKeys(); wireFlow(); wireDrill();
   matchStateTo('menu'); refreshMenu(); MUSIC.start('title');
-  wireTouch(); readTour(); wireRooms(); wireExtras(); wireJukeroom(); wireCinema(); wireCups(); wireApp(); wireBoard();
+  wireTouch(); readTour(); readStar(); wireRooms(); wireExtras(); wireJukeroom(); wireCinema(); wireCups(); wireApp(); wireBoard();
   document.addEventListener('visibilitychange', () => { netSleep(document.hidden); if (document.hidden) { if (matchState === 'playing') togglePause(true); lastTime = 0; setTimeout(() => MUSIC.rest(), 300); } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
   requestAnimationFrame(loop);
-  openScreen('start');
+  openScreen('start'); linkAddress();
   { const e = $('start'); if (e.classList) e.classList.add('ready'); }
 }
 

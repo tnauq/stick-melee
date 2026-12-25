@@ -29,14 +29,16 @@ import { refreshMenu } from '../ui/menu.js';
 import { matchSlots, soloView } from '../ui/flow.js';
 import { photo } from '../ui/photo.js';
 
+let filmSize = null;   // M5-SOC-01: while a clip is made the game is drawn at the clip's size { w, h, dpr }, and shown as large as the window lets it
+export function filmSizeTo(v) { if (filmSize === v) return; filmSize = v; resize(); resetFollow(); }
 export function resize() {
-  const vv = window.visualViewport;
-  cssWTo(vv ? vv.width : window.innerWidth);
-  cssHTo(vv ? vv.height : window.innerHeight);
-  dprTo(Math.min(window.devicePixelRatio || 1, lowQuality() ? 1 : 2));   // M3-ART-04a: dpr capped at 1 in low quality
+  const vv = window.visualViewport, W = vv ? vv.width : window.innerWidth, H = vv ? vv.height : window.innerHeight, F = filmSize;
+  cssWTo(F ? F.w : W);
+  cssHTo(F ? F.h : H);
+  dprTo(F ? F.dpr : Math.min(window.devicePixelRatio || 1, lowQuality() ? 1 : 2));   // M3-ART-04a: dpr capped at 1 in low quality
   canvas.width = Math.round(cssW * dpr);
   canvas.height = Math.round(cssH * dpr);
-  for (const e of [canvas, document.getElementById('bg')]) if (e) { e.style.width = cssW + 'px'; e.style.height = cssH + 'px'; }   // both layers: 100vh counts what a phone's browser bars cover, and the 3D stage slipped out from under the fighters
+  for (const e of [canvas, document.getElementById('bg')]) if (e) { const k = F ? Math.min(W / cssW, H / cssH) : 1; e.style.width = cssW * k + 'px'; e.style.height = cssH * k + 'px'; e.style.left = (W - cssW * k) / 2 + 'px'; e.style.top = (H - cssH * k) / 2 + 'px'; }   // both layers: 100vh counts what a phone's browser bars cover, and the 3D stage slipped out from under the fighters
 }
 function getCamera() {
   const V = stageView(), s = Math.min(cssW / V.w, cssH / V.h);   // M2-STG-00e

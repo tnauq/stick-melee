@@ -12,6 +12,7 @@ import { cleanRules, RULE_SETS_MAX, RULES } from '../sim/rules.js';
 import { isCpu, lineup, mains, settings } from '../sim/world.js';
 import { cleanAdv } from '../modes/adventure.js';
 import { cleanTours } from '../modes/classic.js';
+import { cleanStars } from '../modes/star.js';
 import { cleanLessons } from '../modes/lessons.js';
 import { cleanRecords } from '../modes/solo.js';
 import { HATS } from '../render/hats.js';
@@ -40,7 +41,9 @@ export function sanitizeSettings(raw) {
   for (const k of ['wear', 'trail']) if (raw[k] && typeof raw[k] === 'object') for (const f of FIGHTER_KEYS) { const u = UNLOCKS.find(q => q.f === f && q.id === raw[k][f]); if (u && u.kind === (k === 'wear' ? 'hat' : 'trail')) (out[k] = out[k] || {})[f] = u.id; }   // M2-COS-02 (absent = none): what belongs to one fighter
   if (raw.ctl1 === 'cpu') out.ctl1 = 'cpu'; for (const k of ['ctl3', 'ctl4']) if (raw[k] === 'human') out[k] = 'human';   // absent = P1 is a person, 3 and 4 are CPUs; slot 2 follows `players`
   for (let n = 1; n <= MAX_SLOTS; n++) { const l = raw['lv' + n], t = raw['team' + n]; if (Number.isInteger(l) && l >= 1 && l <= 10) out['lv' + n] = l; if (Number.isInteger(t) && t >= 0 && t < TEAMS.length) out['team' + n] = t; const h = raw['hc' + n]; if (Number.isInteger(h) && h >= 1 && h <= 9) out['hc' + n] = h; }
+  for (const k of ['simple1', 'simple2', 'simple3', 'simple4']) if (raw[k] === true) out[k] = true;   // M5-A11Y-01 (absent = off)
   for (const k of ['teams', 'ff', 'rndStage', 'rnd1', 'rnd2', 'rnd3', 'rnd4']) if (typeof raw[k] === 'boolean') out[k] = raw[k];   // M3-RULE-06, M3-UI-01, M2-STG-11 (absent = off)
+  for (const k of ['netOk', 'netStats', 'seenCode', 'seenOpen']) if (typeof raw[k] === 'boolean') out[k] = raw[k]; if (Number.isInteger(raw.netDelay) && raw.netDelay >= 0 && raw.netDelay <= 6) out.netDelay = raw.netDelay;   // M4-NET-06, M4-NET-09, M4-NET-13: online: he knows what a direct connection means; the numbers; who may watch; the delay (absent = by itself)
   if (raw.best === 3 || raw.best === 5) out.best = raw.best;   // M4-NET-08: a set of games (absent = one)
   if (Array.isArray(raw.stageList)) out.stageList = raw.stageList.filter(k => STAGE_KEYS.includes(k));   // M2-STG-11: what Random picks from (absent = all)
   if (raw.rules && typeof raw.rules === 'object' && !Array.isArray(raw.rules)) out.rules = cleanRules(raw.rules, Object.keys(ITEM_FREQ));   // M3-RULE-01 (absent = the standard set)
@@ -138,7 +141,7 @@ function sanitizeSave(raw) {   // M3-SAVE-01b
   out.vs = {}; for (const f of FIGHTER_KEYS) out.vs[f] = clean(R.vs && typeof R.vs === 'object' ? R.vs[f] : null);   // M3-STAT-03a: vs[winner][loser] = wins (exact names)
   out.solo = cleanRecords(R.solo, FIGHTER_KEYS);   // M3-MODE-04: the best score per solo mode and fighter
   out.stages = {}; for (const k of STAGE_KEYS) out.stages[k] = num(R.stages && typeof R.stages === 'object' ? R.stages[k] : 0);   // M3-STAT-03a: matches per stage
-  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.shot = num(R.shot); out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS); out.adv = cleanAdv(R.adv); out.advp = cleanAdv(R.advp); out.learned = cleanLessons(R.learned);   // M3-UNL-01: what is open, everything opened at once, tournaments won
+  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.shot = num(R.shot); out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS); out.star = cleanStars(R.star, FIGHTER_KEYS); out.adv = cleanAdv(R.adv); out.advp = cleanAdv(R.advp); out.learned = cleanLessons(R.learned);   // M3-UNL-01: what is open, everything opened at once, tournaments won
   return out;
 }
 export function isOpen(id) { return !!(saveData.openAll || saveData.open[id]) || !UNLOCKS.some(u => u.id === id); }   // (exact name)

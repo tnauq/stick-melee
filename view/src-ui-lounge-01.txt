@@ -3,6 +3,7 @@ import { Math } from '../sim/exact.js';
 import { FIGHTER_KEYS, STAGE_KEYS } from '../sim/tables.js';
 import { ARM_POSES, ATTACK_ARMS } from '../data/arms.js';
 import { attacks } from '../data/attacks.js';
+import { SOURCE } from '../data/const.js';
 import { FIGHTERS } from '../data/fighters.js';
 import { FX_KINDS } from '../data/fx.js';
 import { TRAILS } from '../data/glow.js';
@@ -43,9 +44,9 @@ export const lobby = { state: '', host: false, code: '', mail: '', note: '', min
 export const word = { text: '', size: CODE_SIZE, set: CODE_LETTERS, title: '', note: '', back: 'online', done: null };   // (exact name) what is being typed on the letters screen, and what happens to it
 export const REPLAY_KNOWN = { fighters: FIGHTER_KEYS, stages: Object.keys(STAGES), modes: Object.keys(SOLO_MODES), versus: STAGE_KEYS, items: Object.keys(ITEM_FREQ) };   // (exact name) what a replay may speak of
 export const NET_KNOWN = { fighters: FIGHTER_KEYS, stages: STAGE_KEYS, items: Object.keys(ITEM_FREQ), hats: Object.keys(HATS), trails: Object.keys(TRAILS) }, HERE = regionOf(new Date().getTimezoneOffset());
-export function netVersion() {   // (exact name) two games can only play the same match when they are the same game: a checksum of the page's own code and of the tables it goes by
-  if (codePrint) return codePrint; let h = 0x811c9dc5; const put = t => { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } }, e = document.querySelector ? document.querySelector('script[type=module]') : null;
-  put(e ? e.textContent : ''); put(JSON.stringify([FIGHTERS, STAGES, attacks, HITBOXES, SPECIALS, SPECIAL_DEFAULT, ITEM_TYPES, ITEM_KINDS, ARM_POSES, ATTACK_ARMS, THROWS, RULES, STICK, FX_KINDS], (k, v) => (typeof v === 'function' ? String(v) : v))); return codePrint = h.toString(36);
+export function netVersion() {   // (exact name) two games can only play the same match when they are the same game: a checksum of what the deploy says about its files (SOURCE) and of the tables it goes by
+  if (codePrint) return codePrint; let h = 0x811c9dc5; const put = t => { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } };
+  put(SOURCE); put(JSON.stringify([FIGHTERS, STAGES, attacks, HITBOXES, SPECIALS, SPECIAL_DEFAULT, ITEM_TYPES, ITEM_KINDS, ARM_POSES, ATTACK_ARMS, THROWS, RULES, STICK, FX_KINDS], (k, v) => (typeof v === 'function' ? String(v) : v))); return codePrint = h.toString(36);
 }
 export function farName() { return lobby.far ? (lobby.friend && lobby.far.tag) || lobby.far.name : 'The other one'; }   // (exact name)
 export function tellFar(o) { if (hall && hall.line) hall.line.say(o); }   // (exact name) something that must arrive

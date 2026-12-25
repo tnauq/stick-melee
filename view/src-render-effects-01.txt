@@ -85,6 +85,7 @@ export function presentEvents() {
   if (!PRESENT.on) return;
   if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); effects.forEach(e => { if (e.doll) stepSky(e); }); if (shake > 0) shake--; if (screenFlash > 0) screenFlash--; if (impactT > 0) impactT--; updateBlood(); players.forEach(q => { if (q.hudShake > 0) q.hudShake--; }); }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
   for (const [type, args] of ev) {
+    if (PRESENT.mute && (type === 'sfx' || type === 'say' || (type === 'music' && args[0] !== 'tick'))) continue;   // M5-SOC-01: a GIF is made faster or slower than life
     if (type === 'sfx') { if (net.live) echoes.set(args, SFX.hold(() => SFX[args[0]](...args.slice(1)))); else SFX[args[0]](...args.slice(1)); }
     else if (type === 'music') MUSIC[args[0]](...args.slice(1));
     else if (type === 'say') say(args[0]);   // M3-AUD-03

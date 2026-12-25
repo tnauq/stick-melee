@@ -13,6 +13,7 @@ import { classicMatch } from '../modes/classic.js';
 import { lessonMode } from '../modes/lessons.js';
 import { seriesOver } from '../modes/series.js';
 import { SOLO_MODES } from '../modes/solo.js';
+import { starMatch } from '../modes/star.js';
 import { MUSIC } from '../audio/sound.js';
 import { stepFlair } from '../render/figure.js';
 import { effectsTo, particlesTo, presentEvents, shakeTo } from '../render/effects.js';
@@ -32,8 +33,10 @@ import { helpForTo, taughtTo } from './aids.js';
 import { farName, lobby, netReady } from './lounge.js';
 import { endCupMatch, leaveCupMatch, playCup } from './cups.js';
 import { openSeries, seriesPlay, showSeries, stepSeries } from './sets.js';
+import { toStar } from './allstar.js';
 import { goAdv, nextTour, toMap, tour } from './journeys.js';
 import { closeScreen, openScreen, wipe } from './rooms.js';
+import { simpleOn } from '../input/simple.js';
 import { stepGallery, stepShot } from './extras.js';
 
 function beginEntrance() { entranceTo({ t: 0, held: true }); entranceSeenTo(true); show('ui', false); show('pausebtn', false); stepFollow(); }   // (exact name)
@@ -51,8 +54,8 @@ export function matchSlots(roll) {   // M3-ENG-01 (exact name): the line-up the 
 }
 export function startMatch(opts = {}) {
   if (!net.live) net.me = -1; seriesTo(null);   // M4-NET-08: seriesGo puts it back
-  const R = opts.replay || null; if (!R) closeCinema(); if (!opts.cup && cupNow) endCupMatch(); newReel(R || opts.mode === 'training' || opts.mode === 'learn' || (opts.cup && opts.cup.sim) ? null : { seeds: [], prints: [], tapes: [], t: 0, frame });   // M3-REP-01: every match is recorded, training is not
-  dareTo(opts.dare || null); gameModeTo(opts.mode || 'versus'); const LM = gameMode === 'learn' ? lessonMode(opts.lesson) : null; soloTo(LM || SOLO_MODES[gameMode] ? { key: gameMode, M: LM ? LM : opts.tour ? classicMatch(opts.tour) : opts.adv ? advMode(opts.adv.id, opts.adv.plus) : SOLO_MODES[gameMode], f: (LM || SOLO_MODES[gameMode]).f || (FIGHTER_KEYS.includes(opts.f) ? opts.f : settings.p1), alt: opts.alt === undefined ? settings.alt1 || 0 : opts.alt, S: {}, best: false, tour: opts.tour || null, adv: opts.adv || null } : null);
+  const R = opts.replay || null; if (!R) closeCinema(); if (!opts.cup && cupNow) endCupMatch(); newReel(R || opts.mode === 'training' || opts.mode === 'learn' || (opts.cup && opts.cup.sim) || (opts.star && opts.star.camp) ? null : { seeds: [], prints: [], tapes: [], t: 0, frame });   // M3-REP-01: every match is recorded, training is not
+  dareTo(opts.dare || null); gameModeTo(opts.mode || 'versus'); const LM = gameMode === 'learn' ? lessonMode(opts.lesson) : null; soloTo(LM || SOLO_MODES[gameMode] ? { key: gameMode, M: LM ? LM : opts.tour ? classicMatch(opts.tour) : opts.adv ? advMode(opts.adv.id, opts.adv.plus) : opts.star ? starMatch(opts.star) : SOLO_MODES[gameMode], f: (LM || SOLO_MODES[gameMode]).f || (FIGHTER_KEYS.includes(opts.f) ? opts.f : settings.p1), alt: opts.alt === undefined ? settings.alt1 || 0 : opts.alt, S: {}, best: false, tour: opts.tour || null, adv: opts.adv || null, star: opts.star || null } : null);
   trainingStatesTo([null, null]);   // M3-REP-05a: a new match starts with empty slots
   show('p-save', gameMode === 'training'); show('p-load', gameMode === 'training');   // M3-REP-05b
   show('p-step', gameMode === 'training');   // M3-REP-05c
@@ -69,14 +72,14 @@ export function startMatch(opts = {}) {
   if (!R && rules.handicap !== 'off') rules.hc = opts.handicaps || [1, 2, 3, 4].filter(n => settings['p' + n]).map(n => settings['hc' + n] || 5);   // M3-RULE-07: by player
   setLineup(R && !solo ? R.slots : gameMode === 'versus' ? cleanSlots(opts.slots, FIGHTER_KEYS) || matchSlots(true) : solo ? solo.M.slots(solo.f, solo.alt).map(q => Object.assign({ alt: 0, cpu: true, lv: 0, team: -1 }, q)) : null, solo ? false : R ? R.ff : opts.ff);
   currentStageTo(STAGES[settings.stage] ? settings.stage : 'battlefield'); if (settings.rndStage && !(opts.settings && opts.settings.stage) && gameMode === 'versus') { const L = randomStages(settings, openStages(), presetOf(rules) === 'competitive'); currentStageTo(L[Math.floor(Math.random() * L.length)]); }   // M2-STG-11
-  if (R || opts.stage) currentStageTo(R ? R.stage : opts.stage); if (solo) currentStageTo(solo.M.stage(solo.f)); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; show('p-restart', !(solo && solo.tour)); }   // M3-UI-04
+  if (R || opts.stage) currentStageTo(R ? R.stage : opts.stage); if (solo) currentStageTo(solo.M.stage(solo.f)); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; show('p-restart', !(solo && (solo.tour || solo.star))); }   // M3-UI-04
   if (!(opts.cup && opts.cup.sim)) MUSIC.start((solo && solo.M.music) || (gameMode === 'training' ? 'training' : STAGES[currentStage].music || currentStage));   // M3-AUD-02
   restartMatch(); copyNew(); setTags(R, !solo && !opts.slots);
   countdownTo(opts.countdown !== undefined ? opts.countdown : 180); entranceTo(null); const enter = !!(solo && solo.M.entrance && countdown > 0 && !R && !entranceSeen && PRESENT.on); if (enter) countdownTo(60);   // M3-BOSS-02
   goShown = countdown === 0;
   matchStateTo('playing'); { const q = players.find(p => !isCpu(p)); players.forEach(p => { p.hat = p === q && !R ? hatFor(p.fighter) : null; p.trailSet = q && leadOf(p) === q && !R ? trailFor(p.fighter) : null; }); }   // M2-COS-02
   if (reel) loadReel(); if (opts.cup && opts.cup.sim) return;   // nobody watches: the screen of the tournament stays open
-  photo.on = false; show('photo', false); helpForTo(''); show('help', false); closeScreen(); show('menu', false); show('pause', false); show('over', false); show('teach', !!(solo && solo.M.learn)); taughtTo(''); show('ui', isTouch && !padConnected); show('pausebtn', true); wipe(); if (enter) beginEntrance();
+  photo.on = false; show('photo', false); helpForTo(''); show('help', false); closeScreen(); show('menu', false); show('pause', false); show('over', false); show('teach', !!(solo && solo.M.learn)); taughtTo(''); show('ui', isTouch && !padConnected); { const e = $('ui'); if (e && e.classList) e.classList.toggle('simple', simpleOn(0)); } show('pausebtn', true); wipe(); if (enter) beginEntrance();
 }
 export function openMenu() {
   show('teach', false);
@@ -104,8 +107,8 @@ export function overText() {   // M3-ENG-01 (exact name): [headline, line below]
   const names = lineup.teams ? TEAMS.map((T, k) => mains.filter(p => S[p.id].team === k).map(p => p.s.name).join(' + ')).filter(Boolean).join(' vs ') : mains.map(p => p.s.name).join(' vs ');
   return [win, names];
 }
-export function again() { if (net.me >= 0) { netReady(); return; } if (series) { if (seriesOver(series.S) < 0) showSeries(series); else openSeries(); return; } if (dare) { startDare(dare); return; } if (solo && solo.tour) { nextTour(); return; } if (solo && solo.adv) { if (solo.won) toMap(); else goAdv(); return; } if (cupNow) { if (cupNow.done) leaveCupMatch(); else playCup(cupNow.id); return; } startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt, lesson: solo.S.i } : {}); }   // (exact name) the same once more
-function soloHome() { return solo && solo.M.learn ? 'learn' : solo && solo.tour ? 'tour' : solo && solo.adv ? 'adv' : solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
+export function again() { if (net.me >= 0) { netReady(); return; } if (series) { if (seriesOver(series.S) < 0) showSeries(series); else openSeries(); return; } if (dare) { startDare(dare); return; } if (solo && solo.tour) { nextTour(); return; } if (solo && solo.star) { toStar(); return; } if (solo && solo.adv) { if (solo.won) toMap(); else goAdv(); return; } if (cupNow) { if (cupNow.done) leaveCupMatch(); else playCup(cupNow.id); return; } startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt, lesson: solo.S.i } : {}); }   // (exact name) the same once more
+function soloHome() { return solo && solo.M.learn ? 'learn' : solo && solo.tour ? 'tour' : solo && solo.adv ? 'adv' : solo && solo.star ? 'star' : solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
 export function wireFlow() {   // once, when the page is there: its buttons and listeners
   bindTap('p-resume', () => togglePause());
   bindTap('p-restart', () => (cupNow ? playCup(cupNow.id) : solo ? again() : series ? seriesPlay() : startMatch({ mode: gameMode })));
