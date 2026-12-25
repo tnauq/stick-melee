@@ -55,7 +55,7 @@ export function currentStageTo(v) { return (currentStage = v); }
 // Main stage body: a solid block from the top surface down to y + depth. Its sides are walls, its bottom a ceiling.
 export let stageForm = 'base';   // M2-STG-05c (exact name): the form the current platform list was built for
 export function stageFormTo(v) { return (stageForm = v); }
-export function getPlatforms() { const mf = (STAGES[currentStage] || STAGES.battlefield).cycle ? matchFrames : 0; stageForm = stageFormAt(currentStage, mf); return stagePlatforms(currentStage, mf, !!(STAGES[currentStage] || {}).lives && livesOn()); }   // M2-ENG-01ak: built in src/sim/stage.js; stageForm stays here; matchFrames is read only on a stage with a cycle (the first call runs before it is declared)
+export function getPlatforms() { const mf = (STAGES[currentStage] || STAGES.battlefield).cycle && formsOn() ? matchFrames : 0; stageForm = stageFormAt(currentStage, mf); return stagePlatforms(currentStage, mf, !!(STAGES[currentStage] || {}).lives && livesOn()); }   // M2-ENG-01ak: built in src/sim/stage.js; stageForm stays here; matchFrames is read only on a stage with a cycle (the first call runs before it is declared)
 export function stageBox() { const w = (STAGES[currentStage] || STAGES.battlefield).main.w; return { x: (WORLD_W - w) / 2, y: WORLD_H * 0.68, w }; }   // M2-STG-10 (exact name): where the stage is, whatever its main body does: blast lines, respawns, items
 export let platforms = getPlatforms();
 export function platformsTo(v) { return (platforms = v); }
@@ -119,6 +119,7 @@ export const HOST = {
 };
 export function cpuBlankInput() { return { stickX: 0, stickY: 0, analog: true, move: 0, dash: false, up: false, down: false, dropFlick: false, jump: false, jumpPressed: false, attackHeld: false, specialHeld: false, attackPressed: false, specialPressed: false, smashFlick: false, shield: false, shieldPressed: false, grabPressed: false, cstick: null, cstickHeld: null, sideEdge: 0, downEdge: false, sdi: null }; }
 export function livesOn() { return solo ? !!solo.M.hazards : settings.hazards === true; }   // (exact name) M2-STG-14: do the hazards of a living stage take place?
+export function formsOn() { return !!solo || settings.hazards === true; }   // (exact name) owner decision 52: does Arena Shift change its ground? Not where the hazards are off, so not in Competitive (the frozen model of newer events); the solo modes keep it
 export let goFlash = 0;
 export function goFlashTo(v) { return (goFlash = v); }
 export let matchFrames = 0;

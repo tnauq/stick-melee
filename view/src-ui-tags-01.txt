@@ -1,5 +1,6 @@
 import { btn, screenHead } from './screens.js';
 import { PROFILE_MAX } from '../data/save.js';
+import { tongue } from './words.js';
 // Name tags (ROADMAP M3-UI-10, M3-SAVE-01, M3-STAT-01): a short name with a fighter, controls and numbers of its own. The screen, and pure functions on the settings; index.html keeps `profiles` and draws the pictures.
 export const TAG_SIZE = 8, TAG_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 export const TAG_OWN = ['bindings', 'padLayout', 'padDeadzone', 'tapJump', 'touchStick', 'touchRadius', 'touchDeadzone', 'shieldToggle', 'chargeToggle', 'autoLCancel'];   // the settings that belong to a person, not to the device
@@ -8,7 +9,7 @@ export function tagsHtml() {
   return screenHead('nt-back', '<span id="nt-title"></span>') + `<div id="nt-list">${TAG_ROWS.map(i => `<button id="nt-${i}"><canvas id="nt-i${i}" width="150" height="112"></canvas><b id="nt-n${i}"></b><span id="nt-w${i}"></span></button>`).join('')}</div><div class="desc" id="nt-note"></div><div class="row s-foot">${btn('nt-del', '')}${btn('nt-none', 'No name')}${btn('nt-new', 'New name', 'big')}</div>`;
 }
 export function tagItems() { return ['nt-new', ...TAG_ROWS.map(i => 'nt-' + i), 'nt-none', 'nt-del', 'nt-back']; }
-export const cleanTag = v => (typeof v === 'string' && /^[A-Z0-9 ]{1,8}$/.test(v) ? v : '');
+export function cleanTag(v) { const t = typeof v === 'string' && /^[A-Z0-9 ]{1,8}$/.test(v) ? v : ''; if (t) tongue.own.add(t); return t; }   // (exact name) somebody's own word: it is never translated (tongue.own)
 export function tagWords(P) { const n = Object.values((P.save && P.save.played) || {}).reduce((a, v) => a + v, 0), w = Object.values((P.save && P.save.wins) || {}).reduce((a, v) => a + v, 0); return n ? n + (n === 1 ? ' match, ' : ' matches, ') + w + ' won' : 'No matches yet'; }
 export function ownPart(S) { const o = {}; for (const k of TAG_OWN) if (S[k] !== undefined) o[k] = S[k]; return JSON.parse(JSON.stringify(o)); }   // what belongs to the first person in the settings S
 // Slot n plays under `name` ('' = none). The first slot takes its controls along: they are in the settings while somebody plays there, and with his tag (or in S.plain, for nobody in particular) while he does not. base = the usual values.

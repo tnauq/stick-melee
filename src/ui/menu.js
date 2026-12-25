@@ -36,13 +36,13 @@ import { starItems } from './allstar.js';
 import { clip, CLIP_ITEMS } from './clips.js';
 import { challenger, flashMode, openKeys, openStages, saveData } from './saves.js';
 import { startMatch } from './flow.js';
-import { helpFor } from './aids.js';
+import { helpFor, lessonsDone } from './aids.js';
 import { DROPS } from './rooms.js';
 import { buildItems, looksItems, plansItems } from './builder.js';
 
 export function menuItems() {
   if (cinema.on) return clip.phase ? CLIP_ITEMS : CINEMA_ITEMS; if (helpFor) return helpItems();
-  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'star' ? starItems() : screen === 'tags' ? tagItems() : screen === 'series' ? seriesItems(FIGHTER_KEYS) : screen === 'crash' ? crashItems() : screen === 'gallery' ? galleryItems(FIGHTER_KEYS) : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screen === 'learn' ? learnItems() : screen === 'plans' ? plansItems() : screen === 'build' ? buildItems() : screen === 'looks' ? looksItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'star' ? starItems() : screen === 'tags' ? tagItems() : screen === 'series' ? seriesItems(FIGHTER_KEYS) : screen === 'crash' ? crashItems() : screen === 'gallery' ? galleryItems(FIGHTER_KEYS) : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screen === 'learn' ? learnItems(lessonsDone()) : screen === 'plans' ? plansItems() : screen === 'build' ? buildItems() : screen === 'looks' ? looksItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
@@ -78,7 +78,7 @@ export function refreshMenu() { show('m-new', !Object.keys(saveData.learned || {
   $('m-pad').textContent = padLayout().name; $('m-controls').textContent = 'Keys and buttons';
   $('m-scene').textContent = 'Stage: ' + (settings.flatStage ? 'Flat' : '3D'); $('m-look').textContent = 'Filter: ' + { anime: 'Anime', vhs: 'VHS', clean: 'Clean' }[settings.look || 'anime']; $('m-cam').textContent = 'Camera: ' + (settings.fixedCam ? 'Fixed' : 'Follow');
   $('t-l1').textContent = settings.tag1 || (settings.players === 2 ? 'Player 1' : 'You'); $('t-l2').textContent = settings.players === 2 ? settings.tag2 || 'Player 2' : 'CPU'; show('m-lvl', settings.players !== 2);
-  { const w = challenger(); $('m-rec').textContent = w ? 'Somebody is waiting for you' : 'Wins, best scores, who beats whom'; $('m-records').classList.toggle('news', !!w); }   // M3-UNL-01
+  { const w = challenger(); $('m-rec').textContent = w ? 'Somebody is waiting for you' : 'Wins, best scores, who beats whom'; $('m-records').classList.toggle('news', !!w); show('m-news', !!w); }   // M3-UNL-01
   previewStage();
 }
 export function wireMenu() {   // once, when the page is there: its buttons and listeners
@@ -107,5 +107,4 @@ export function wireMenu() {   // once, when the page is there: its buttons and 
   bindTap('m-items', () => { settings.items = cycle(Object.keys(ITEM_FREQ), settings.items || 'off'); });   // M2-ITM-00f
   bindTap('m-pad', () => { settings.padLayout = cycle(PAD_LAYOUT_KEYS, PAD_LAYOUTS[settings.padLayout] ? settings.padLayout : 'gc'); });
   bindTap('m-start', () => startMatch());
-  bindTap('m-training', () => startMatch({ mode: 'training' }));
 }

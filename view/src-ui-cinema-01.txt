@@ -151,7 +151,7 @@ export function playLinked() {   // (exact name) the first tap: straight into it
 const withReplay = f => () => { const R = chosenReplay(); if (R) f(R); if (screen === 'replays') refreshScreen(); };
 export function wireCinema() {   // once, when the page is there: its buttons and listeners
   bindTap('m-replays', () => { ySel.note = ''; openScreen('replays'); });
-  bindTap('y-back', () => openScreen(null));
+  bindTap('y-back', () => openScreen('more'));
   bindTap('y-who', () => { ySel.who = cycle([null, ...FIGHTER_KEYS], ySel.who); refreshScreen(); });
   bindTap('y-where', () => { ySel.where = cycle([null, ...STAGE_KEYS], ySel.where); refreshScreen(); });
   bindTap('y-kept', () => { ySel.kept = !ySel.kept; refreshScreen(); });

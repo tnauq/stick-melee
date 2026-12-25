@@ -7,7 +7,7 @@ import { newLine } from './link.js';
 //   code/...  a private game: whoever has its code asks here, and the host sends its card to him alone
 //   to/<id>   letters to one side: { t: 'card' | 'knock' | 'let' | 'no', from, k, ... }; the addresses in them are sealed (src/net/seal.js)
 // Whoever knocks gets a line, as long as there is room: what he does here, play or watch, the game itself decides (src/net/party.js).
-const HALL_AT = 'stick-melee/1/', GAME_NAMES = [['Paper', 'Ink', 'Neon', 'Marble', 'Copper', 'Velvet', 'Thunder', 'Pencil', 'Crimson', 'Silver', 'Hollow', 'Lucky', 'Midnight', 'Electric', 'Golden', 'Wild'], ['Comet', 'Tiger', 'Lantern', 'Heron', 'Anchor', 'Dragon', 'Mango', 'Rocket', 'Cactus', 'Panther', 'Wizard', 'Turtle', 'Hammer', 'Raven', 'Pepper', 'Storm']];
+const HALL_AT = 'stick-melee/1/', GAME_NAMES = [['Paper', 'Ink', 'Neon', 'Marble', 'Copper', 'Velvet', 'Thunder', 'Pencil', 'Crimson', 'Silver', 'Hollow', 'Lucky', 'Midnight', 'Electric', 'Golden', 'Wild'], ['Comet', 'Tiger', 'Beacon', 'Heron', 'Anchor', 'Dragon', 'Mango', 'Rocket', 'Cactus', 'Panther', 'Wizard', 'Turtle', 'Hammer', 'Raven', 'Pepper', 'Storm']];
 export const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CODE_SIZE = 5;   // without I, O, 0 and 1
 export const newCode = (n = CODE_SIZE) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => CODE_LETTERS[b & 31]).join('');
 export const cleanCode = t => Array.from(String(t).toUpperCase()).filter(c => CODE_LETTERS.includes(c)).join('').slice(0, CODE_SIZE);

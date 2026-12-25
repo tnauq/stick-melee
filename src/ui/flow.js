@@ -13,7 +13,7 @@ import { BOSS, sceneStep } from '../modes/boss.js';
 import { classicMatch } from '../modes/classic.js';
 import { lessonMode } from '../modes/lessons.js';
 import { seriesOver } from '../modes/series.js';
-import { SOLO_MODES } from '../modes/solo.js';
+import { CROWD_MODES, SOLO_MODES } from '../modes/solo.js';
 import { starMatch } from '../modes/star.js';
 import { MUSIC } from '../audio/sound.js';
 import { stepFlair } from '../render/figure.js';
@@ -110,11 +110,11 @@ export function overText() {   // M3-ENG-01 (exact name): [headline, line below]
   return [win, names];
 }
 export function again() { if (net.me >= 0) { netReady(); return; } if (series) { if (seriesOver(series.S) < 0) showSeries(series); else openSeries(); return; } if (dare) { startDare(dare); return; } if (solo && solo.tour) { nextTour(); return; } if (solo && solo.star) { toStar(); return; } if (solo && solo.adv) { if (solo.won) toMap(); else goAdv(); return; } if (cupNow) { if (cupNow.done) leaveCupMatch(); else playCup(cupNow.id); return; } startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt, lesson: solo.S.i } : {}); }   // (exact name) the same once more
-function soloHome() { return solo && solo.M.learn ? 'learn' : solo && solo.tour ? 'tour' : solo && solo.adv ? 'adv' : solo && solo.star ? 'star' : solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
+function soloHome() { return solo && solo.M.learn ? 'learn' : solo && solo.tour ? 'tour' : solo && solo.adv ? 'adv' : solo && solo.star ? 'star' : solo && solo.M.event ? 'events' : solo && CROWD_MODES.includes(solo.key) ? 'crowd' : 'solo'; }   // the screen a solo match came from
 export function wireFlow() {   // once, when the page is there: its buttons and listeners
   bindTap('p-resume', () => togglePause());
   bindTap('p-restart', () => (cupNow ? playCup(cupNow.id) : solo ? again() : series ? seriesPlay() : build.trial ? tryPlan() : startMatch({ mode: gameMode })));
-  bindTap('p-menu', () => { const back = cupNow ? 'cup' : solo ? soloHome() : build.trial ? 'build' : null; openMenu(); if (back) openScreen(back); });
+  bindTap('p-menu', () => { const back = cupNow ? 'cup' : solo ? soloHome() : build.trial ? 'build' : gameMode === 'training' ? 'learn' : null; openMenu(); if (back) openScreen(back); });
   bindTap('o-rematch', () => again());
   bindTap('o-modes', () => { if (solo && solo.adv && solo.won) { goAdv(); return; } const back = soloHome(); openMenu(); openScreen(back); });
   bindTap('o-menu', () => { const back = cupNow ? 'cup' : net.me >= 0 ? 'online' : null; openMenu(); if (back) openScreen(back); });

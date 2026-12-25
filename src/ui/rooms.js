@@ -4,7 +4,7 @@ import { FIGHTER_KEYS, STAGE_KEYS } from '../sim/tables.js';
 import { BUILD, VERSION } from '../data/const.js';
 import { FIGHTERS } from '../data/fighters.js';
 import { ITEM_FREQ, ITEM_TYPES } from '../data/items.js';
-import { MENU_ITEMS, TRAVEL, VOL_STEPS } from '../data/menus.js';
+import { TRAVEL, VOL_STEPS } from '../data/menus.js';
 import { PROFILE_MAX } from '../data/save.js';
 import { STAGES } from '../data/stages.js';
 import { UNLOCKS } from '../data/unlocks.js';
@@ -16,7 +16,7 @@ import { ADVENTURE, advMap, advOpen, advPage, advPlace } from '../modes/adventur
 import { TOUR_LEVELS } from '../modes/classic.js';
 import { eventDone, eventOpen, EVENTS } from '../modes/events.js';
 import { SERIES_NAMES } from '../modes/series.js';
-import { betterScore, SOLO_MODES } from '../modes/solo.js';
+import { betterScore, CROWD_MODES, SOLO_MODES } from '../modes/solo.js';
 import { say } from '../audio/sound.js';
 import { tint } from '../render/figure.js';
 import { resize } from '../render/view.js';
@@ -33,7 +33,7 @@ import { lettersHtml } from './letters.js';
 import { lobbyHtml, onlineHtml } from './online.js';
 import { privacyHtml } from './privacy.js';
 import { cinemaHtml, replaysHtml } from './replays.js';
-import { eventsHtml, itemsHtml, nextControl, nextHandicap, nextLevel, nextOutfit, nextTeam, pickFighter, randomStages, RULE_ROWS, rulesHtml, SCREEN_BACK, SCREENS, setupHtml, slotInfo, soloHtml, stagesHtml, stepRule } from './screens.js';
+import { crowdHtml, eventsHtml, itemsHtml, moreHtml, nextControl, nextHandicap, nextLevel, nextOutfit, nextTeam, pickFighter, randomStages, RULE_ROWS, rulesHtml, SCREEN_BACK, SCREENS, setupHtml, slotInfo, soloHtml, stagesHtml, stepRule } from './screens.js';
 import { SERIES_STAGES, seriesHtml } from './series.js';
 import { TAG_LETTERS, TAG_SIZE, tagsHtml } from './tags.js';
 import { moreToWin, unlocksHtml } from './unlocks.js';
@@ -41,7 +41,7 @@ import { $, ACT, bindTap, canvas, cssH, cssW, cycle, isTouch, many, padConnected
 import { kbNav, kbNavTo, menuSelStateTo, menuSelTo, net, recordOf, recordOfTo, recordWho, recordWhoTo, screen, screenTo, series, seriesTo, settingTab, settingTabTo } from './now.js';
 import { applyUiScale, challenger, isOpen, matchRules, openKeys, openStages, profiles, profilesTo, sanitizeSettings, saveData, saveSettings, writeProfiles } from './saves.js';
 import { openStart } from './opening.js';
-import { labelScreen, markMenuSel, refreshMenu } from './menu.js';
+import { labelScreen, markMenuSel, menuItems, refreshMenu } from './menu.js';
 import { openMenu, startMatch } from './flow.js';
 import { refreshControls } from './keys.js';
 import { linked, playLinked, showReplays } from './cinema.js';
@@ -70,9 +70,10 @@ export const DROPS = Object.keys(ITEM_TYPES).filter(k => drops(k) > 0);
 export function wipe() {   // (exact name) M3-UI-12: a dark sheet with two stripes sweeps off the new screen (10 frames, only a picture: taps go through it)
   const e = $('wipe'); if (!e || !e.classList || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go');
 }
+function soloMarks(S) { for (const k of Object.keys(SOLO_MODES)) { const v = (saveData.solo[k] || {})[S.p1], e = $('q-r-' + k), t = v === undefined ? 'No record yet' : 'Record: ' + SOLO_MODES[k].show(v); if (e && e.textContent !== t) e.textContent = t; } }   // the records of the marked fighter
 export function openScreen(k) {   // (exact name) k = one of SCREENS, null = the title
   if (k !== screen) wipe();
-  const from = screen; if (from === 'tracks' && k !== from) leaveRoom(); if (from === 'series' && k !== from) leaveSeries(); if (from === 'looks' && k !== from) hushTune(); if (hall && (k === 'online' || !k || k === 'start')) leaveLobby(k); screenTo(k); if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSelTo(k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from))); menuSelStateTo(k || matchState); listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
+  const from = screen; if (from === 'tracks' && k !== from) leaveRoom(); if (from === 'series' && k !== from) leaveSeries(); if (from === 'looks' && k !== from) hushTune(); if (hall && (k === 'online' || !k || k === 'start')) leaveLobby(k); screenTo(k); if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSelTo(Math.max(0, menuItems().indexOf((k === 'solo' ? 'q-m-' : 'm-') + ({ tour: 'classic', adv: 'adventure' }[from] || from)))); menuSelStateTo(k || matchState); listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title, in More or in Solo the highlight is where it was
 }
 export function backFrom() { return screen === 'letters' ? word.back : screen === 'series' ? (series && series.how === 'net' ? 'lobby' : series && series.how === 'cup' ? 'cup' : 'setup') : screen === 'shoot' ? shotFrom : screen === 'crash' && crashAsk ? null : screen === 'stages' && lobby.state === 'room' ? 'lobby' : SCREEN_BACK[screen]; }   // (exact name) where Back leads
 function leaveSeries() { if (!series) return; if (series.how !== 'net') { seriesTo(null); return; } if (lobby.state === 'room') setReady(false); }   // (exact name) Back on the screen of a set: online both are in the room again, and what has been struck stays struck
@@ -108,8 +109,9 @@ function redrawScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow set
   } else if (screen === 'itemlist') {
     const off = R.without.split(','); T('i-freq', 'How often: ' + itemWord(R.items)); DROPS.forEach(k => { mark('i-' + k, 'out', off.includes(k)); itemPic(k); });
   } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv(); else if (screen === 'star') refreshStar(); else if (screen === 'online') refreshOnline(); else if (screen === 'lobby') refreshLobby(); else if (screen === 'series') refreshSeries(); else if (screen === 'tags') refreshTags(); else if (screen === 'crash') refreshCrash(); else if (screen === 'gallery') refreshGallery(); else if (screen === 'letters') refreshLetters(); else if (screen === 'learn') refreshLearn();
+  else if (screen === 'crowd') { T('mm-f', '< ' + FIGHTERS[S.p1].name + ' >'); soloMarks(S); }
   else if (screen === 'solo') {
-    FIGHTER_KEYS.forEach(k => { show('q-f-' + k, isOpen(k)); fighterPic('q-i-' + k, k, k === S.p1 ? S.alt1 || 0 : 0, 0, true); mark('q-f-' + k, 'cur', k === S.p1); }); many('q-grid', openKeys().length); for (const k of Object.keys(SOLO_MODES)) { const v = (saveData.solo[k] || {})[S.p1]; T('q-r-' + k, v === undefined ? 'No record yet' : 'Record: ' + SOLO_MODES[k].show(v)); }
+    FIGHTER_KEYS.forEach(k => { show('q-f-' + k, isOpen(k)); fighterPic('q-i-' + k, k, k === S.p1 ? S.alt1 || 0 : 0, 0, true); mark('q-f-' + k, 'cur', k === S.p1); }); many('q-grid', openKeys().length); soloMarks(S); T('q-r-crowd', CROWD_MODES.filter(k => (saveData.solo[k] || {})[S.p1] !== undefined).length + ' of ' + CROWD_MODES.length + ' done');
     T('q-r-star', starTile()); { const on = starOpen(saveData); mark('q-m-star', 'out', !on); T('q-w-star', on ? SOLO_MODES.star.words : `Opens when Classic is cleared with ${STAR.needs} fighters`); } T('q-r-events', EVENTS.filter((e, i) => eventDone(i, saveData.solo)).length + ' of ' + EVENTS.length + ' done');
     { const P = plusOpen(), D = P ? saveData.advp : saveData.adv; T('q-r-adventure', (P ? 'Adventure+: ' : '') + advMap(P, D).filter(q => D[q.id]).length + ' of ' + advMap(P, D).length + ' won'); }
   } else if (screen === 'settings') {   // M3-UI-02: the m- buttons were set by refreshMenu, the n- ones show what their twins on the Keys screen show
@@ -202,7 +204,7 @@ export function wireRooms() {   // once, when the page is there: its buttons and
   bindTap('m-settings', () => openScreen('settings'));
   bindTap('m-records', () => openScreen('records'));
   bindTap('m-credits', () => openScreen('credits'));
-  ['n-back', 'h-back', 'k-back'].forEach(id => bindTap(id, () => openScreen(null)));
+  ['n-back', 'mo-back'].forEach(id => bindTap(id, () => openScreen(null))); ['h-back', 'k-back'].forEach(id => bindTap(id, () => openScreen('more'))); bindTap('m-more', () => openScreen('more'));   // owner decision 50: the title keeps what one plays; the rest is one tap further
   wireUnlocks();
   wireSeries();
   wireOnline();
@@ -228,6 +230,7 @@ export function wireRooms() {   // once, when the page is there: its buttons and
   bindTap('q-back', () => openScreen(null));   // M3-UI-03: the solo modes; a tap on one starts it with the marked fighter
   FIGHTER_KEYS.forEach(k => bindTap('q-f-' + k, () => { if (!isOpen(k)) return; pickFighter(settings, 1, k, openKeys()); refreshScreen(); say(FIGHTERS[k].name); }));
   Object.keys(SOLO_MODES).filter(k => !SOLO_MODES[k].event && k !== 'classic' && k !== 'adventure' && k !== 'star').forEach(k => bindTap('q-m-' + k, () => startMatch({ mode: k })));
+  bindTap('q-m-crowd', () => openScreen('crowd')); bindTap('mm-back', () => openScreen('solo')); bindTap('mm-f', () => { settings.p1 = cycle(openKeys(), settings.p1); refreshScreen(); say(FIGHTERS[settings.p1].name); });
   bindTap('q-m-adventure', () => { advLookTo(advPage(advPlace(advAt))); openScreen('adv'); });
   bindTap('x-back', () => openScreen('solo'));
   bindTap('x-go', goAdv);
@@ -277,6 +280,7 @@ export function fillScreens() {   // once, before the buttons are wired: what is
   $('rules').innerHTML = rulesHtml();
   $('itemlist').innerHTML = itemsHtml(DROPS);
   $('solo').innerHTML = soloHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name), SOLO_MODES);
+  $('crowd').innerHTML = crowdHtml(SOLO_MODES); $('more').innerHTML = moreHtml();
   $('events').innerHTML = eventsHtml(EVENTS);
   $('tour').innerHTML = tourHtml();
   $('adv').innerHTML = advHtml();

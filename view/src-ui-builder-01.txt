@@ -18,6 +18,7 @@ import { startMatch } from './flow.js';
 import { askWord, copyText, netStage, sendText } from './lounge.js';
 import { openScreen, refreshScreen, setRules } from './rooms.js';
 import { picTo } from './pictures.js';
+import { tr } from './words.js';
 
 const SHELF_MAX = 24, KIND_WORDS = { plain: 'Plain', springy: 'Springy', left: 'Belt to the left', right: 'Belt to the right', sinks: 'Gives way', drops: 'Drops under two' }, GO_WORDS = ['Stands still', 'To and fro', 'Up and down'], DEEP_WORDS = ['Thin', 'Thick', 'Deep', 'Very deep'], KIND_MARKS = { springy: '#ff8ac0', left: '#ffd23f', right: '#ffd23f', sinks: '#8fe0ff', drops: '#ff8a3a' };
 export const plans = { L: null, sel: 0, note: '', gone: -1 };   // (exact name) the shelf: L = the packed plans (null = not read yet), sel = which one is marked, gone = which one was asked about before it goes
@@ -31,7 +32,7 @@ export function writePlans() { try { localStorage.setItem(PLANS_KEY, JSON.string
 // ---- the shelf
 export function plansHtml() {
   return screenHead('pl-back', 'My stages', btn('pl-new', 'New stage')) + '<div class="desc" id="pl-none">Build a stage of your own: ground, platforms, slopes, pieces that move, spring or give way. Play on it here or online, and send it to anybody as a link.</div>'
-    + `<div id="pl-grid">${Array.from({ length: SHELF_MAX }, (_, i) => `<button id="pl-${i}" class="hidden"><canvas id="pl-i${i}" width="320" height="180"></canvas><span id="pl-n${i}"></span></button>`).join('')}</div>`
+    + `<div id="pl-grid">${Array.from({ length: SHELF_MAX }, (_, i) => `<button id="pl-${i}" class="hidden"><canvas id="pl-i${i}" width="320" height="180"></canvas><span id="pl-n${i}" translate="no"></span></button>`).join('')}</div>`
     + `<div class="desc" id="pl-note" aria-live="polite"></div><div class="row s-foot">${btn('pl-del', 'Delete')}${btn('pl-link', 'Send a link')}${btn('pl-edit', 'Change')}${btn('pl-play', 'Play here', 'big')}</div>`;
 }
 export function plansItems() { return ['pl-play', 'pl-edit', 'pl-link', 'pl-del', ...Array.from({ length: SHELF_MAX }, (_, i) => 'pl-' + i), 'pl-new', 'pl-back']; }
@@ -45,7 +46,7 @@ export function planPic(id, text) {   // (exact name) a drawing of the plan: its
   p.P.slice().sort((a, b) => b.solid - a.solid).forEach(q => { const l = q.x - q.w / 2, r = q.x + q.w / 2, d = q.solid ? PLAN_DEPTHS[q.deep] / PLAN_UNIT : 1.6, b = surfaceAt(q, r); c.beginPath(); c.moveTo(X(l), Y(q.y)); c.lineTo(X(r), Y(b)); c.lineTo(X(r), Y(Math.min(b, q.y) - d)); c.lineTo(X(l), Y(Math.min(b, q.y) - d)); c.closePath(); c.fillStyle = q.solid ? '#3f6fc0' : '#dfe9ff'; c.fill(); c.beginPath(); c.moveTo(X(l), Y(q.y)); c.lineTo(X(r), Y(b)); c.strokeStyle = KIND_MARKS[q.kind] || '#ffffff'; c.lineWidth = Math.max(2.5, W / 110); c.stroke(); });
 }
 function openBuild(p, at) { Object.assign(build, { p, sel: -1, edges: false, past: [], at, cam: null, drag: null, pinch: null, note: '', saved: at >= 0 ? packPlan(p) : '', sure: false, given: false }); build.fingers.clear(); layTable(); openScreen('build'); }   // (exact name)
-function freshPlan() { const p = newPlan(), n = readPlans().length; if (n) p.name += ' ' + (n + 1); return p; }
+function freshPlan() { const p = newPlan(), n = readPlans().length; p.name = tr(p.name); if (n) p.name += ' ' + (n + 1); return p; }
 function playHere(text) {   // (exact name) the next match is on this one: here, or in the room online. A built stage is never legal in Competitive, so picking one puts those rules back to Casual
   if (lobby.state === 'room' && lobby.host) { netStage('own', text); return; } Object.assign(settings, { stage: 'own', plan: text }); delete settings.rndStage; if (presetOf(matchRules()) === 'competitive') setRules(presetRules('casual')); saveSettings(); openScreen('setup');
 }
@@ -69,7 +70,7 @@ const tableView = () => build.cam || (build.cam = wholeStage());
 export function buildCamera() { const C = tableView(), s = cssH / C.h; return { s, ox: cssW / 2 - C.x * s, oy: cssH * 0.5 - C.y * s }; }   // (exact name)
 export function buildHtml() {
   const step = (id, name) => `<span class="bd-step" id="${id}">${btn(id + '-', '&minus;', '', 'Less: ' + name)}<b><small>${name}</small><i id="${id}v"></i></b>${btn(id + '+', '+', '', 'More: ' + name)}</span>`;
-  return `<div class="bd-top">${btn('bd-back', 'Back')}${btn('bd-name', '')}<s></s>${btn('bd-undo', 'Undo')}${btn('bd-try', 'Try it')}${btn('bd-save', 'Keep')}</div><div id="bd-note" aria-live="polite"></div><u></u>`
+  return `<div class="bd-top">${btn('bd-back', 'Back')}<button id="bd-name" translate="no"></button><s></s>${btn('bd-undo', 'Undo')}${btn('bd-try', 'Try it')}${btn('bd-save', 'Keep')}</div><div id="bd-note" aria-live="polite"></div><u></u>`
     + `<div class="bd-low" id="bd-all">${btn('bd-ground', '+ Ground')}${btn('bd-plat', '+ Platform')}${btn('bd-look', '')}${btn('bd-tune', '')}${btn('bd-edges', '')}${btn('bd-link', 'Send a link')}</div>`
     + `<div class="bd-low hidden" id="bd-one">${step('bd-w', 'Width')}${step('bd-s', 'Slope')}${btn('bd-kind', '')}${btn('bd-go', '')}${step('bd-far', 'Distance')}${step('bd-pace', 'Round trip')}${btn('bd-deep', '')}${btn('bd-copy', 'Copy')}${btn('bd-flip', 'Mirror')}${btn('bd-del', 'Delete')}${btn('bd-done', 'Done')}</div>`;
 }

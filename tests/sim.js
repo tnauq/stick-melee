@@ -1737,7 +1737,7 @@ function movePoseTrace(fighter, type, frames = 30) {
 // ---------- 42. Gamepad menu navigation (VERIFIED at ca00040, c93fdb8) ----------
 // Stick / D-pad up-down moves a highlight (class 'sel') over the visible buttons of the title, pause and game-over screens;
 // A (button 0) presses it, B (button 1) resumes from pause. pollPadButtons() runs once per animation frame in the game.
-const MENU_IDS = ['m-start', 'm-setup', 'm-online', 'm-cup', 'm-solo', 'm-learn', 'm-training', 'm-records', 'm-replays', 'm-settings', 'm-credits', 'm-p1', 'm-a1', 'm-players', 'm-p2', 'm-lvl', 'm-a2', 'm-stage', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-help', 'p-photo', 'p-menu', 'o-rematch', 'o-menu', 'c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-reset', 'c-back'];   // spec run 048518d: + the pad-bindable Controls rows (M1-INP-02e)
+const MENU_IDS = ['m-start', 'm-setup', 'm-online', 'm-solo', 'm-learn', 'm-more', 'm-settings', 'm-p1', 'm-a1', 'm-players', 'm-p2', 'm-lvl', 'm-a2', 'm-stage', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-help', 'p-photo', 'p-menu', 'o-rematch', 'o-menu', 'c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-reset', 'c-back'];   // spec run 048518d: + the pad-bindable Controls rows (M1-INP-02e)
 {
   const g = bootPad(); const poll = () => tryVal(() => g.opt('pollPadButtons')()) , sel = () => MENU_IDS.filter(id => g.el(id).classList.contains('sel'));
   const press = (i, n = 1) => { for (let k = 0; k < n; k++) { g.btn(i, true); poll(); g.btn(i, false); poll(); } };
@@ -1748,7 +1748,7 @@ const MENU_IDS = ['m-start', 'm-setup', 'm-online', 'm-cup', 'm-solo', 'm-learn'
   press(13); const s2 = sel().join(',');
   press(12); const s3 = sel().join(',');
   g.pad.axes[1] = 1; for (let i = 0; i < 30; i++) poll(); g.pad.axes[1] = 0; poll(); const s4 = sel().join(',');
-  check('Pad menus: title menu: highlight starts on m-start, stick down x2 -> m-online, D-pad down -> m-cup, D-pad up -> m-online, holding down 30 polls moves one step', s0 === 'm-start' && s1 === 'm-online' && s2 === 'm-cup' && s3 === 'm-online' && s4 === 'm-cup', `${s0} / ${s1} / ${s2} / ${s3} / ${s4}`);
+  check('Pad menus: title menu: highlight starts on m-start, stick down x2 -> m-online, D-pad down -> m-solo, D-pad up -> m-online, holding down 30 polls moves one step', s0 === 'm-start' && s1 === 'm-online' && s2 === 'm-solo' && s3 === 'm-online' && s4 === 'm-solo', `${s0} / ${s1} / ${s2} / ${s3} / ${s4}`);
   stick(-1, 4); const w = sel().join(',');
   check('Pad menus: up from the first item wraps to the last (m-stage)', w === 'm-stage', w);
   const st0 = g.settings.stage; press(0); const st1 = g.settings.stage;
@@ -1829,7 +1829,7 @@ function pinnedReach(fighter, type) {
   const hideSels = rules.filter(r => /display\s*:\s*none/.test(r.body)).flatMap(r => r.sels);
   // Every element the game hides with show(id, false) must be matched by a display:none selector.
   const ids = [...new Set([...m[1].matchAll(/show\('([\w-]+)'/g)].map(x => x[1]))];
-  const made = tryVal(() => { const g = boot(1280, 720, { noStart: true }); return ['setup', 'stages', 'rules', 'itemlist', 'settings', 'replays', 'cup', 'solo', 'records', 'tour', 'adv', 'online', 'lobby', 'letters', 'learn', 'tags', 'crash', 'shoot', 'gallery', 'help', 'series', 'star', 'plans', 'build', 'looks'].map(k => g.el(k).innerHTML).join('') + (hideSels.includes('#cinema .hidden') ? '' : g.el('cinema').innerHTML); }) || '', bar = tryVal(() => boot(1280, 720, { noStart: true }).el('cinema').innerHTML) || '';   // M3-UI-01: the versus screens' markup comes from src/ui/screens.js; an id may be built from a prefix ('s-o' + n)
+  const made = tryVal(() => { const g = boot(1280, 720, { noStart: true }); return ['setup', 'stages', 'rules', 'itemlist', 'settings', 'replays', 'cup', 'solo', 'crowd', 'more', 'records', 'tour', 'adv', 'online', 'lobby', 'letters', 'learn', 'tags', 'crash', 'shoot', 'gallery', 'help', 'series', 'star', 'plans', 'build', 'looks'].map(k => g.el(k).innerHTML).join('') + (hideSels.includes('#cinema .hidden') ? '' : g.el('cinema').innerHTML); }) || '', bar = tryVal(() => boot(1280, 720, { noStart: true }).el('cinema').innerHTML) || '';   // M3-UI-01: the versus screens' markup comes from src/ui/screens.js; an id may be built from a prefix ('s-o' + n)
   const miss = ids.filter(id => {
     if (hideSels.includes('#cinema .hidden') && bar.includes('id="' + id + '"')) return false;   // the bar under a replay
     const own = html.includes('id="' + id + '"') ? null : made.match(new RegExp('<(\\w+)[^>]*id="' + id + '[\\w-]*"')); if (own) return !hideSels.some(q => ['#' + id + '.hidden', '.overlay ' + own[1] + '.hidden', '#g-grid ' + own[1] + '.hidden', ...((own[0].match(/class="([^"]*)"/) || [, ''])[1].split(/\s+/).filter(c => c && c !== 'hidden').map(c => '.' + c + '.hidden'))].includes(q));
@@ -8536,7 +8536,7 @@ const callersAtHead = mathCallers();
     if (typeof af !== 'function' || typeof aw !== 'function' || !C) return { missing: true, af: typeof af, aw: typeof aw, C: !!C };
     const forms = [0, 3599, 3600, 5399, 5400, 9000, 10799, 10800, 14400, 19800, 25200, 27000].map(af).join(' ');
     const warns = [3419, 3420, 3599, 3600, 5219, 5220, 5399, 5400, 8819, 8820].map(f => aw(f) ? 1 : 0).join('');
-    const tremor = stage => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage } }); g.setCpu(false); ground(g);
+    const tremor = stage => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage, hazards: true } }); g.setCpu(false); ground(g);
       const m = g.platforms()[0]; p(g, 0).x = m.x + 100; p(g, 1).x = m.x + m.w - 100; g.opt('matchFrames = 3380'); g.opt('shake = 0');
       let n = 0, early = 0, late = 0; for (let i = 0; i < 260; i++) { g.update(); const mf = g.opt('matchFrames'), sh = g.opt('shake');
         if (sh > 0) { n++; if (mf < 3420) early++; if (mf >= 3603) late++; } } return { n, early, late, form: af(g.opt('matchFrames')) }; };
@@ -8700,7 +8700,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
   const R = tryVal(() => {
     const D = boot(1280, 720, { noStart: true }).opt('STAGES').arena; if (!D) return { missing: true };
     const plats = JSON.stringify(D.plats);
-    const geoAt = (stage, mf) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage } }); g.setCpu(false);
+    const geoAt = (stage, mf) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage, hazards: true } }); g.setCpu(false);
       const m0 = g.platforms()[0]; p(g, 0).x = m0.x + 30; p(g, 1).x = m0.x + m0.w - 30; g.opt('matchFrames = ' + (mf - 1)); g.update();
       const pl = g.platforms(), m = pl[0]; return JSON.stringify(pl.slice(1).map(q => [+(q.x - m.x).toFixed(3), +(m.y - q.y).toFixed(3), q.w, !!q.soft])) + (g.opt('stageForm') || ''); };
     const want = f => JSON.stringify(FORMS[f].map(a => a.concat([true]))) + f;
@@ -8708,7 +8708,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     const ok = { b0: geo.b0 === want('base'), fire: geo.fire === want('fire'), b2: geo.b2 === want('base'), grass: geo.grass === want('grass'), rock: geo.rock === want('rock') || geo.rock === JSON.stringify([[120, 90, 140, false]].concat(FORMS.rock.map(a => a.concat([true])))) + 'rock',   /* spec run 973327c: M2-STG-05d adds the solid rock first */ water: geo.water === want('water') };
     const bfA = geoAt('battlefield', 1), bfB = geoAt('battlefield', 3600);
     // a player standing on a platform when its form ends falls (airborne on the change update or the next, then drops > 60)
-    const fall = (k, mfChange, onForm) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena' } }); g.setCpu(false);
+    const fall = (k, mfChange, onForm) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena', hazards: true } }); g.setCpu(false);
       const m0 = g.platforms()[0]; p(g, 1).x = m0.x + m0.w - 30; g.opt('matchFrames = ' + (mfChange - 40)); g.update();
       const pl = g.platforms(), m = pl[0], T = pl[1 + k], a = p(g, 0); if (!T) return { plats: pl.length, onForm };
       Object.assign(a, { x: T.x + T.w / 2, y: T.y - 60, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false, action: null }); steps(g, 20);
@@ -8717,7 +8717,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
       return { onBefore, air, drop: +(a.y - y0).toFixed(1) }; };
     const F = { baseToFire: fall(0, 3600), fireToBase: fall(0, 5400) };
     // 2400 random updates vs a CPU across two changes stay finite
-    const f = boot(); f.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'zip', level: 3, stage: 'arena' } }); f.setCpu(true); f.opt('matchFrames = 3400');
+    const f = boot(); f.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'zip', level: 3, stage: 'arena', hazards: true } }); f.setCpu(true); f.opt('matchFrames = 3400');
     let sane = true; seed = 9701; const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL'];
     for (let i = 0; i < 2400; i++) { if (i % 3 === 0) for (const k of K) f.keys[k] = Math.random() < 0.18; f.update(); if (f.state() === 'gameOver') break; if (!f.players.every(q => Number.isFinite(q.x) && Number.isFinite(q.y) && Number.isFinite(q.hp))) sane = false; }
     return { plats, geo, ok, bf: bfA === bfB, F, sane };
@@ -8744,7 +8744,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
       return { mx, hp: +hp.toFixed(2) }; };
     const H1 = run(true, 'hit'), H0 = run(false, 'hit'), S0 = run(false, 'shield'), K0 = (() => { const g = boot(); g.setCpu(false); ground(g); g.opt('PRESENT').on = false; g.opt('shake = 0'); g.opt('koEffects')(p(g, 1)); g.update(); return g.opt('shake'); })();
     const K1 = (() => { const g = boot(); g.setCpu(false); ground(g); g.opt('shake = 0'); g.opt('koEffects')(p(g, 1)); g.update(); return g.opt('shake'); })();
-    const T0 = (() => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena' } }); g.setCpu(false); ground(g); g.opt('PRESENT').on = false; g.opt('matchFrames = 3440'); g.opt('shake = 0'); let mx = 0; for (let i = 0; i < 60; i++) { g.update(); mx = Math.max(mx, g.opt('shake')); } return mx; })();
+    const T0 = (() => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena', hazards: true } }); g.setCpu(false); ground(g); g.opt('PRESENT').on = false; g.opt('matchFrames = 3440'); g.opt('shake = 0'); let mx = 0; for (let i = 0; i < 60; i++) { g.update(); mx = Math.max(mx, g.opt('shake')); } return mx; })();
     return { H1, H0, S0, K0, K1, T0, n: Math.min(8, 3 + Math.floor(H1.hp / 4)) };
   });
   check('M4-DET-02a: with PRESENT.on false nothing in the sim sets shake: an fsmash hit, an fsmash on a shield, a KO (koEffects) and Arena Shift\'s tremor leave shake 0; with presentation on, the fsmash hit shakes exactly min(8, 3 + floor(dmg / 4)) at its peak and koEffects gives 24 on its update',
@@ -9483,8 +9483,8 @@ function dataMoveL(file, names, golden, hashExpr) {   // hashExpr: what to hash 
     dataMoveOk(R) && /^const settings = Object\.assign\(\{\}, SETTINGS_DEFAULTS\);/m.test(html) && /^function sanitizeSettings\(/m.test(html), JSON.stringify(R));
 }
 {
-  const R = dataMoveL('src/data/menus.js', ['MENU_ITEMS', 'VOL_STEPS'], '3887fd5547e4be74', "[Object.assign({}, MENU_ITEMS, { menu: MENU_ITEMS.menu.filter(id => !['m-online', 'm-learn'].includes(id)), paused: MENU_ITEMS.paused.filter(id => !['p-save', 'p-load', 'p-step', 'p-boxes', 'p-show', 'p-play', 'p-fresh', 'p-help', 'p-photo'].includes(id)) }), VOL_STEPS]");   // the golden ignores the buttons that came later: M3-REP-05b / c / f (spec run a3ef1e4), Online (M4-NET-06), How to play (M3-UI-06), the repeating partner (M3-REP-04), Help and Photo; measured again on 2026-12-24, when training's pause menu got its three groups (M3-UI-04: another order, the same buttons); new with the main menu of 2026-12-22 (M3-UI-03)
-  check('M2-ENG-01t: MENU_ITEMS and VOL_STEPS live in src/data/menus.js, imported on one line, declared nowhere in index.html (menuSel and the m-sound bindTap stay); the data is unchanged (golden 3887fd5547e4be74); a 600-update CPU match stays finite',
+  const R = dataMoveL('src/data/menus.js', ['MENU_ITEMS', 'VOL_STEPS'], 'abc1d5d074f2bccf', "[Object.assign({}, MENU_ITEMS, { menu: MENU_ITEMS.menu.filter(id => !['m-online', 'm-learn'].includes(id)), paused: MENU_ITEMS.paused.filter(id => !['p-save', 'p-load', 'p-step', 'p-boxes', 'p-show', 'p-play', 'p-fresh', 'p-help', 'p-photo'].includes(id)) }), VOL_STEPS]");   // the golden ignores the buttons that came later: M3-REP-05b / c / f (spec run a3ef1e4), Online (M4-NET-06), How to play (M3-UI-06), the repeating partner (M3-REP-04), Help and Photo; measured again on 2026-12-24, when training's pause menu got its three groups (M3-UI-04: another order, the same buttons); new with the main menu of 2026-12-22 (M3-UI-03) and with the shorter title of 2026-12-25 (owner decision 50)
+  check('M2-ENG-01t: MENU_ITEMS and VOL_STEPS live in src/data/menus.js, imported on one line, declared nowhere in index.html (menuSel and the m-sound bindTap stay); the data is unchanged (golden abc1d5d074f2bccf); a 600-update CPU match stays finite',
     dataMoveOk(R) && /^let menuSel = 0/m.test(html) && /^ *bindTap\('m-sound'/m.test(html), JSON.stringify(R));
 }
 {
@@ -10601,7 +10601,7 @@ function hitsOf(f, mv, o = {}) {
 {
   const R = tryVal(() => {
     const out = {}, D = boot(1280, 720, { noStart: true }).opt('STAGES').arena; out.bodies = D && JSON.stringify(D.bodies);
-    const at = (mf, cpu) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'arena', cpuLevel: 9 } }); g.setCpu(!!cpu);
+    const at = (mf, cpu) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'arena', cpuLevel: 9, hazards: true } }); g.setCpu(!!cpu);
       const m0 = g.platforms()[0]; p(g, 0).x = m0.x + 600; p(g, 1).x = m0.x + m0.w - 60; g.opt('matchFrames = ' + (mf - 1)); g.update(); return g; };
     const geo = g => { const pl = g.platforms(), m = pl[0]; return pl.slice(1).map(q => [+(q.x - m.x).toFixed(3), +(m.y - q.y).toFixed(3), q.w, !!q.main, q.depth || 0, JSON.stringify(q.ledges || null)]); };
     out.rock = JSON.stringify(geo(at(14500))); out.others = [1, 3600, 9000, 19800].map(mf => geo(at(mf)).filter(q => q[3]).length);
@@ -10857,7 +10857,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-MODE-02', 'every fighter has a course of its own with ten targets, all in the open, apart from each other and inside the camera\'s box; its clear is on file', o => o.courses.length >= 6 && o.courses.every(c => /^\w+\/true\/10\/true\/true\/true\/10$/.test(c)) && o.clears.every(Boolean));
   ck('M3-MODE-02 (targets)', 'an attack or a shot breaks a target; the last one stops the clock and the best time is kept per fighter', o => o.play === '9,8,0,gameOver,true,true');
   ck('M3-MODE-02 (tough, fall)', 'Brick\'s three tough targets only give way to a hit of 12 or more; falling ends the run without a record', o => o.tough === '3,true,false,9' && o.fall === 'gameOver,,{}');
-  ck('M3-UI-03 (solo)', 'Solo on the title opens fighters and modes with the records of the marked fighter; a tap on a mode starts it; the courses stay out of the stage lists (a fighter who is not open yet has a course, and no tile)', o => o.lists === `false,${o.courses.length + 4}` && o.screen === `solo,true,true,${o.open + 13}|Record: 123.4 m/No record yet|playing|blade|targets`);
+  ck('M3-UI-03 (solo)', 'Solo on the title opens fighters and modes with the records of the marked fighter; a tap on a mode starts it; the courses stay out of the stage lists (a fighter who is not open yet has a course, and no tile)', o => o.lists === `false,${o.courses.length + 4}` && o.screen === `solo,true,true,${o.open + 8}|Record: 123.4 m/No record yet|playing|blade|targets`);
   ck('M3-UI (scroll)', 'letting go of a finger that has moved more than 14 px presses nothing', o => o.scroll === 'menu,playing');
 }
 
@@ -10984,7 +10984,7 @@ function hitsOf(f, mv, o = {}) {
   const R = tryVal(() => {
     const o = {}, g = boot(1280, 720, { noStart: true, realKeys: true }), scr = () => g.opt('screen'), hid = id => g.el(id).classList.contains('hidden'), sel = () => g.opt("menuItems().filter(id => $(id).classList.contains('sel'))").join(), T = id => g.el(id).textContent;
     // every entry opens its room; Back returns and the highlight is where it was
-    o.rooms = ['setup', 'cup', 'solo', 'records', 'replays', 'settings', 'credits'].map(k => { g.tapBtn('m-' + k); const a = scr() === k && !hid(k) && hid('menu'); g.tapBtn({ setup: 's', cup: 'u', solo: 'q', records: 'h', replays: 'y', settings: 'n', credits: 'k' }[k] + '-back'); return a && scr() === null && !hid('menu') && g.opt('MENU_ITEMS.menu[menuSel]') === 'm-' + k; }).every(Boolean);
+    o.rooms = ['setup', 'cup', 'solo', 'records', 'replays', 'settings', 'credits'].map(k => { g.tapBtn('m-' + k); const a = scr() === k && !hid(k) && hid('menu'); g.tapBtn({ setup: 's', cup: 'u', solo: 'q', records: 'h', replays: 'y', settings: 'n', credits: 'k' }[k] + '-back'); const far = ['cup', 'records', 'replays', 'credits'].includes(k), back = far ? scr() === 'more' && !hid('more') && g.opt('MORE_ITEMS[menuSel]') === 'm-' + k : true; if (far) g.tapBtn('mo-back'); return a && back && scr() === null && !hid('menu') && g.opt('MENU_ITEMS.menu[menuSel]') === (far ? 'm-more' : 'm-' + k); }).every(Boolean);
     // keys: Enter alone starts the match; arrows walk the list, Enter opens, Escape goes back
     { const k = boot(1280, 720, { noStart: true, realKeys: true }), press = c => { k.key(c); k.key(c, false); }, S = () => k.opt("menuItems().filter(id => $(id).classList.contains('sel'))").join(); press('ArrowDown'); const a = S(); press('ArrowDown'); press('KeyS'); press('ArrowUp'); const b = S(); press('Enter'); const c = k.opt('screen'); press('Escape'); o.keys = [a, b, c, k.opt('screen'), S(), k.state()].join(); const q = boot(1280, 720, { noStart: true, realKeys: true }); q.key('Enter'); o.enter = q.state(); }
     // settings: one tab at a time; every row changes something that survives saving; the twins of the Keys screen agree with it
@@ -11720,7 +11720,7 @@ function hitsOf(f, mv, o = {}) {
   const ck = (id, text, f) => check(id + ': ' + text, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
   ck('M2-ART-FTR-02', 'every fighter has a colour for his specials, more than 30 (CIEDE2000) away from white and none like another; his B swings and rings are drawn in it, the middle of an A swing is white for everybody', o => o.glow[0] === '' && o.glow[1] && o.glow[2] > 30 && o.glow[3] >= 12 && o.sees === '');
   ck('M2-COS-02 (own things)', 'two pieces of headgear and a trail for every fighter, each with its name, its drawing and its condition; a trail is nowhere near the colour of his specials and white in the middle; one at a time is worn, only by its owner and only by the first person, a hat for everybody goes on over nothing else, a shut one cannot be taken; junk in the settings is dropped; it changes nothing in the fight; many new things at once fit on the results',
-    o => o.rows === ',true,,true,true' && +o.trails.split(',')[0] >= 15 && +o.trails.split(',')[1] <= 12 && /true,false$/.test(o.trails) && o.room === 'Stick|Samurai helmet|Knock out 25 opponents as Stick (24 / 25)|Clear Classic as Stick on Normal or harder (not yet) ;  ; stick1|stickt|Samurai helmet (on)|Gold leaf (on) ; stick1stick/-- ; stick1stick ; / ; party|true|Party hat (on) ; true|true ; Brick ; true ; Stick' && o.junk === '[{"zip":"zip2"},{"stick":"stickt"}] [null,null]' && o.same && / and \d+ more \(Records/.test(o.news));
+    o => o.rows === ',true,,true,true' && +o.trails.split(',')[0] >= 15 && +o.trails.split(',')[1] <= 12 && /true,false$/.test(o.trails) && o.room === 'Stick|Samurai helmet|Knock out 25 opponents as Stick (24 / 25)|Clear Classic as Stick on Normal or harder (not yet) ;  ; stick1|stickt|Samurai helmet (on)|Gold leaf (on) ; stick1stick/-- ; stick1stick ; / ; party|true|Party hat (on) ; true|true ; Brick ; true ; Stick' && o.junk === '[{"zip":"zip2"},{"stick":"stickt"}] [null,null]' && o.same && / and \d+ more \(More > Records > Unlocks\)$/.test(o.news));
 }
 
 // ---------- 484. ROADMAP M3-UI-14 the start screen (owner request 2026-12-23) ----------
@@ -12130,6 +12130,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
 {
   const R = tryVal(() => {
     const g = boot(1280, 720, { noStart: true }), S0 = g.opt('STAGES'), later = tryVal(() => g.opt('Object.keys(MORE_COURSES)')) || [], keys = Object.keys(S0).filter(k => !S0[k].lives && k !== 'camp' && !later.includes(k.replace('targets_', ''))), o = {};   // the stages of the time before the living ones (section 513), the courses of M2-FTR-MORE and the camp of All-Star
+    g.settings.hazards = true;   // Arena Shift changes its ground only with the hazards on (owner decision 52)
     o.game = platGold(keys.map(k => PLAT_MF.map(mf => [g.opt(`(currentStage = ${JSON.stringify(k)}, matchFrames = ${mf}, getPlatforms())`), g.opt('stageForm')])));
     const sp = g.opt('typeof stagePlatforms === "function" ? stagePlatforms : null'), sf = g.opt('typeof stageFormAt === "function" ? stageFormAt : null');
     o.mod = sp && sf ? platGold(keys.map(k => PLAT_MF.map(mf => [sp(k, mf), sf(k, mf)]))) : null;
@@ -12139,7 +12140,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
     o.oneLine = html.split('\n').some(l => l.startsWith('function getPlatforms() {') && l.includes('stageForm = stageFormAt(currentStage, mf)') && l.includes('return stagePlatforms(currentStage, mf') && l.trimEnd().replace(/\/\/.*$/, '').trimEnd().endsWith('}')) && !/^function isleTo\(/m.test(html);
     o.imported = imports(['stagePlatforms', 'stageFormAt'], 'src/sim/stage.js');
     o.errors = GS.errors.length;
-    { const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'arena', cpuLevel: 9 } }); h.setCpu(true); h.opt('(matchFrames = 14390, 0)'); let bad = 0, forms = new Set();
+    { const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'arena', cpuLevel: 9, hazards: true } }); h.setCpu(true); h.opt('(matchFrames = 14390, 0)'); let bad = 0, forms = new Set();
       for (let i = 0; i < 600; i++) { h.update(); forms.add(h.opt('stageForm')); if (h.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y))) bad++; } o.arena = { bad, forms: [...forms].join() }; }
     return o;
   });
@@ -12468,7 +12469,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
     o.isles = lead('isles', mf => mf % (I.stay + I.move) >= I.stay, (I.stay + I.move) * 3); { let f = ''; o.arena = lead('arena', mf => { const now = g.opt(`stageFormAt('arena', ${mf})`), c = f && now !== f; f = now; return !!c; }, (C.base + C.form) * 2); }
     o.own = [ST.mainframe.leaks.warn >= 60, ST.forest.caps.warn >= 60].join();
     o.quiet = ['craneyard', 'dreamfields', 'lavatemple', 'isles'].map(k => { g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: k, hazards: false } }); let n = 0; for (let mf = 0; mf < 2600; mf += 7) n += signs(k, mf, g.platforms(), false).signs.length; return n; }).join();
-    { g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'arena' } }); const q = signs('arena', C.base - 10, g.platforms(), false), next = g.opt(`stagePlatforms('arena', ${C.base})`); o.ghosts = q.ghosts.length > 0 && q.ghosts.every(z => next.some(y => y.x === z.x && y.y === z.y && y.w === z.w)); }
+    { g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'arena' } }); const q = signs('arena', C.base - 10, g.platforms(), true), off = signs('arena', C.base - 10, g.platforms(), false), next = g.opt(`stagePlatforms('arena', ${C.base})`); o.ghosts = off.ghosts.length + off.signs.length === 0 && q.ghosts.length > 0 && q.ghosts.every(z => next.some(y => y.x === z.x && y.y === z.y && y.w === z.w)); }
     { const texts = [], h = boot(1280, 720, { noStart: true, texts }); h.settings.flashes = 'reduced'; h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'craneyard', hazards: true } }); h.opt(`(matchFrames = ${B.every - B.dur - 30}, 0)`); texts.length = 0; h.render(); o.drawn = texts.filter(t => t[0] === '!').length; }
     return o; });
   check('M3-ART-07b: a sign stands for 90 updates before the wrecking ball swings, the wind blows, the lava rises and the islands leave, and for 180 before the Arena changes (with dashed lines where platforms will appear); the Mainframe and the Secret Forest warn for at least 60 by themselves; without hazards there is none; it is drawn on the flat stage too',
@@ -12582,12 +12583,12 @@ if (failures) process.exitCode = 1;
 {
   const g = boot(1280, 720, { noStart: true }), S = s => g.opt(s), all = S('STAGE_KEYS'), mk = (best, first, fixed) => S('newSeries')({ best, first, stages: all, fixed }), turn = S('seriesTurn'), take = S('seriesTake'), won = S('seriesWon'), over = S('seriesOver');
   const walk = (Q, pick) => { const L = []; for (let q; (q = turn(Q));) { const k = q.what === 'fighter' ? 'keep' : pick ? pick(q) : q.list[0]; L.push([q.seat, q.what, q.n, q.list.length].join('')); if (!take(Q, q.seat, k)) { L.push('stuck'); break; } } return L.join(' '); }, r = {};
-  const a = mk(3, 1); r.one = walk(a); r.left = [a.stage, a.gone.join()].join('|'); const b = mk(3, 0); r.cheat = [take(b, 1, 'fd'), take(b, 0, 'craneyard'), take(b, 0, 'arena'), take(b, 0, 'fd'), take(b, 1, 'fd')].join(); r.end = [won(a, 0), over(a), a.score.join('')].join();
-  r.two = walk(a, q => (q.what === 'ban' ? 'arena' : 'battlefield')); r.stage2 = a.stage; won(a, 1); const q3 = [turn(a).seat, turn(a).what].join(); take(a, 1, 'dreamfields'); r.three = [q3, turn(a).seat, turn(a).what, turn(a).list.includes('dreamfields'), turn(a).list.includes('fountain'), turn(a).list.includes('battlefield')].join(); take(a, 0, 'fd'); walk(a); r.done = [won(a, 0), over(a), a.score.join('')].join();
+  const a = mk(3, 1); r.one = walk(a); r.left = [a.stage, a.gone.join()].join('|'); const b = mk(3, 0); r.cheat = [take(b, 1, 'arena'), take(b, 0, 'craneyard'), take(b, 0, 'fd'), take(b, 0, 'arena'), take(b, 1, 'arena')].join(); r.end = [won(a, 0), over(a), a.score.join('')].join();
+  r.two = walk(a, q => (q.what === 'ban' ? 'arena' : 'battlefield')); r.stage2 = a.stage; won(a, 1); const q3 = [turn(a).seat, turn(a).what].join(); take(a, 1, 'dreamfields'); r.three = [q3, turn(a).seat, turn(a).what, turn(a).list.includes('dreamfields'), turn(a).list.includes('arena'), turn(a).list.includes('battlefield')].join(); take(a, 0, 'fd'); walk(a); r.done = [won(a, 0), over(a), a.score.join('')].join();
   const c = mk(5, 0); walk(c); won(c, 0); r.five = walk(c); [1, 0].forEach(w => { won(c, w); walk(c); }); r.long = [over(c), won(c, 0), over(c)].join(); const d = mk(3, 0, true); walk(d); won(d, 1); r.fixed = walk(d); const e = mk(1, 0); r.single = walk(e) + ' ' + won(e, 1);
   const back = S('cleanSeries'), copy = JSON.parse(JSON.stringify(d)); r.kept = JSON.stringify(back(copy, 3, all, [0, 1])) === JSON.stringify(Object.assign({}, d, { gone: [], stage: null, turn: 0 })); r.bad = [back(copy, 3, all, [1, 1]), back(null, 3, all, [0, 0]), back({ games: [['moon', 0]] }, 3, all, [1, 0]), back({ games: [['fd', 7]] }, 3, all, [0, 0])].every(q => q === null);
   check('M4-NET-08: the first game: one, two, one stage are struck from the five starters and the last one is played; nobody strikes out of turn, twice, or a stage that is not there; later the winner bans one (not in a best of five), the loser picks from all six, only not the one he last won on, then the winner and after him the loser may change fighters; two wins decide a best of three, three a best of five; in a tournament the fighters stay; a stored set comes back only when it fits the score',
-    r.one === '1strike15 0strike24 0strike13 1strike12' && r.left === 'fountain|battlefield,fd,storyheights,dreamfields' && r.cheat === 'false,false,false,true,false' && r.end === 'false,-1,10' && r.two === '0ban16 1pick15 0fighter10 1fighter10' && r.stage2 === 'battlefield' && r.three === '1,ban,0,pick,false,false,true' && r.done === 'true,0,21' && r.five === '1pick16 0fighter10 1fighter10' && r.long === '-1,true,0' && r.fixed === '1ban16 0pick15' && r.single === '0strike15 1strike24 1strike13 0strike12 true' && r.kept && r.bad, JSON.stringify(r));
+    r.one === '1strike15 0strike24 0strike13 1strike12' && r.left === 'arena|battlefield,storyheights,dreamfields,fountain' && r.cheat === 'false,false,false,true,false' && r.end === 'false,-1,10' && r.two === '0ban16 1pick15 0fighter10 1fighter10' && r.stage2 === 'battlefield' && r.three === '1,ban,0,pick,false,false,true' && r.done === 'true,0,21' && r.five === '1pick16 0fighter10 1fighter10' && r.long === '-1,true,0' && r.fixed === '1ban16 0pick15' && r.single === '0strike15 1strike24 1strike13 0strike12 true' && r.kept && r.bad, JSON.stringify(r));
 }
 {
   // On one device: a person and a CPU, best of 3
@@ -12761,7 +12762,7 @@ if (failures) process.exitCode = 1;
 }
 {
   // every name in the page is there once: two things with the same id, and only the first one is ever found (the map's places e1 and e2 and two of the opponents' pictures were such a pair)
-  const R = tryVal(() => { const g = boot(1280, 720, { noStart: true }), all = html.replace(/<script\b[^>]*>[\s\S]*<\/script>/, ' ') + ['setup', 'stages', 'rules', 'itemlist', 'solo', 'events', 'tour', 'adv', 'settings', 'records', 'credits', 'crash', 'privacy', 'help', 'gallery', 'tracks', 'online', 'lobby', 'letters', 'tags', 'learn', 'teach', 'replays', 'cinema', 'cup', 'series', 'photo', 'pause', 'unlocks'].map(k => (g.el(k).innerHTML || '')).join(' '), n = {}; for (const m of all.matchAll(/\sid="([^"]+)"/g)) n[m[1]] = (n[m[1]] || 0) + 1; return { n: Object.keys(n).length, twice: Object.keys(n).filter(k => n[k] > 1) }; });
+  const R = tryVal(() => { const g = boot(1280, 720, { noStart: true }), all = html.replace(/<script\b[^>]*>[\s\S]*<\/script>/, ' ') + ['setup', 'stages', 'rules', 'itemlist', 'solo', 'crowd', 'more', 'events', 'tour', 'adv', 'settings', 'records', 'credits', 'crash', 'privacy', 'help', 'gallery', 'tracks', 'online', 'lobby', 'letters', 'tags', 'learn', 'teach', 'replays', 'cinema', 'cup', 'series', 'photo', 'pause', 'unlocks'].map(k => (g.el(k).innerHTML || '')).join(' '), n = {}; for (const m of all.matchAll(/\sid="([^"]+)"/g)) n[m[1]] = (n[m[1]] || 0) + 1; return { n: Object.keys(n).length, twice: Object.keys(n).filter(k => n[k] > 1) }; });
   check('M3-UI-01: every id in the page and in the screens it makes is there once', !!R && R.n > 900 && !R.twice.length, JSON.stringify(R));
 }
 
@@ -13091,4 +13092,40 @@ const langFile = k => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'app
   check('M5-L10N-01: a text is found as a whole, in capitals, with numbers and names in it, or taken apart at its stops, colons, commas and brackets; names nobody knows stay as they are; a name tag and the name of a built stage are never translated; button names go into a sentence after it has been translated; without a language every text stays English; only languages that are there are kept in the settings',
     !!o && o.whole === 'Arena|ARENA||17.5 %|' && o.parts === 'Arena : Lavatempel|Hallo. Arena|Messer und Gabeln, Leben|Regeln : An, Messer und Gabeln|Hallo (Arena)|Leben · Regeln|Hallo:|Hallo.' && o.holes === '3 Leben|1.5 Leben|HERZ GEWINNT!|Lavatempel ist offen|Arena: 2 von 5|3 LEBEN' && o.strict === '||' && o.loose === 'Arena : Nowhere||Nowhere ist offen' && o.own === 'HEART GEWINNT!|Arena : Lava Temple|Herz' &&
     o.tr === '  Arena : An |Arena : An||12|Zebra' && o.fill === '<b>W</b> springt, dann links oder der Stick' && o.english === 'Stage|Jump: W' && o.long === '[Settingsxy]|[Go]' && o.kept === 'ja,undefined,undefined,undefined', JSON.stringify(o));
+}
+
+// ---------- 529. Owner decision 50 (2026-12-25): a shorter title, More, one tile for Multi-Man, Practice ----------
+{
+  const o = tryVal(() => { const o = {}, g = boot(1280, 720, { noStart: true }), S = q => g.opt(q), T = (...L) => L.forEach(id => g.tapBtn(id)), at = () => S('screen') + '/' + (S('menuItems()')[S('menuSel')] || '');
+    // The title: what one plays, then two quiet buttons; every one of them leads somewhere, and nothing that stood there is lost.
+    o.title = (html.match(/<div class="m-list[^"]*"[\s\S]*?<\/div>\s*<\/div>/) || [''])[0].match(/<button id="[^"]+"/g).map(t => t.slice(12, -1)).join(); o.items = S("MENU_ITEMS.menu.slice(0, 7).join()"); o.more = S('MORE_ITEMS.join()'); o.shown = S('MORE_ITEMS').every(id => S('screenItems')('more', [], [], [], []).includes(id) && g.el('more').innerHTML.includes(`id="${id}"`));
+    o.back = [['m-cup', 'u-back'], ['m-replays', 'y-back'], ['m-records', 'h-back'], ['m-credits', 'k-back']].map(([id, back]) => { S('(openScreen(null), 0)'); T('m-more', id); const there = S('screen'); T(back); return there + '>' + at(); }).join(' '); T('mo-back'); o.home = at();
+    // Multi-Man: one tile in Solo, six kinds behind it; every mode of the game still has a way to it.
+    T('m-solo'); const solo = S('menuItems()').filter(id => /^q-m-/.test(id)); o.solo = solo.join(); T('q-m-crowd'); const crowd = S('menuItems()').filter(id => /^q-m-/.test(id)); o.crowd = crowd.join(); o.ways = Object.keys(S('SOLO_MODES')).filter(k => !/^ev\d+$/.test(k) && ![...solo, ...crowd].includes('q-m-' + k)).join();
+    const was = g.settings.p1; T('mm-f'); o.who = [g.settings.p1 !== was, g.el('mm-f').textContent === '< ' + S('FIGHTERS')[g.settings.p1].name + ' >'].join(); S("(saveData.solo.mm10 = { [settings.p1]: 600 }, saveData.solo.mmcruel = { [settings.p1]: 3 }, saveData.solo.mm3 = { volt: 9 }, refreshScreen(), 0)"); o.marks = [g.el('q-r-mm10').textContent !== 'No record yet', g.el('q-r-mm100').textContent].join(); T('mm-back'); o.count = at() + ' ' + g.el('q-r-crowd').textContent;
+    // Out of a match: back to where it was started.
+    const leave = () => { S('(countdown = 0, 0)'); steps(g, 3); g.togglePause(); T('p-menu'); return S('screen'); }; T('q-m-crowd', 'q-m-mm10'); const mm = [S('gameMode'), leave()].join('>'); T('mm-back', 'q-m-homerun'); const hr = [S('gameMode'), leave()].join('>'); T('q-back', 'm-learn', 'f-free'); o.leave = [mm, hr, [S('gameMode'), leave()].join('>')].join(' ');
+    // Practice: the lessons first; free training first for whoever has done them all.
+    const first = () => S('menuItems()').slice(0, 2).join('+') + ' ' + ['f-go', 'f-free'].filter(id => g.el(id).classList.contains('big')).join(); const a = first(); S('(LESSONS.forEach(L => { saveData.learned[L.id] = 1; }), refreshScreen(), 0)'); o.learn = a + ' | ' + first(); T('f-back'); o.end = at();
+    // Somebody waits to be beaten: the title says so on the button that leads there.
+    const q = g.hidden('m-news'); S('(saveData.played.stick = 100, openNews(), refreshMenu(), 0)'); o.news = [q, g.hidden('m-news'), g.el('m-records').classList.contains('news')].join(); return o; });
+  check('Owner decision 50: the title has seven buttons (FIGHT!, Versus, Online, Solo, Practice, More, Settings); the tournament, the replays, the records and the credits are behind More and lead back there; the six kinds of Multi-Man are behind one tile of Solo, and no mode has lost its way; a match ends where it was started, also free training; whoever has done all lessons finds free training first; the title says when somebody is waiting',
+    !!o && o.title === 'm-start,m-setup,m-online,m-solo,m-learn,m-more,m-settings' && o.items === o.title && o.more === 'm-cup,m-replays,m-records,m-credits' && o.shown && o.back === 'cup>more/m-cup replays>more/m-replays records>more/m-records credits>more/m-credits' && o.home === 'null/m-more' && o.solo === 'q-m-adventure,q-m-classic,q-m-star,q-m-targets,q-m-homerun,q-m-crowd,q-m-events' && o.crowd === 'q-m-mm10,q-m-mm100,q-m-mm3,q-m-mm15,q-m-mmendless,q-m-mmcruel' && o.ways === '' &&
+    o.who === 'true,true' && o.marks === 'true,No record yet' && o.count === 'solo/q-m-crowd 2 of 6 done' && o.leave === 'mm10>crowd homerun>solo training>learn' && o.learn === 'f-go+f-free f-go | f-free+f-go f-free' && o.end === 'null/m-learn' && o.news === 'true,false,true', JSON.stringify(o));
+}
+
+// ---------- 530. Owner decision 52 (2026-12-25): Arena Shift keeps its ground where the hazards are off, so in Competitive; the stage lists of a set are those of newer events ----------
+{
+  const o = tryVal(() => { const o = {}, g = boot(1280, 720, { noStart: true }), S = q => g.opt(q), T = (...L) => L.forEach(id => g.tapBtn(id)), C = S('STAGES.arena.cycle');
+    // one round of the clock, from just before the first tremor into the first form: what the ground is, how often it shook, what was announced
+    const round = () => { ground(g); const m = g.platforms()[0], base = JSON.stringify(g.platforms().map(q => [q.x, q.y, q.w])); p(g, 0).x = m.x + 60; p(g, 1).x = m.x + m.w - 60; g.players.forEach(q => { q.invincible = 9999; }); g.setCpu(false); S(`(matchFrames = ${C.base - C.warn - 5}, shake = 0)`); const forms = new Set(), signs = []; let shook = 0, moved = 0;
+      for (let i = 0; i < C.warn + 40; i++) { g.update(); forms.add(S('stageForm')); if (S('shake') > 0) shook++; if (JSON.stringify(g.platforms().map(q => [q.x, q.y, q.w])) !== base) moved++; } return [[...forms].join('>'), shook > 0, moved > 0].join(); };
+    o.off = (g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'arena', hazards: false } }), round()); o.on = (g.startMatch({ countdown: 0, settings: { stage: 'arena', hazards: true } }), round());
+    // the rules a player takes, through the buttons
+    const by = k => { S('(openMenu(), 0)'); T('m-setup', 's-rules', 'r-set-' + k, 'r-back', 's-stage', 'g-arena'); g.startMatch({ countdown: 0 }); return [S('currentStage'), S("ruleName(rules)"), round()].join(' '); }; o.legal = by('competitive'); o.plain = by('standard');
+    // a solo mode keeps the changing ground, whatever the settings say
+    const k = Object.keys(S('SOLO_MODES')).find(q => S('SOLO_MODES')[q].name === 'Arena Champion'); g.settings.hazards = false; g.startMatch({ mode: k, countdown: 0 }); S(`(matchFrames = ${C.base + 5}, 0)`); g.update(); o.solo = [S('solo.key') === k, S('currentStage'), S('stageForm')].join();
+    o.lists = [S('STARTERS').join(), S('COUNTERPICKS').join(), S('SERIES_STAGES').slice().sort().join() === S('LEGAL_STAGES').slice().sort().join()].join('|'); return o; });
+  check('Owner decision 52: where the hazards are off, and so in Competitive, Arena Shift never shakes and never changes its ground (the frozen model of newer events); with them on it does, and in the solo modes as before; a set starts on one of Proving Grounds, Story Heights, Dream Fields, Fountain Steps and Arena Shift, Last Stand can be picked later, and these six are the stages of Competitive',
+    !!o && o.off === 'base,false,false' && o.on === 'base>fire,true,true' && o.legal === 'arena Competitive base,false,false' && o.plain === 'arena Standard base>fire,true,true' && o.solo === 'true,arena,fire' && o.lists === 'battlefield,storyheights,dreamfields,fountain,arena|fd|true', JSON.stringify(o));
 }

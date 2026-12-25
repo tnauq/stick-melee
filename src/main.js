@@ -11,7 +11,7 @@ import { scenery, wireView } from './render/view.js';
 import { render } from './render/frame.js';
 import { netTick } from './net/play.js';
 import { drainTouch, sampleP1Input } from './input/hands.js';
-import { momentsTo } from './input/moments.js';
+import { momentsOver, momentsTo } from './input/moments.js';
 import { pollPadButtons, wirePads } from './input/pads.js';
 import { wireTouch } from './input/touch.js';
 import { wireBoard } from './input/board.js';
@@ -65,7 +65,7 @@ function loopStep(now) {
     steps++;
     if (countdown === 0 && matchState === 'playing' && !goShown) { goShownTo(true); }
   }
-  if (steps === MAX_STEPS_PER_FRAME) accumulator = 0;
+  if (steps === MAX_STEPS_PER_FRAME) accumulator = 0; if (!steps && (cinema.on || matchState !== 'playing')) momentsOver();   // nobody waits for these
   const calm = !(scenery.busy > 0); if (!calm) scenery.busy--; scenery.scale = sceneryScale(scenery.q, calm && (scenery.shown || scenery.scale === 0) ? delta : 0);
   render(); if (clip.phase === 'film') clipShot();
   if (calm) qualityTick(performance.now() - t0); MUSIC.rest();   // M3-ART-04b

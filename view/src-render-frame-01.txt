@@ -3,7 +3,7 @@ import { Math } from '../sim/exact.js';
 import { HUD_FACE } from '../data/hud.js';
 import { STAGES } from '../data/stages.js';
 import { leaksAt } from '../sim/stage.js';
-import { countdown, currentStage, frame, gameMode, goFlash, livesOn, mains, matchFrames, matchState, platforms, players, projectiles, settings, solo, suddenDeathMsgT } from '../sim/world.js';
+import { countdown, currentStage, formsOn, frame, gameMode, goFlash, livesOn, mains, matchFrames, matchState, platforms, players, projectiles, settings, solo, suddenDeathMsgT } from '../sim/world.js';
 import { lavaClock, lavaOn, lavaTop, leakEvery, pillarBox, wreckingBall } from '../sim/ground.js';
 import { HOMERUN } from '../modes/solo.js';
 import { dreams } from '../modes/wood.js';
@@ -63,7 +63,7 @@ export function render() {
   if (!deep) drawGround(ctx, platforms, '#1a1a2e');   // M2-STG-08a: a slope is drawn slanted
   const acts = { P: platforms, mf: matchFrames, on: livesOn(), t: scenery.t || matchFrames / 60, deep, calm: flashMode() !== 'normal', ink: INK, x0: -cam.ox / cam.s, x1: (cssW - cam.ox) / cam.s, y1: (cssH - cam.oy) / cam.s }; drawActs(ctx, currentStage, acts); if ((STAGES[currentStage] || {}).own) drawOwnMarks(ctx, acts);   // M2-STG-14, M5-STG-01
   platforms.forEach(q => { if (q.warn > 0) drawSign(q.x + q.w / 2, q.y - 30, 0, 60 - q.warn); });   // M3-ART-07a: a car about to leave (q.warn, M2-STG-07d)
-  if (matchState !== 'gameOver') { const W = signsAt(currentStage, currentStage === 'lavatemple' ? lavaClock(matchFrames) : matchFrames, platforms, settings.hazards === true || lavaOn()); W.signs.forEach(q => drawSign(q.x, q.y, q.dir, SIGN_LEAD - q.left)); if (W.ghosts.length) drawGhosts(W.ghosts); }   // M3-ART-07b
+  if (matchState !== 'gameOver') { const W = signsAt(currentStage, currentStage === 'lavatemple' ? lavaClock(matchFrames) : matchFrames, platforms, currentStage === 'arena' ? formsOn() : settings.hazards === true || lavaOn()); W.signs.forEach(q => drawSign(q.x, q.y, q.dir, SIGN_LEAD - q.left)); if (W.ghosts.length) drawGhosts(W.ghosts); }   // M3-ART-07b
   if (!deep && currentStage === 'lavatemple') STAGES.lavatemple.pillars.forEach((q, i) => { if (platforms[1 + q.plat].gone) return; const B = pillarBox(i); ctx.fillStyle = platforms[1 + q.plat].hp < 18 ? '#7a4a3a' : '#5f4856'; ctx.fillRect(B.x, B.y, B.w, B.h); });
   if ((STAGES[currentStage] || {}).leaks) drawLeaks(ctx, leaksAt(matchFrames, STAGES.mainframe.leaks, leakEvery()), { m: platforms[0], L: STAGES.mainframe.leaks, t: matchFrames, calm: flashMode() !== 'normal', deep, was: leaksAt(Math.max(0, matchFrames - 16), STAGES.mainframe.leaks, leakEvery()).wire });   // M3-BOSS-02
   if (entrance) drawEntrance(ctx, entrance.t, { x: platforms[0].x + platforms[0].w / 2, y: platforms[0].y, view: { x: (cssW / 2 - cam.ox) / cam.s, y: (cssH / 2 - cam.oy) / cam.s, h: cssH / cam.s }, me: players[0], deep });

@@ -4,7 +4,7 @@ import { ITEM_TYPES } from '../data/items.js';
 import { STAGES } from '../data/stages.js';
 import { giveWay, holesAt, putPiece } from './living.js';
 import { arenaForm, capsAt, isleAt, lavaLevel, leaksAt, surfaceY } from './stage.js';
-import { currentStage, emit, getPlatforms, items, livesOn, matchFrames, platforms, platformsTo, players, projectiles, settings, solo, stageForm } from './world.js';
+import { currentStage, emit, formsOn, getPlatforms, items, livesOn, matchFrames, platforms, platformsTo, players, projectiles, settings, solo, stageForm } from './world.js';
 import { circleHitsCapsule, hurtCapsule } from './body.js';
 import { isIntangible, ledgeSide, queueHit } from './blows.js';
 import { projHitter } from './shots.js';
@@ -33,7 +33,7 @@ function stepPieces(S) {   // (exact name) M2-STG-14: loads first, then every pi
 }
 export function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pure function of matchFrames; carries the players standing on them
   if ((STAGES[currentStage] || {}).lives) { stepPieces(STAGES[currentStage]); return; }
-  if ((STAGES[currentStage] || {}).cycle && arenaForm(matchFrames) !== stageForm) { platformsTo(getPlatforms().concat(platforms.filter(q => q.ink))); players.forEach(p => { p.onPlat = -1; }); }   // M2-STG-05c: a form change rebuilds the platform list; the ground check then drops anyone whose platform is gone
+  if ((STAGES[currentStage] || {}).cycle && (formsOn() ? arenaForm(matchFrames) : 'base') !== stageForm) { platformsTo(getPlatforms().concat(platforms.filter(q => q.ink))); players.forEach(p => { p.onPlat = -1; }); }   // M2-STG-05c: a form change rebuilds the platform list; the ground check then drops anyone whose platform is gone
   platforms.forEach((q, i) => {
     if (q.track) players.forEach(p => { if (p.onGround && p.onPlat === i && p.stocks > 0) p.x -= q.track; });   // M2-STG-07b (exact key): a track body carries the players standing on it to the left
     if (!q.motion) return;

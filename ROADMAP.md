@@ -114,6 +114,13 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 48. **The music passes for now** (M3-AUD-07), to be taken up again later, and then judged in another way: not "is this good?", which a model cannot say (the owner put proven, popular pieces into such a loop before, and they scored below what models had made: it can only compare with what it knows), but "is this similar enough to the references?", with a stack of references in which the popular ones weigh most. Item M5-AUD-01.
 49. **M5 is open**: first the rest of the module split (M2-ENG-01), then the items of M5.
 
+## Owner decisions (2026-12-24, shortly before midnight, binding; given by the owner in an owner session)
+50. **The title and the Solo screen are tidied** (the owner's yes to a proposal of the session). How it was done: the title has seven buttons instead of eleven: FIGHT!, Versus, Online, Solo, Practice (the lessons and the free training) and, quieter, More (tournament, replays, records, credits) and Settings. Solo has seven tiles instead of twelve: the six kinds of Multi-Man share one. Nothing was cut, and nothing is more than one tap further away. Whatever comes later goes into one of these rooms, not onto the title.
+51. **New features are frozen** (the same yes). There is more in the game than anybody has played yet. For whoever works on it (a session, a reviewer, an implementer) that means: no new modes, items, fighters, stages, screens or settings, and no new entries for them in this file, until the owner says otherwise. Nothing is taken out without his word either. What goes on: faults, balance, how it feels in the hands, readability, speed, words, older phones. The features of M5 that are not built yet wait for his word. (What the session proposed with it: something new only when it takes the place of something that is there, or when people who play the game ask for it.)
+
+## Owner decisions (2026-12-25, binding; given by the owner in an owner session)
+52. **Competitive as at newer events** (the owner's yes to a proposal of the session). Arena Shift no longer changes its ground in Competitive, and a set starts on one of Proving Grounds, Story Heights, Dream Fields, Fountain Steps and Arena Shift; Last Stand can be picked from the second game on. How it was done: the ground follows the rule Hazards, as every other stage that joins in does, so it also stays still with hazards off in rules of one's own; the solo modes keep the changing ground.
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
@@ -1871,7 +1878,7 @@ done when: the general list plus: platform positions are a pure function of fram
 status: DONE 0b1eac1 (spec run 7f302bd: part d verified, REVIEW item 235, section 408 promoted; every done-when holds: the cycle is pure in matchFrames (307), a vanishing part drops its riders (307 / 408), the rock form's rock has walls (408)) Earlier: ASSIGNED cf72a06 (verify run cf72a06: part d = Benjamin, REVIEW item 235) Earlier: TODO (spec run 973327c: part d = Backlog 235 [READY], section 408: STAGES.arena.bodies = one rock { dx 120, dy 90, w 140, depth 90, ledges [false, false], form 'rock' }, getPlatforms filters bodies by form (estimate, GDD deviations); Harper's draft M2-STG-05d rewritten; after d, open: slopes on form geometry (needs sloped solid bodies, M2-STG-08)) Earlier: TODO (spec run 4022b72: part c DONE 76e7af3 (REVIEW item 101, section 307 promoted); parts a-c done; left: part d = the forms' walls / solid parts, after M2-STG-08c (several solid bodies)) Earlier: ASSIGNED 63dcef5 (verify run 63dcef5: part c = REVIEW item 101 (Lucas, from Backlog 161, section 307)) Earlier: ASSIGNED d6af291 (spec run b2f9833: part c = Backlog 161 [READY], section 307: plats entries tagged form base / fire / grass / rock / water, getPlatforms keeps the current form (stageForm), stepPlatforms rebuilds on a change; all 4 forms as soft platforms (estimate, GDD deviations); Harper's draft proposals/done/M2-STG-05c.md rewritten (fire only, invented numbers, no rebuild); part d = rock-form walls and other solid parts, after M2-STG-08) Earlier: ASSIGNED d6af291 (verify run 9d1369f: part b DONE edbe90b; verify run d6af291: part a DONE bca9ba8 (section 291 promoted); part b = REVIEW item 88 (Lucas, from Backlog 155, section 301)) Earlier: ASSIGNED 73c47dc (part a = item 87) Earlier: TODO (spec run 54f7f28: part b = Backlog 155 [READY], section 301: arenaForm / arenaWarn clock (base 3600, form 1800, warn 180, estimate) and the tremor; Harper's draft rejected (invented geometry); part c = one form's geometry (Next for Harper 4)) Earlier: TODO (spec run 3800224: part a = Backlog 143 [READY], section 291: the base form as STAGES.arena; parts b-d = the transformation cycle and forms (Next for Harper 3)) Earlier: TODO
 area: stage   deps: M2-STG-00   size: L
 why: A legal Melee stage with a flat main and 2 platforms, which transforms into 4 variants (fire, water, rock, grass) with walls, slopes and different platforms, every ~60 s.
-spec: The base form plus 4 transforms, each with its own geometry list. Transitions: 3 s of shaking, then the new geometry. Players standing on a part that disappears fall. A "No transforms" option (the base form only) is in the Competitive preset? Tournaments used transforms [verify Melee rulesets]: Competitive keeps transforms on.
+spec: The base form plus 4 transforms, each with its own geometry list. Transitions: 3 s of shaking, then the new geometry. Players standing on a part that disappears fall. A "No transforms" option (the base form only) is in the Competitive preset? Tournaments used transforms [verify Melee rulesets]: Competitive keeps transforms on. (Until 2026-12-25: owner decision 52, no transforms where the hazards are off.)
 done when: the general list plus: the transform cycle is a pure function of frame; a player standing on a vanishing part falls; walls in the rock form stop players like the main body's walls.
 
 ### M2-STG-06 Hazard stage "Crane Yard"
@@ -2983,7 +2990,7 @@ done when: grep finds no `eval`/`new Function` in `src/`; a `PRIVACY.md` exists 
 Written in full now so nothing is lost, but no M5 item is assigned before 1.0 ships unless the owner says so.
 
 ### M5-NET-01 Ranked matchmaking
-status: TODO
+status: BLOCKED (owner decision 51; it would also need a server, against decision 46)
 area: net   deps: M4-NET-06   size: XL
 why: Owner decision 6: ranked comes after 1.0.
 spec: Needs identity (an anonymous key pair generated on the device, the public key as the player ID, an optional display name), a matchmaking queue on the Worker (Durable Object per region), a rating system (Glicko-2), anti-cheat basics (both peers report the result signed with their keys; a mismatch = no rating change; the replay hash is exchanged so disputes can be checked). Seasons, a leaderboard page. Privacy: the public leaderboard shows only display names; the owner must publish a privacy policy covering the IDs (owner decision 12 still says no analytics).
@@ -3007,32 +3014,32 @@ spec: Encode a short replay into a URL fragment (compressed inputs; works for ~1
 done when: a 60-second 2P replay fits in a URL under 8 KB and plays when opened.
 
 ### M5-REL-01 Steam release (Electron or Tauri)
-status: TODO
+status: BLOCKED (owner decision 51; it needs the owner's Steamworks account and its fee)
 area: release   deps: 1.0   size: XL
 spec: Choose Tauri (smaller) or Electron (more consistent Chromium) — the reviewer writes a comparison, the owner decides. Steam needs: a Steamworks partner account (owner, $100 fee), store page assets, Steam Input support (or keep the web Gamepad API: test with Steam Input on and off), achievements (optional; would need mapping the unlock system), Steam Cloud for the save file, Steam Deck verification (1280×800, controller-only menus, text size ≥ 9 px at that resolution).
 done when: a packaged build runs on Windows, Linux and the Steam Deck with pads only; the owner completes the store process.
 
 ### M5-REL-01b Steam supporter cosmetic (owner decision 38)
-status: TODO
+status: BLOCKED (on M5-REL-01)
 area: release   deps: M5-REL-01, M2-COS-01   size: M
 why: Owner decision 38: the Steam version offers one optional paid cosmetic (about $5) to support the game.
 spec: One Steam DLC (Steamworks, through the M5-REL-01 wrapper) that unlocks a supporter cosmetic set (for example an extra colour alt per fighter and a supporter badge on the HUD name tag). Purely visual: the sim never reads it (G6). Ownership is checked through Steamworks at start and cached in the save; offline play keeps it. The web, PWA and itch.io builds hide the option entirely. The "Unlock all" toggle (decision 8) does not unlock it on Steam. No ads, no analytics.
 done when: the cosmetic is absent from the web build; on Steam it is offered only to non-owners; a test shows the sim state hash is identical with and without it.
 
 ### M5-REL-02 iOS and Android app stores (Capacitor)
-status: TODO
+status: BLOCKED (owner decision 51; it needs the owner's developer accounts and their fees)
 area: release   deps: 1.0, M4-REL-07   size: XL
 spec: Capacitor wrapper, native haptics plugin (replacing `navigator.vibrate`, which iOS lacks), safe-area handling, an app icon set, store listings, privacy labels ("no data collected", but WebRTC peer IP exposure must be disclosed), App Store review notes (the game is free with no IAP). Apple requires a developer account ($99/year, owner); Google Play $25 once (owner).
 done when: TestFlight and Play internal testing builds install and run a match with touch and with a Bluetooth pad.
 
 ### M5-L10N-01 Translation framework
-status: TODO
+status: DONE 801d912 ([MANUAL] owner session 2026-12-24: section 528, tools/words-check.js; the English text itself is the key)
 area: ui   deps: M3-UI-02   size: L
 spec: Every player-facing string goes through `t('key')` with an English base file. Language picker in Settings. Text expansion: every screen must fit with strings 40% longer (German) at all sizes. Right-to-left support is out of scope unless the owner asks.
 done when: a pseudo-locale (every string wrapped and lengthened by 40%) passes browser-check at all sizes.
 
 ### M5-L10N-02 First translations
-status: TODO
+status: DONE 801d912 ([MANUAL] owner session 2026-12-24: German, Spanish, French, Portuguese, Japanese)
 area: ui   deps: M5-L10N-01   size: M
 spec: Spanish, Portuguese (Brazil), French, German, Japanese (the largest Melee and mobile communities [verify]). Japanese needs a font fallback check in canvas text.
 done when: each language file covers 100% of keys; browser-check renders each at all sizes.
@@ -3093,13 +3100,13 @@ spec:
 done when: every style has its stack with controls that hold, every piece has passed as one of them, and the owner has agreed.
 
 ### M5-ENG-01 Sim in a Web Worker
-status: TODO
+status: TODO (no new feature, so decision 51 leaves it open; a smaller way to the same end, presses that keep their time, is begun on the branch parked/press-time)
 area: perf   deps: M4-DET-02   size: L
 spec: Move the sim (and the rollback loop) into a Worker so render-thread stalls (GC, layout) don't delay input processing. Presentation receives world snapshots via transferable buffers.
 done when: perf harness: sim timing unaffected by a forced 30 ms render stall.
 
 ### M5-ENG-02 WebGL renderer (optional)
-status: TODO
+status: BLOCKED (on a measurement that shows the need, as its spec says)
 area: perf   deps: M1-PERF-01   size: XL
 spec: If the canvas 2D renderer can't hold 60 fps at high quality on the floor device after M3-ART-04, add a WebGL line renderer (instanced quads for lines and circles). Only if measurements require it.
 done when: the reviewer has measured the need; then a renderer with pixel-diff < 5% from the 2D one.
@@ -3186,7 +3193,7 @@ The reviewer must not decide these. When an item reaches one, mark it `BLOCKED o
 4. **Signaling deployment** (M4-NET-04): the Cloudflare account and the Worker's domain.
 5. **itch.io account and upload** (M4-REL-04).
 6. **Stage names and fighter names** (M2-STG-01 and every M2-FTR item): the placeholder names stand unless the owner changes them. The reviewer may suggest alternatives.
-7. **Whether Competitive keeps Arena Shift transformations on** (M2-STG-05): the default here is on (Melee tournaments [verify]).
+7. **Whether Competitive keeps Arena Shift transformations on** (M2-STG-05): decided, it does not (owner decision 52).
 8. **Wobbling rule default** (M2-FTR-TWINS): the default here is Competitive: limited; Casual: unlimited.
 9. **Steam: Tauri vs Electron** (M5-REL-01).
 10. **Ranked privacy policy** (M5-NET-01).

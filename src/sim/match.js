@@ -17,7 +17,7 @@ import { seatsOf, teamsOn } from './lineup.js';
 import { stepLiving } from './living.js';
 import { hasSpecial, newTally, standings } from './rules.js';
 import { arenaWarn, surfaceY } from './stage.js';
-import { actionable, addOverride, blastZone, copycat, countdown, countdownTo, cpuBlankInput, cpuEnabled, cpuLv, cpuRand, cpuRng, cpuRngTo, cpuSlot, currentStage, dropOverride, emit, frame, frameTo, freshBody, gameMode, getPlatforms, goFlash, goFlashTo, hitEvents, HOST, inState, isCpu, isTwoP, itemLastFTo, itemRng, itemRngTo, items, itemsTo, leadOf, lineup, lineupTo, mains, mainsTo, matchFrames, matchFramesTo, matchState, matchStateTo, mayHit, mkInState, mulberry32, partnerOf, platforms, platformsTo, PLAYER_INIT, players, projectiles, projectilesTo, rules, rulesTo, setFighter, settings, slotOf, slowmo, slowmoTo, solo, stageBox, stageView, suddenDeathMsgT, suddenDeathMsgTTo, suddenDeathOn, suddenDeathOnTo, teamOf, thinkingTo, training, winSideTo } from './world.js';
+import { actionable, addOverride, blastZone, copycat, countdown, countdownTo, cpuBlankInput, cpuEnabled, cpuLv, cpuRand, cpuRng, cpuRngTo, cpuSlot, currentStage, dropOverride, emit, formsOn, frame, frameTo, freshBody, gameMode, getPlatforms, goFlash, goFlashTo, hitEvents, HOST, inState, isCpu, isTwoP, itemLastFTo, itemRng, itemRngTo, items, itemsTo, leadOf, lineup, lineupTo, mains, mainsTo, matchFrames, matchFramesTo, matchState, matchStateTo, mayHit, mkInState, mulberry32, partnerOf, platforms, platformsTo, PLAYER_INIT, players, projectiles, projectilesTo, rules, rulesTo, setFighter, settings, slotOf, slowmo, slowmoTo, solo, stageBox, stageView, suddenDeathMsgT, suddenDeathMsgTTo, suddenDeathOn, suddenDeathOnTo, teamOf, thinkingTo, training, winSideTo } from './world.js';
 import { activeHitboxes, atkData, circleHitsCapsule, heavyShift, hurtCapsule, moveBoxes, updateArms, updateLegs } from './body.js';
 import { applyASDI, applyDI, applyHit, carried, clankCheck, commandGrab, creditKO, endHitstun, hitCircleList, hitSound, isIntangible, ledgeSide, placeCarried, queueHit, releaseGrab, shieldBreak, shieldLight, shieldPoked, stepSpores, targetOK, wobbleHit } from './blows.js';
 import { projectileClanks, projectileClashes, projectileHits, projHitter, spawnProjectile, stepProjectiles } from './shots.js';
@@ -179,7 +179,7 @@ export function simStep() {
   // M4-DET-02e: the screenFlash / impactT countdowns are in presentEvents' aging
   stepPlatforms();   // M2-STG-00c: once per sim update, before the players step
   stepWind();   // M2-STG-03b: after the platforms, before the players step
-  if (currentStage === 'arena' && arenaWarn(matchFrames)) emit('shake', 2);   // M2-STG-05b
+  if (currentStage === 'arena' && formsOn() && arenaWarn(matchFrames)) emit('shake', 2);   // M2-STG-05b
   players.forEach(p => { if (p.diShowT > 0) p.diShowT--; if (p.struggleT > 0) p.struggleT--; });
   // M4-DET-02f: blood and the HUD shake are stepped in presentEvents' aging
   if (lineup) stepSlots(); else {

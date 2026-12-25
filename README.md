@@ -24,7 +24,7 @@ Nobody has a life bar. Every hit adds to your percentage, the higher it is the f
 ## Your first minute
 Press **FIGHT!** That is a whole match against the computer, with the fighter, the opponent, the level and the stage you see on the right of the menu; tap any of them to change it. Two buttons are enough for a start: **A** hits, **B** does something special, and the direction you hold decides which hit and which special it is. **Up + B** brings you back when you have been knocked off the stage.
 
-**Learn** in the main menu has fourteen short lessons, from the first jump to wavedashes. **Training** has a dummy that stands, jumps, shields, recovers, or repeats what you show it. In a match the pause menu has **Help**: your controls and what your fighter's specials do.
+**Practice** in the main menu has fourteen short lessons, from the first jump to wavedashes, and a free training with a dummy that stands, jumps, shields, recovers, or repeats what you show it. In a match the pause menu has **Help**: your controls and what your fighter's specials do.
 
 ## Controls
 Tap a button for the **light** version. Hold it for the **heavy** version: on the ground, keep holding to **charge** up to 60 frames (a white or pink orb grows in your hand, and a twinkle means full charge; it auto-fires at full), then release to fire. In the air, the heavy fires as soon as the hold is long enough.
@@ -91,14 +91,14 @@ Forward tilts and forward strong attacks can be angled: hold the stick (or C-sti
 | Events | 30 set pieces with a goal of their own (only aerials count, break three shields, keep an ally alive ...). Five at a time; the next five open when those are done |
 | Multi-Man | Outlines of the fighters come at you, three at a time, and fly far. Ten, a hundred, 3 or 15 minutes, endless, or Cruel, where they hit hard and hardly move |
 
-**Records > Unlocks** shows what there is to play for. **Settings > App and saves** opens everything at once: nobody has to earn anything.
+**More > Records > Unlocks** shows what there is to play for. **Settings > App and saves** opens everything at once: nobody has to earn anything.
 
 The computer has nine levels and a tenth for those who want to lose. It never reads your buttons: what differs is how fast it reacts, how well it recovers and how much it knows.
 
 ## Playing with others
 **On one screen:** up to four people and computers in any mix, with teams, handicaps, and name tags that remember everybody's controls. Rules, stage hazards and items can be set one by one. **Best of 3** or **Best of 5** lets two players strike stages by turns before the first game; after each game the winner bans one and the loser picks the next.
 
-**Tournament:** 3 to 32 entrants, people and computers, single or double elimination. Matches between computers can be watched or skipped. The bracket is still there after the page was closed.
+**Tournament** (More, in the main menu): 3 to 32 entrants, people and computers, single or double elimination. Matches between computers can be watched or skipped. The bracket is still there after the page was closed.
 
 **Online:** two to four players, everyone for himself or in teams. Press **Online**, then **Go online**, and you see the open games; join one, or open your own. For friends, make a private game and send its five-letter code, or the link, which leads straight into it. In the same room the other phones can scan the QR code on the screen.
 - The match runs directly between your devices. There is no server of ours in between, nothing to pay for and nothing that can be switched off. Free public relays only help you find each other.
@@ -108,7 +108,7 @@ The computer has nine levels and a tenth for those who want to lose. It never re
 - Others can watch: whoever enters the code when all places are taken sees the match a second later, can wind back and move the camera. A game in the open list shows "Watch" if whoever opened it allows it.
 - If none of the relays answers, two messages sent by hand (chat, mail) connect you all the same: **Online > By hand**.
 
-**Replays:** the game remembers your last ten matches and keeps the ones you save. They can be wound back and forth, watched frame by frame with a free camera, and sent to somebody as a small file or as a **link** that opens the fight itself. The last seconds of one can be saved as a **film with sound** (wide, tall or square) or as a GIF.
+**Replays** (More, in the main menu): the game remembers your last ten matches and keeps the ones you save. They can be wound back and forth, watched frame by frame with a free camera, and sent to somebody as a small file or as a **link** that opens the fight itself. The last seconds of one can be saved as a **film with sound** (wide, tall or square) or as a GIF.
 
 ## Fighters
 <!-- generated: fighters (node tools/move-list.js), do not edit by hand -->

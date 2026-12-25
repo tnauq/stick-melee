@@ -1,8 +1,23 @@
-## 2026-12-25T01:30:00-06:00 [MANUAL] 1.4.0: six languages (Claude, at the owner's request)
+## 2026-12-25T08:23:00-06:00 [MANUAL] 1.5.1: Competitive as at newer events (Claude, at the owner's request)
+- Owner decision 52: `formsOn()` (src/sim/world.js) says whether Arena Shift changes its ground: with the hazards on, and in the solo modes. Without them (Competitive has them off) the base form stays, nothing shakes, no sign and no "SHIFT!" on the screen in the stadium (`getPlatforms`, `stepPlatforms`, the tremor in src/sim/match.js, `signsAt`, `scoreboard`). A replay of 1.5.0 on this stage without hazards says from 1:00 on that it no longer matches.
+- `STARTERS` = battlefield, storyheights, dreamfields, fountain, arena; `COUNTERPICKS` = fd (src/modes/series.js), for sets on one device, in tournaments and online.
+- Checked against the rules of current events: Battlefield, Yoshi's Story, Dream Land, Fountain of Dreams and frozen Pokemon Stadium to start with, Final Destination later.
+- Section 530; the tests of the changing ground (291 to 408, 505, 507) switch the hazards on.
+
+## 2026-12-25T01:27:00-06:00 [MANUAL] 1.5.0: a shorter title, a tidier Solo, and new features are frozen (Claude, at the owner's request)
+- Owner decision 50: the title has seven buttons instead of eleven (FIGHT!, Versus, Online, Solo, Practice; quieter, side by side: More and Settings). `more` (src/ui/screens.js, `MORE`) holds the tournament, the replays, the records and the credits; their Back leads there. Somebody who waits to be beaten is told of on the button More (`m-news`).
+- Solo: seven tiles instead of twelve. `crowd` holds the six kinds of Multi-Man (`CROWD_MODES` in src/modes/solo.js); its button changes the fighter; a match of these modes ends there.
+- Practice (the screen `learn`): the free training stands beside Start and comes first when all lessons are done (`learnItems`); leaving it leads back here. The way to the unlocks is "More > Records > Unlocks" now, in all six languages.
+- `openScreen`: the highlight goes to whatever led to the screen one comes from, on the title, in More and in Solo.
+- Looks: the rows of the title take their height from the window (`--h`, `--g`), at 150 % everything is on the screen at 1280x720; the version stands beside the logo on wide screens too; two fighters one above the other on upright tablets.
+- Owner decision 51: new features are frozen; those of M5 that are not built yet wait for the owner's word.
+- Section 529; the pad test of the title, the hash of `MENU_ITEMS` and the browser check go the new ways.
+
+## 2026-12-25T00:31:00-06:00 [MANUAL] 1.4.0: six languages (Claude, at the owner's request)
 - M5-L10N-01: the code stays English and knows of no other language. `src/ui/words.js` stands where words leave the game (every text and label of the page, by a MutationObserver; `fillText`, `strokeText`, `measureText`; `prompt` and `confirm`; the announcer) and exchanges them: `tr`. The key is the English text itself. A text that is not known as a whole is matched against those with holes ({n} a number, {0} anything), then taken apart at stops, colons, commas and brackets. In English nothing of this runs.
 - `app/lang/<key>.json`, about 140 kB each, is fetched only when it is spoken; the first start takes the language of the device (`ownTongue`), Settings keeps another (`settings.lang`). The service worker keeps it (`keepFiles` in src/ui/app.js; it now also takes the list of modules from the head of the page, because browsers stop counting what they have fetched at 250).
 - Room: what does not fit into its button gets smaller letters, a screen that has only just begun to scroll is drawn a little smaller (`snug`).
-- M5-L10N-02: German, Spanish, French, Portuguese (Brazil), Japanese, 2537 texts each. Name tags, fighters' names and the names of built stages stay as they are; six computers in the tournament got names that are not words of the game.
+- M5-L10N-02: German, Spanish, French, Portuguese (Brazil), Japanese, 2542 texts each. Name tags, fighters' names and the names of built stages stay as they are; six computers in the tournament got names that are not words of the game.
 - `tools/words.js` walks through the whole game and writes down everything it says, and measures the languages by app/lang/en.json; `tools/words-check.js` opens every screen in every language at seven sizes, also in one that is two fifths longer than English. Section 528.
 - Adventure, "Swarm": Hive is a he there too.
 
