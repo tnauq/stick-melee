@@ -7,7 +7,10 @@
 // The files on disk are never changed.
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), { gameSource } = require('./game-source.js');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
-const HOOK = '\n;window.__sm = s => eval(s);   // tools/page-server.js (reviewer tools only)\n';
+// Languages (M5-L10N-01), for every tool that uses this server: TONGUE=de (or es, fr, pt, ja, xx) in the environment = the page speaks that language from the start, xx = the one that is no language, every text two fifths longer;
+// WORDS=<file> = whatever the game says while the tool is at work is written down there, one JSON text a line (tools/words.js reads it).
+const TONGUE = process.env.TONGUE || '', WORDS = process.env.WORDS || '', said = new Set();
+const HOOK = '\n;window.__sm = s => eval(s);   // tools/page-server.js (reviewer tools only)\n' + (WORDS ? ";{ tongue.heard = new Set(); speak('en', null); const gone = new Set(), tell = () => { const L = [...tongue.heard].filter(t => !gone.has(t)); if (!L.length) return; L.forEach(t => gone.add(t)); navigator.sendBeacon('/__words', JSON.stringify(L)); }; setInterval(tell, 300); addEventListener('pagehide', tell); }\n" : '') + (TONGUE === 'xx' ? ";speak('xx', { stretch: stretched, was: new Map() });\n" : TONGUE ? `;learnTongue('${TONGUE}');\n` : '');
 // html = the text of an index.html, dir = its folder: its script (the one that says type="module") becomes the whole game with HOOK at the end
 function inject(html, dir) {
   const i = html.search(/<script type="module">/), j = html.indexOf('</script>', i); if (i < 0 || j < 0) return html; const G = gameSource(dir, html.slice(i, j + 9)); if (G.errors.length) throw new Error(G.errors.join('; '));
@@ -17,6 +20,7 @@ function inject(html, dir) {
 function startPageServer(indexPath, { zip = false, native = false } = {}) {
   const file = path.resolve(indexPath), dir = path.dirname(file), base = path.basename(file);
   const sent = [], srv = http.createServer((req, res) => {
+    if (WORDS && req.url === '/__words') { let t = ''; req.on('data', d => { t += d; }); req.on('end', () => { try { JSON.parse(t).filter(q => !said.has(q)).forEach(q => { said.add(q); fs.appendFileSync(WORDS, JSON.stringify(q) + '\n'); }); } catch (e) { /* a page that was closed in the middle */ } res.writeHead(204); res.end(); }); return; }
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || base;
     const p = path.resolve(dir, rel);
     if (p !== dir && !p.startsWith(dir + path.sep)) { res.writeHead(403); return res.end(); }

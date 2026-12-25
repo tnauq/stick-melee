@@ -1,5 +1,6 @@
 import { btn, screenHead } from './screens.js';
 import { LESSONS } from '../modes/lessons.js';
+import { tr } from './words.js';
 // How to play (M3-UI-06): the list of lessons, the panel over a running one, and what the buttons are called on the controls that are in hand. index.html fills them in.
 const LEARN_BASICS = 7, keyCap = t => '<kbd>' + t + '</kbd>';
 const lessonTile = (L, i) => `<button id="f-${i}"><i id="f-m${i}">${i + 1}</i><b>${L.name}</b></button>`;
@@ -19,7 +20,7 @@ export function buttonNames(D) {
   if (D.kind === 'pad') { const n = a => keyCap(padLabel(D.id, (D.pad[a] || [])[0])); return { stick: 'the stick', left: 'left', right: 'right', up: 'up', down: 'down', attack: n('attack'), special: n('special'), jump: n('jump'), grab: n('grab'), shield: keyCap(padLabel(D.id, 6)) + ' or ' + keyCap(padLabel(D.id, 7)) }; }
   const n = a => keyCap(keyLabel((D.keys[a] || [])[0])); return { stick: 'the direction keys', left: n('left'), right: n('right'), up: n('up'), down: n('down'), attack: n('attack'), special: n('special'), shield: n('shield'), grab: n('grab'), jump: D.tap ? n('up') : n('jump') };
 }
-export const fillIn = (t, N) => t.replace(/\{(\w+)\}/g, (m, k) => N[k] || k);
+export const fillIn = (t, N) => tr(t).replace(/\{(\w+)\}/g, (m, k) => (!N[k] ? k : N[k].includes('<') ? N[k] : tr(N[k])));   // the whole sentence is translated before the names of the buttons go in: they do not stand in the same place in every language
 export const goalText = (g, kind) => g[kind] || g.t;
 const LESSON_TIPS = { early: 'Too early: wait until just before you land', late: 'Too late: it has to be before you land', none: 'Nothing came: {shield}, just before you land', back: 'He made it. Once more', alone: 'He fell by himself. Hit him on his way' };
 export function teachHtml(S, D) {   // the panel for the state of the lesson; D as for buttonNames

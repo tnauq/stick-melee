@@ -35,6 +35,7 @@ import { roomNow, wireJukeroom } from './ui/jukeroom.js';
 import { stagePic, unlockShots } from './ui/pictures.js';
 import { wireApp } from './ui/app.js';
 import { openLooks, stageAddress } from './ui/builder.js';
+import { learnTongue } from './ui/words.js';
 
 let lastTime = 0;
 let accumulator = 0;
@@ -75,6 +76,6 @@ export function runGame() {
   wireTouch(); readTour(); readStar(); wireRooms(); wireExtras(); wireJukeroom(); wireCinema(); wireCups(); wireApp(); wireBoard();
   document.addEventListener('visibilitychange', () => { netSleep(document.hidden); if (document.hidden) { if (matchState === 'playing') togglePause(true); lastTime = 0; setTimeout(() => MUSIC.rest(), 300); } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
   requestAnimationFrame(loop);
-  openScreen('start'); linkAddress(); stageAddress();
+  openScreen('start'); linkAddress(); stageAddress(); learnTongue();
   { const e = $('start'); if (e.classList) e.classList.add('ready'); }
 }

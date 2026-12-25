@@ -217,12 +217,12 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     }
     real.close(); out.push('a part of the page is lost: ' + JSON.stringify(got)); for (const k in got) if (!got[k]) fails.push('the page does not come back: ' + k);
   }
-  // M4-REL-01: installed and without a network: a first visit, then the plug is pulled, a reload, a match (as the players get it, module by module)
+  // M4-REL-01: installed and without a network: a first visit on a German device (M5-L10N-01: the game speaks German by itself), then the plug is pulled, a reload, a match, still in German (as the players get it, module by module)
   {
     srv.close(); srv = await startPageServer(process.argv[2] || path.join(__dirname, '..', 'index.html'), { native: true }); file = srv.url;
-    const cx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }), pg = await cx.newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(file + '?app'); const kept = () => pg.evaluate(async () => { const L = (await caches.keys()).filter(k => /^stick-melee-/.test(k)); return L.length ? (await (await caches.open(L[0])).keys()).length : 0; }); let n = 0; for (let i = 0; i < 60 && !(n = await kept()); i++) await pg.waitForTimeout(250);
-    await cx.setOffline(true); srv.close(); await pg.reload().catch(e => errs.push('reload: ' + e.message.slice(0, 90))); await pg.waitForTimeout(800); const st = await pg.evaluate(() => { document.getElementById('m-start').click(); return [document.title, navigator.onLine, document.getElementById('menu').classList.contains('hidden'), document.querySelectorAll('.m-list button').length].join(); }).catch(e => 'dead: ' + e.message.slice(0, 80));
-    out.push(`without a network: ${n} files kept, after a reload [${st}]`); if (n < 40 || !/,false,true,11$/.test(st) || errs.length) fails.push('without a network: ' + n + ' ' + st + ' ' + errs.join(' | ')); await cx.close(); srv = await startPageServer(process.argv[2] || path.join(__dirname, '..', 'index.html')); file = srv.url;
+    const cx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, locale: 'de-DE' }), pg = await cx.newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(file + '?app'); const kept = () => pg.evaluate(async () => { const L = (await caches.keys()).filter(k => /^stick-melee-/.test(k)); return L.length ? (await (await caches.open(L[0])).keys()).length : 0; }); let n = 0; for (let i = 0; i < 60 && !(n = await kept()); i++) await pg.waitForTimeout(250);
+    await cx.setOffline(true); srv.close(); await pg.reload().catch(e => errs.push('reload: ' + e.message.slice(0, 90))); await pg.waitForTimeout(800); const st = await pg.evaluate(() => { document.getElementById('m-start').click(); return [document.title, navigator.onLine, document.getElementById('menu').classList.contains('hidden'), document.querySelectorAll('.m-list button').length, document.documentElement.lang, document.getElementById('m-records').textContent.includes('Rekorde')].join(); }).catch(e => 'dead: ' + e.message.slice(0, 80));
+    out.push(`without a network: ${n} files kept, after a reload [${st}]`); if (n < 40 || !/,false,true,11,de,true$/.test(st) || errs.length) fails.push('without a network: ' + n + ' ' + st + ' ' + errs.join(' | ')); await cx.close(); srv = await startPageServer(process.argv[2] || path.join(__dirname, '..', 'index.html')); file = srv.url;
   }
   // M4-DET-04: the same seeded match of ten minutes in every browser engine that is installed here ends in the same state, to the last digit
   {
@@ -231,6 +231,7 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     const L = Object.values(got).filter(v => v !== 'not installed'); out.push('one match in every engine: ' + JSON.stringify(got)); if (new Set(L).size !== 1 || !/^\d+\/\d+$/.test(L[0])) fails.push('the same match differs between browsers: ' + JSON.stringify(got));
   }
   await require('./builder-pages.js').builderPages({ browser: b, visit, out, fails });   // M5-STG-01: the stage builder, with fingers and with the mouse
+  await require('./words-check.js').wordsCheck({ browser: b, url: file, out, fails, langs: ['xx', 'de', 'es', 'fr', 'pt', 'ja'], sizes: (lang, all) => (/en|xx/.test(lang) ? all : [all[0], all[3]]) });   // M5-L10N-01, -02: every screen in every language, and in one that is two fifths longer than English
   await require('./online-pages.js').onlinePages({ chromium, visit, out, fails });   // two, three and four pages that play with each other
   await b.close(); srv.close(); out.forEach(l => console.log(l));
   if (fails.length) { fails.forEach(f => console.log('FAIL  ' + f)); process.exitCode = 1; } else console.log('OK: browser check passed');

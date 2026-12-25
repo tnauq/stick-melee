@@ -261,6 +261,8 @@ Off by default: **Items** (Settings > Quick match, or the rules of a versus matc
 
 **Settings** have six pages: controls (every key and pad button, the pad's layout, size and place of the touch buttons), sound, picture, comfort (flashes, shaking, colours, bigger menus, strong outlines, press once instead of hold), quick match, app and saves.
 
+**Languages:** English, Deutsch, Español, Français, Português (Brasil), 日本語. The game begins in the language of your device; Settings, at the top, changes it.
+
 **Your data** stays on your device: saves, records, replays, stages you have built, settings. There are no statistics, no cookies and no accounts. What an online match shows to the other side is written down in [PRIVACY.md](PRIVACY.md). **Settings > App and saves** exports everything as a file.
 
 What changed lately: [PATCHNOTES.md](PATCHNOTES.md).

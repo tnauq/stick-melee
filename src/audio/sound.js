@@ -10,6 +10,7 @@ import { fxRandom } from '../render/effects.js';
 import { ROOM_MOODS } from '../ui/jukebox.js';
 import { entrance, PRESENT, screen } from '../ui/now.js';
 import { roomMood } from '../ui/jukeroom.js';
+import { ACCENTS, tongue, tr } from '../ui/words.js';
 
 // Background music: one synthesized 16-step loop per stage on its own AudioContext + gain, so settings.music
 // (0 Off / 1 Low / 2 High) is separate from settings.sound (SFX). MUSIC.tick() runs from update(), so music only
@@ -98,7 +99,7 @@ export const MUSIC = (() => {
 })();
 export function say(text) {   // M3-AUD-03 (exact name): the announcer: the browser's own speech, as loud as the sound effects; presentation only
   const S = window.speechSynthesis, U = window.SpeechSynthesisUtterance, v = settings.vol || {}, k = q => (v[q] === undefined ? 100 : v[q]) / 100; if (!S || !U || !text || settings.announcer === false || !settings.sound) return;
-  try { const u = new U(text); u.lang = 'en-US'; u.rate = 1.12; u.pitch = 0.55; u.volume = Math.min(1, k('sfx') * k('voice') * k('master')); S.cancel(); S.speak(u); } catch (e) {}
+  try { const u = new U(tr(text)); u.lang = ACCENTS[tongue.key] || 'en-US'; u.rate = 1.12; u.pitch = 0.55; u.volume = Math.min(1, k('sfx') * k('voice') * k('master')); S.cancel(); S.speak(u); } catch (e) {}
 }
 export const SFX = (() => {
   let ac = null, noiseBuf = null, held = null;   // held = the volumes of what is starting now, when somebody may want to cut it off
