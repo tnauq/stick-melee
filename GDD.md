@@ -127,6 +127,23 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 60 frames `CHARGE
 - M1 batch verified at review 24fde3b (mobile edit-file path): grab struggle (`0d7cfdd`, M1-GRAB-06: each mash press by the grabbed player sets `p.struggleT` 6, the figure shakes +-2 units by `fxRandom` while it counts down; holding the stick is not a mash); B-reverse (`a8ef874`, M1-ATK-12: a special's direction class is locked on the B press frame in `p.pending.lock` and read by `chooseAttack`; a back stick (> 0.35) on the 2 frames after the press turns the player around without changing vx or the move, owner 2026-12-08: no wavebounce; back held on the press frame = side-B toward the back).
 - Presentation: articulated arms + knees, per-state poses, white trails (A) vs pink energy (B), charge orb + twinkle, Smash HUD, KO blast + flash + slow motion, synthesized SFX, blood that splats onto platforms (cleared on reset, toggleable), title / pause / game-over menus.
 
+## Languages
+English, German, Spanish, French, Portuguese (Brazil), Japanese (M5-L10N-02, 2026-12-24). How it works: DEV_RULES.md "Other languages". The tone is that of the English: dry, short, friendly, never shouting. People are addressed as among friends (du, tú and ustedes, tu, você; in Japanese です and ます in sentences, nouns on buttons). Fighters keep their names in Latin letters everywhere; stages, items, moves, outfits and hats have names in every language, and a pun is replaced by one that works there. The words of the players' own scene stay (L-cancel, tech, DI, wavedash); Japanese has its own (着地キャンセル, 受け身, ずらし, 絶空).
+
+| English | Deutsch | Español | Français | Português | 日本語 |
+|---|---|---|---|---|---|
+| stage, stock | Arena, Leben | escenario, vida | arène, vie | arena, vida | ステージ, ストック |
+| fighter, opponent | Kämpfer, Gegner | luchador, rival | combattant, adversaire | lutador, rival | ファイター, 相手 |
+| hazards, items | Gefahren, Items | peligros, objetos | dangers, objets | perigos, itens | ギミック, アイテム |
+| knock-out | K. o. | K.O. | K.O. | nocaute, K.O. | 撃墜 |
+| shield, grab, ledge | Schild, Griff, Kante | escudo, agarre, borde | bouclier, saisie, bord | escudo, agarrão, borda | シールド, つかみ, ガケ |
+| light, strong attack | leichter, starker Angriff | ataque suave, fuerte | attaque légère, forte | ataque leve, forte | 弱い攻撃, 大攻撃 |
+| outfit, hat | Outfit, Hut | traje, sombrero | tenue, chapeau | roupa, chapéu | 衣装, 帽子 |
+| replay, unlocks | Replay, Freigespielt | repetición, desbloqueos | rediffusion, débloqués | replay, desbloqueios | リプレイ, 解放 |
+| Adventure, Classic, Events | Abenteuer, Klassisch, Events | Aventura, Clásico, Eventos | Aventure, Classique, Défis | Aventura, Clássico, Eventos | アドベンチャー, クラシック, イベント |
+| Competitive, Casual | Wettkampf, Locker | Competitivo, Casual | Compétition, Détente | Competitivo, Casual | 大会, カジュアル |
+| random | Zufall | al azar | au hasard | aleatório | おまかせ |
+
 ## Tuning targets (tests enforce these; don't change them without updating the test in the same review)
 | Target | Value |
 |---|---|

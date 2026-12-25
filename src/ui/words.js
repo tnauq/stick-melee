@@ -44,7 +44,7 @@ const LEAST = 0.68 /* of its size, but never more than 11 pixels */, tight = new
 function askSnug() { if (snugSoon) return; snugSoon = true; requestAnimationFrame(() => { snugSoon = false; snug(); }); }
 const textIn = q => { const L = [...q.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim() && e.offsetWidth); return L.length && ![...q.childNodes].some(n => n.nodeType === 3 && n.data.trim()) ? L : [q, ...L]; };
 let ruler = null; function tooWide(q) {   // some of its words reach into its edge, on either side (an element of the page can hold a text that is centred and too long without scrolling)
-  if (!ruler) ruler = document.createRange(); const c = q.getBoundingClientRect(), S = getComputedStyle(q), k = c.width / q.offsetWidth || 1, a = c.left + parseFloat(S.paddingLeft) * k - 1.5, z = c.right - parseFloat(S.paddingRight) * k + 1.5;
+  if (!ruler) ruler = document.createRange(); const c = q.getBoundingClientRect(), S = getComputedStyle(q), k = c.width / q.offsetWidth || 1, cut = 0.75 * ((/polygon\((\d+(?:\.\d+)?)px/.exec(S.clipPath) || [0, 0])[1]), a = c.left + Math.max(cut, parseFloat(S.paddingLeft)) * k - 1.5, z = c.right - Math.max(cut, parseFloat(S.paddingRight)) * k + 1.5;   // cut = its slanted edge
   return textIn(q).some(t => { if (t !== q && getComputedStyle(t).position === 'absolute') return false; ruler.selectNodeContents(t); const r = ruler.getBoundingClientRect(); return r.width > 0 && (r.left < a || r.right > z); });
 }
 const tooBig = q => q.scrollWidth > q.clientWidth + 1 || q.scrollHeight > q.clientHeight + 2 || (q.tagName === 'BUTTON' && tooWide(q));

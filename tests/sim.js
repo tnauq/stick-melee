@@ -8981,7 +8981,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
 }
 
 // ---------- 320. ROADMAP M2-ITM-00f: an "Items" button on the title (spec run 4022b72; after M2-ITM-00a) ----------
-// Spec: <button id="m-items"> after m-hazards in the Stage row; refreshMenu labels it "Items: Off / Very low / Low / Medium / High / Very high";
+// Spec: <button id="m-items"> after m-hazards in the Stage row; refreshMenu labels it "Items: Off / Very rarely / Rarely / Sometimes / Often / Very often" (reworded 2026-12-25: "Low" also means a quality and a loudness, and other languages need two words);
 // its tap cycles settings.items through Object.keys(ITEM_FREQ) (absent counts as off); MENU_ITEMS.menu lists it after m-hazards; saved by bindTap.
 {
   const R = tryVal(() => {
@@ -8989,8 +8989,8 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     for (let i = 0; i < 6; i++) { g.tapBtn('m-items'); labels.push(g.el('m-items').textContent); vals.push(g.settings.items); }
     const mi = g.opt("settingItems('quick')"); return { labels, vals, order: mi.indexOf('m-items') === mi.indexOf('m-hazards') - 1, html: g.opt('settingsHtml()').includes('<button id="m-items"></button>') };
   });
-  check('M2-ITM-00f: m-items reads "Items: Off" by default and taps cycle verylow, low, medium, high, veryhigh, off with labels Very low / Low / Medium / High / Very high / Off; it is on the Quick match tab of the settings right before m-hazards',
-    !!R && R.labels.join('|') === 'Items: Off|Items: Very low|Items: Low|Items: Medium|Items: High|Items: Very high|Items: Off' && R.vals.slice(1).join(' ') === 'verylow low medium high veryhigh off' && R.order && R.html, JSON.stringify(R));
+  check('M2-ITM-00f: m-items reads "Items: Off" by default and taps cycle verylow, low, medium, high, veryhigh, off with labels Very rarely / Rarely / Sometimes / Often / Very often / Off; it is on the Quick match tab of the settings right before m-hazards',
+    !!R && R.labels.join('|') === 'Items: Off|Items: Very rarely|Items: Rarely|Items: Sometimes|Items: Often|Items: Very often|Items: Off' && R.vals.slice(1).join(' ') === 'verylow low medium high veryhigh off' && R.order && R.html, JSON.stringify(R));
 }
 
 // ---------- 321. ROADMAP M3-SAVE-01c: player profiles in sm.profiles (data layer) (spec run 4022b72) ----------

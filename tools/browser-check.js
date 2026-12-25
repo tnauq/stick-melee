@@ -231,6 +231,7 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     const L = Object.values(got).filter(v => v !== 'not installed'); out.push('one match in every engine: ' + JSON.stringify(got)); if (new Set(L).size !== 1 || !/^\d+\/\d+$/.test(L[0])) fails.push('the same match differs between browsers: ' + JSON.stringify(got));
   }
   await require('./builder-pages.js').builderPages({ browser: b, visit, out, fails });   // M5-STG-01: the stage builder, with fingers and with the mouse
+  await require('./words-check.js').wordsCheck({ browser: b, url: file, out, fails, langs: ['xx', 'de', 'es', 'fr', 'pt', 'ja'], sizes: (lang, all) => (/en|xx/.test(lang) ? all : [all[0], all[3]]) });   // M5-L10N-01, -02: every screen in every language, and in one that is two fifths longer than English
   await require('./online-pages.js').onlinePages({ chromium, visit, out, fails });   // two, three and four pages that play with each other
   await b.close(); srv.close(); out.forEach(l => console.log(l));
   if (fails.length) { fails.forEach(f => console.log('FAIL  ' + f)); process.exitCode = 1; } else console.log('OK: browser check passed');

@@ -1,5 +1,5 @@
 // Every screen in every language, in a real page at every size (ROADMAP M5-L10N-01, -02): nothing sticks out at the sides, nothing lies on something else, no text is cut off inside its button, and a screen that needs no scrolling in English does not begin to.
-//   node tools/words-check.js [de es fr pt ja xx] [--size=667x375] [--shots=DIR]     (xx = every text two fifths longer)
+//   node tools/words-check.js [de es fr pt ja xx] [--size=667x375] [--shots=DIR]     (xx = every text two fifths longer; all of it: ten minutes. tools/browser-check.js takes xx at every size and the languages at the two smallest)
 const path = require('path'), SIZES = [[667, 375, true], [844, 390, true], [932, 430, true], [390, 844, true], [1024, 768, true], [1280, 720, false], [1366, 625, false]];
 const VIEWS = {   // [name, code that opens it, element]
   start: ["openScreen('start')", 'start'], menu: ['openMenu()', 'menu'], setup: ["(settings.p3 = 'volt', settings.teams = true, settings.handicap = 'on', openScreen('setup'))", 'setup'], stages: ["openScreen('stages')", 'stages'], rules: ["openScreen('rules')", 'rules'], itemlist: ["openScreen('itemlist')", 'itemlist'], solo: ["openScreen('solo')", 'solo'], events: ["openScreen('events')", 'events'],
@@ -10,7 +10,7 @@ const VIEWS = {   // [name, code that opens it, element]
 };
 async function wordsCheck({ browser, url, out, fails, langs, sizes = SIZES, shots = '' }) {
   const seen = {};
-  for (const lang of ['en', ...langs.filter(k => k !== 'en')]) for (const [w, h, touch] of sizes) {
+  for (const lang of ['en', ...langs.filter(k => k !== 'en')]) for (const [w, h, touch] of typeof sizes === 'function' ? sizes(lang, SIZES) : sizes) {   // sizes = a list, or for each language its own; English first, by which the others are measured
     const cx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, locale: 'en-US', reducedMotion: 'reduce' }), pg = await cx.newPage(), bad = []; pg.on('pageerror', e => bad.push('ERROR ' + e.message.slice(0, 120))); pg.on('dialog', d => d.accept('').catch(() => {})); await pg.goto(url); await pg.waitForFunction(() => window.__sm && document.getElementById('start').classList.contains('ready'));
     const S = c => pg.evaluate(q => { const v = __sm(q); return v === undefined || typeof v === 'object' ? null : v; }, c); await S("(settings.flatStage = true, settings.quality = 'low', settings.sound = false, saveData.openAll = true, 0)"); if (lang === 'xx') await S("speak('xx', { stretch: stretched, was: new Map() })"); else if (lang !== 'en' && !await pg.evaluate(k => __sm(`learnTongue('${k}')`), lang)) { fails.push(lang + ': no file'); await cx.close(); return; }
     for (const [name, [code, id]] of Object.entries(VIEWS)) {

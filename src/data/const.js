@@ -45,7 +45,7 @@ export const airMax = 5.0;
 export const airAccel = 0.6;
 export const PARTNER_DELAY = 6, PARTNER_FAR = [170, 190], PARTNER_NEAR = [64, 90];   // M2-ENG-04: how many updates the second body is behind the first one's buttons (Melee: 6); how far off (dx, dy) it stops copying, how near it starts again
 export const START_STOCKS = 4;
-export const VERSION = '1.3.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
+export const VERSION = '1.4.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
 export const BUILD = 'local';   // M3-UI-07: the deploy writes the commit here (guard-and-deploy.yml, only in the copy that goes to the site)
 export const SOURCE = '';   // M4-NET-06: the deploy writes the fingerprint of src/ here, in the same way: two games can only play the same match when it is the same one
 export const TIME_LIMIT = 8 * 60 * 60;

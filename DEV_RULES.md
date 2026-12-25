@@ -106,7 +106,7 @@ The game is native ES modules under `src/`, no build step (owner decisions 2 and
 1. `index.html` holds exactly **one** `<script>` element, `<script type="module">`, inline (never `src=`): one import, one call. New code goes into a module.
 2. Imports: one line each, named only, relative path, `.js`: `import { STAGES, arenaForm } from '../data/stages.js';`. No `import *`, no `as`, no default import, no `import()`.
 3. Exports: write `export` in front of the declaration: `export const`, `export let`, `export function`, `export class`. No `export default`, no `export { ... }` lists.
-4. Every top-level name is unique across all modules (the tests put every module in one scope; a duplicate is a SyntaxError there).
+4. Every top-level name is unique across all modules (the tests put every module in one scope; a duplicate is a SyntaxError there, and `tools/names.js` names both places).
 5. Every file under `src/` must be imported (directly or through another module) by `src/main.js` and must export something. A module nobody imports, or one that exports nothing, is refused (review a45eca0: a stub `src/main.js` drew a second game over the real one).
 6. **A module knows only what it declares or imports, and what it imports it can read, not write.** The tests cannot see a mistake here (they run everything in one scope); the page would break. `tools/names.js` finds it and `tools/check.sh` runs it. A variable that several files change has a function beside it: `matchStateTo('paused')`, `playersTo(L)`, `countdownTo(180)`; one that only its own file changes has none.
 7. **The match knows nothing of the page.** `src/sim`, `src/modes`, `src/fighters` and `src/data` import nothing from `src/ui`, `src/render`, `src/audio`, `src/input`, `src/net`, and use no `window`, `document` or storage: `src/sim/match.js` plays a whole match in plain Node (section 521). What it needs from outside it asks `HOST` for (`src/sim/world.js`): the presses of a person, a seed, "a match begins", "it is decided"; `src/main.js` plugs the page's answers in. What it has to say to eye and ear goes through `emit(...)`.
@@ -114,10 +114,18 @@ The game is native ES modules under `src/`, no build step (owner decisions 2 and
 9. Line counts and the 10 % shrink rule count `index.html` plus every `src/**/*.js` file, so moving code is not a shrink; deleting it is. The live site deploys `index.html` and `src/` together, and the guard restores both together (owner's [MANUAL] commit 00f9cec, 2026-12-18).
 10. Tools that need the game's names in a browser get the one source from `tools/page-server.js` (`__sm('...')`); `{ native: true }` serves the page as the players get it.
 
+## Other languages (ROADMAP M5-L10N-01, -02; owner session 2026-12-24)
+**Write English in the code, as ever.** There is no function to call: whatever reaches the page, a canvas, a question or the announcer is exchanged on its way out (`src/ui/words.js`). In return:
+1. **A new or changed text goes into `app/lang/en.json`** (key = the English text, letter by letter; value = a word on where it stands) **and, translated, into every other file there, in the same commit.** `{n}` stands for a number, `{0}` to `{5}` for anything else, which is looked up in its turn. "Stage: Lava Temple" needs no entry of its own: texts are taken apart at stops, colons, commas, " · ", " + ", " / " and brackets. `node tools/words.js check` tells what a file lacks; section 528 refuses a commit that leaves a table of the game (moves, items, events, hats ...) or a language behind.
+2. Terms and tone per language: GDD.md "Languages". Short beats exact: a label has the room of the English one and two fifths more.
+3. Code never reads words back from the page (`textContent === 'Off'`), never takes a text apart at its spaces, and never puts a sentence together from more pieces than the patterns know ("2 of 5 won" is one pattern, not three texts).
+4. What belongs to a person is not translated: name tags go through `cleanTag`; an element that shows somebody's own words gets `translate="no"`. A made-up name must not be a word of the game (section 528).
+5. New screens: `node tools/words-check.js xx de ja` (a line for the screen in `VIEWS` there).
+
 ## The same match everywhere (ROADMAP M4-DET-05; owner session 2026-12-23)
 An online match and a replay are played again from button presses alone. One number that comes out differently on another device, and two players see two different matches. So everything that `simStep()` reaches:
 - **Rolls no dice of its own:** no `Math.random`, `Date`, `performance.now`. CPUs draw from `cpuRand`, items from `itemRng`, a special from `roll(p, n)`.
-- **Counts exactly:** `import { Math } from './exact.js'` in every module of the simulation; no `**`, `Math.cbrt`, `log2`, `asin`, `acos`, `sinh`, `expm1` and their like there.
+- **Counts exactly:** `import { Math } from './exact.js'` in every module of the simulation; no `**`, `Math.cbrt`, `log2`, `asin`, `sinh`, `expm1` and their like there.
 - **Knows nothing of the device:** no window size, no key or touch state (presses come in as `p.input`), no settings but those in `SIM_SETTINGS`.
 - **Keeps its state where a snapshot finds it:** on the players, in `projectiles`, `items`, `platforms`, `solo.S` or a variable that `snapshot()`, `snapshotRing()`, `restore()`, `restoreFrom()` and `stateHash()` all know. A module-level cache is fine only if it can be thrown away at any moment.
 - **Shows and sounds nothing by itself:** `emit(...)`. A sound that is called directly is heard again every time an online match goes back.

@@ -2,6 +2,13 @@
 
 For players. The long list, for people who build it, is [CHANGELOG.md](CHANGELOG.md).
 
+## 1.4.0
+**New**
+- **Six languages:** English, German, Spanish, French, Portuguese (Brazil) and Japanese. All of it: the menus, every move, the lessons, the stories of the fighters, and the announcer. The game begins in the language of your device; you change it at the top of the settings.
+
+**Better**
+- A game that is played without a network keeps your language too, and no longer depends on how many files your browser counts.
+
 ## 1.3.0
 **New**
 - **Build your own stage** (Versus, Stage, My stages): ground, platforms and slopes, dragged into place with a finger or the mouse; pieces that move, spring, carry, give way or drop two at once; the scenery and the music of any stage you have. "Try it" goes straight into training and back.
