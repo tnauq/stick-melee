@@ -27,6 +27,7 @@ import { lobbyItems, onlineItems } from './online.js';
 import { CINEMA_ITEMS, replayItems } from './replays.js';
 import { screenItems } from './screens.js';
 import { seriesItems } from './series.js';
+import { itemWord } from './pictures.js';
 import { tagItems } from './tags.js';
 import { unlockItems } from './unlocks.js';
 import { $, bindTap, cssH, cssW, cycle, show, tellReader, told, wordsOf } from './page.js';
@@ -67,7 +68,7 @@ export function refreshMenu() { show('m-new', !Object.keys(saveData.learned || {
   $('m-ver').textContent = 'v' + VERSION;   // M4-REL-05a
   $('m-stage').textContent = settings.rndStage ? 'Random stage' : (STAGES[settings.stage] || STAGES.battlefield).name;   // M3-UI-11
   $('m-hazards').textContent = 'Hazards: ' + (settings.hazards ? 'On' : 'Off');   // M2-STG-03c
-  $('m-items').textContent = 'Items: ' + ({ off: 'Off', verylow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', veryhigh: 'Very high' }[settings.items] || 'Off');   // M2-ITM-00f
+  $('m-items').textContent = 'Items: ' + itemWord(settings.items);   // M2-ITM-00f
   $('m-players').textContent = settings.players === 2 ? '2 Players' : '1 vs CPU'; $('m-count').textContent = 'Fighters: ' + (2 + !!settings.p3 + !!settings.p4);   // M3-ENG-01
   $('m-blood').textContent = 'Blood: ' + (!settings.blood ? 'Off' : settings.bloodHue === 'dark' ? 'Dark' : 'On');
   $('m-sound').textContent = 'SFX: ' + (settings.sound ? settings.vol.sfx : 0) + '%';   // M3-AUD-04b

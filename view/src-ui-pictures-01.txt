@@ -50,7 +50,7 @@ export function wireUnlocks() {
   UNLOCKS.filter(u => !u.f).forEach(u => bindTap('v-' + u.id, () => { if (u.kind === 'fighter') { if (challenger() === u.id) startDare(u.id); return; } if (!isOpen(u.id)) return; if (u.kind === 'stage') { delete settings.rndStage; settings.stage = u.id; openScreen('stages'); return; } const own = (settings.wear || {})[whose()]; if (own) take('wear', whose(), own); if (settings.hat === u.id && !own) delete settings.hat; else settings.hat = u.id; refreshScreen(); }));
   bindTap('n-open', () => { if (saveData.openAll || !confirm('Open every fighter, stage and hat at once? This cannot be taken back.')) return; saveData.openAll = true; writeSave(); refreshScreen(); });
 }
-export function itemWord(k) { return { off: 'Off', verylow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', veryhigh: 'Very high' }[k] || 'Off'; }
+export function itemWord(k) { return { off: 'Off', verylow: 'Very rarely', low: 'Rarely', medium: 'Sometimes', high: 'Often', veryhigh: 'Very often' }[k] || 'Off'; }
 // Pictures: the fighters are drawn by the game itself on its own canvas and copied over, all within one frame.
 export function picTo(id, key) { const cv = $(id), c = cv && cv.getContext && shown[id] !== key ? cv.getContext('2d') : null; if (!c || !c.clearRect) return null; shown[id] = key; c.clearRect(0, 0, cv.width, cv.height); return c; }
 export function fighterPic(id, f, alt, slot, bust) {

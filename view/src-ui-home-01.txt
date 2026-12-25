@@ -10,10 +10,10 @@ export const SETTING_TABS = [
   ['save', 'App and saves', [['n-full', 'No bars of the browser around the picture'], ['n-install', 'On your home screen like an app'], ['n-save', 'Your settings and records as a file'], ['n-load', 'Bring back a saved file (replaces what is here)'], ['n-open', 'Every fighter, stage and hat at once, without playing for them'], ['n-fresh', 'All settings as on the first day; records stay'], ['n-crash', 'What went wrong when the game broke; stays on this device'], ['n-privacy', 'What the game knows about you: nothing, and who sees what online']]],
 ];
 export function settingsHtml() {
-  return screenHead('n-back', 'Settings') + `<div class="row s-wrap n-tabs">${SETTING_TABS.map(([k, name]) => btn('n-tab-' + k, name)).join('')}</div>`
+  return screenHead('n-back', 'Settings', btn('n-lang', '')) + `<div class="row s-wrap n-tabs">${SETTING_TABS.map(([k, name]) => btn('n-tab-' + k, name)).join('')}</div>`
     + SETTING_TABS.map(([k, , rows]) => `<div class="n-list hidden" id="n-list-${k}">${k === 'controls' ? '<div id="n-whose"></div>' : ''}${rows.map(([id, words]) => `<div class="n-row">${btn(id, '')}<span id="w-${id}">${words}</span></div>`).join('')}</div>`).join('');
 }
-export function settingItems(tab) { const T = SETTING_TABS.find(t => t[0] === tab) || SETTING_TABS[0]; return [...T[2].map(r => r[0]), ...SETTING_TABS.map(t => 'n-tab-' + t[0]), 'n-back']; }   // rows first: that is where the highlight starts
+export function settingItems(tab) { const T = SETTING_TABS.find(t => t[0] === tab) || SETTING_TABS[0]; return [...T[2].map(r => r[0]), ...SETTING_TABS.map(t => 'n-tab-' + t[0]), 'n-back', 'n-lang']; }   // rows first: that is where the highlight starts
 export function recordsHtml(keys, names) {
   return screenHead('h-back', 'Records', btn('h-who', 'Of: everybody', 'hidden') + btn('h-fighters', 'Fighters') + btn('h-unlocks', 'Unlocks')) + `<div id="h-grid"><button id="h-f-all" aria-label="All"><b>All</b><span>Total</span></button>${keys.map((k, i) => `<button id="h-f-${k}" aria-label="${names[i]}"><canvas id="h-i-${k}" width="150" height="112"></canvas><span>${names[i]}</span></button>`).join('')}</div>`
     + '<div class="h-cols"><div class="h-table" id="h-stats"></div><div class="h-table" id="h-solo"></div><div class="h-table" id="h-vs"></div></div>';

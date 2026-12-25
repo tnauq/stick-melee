@@ -3026,13 +3026,13 @@ spec: Capacitor wrapper, native haptics plugin (replacing `navigator.vibrate`, w
 done when: TestFlight and Play internal testing builds install and run a match with touch and with a Bluetooth pad.
 
 ### M5-L10N-01 Translation framework
-status: TODO
+status: DONE 801d912 ([MANUAL] owner session 2026-12-24: section 528, tools/words-check.js; the English text itself is the key)
 area: ui   deps: M3-UI-02   size: L
 spec: Every player-facing string goes through `t('key')` with an English base file. Language picker in Settings. Text expansion: every screen must fit with strings 40% longer (German) at all sizes. Right-to-left support is out of scope unless the owner asks.
 done when: a pseudo-locale (every string wrapped and lengthened by 40%) passes browser-check at all sizes.
 
 ### M5-L10N-02 First translations
-status: TODO
+status: DONE 801d912 ([MANUAL] owner session 2026-12-24: German, Spanish, French, Portuguese, Japanese)
 area: ui   deps: M5-L10N-01   size: M
 spec: Spanish, Portuguese (Brazil), French, German, Japanese (the largest Melee and mobile communities [verify]). Japanese needs a font fallback check in canvas text.
 done when: each language file covers 100% of keys; browser-check renders each at all sizes.
