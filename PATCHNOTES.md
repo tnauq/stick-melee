@@ -2,6 +2,16 @@
 
 For players. The long list, for people who build it, is [CHANGELOG.md](CHANGELOG.md).
 
+## 1.2.0
+**New**
+- **Online for up to four**, everyone for himself or in teams. "Play with friends" has places for four; an open game is for two until you say otherwise.
+- Somebody has to go, or his line breaks: with three or four in the match a CPU plays on in his place, for everybody at the same moment.
+- Come in the middle of a match, and you watch it and play the next one.
+- The host can give a place to somebody else.
+
+**Better**
+- When a match is given up, both of you are back in the room, ready to go again.
+
 ## 1.1.0
 **New**
 - **All-Star** (Solo; opens when you have cleared Classic with ten fighters): everybody there is, one by one, then in twos, then in threes, on a single life. What hurts stays with you. Between the rounds you sit by a camp fire, with three hearts for the whole way, and see who waits behind the gate.

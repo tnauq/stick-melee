@@ -47,7 +47,8 @@ import { refreshControls } from './keys.js';
 import { linked, playLinked, showReplays } from './cinema.js';
 import { closePhoto, homePhoto, openPhoto, photo, refreshPhoto, savePhoto } from './photo.js';
 import { closeHelp, helpWho, openHelp, refreshLearn, wireLearn } from './aids.js';
-import { askWord, hall, leaveLobby, lobby, netRules, netStage, openHall, refreshLetters, refreshLobby, refreshOnline, tellFar, wireOnline, word } from './lounge.js';
+import { hall, inRoom, lobby, netRules, setReady } from '../net/party.js';
+import { askWord, leaveLobby, netStage, openHall, refreshLetters, refreshLobby, refreshOnline, wireOnline, word } from './lounge.js';
 import { newTag, putTag, refreshTags, tagGoing, tagGoingTo, tagSlot, tagSlotTo, tagWears } from './names.js';
 import { showCup } from './cups.js';
 import { openSeries, refreshSeries, seriesFits, wireSeries } from './sets.js';
@@ -72,7 +73,7 @@ export function openScreen(k) {   // (exact name) k = one of SCREENS, null = the
   const from = screen; if (from === 'tracks' && k !== from) leaveRoom(); if (from === 'series' && k !== from) leaveSeries(); if (hall && (k === 'online' || !k || k === 'start')) leaveLobby(k); screenTo(k); if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSelTo(k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from))); menuSelStateTo(k || matchState); listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
 }
 export function backFrom() { return screen === 'letters' ? word.back : screen === 'series' ? (series && series.how === 'net' ? 'lobby' : series && series.how === 'cup' ? 'cup' : 'setup') : screen === 'shoot' ? shotFrom : screen === 'crash' && crashAsk ? null : screen === 'stages' && lobby.state === 'room' ? 'lobby' : SCREEN_BACK[screen]; }   // (exact name) where Back leads
-function leaveSeries() { if (!series) return; if (series.how !== 'net') { seriesTo(null); return; } if (lobby.state !== 'room') return; lobby.ready = [false, false]; tellFar({ t: 'ready', on: false }); }   // (exact name) Back on the screen of a set: online both are in the room again, and what has been struck stays struck
+function leaveSeries() { if (!series) return; if (series.how !== 'net') { seriesTo(null); return; } if (lobby.state === 'room') setReady(false); }   // (exact name) Back on the screen of a set: online both are in the room again, and what has been struck stays struck
 export function closeScreen() { if (!screen) return; screenTo(roomTrackTo(null)); SCREENS.forEach(id => show(id, false)); }
 export function saveNow() { refreshScreen(); saveSettings(); }
 export function ruleWords(r) { return r.mode === 'time' ? r.time + ' min, points' : (r.mode === 'stamina' ? r.hp + ' HP, ' : '') + r.stocks + (r.stocks === 1 ? ' stock' : ' stocks') + (r.time ? ', ' + r.time + ' min' : ''); }
@@ -127,7 +128,7 @@ const setWithout = L => { settings.rules = Object.assign({}, settings.rules, { w
 export function wireRooms() {   // once, when the page is there: its buttons and listeners
   bindTap('st-go', () => { if (linked !== null) playLinked(); else if (lobby.invited) openHall(); else openScreen(null); say('Stick Melee!'); });   // M3-UI-14
   bindTap('m-setup', () => openScreen('setup'));
-  bindTap('o-chars', () => { const k = net.me < 0 ? 'setup' : hall && hall.line ? 'lobby' : 'online'; openMenu(); openScreen(k); });
+  bindTap('o-chars', () => { const k = net.me < 0 ? 'setup' : inRoom() ? 'lobby' : 'online'; openMenu(); openScreen(k); });
   bindTap('o-stage', () => { openMenu(); openScreen('stages'); });
   bindTap('s-back', () => openScreen(null));
   bindTap('s-rules', () => openScreen('rules'));

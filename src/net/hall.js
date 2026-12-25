@@ -1,12 +1,12 @@
 import { newPost } from './mqtt.js';
 import { newKeys, sealWith, codePlace, toText64, fromText64 } from './seal.js';
 import { newLine } from './link.js';
-// Who has a game open, and how two players get a line to each other (M4-NET-05, M4-NET-06). Whoever opens a game is its server; the list is what the hosts call out at this moment, nobody keeps it. The topics:
-//   open      a host calls out its game, every few seconds and whenever somebody asks: { id, n (a running number), key, v, f, r, z, b }
+// Who has a game open, and how the players get a line to it (M4-NET-05, M4-NET-06). Whoever opens a game is its server; the list is what the hosts call out at this moment, nobody keeps it. The topics:
+//   open      a host calls out its game, every few seconds and whenever somebody asks: { id, k (a running number), key, z (region) and what the game says about itself: v, f, r, n, m, b, w }
 //   ask       somebody has come to look: hosts, call out
 //   code/...  a private game: whoever has its code asks here, and the host sends its card to him alone
-//   (b = two are playing there already, w = one may watch them: M4-NET-09)
-//   to/<id>   letters to one side: { t: 'card' | 'knock' | 'let' | 'no', from, n, ... }; the addresses in them are sealed (src/net/seal.js)
+//   to/<id>   letters to one side: { t: 'card' | 'knock' | 'let' | 'no', from, k, ... }; the addresses in them are sealed (src/net/seal.js)
+// Whoever knocks gets a line, as long as there is room: what he does here, play or watch, the game itself decides (src/net/party.js).
 const HALL_AT = 'stick-melee/1/', GAME_NAMES = [['Paper', 'Ink', 'Neon', 'Marble', 'Copper', 'Velvet', 'Thunder', 'Pencil', 'Crimson', 'Silver', 'Hollow', 'Lucky', 'Midnight', 'Electric', 'Golden', 'Wild'], ['Comet', 'Tiger', 'Lantern', 'Heron', 'Anchor', 'Dragon', 'Mango', 'Rocket', 'Cactus', 'Panther', 'Wizard', 'Turtle', 'Hammer', 'Raven', 'Pepper', 'Storm']];
 export const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CODE_SIZE = 5;   // without I, O, 0 and 1
 export const newCode = (n = CODE_SIZE) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => CODE_LETTERS[b & 31]).join('');
@@ -14,31 +14,31 @@ export const cleanCode = t => Array.from(String(t).toUpperCase()).filter(c => CO
 export function gameName(id) { let h = 7; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return GAME_NAMES[0][h >>> 8 & 15] + ' ' + GAME_NAMES[1][h >>> 16 & 15]; }   // a game among strangers has a made-up name: nobody gives his own away, and nobody can write something into the list
 export const REGIONS = ['Americas', 'Europe, Africa', 'Asia, Pacific'];
 export function regionOf(minutes) { const h = -minutes / 60; return h < -1.5 ? 0 : h < 4.6 ? 1 : 2; }   // from the distance of the device's clock to UTC, nothing else
-// H = { relays, stuns, open(url) -> a WebSocket, facts() -> { v, f, r } of the game that is called out, region, now(), later(f, ms) -> stop(), change() (something to show has changed),
-//   line(host) (there is a line now), sure(object), fast(bytes), shut(why) (the line is gone), fail(why) (there will be none: 'silent', 'full', 'no way', 'damaged', 'left'),
-//   room(n) -> may somebody watch, now that n already do?, guest(line, null | object | false) (one who watches is here | says something | is gone) }
+// H = { relays, stuns, open(url) -> a WebSocket, facts() -> what the card of the open game says, region, now(), later(f, ms) -> stop(), change() (something to show has changed), room(n) -> may one more come in, now that n have a line here?
+//   somebody else's game: line() (there is a line to it now), sure(object), fast(bytes), shut(why) (the line is gone), fail(why) (there will be none: 'silent', 'full', 'no way', 'damaged', 'left')
+//   the own game: guest(line, null | object | false) (somebody is here | says something | is gone), quick(line, bytes) (his presses) }
 export function newHall(H) {
-  const me = newCode(10), games = new Map(), timers = new Set(), guests = new Set(); let post = null, mine = null, L = null, seek = null, looking = false, gone = false, count = 0;
+  const me = newCode(10), games = new Map(), timers = new Set(), guests = new Set(), coming = new Set(); let post = null, mine = null, L = null, asked = null, seek = null, looking = false, gone = false, count = 0;   // guests: the lines into the own game, coming: those that are not open yet; L: the line into somebody else's
   const later = (f, ms) => { const stop = H.later(() => { timers.delete(stop); if (!gone) f(); }, ms); timers.add(stop); };
-  const tell = (to, o) => { if (post) post.post(HALL_AT + to, JSON.stringify(Object.assign({ n: ++count }, o))); }, plain = (o, k, n) => typeof o[k] === 'string' && o[k].length <= n && /^[\w-]+$/.test(o[k]);
-  const card = () => Object.assign({ id: me, key: mine.keys.pub, z: H.region, b: L ? 1 : 0, w: L && L.open && H.room && H.room(guests.size) ? 1 : 0 }, H.facts()), callOut = () => { if (mine && !mine.code) { mine.told = H.now(); tell('open', card()); } };
-  function connect(host, lost = H.fail, after = () => {}) {   // a new line, the only one to play on; lost(why) = it never opened; after() = it is over
-    let up = false; const X = newLine({ stuns: H.stuns, sure: o => { if (L === X) H.sure(o); }, fast: B => { if (L === X) H.fast(B); }, open: () => { if (L === X) { up = true; H.line(host); H.change(); } }, shut: why => { if (L !== X) return; L = null; after(); guests.forEach(X => X.close('left')); if (up) H.shut(why); else lost(why); callOut(); H.change(); } });
+  const tell = (to, o) => { if (post) post.post(HALL_AT + to, JSON.stringify(Object.assign({ k: ++count }, o))); }, plain = (o, k, n) => typeof o[k] === 'string' && o[k].length <= n && /^[\w-]+$/.test(o[k]);
+  const card = () => Object.assign({ id: me, key: mine.keys.pub, z: H.region }, H.facts()), callOut = () => { if (mine && !mine.code) { mine.told = H.now(); tell('open', card()); } };
+  function connect() {   // a line into somebody else's game
+    let up = false; const X = newLine({ stuns: H.stuns, sure: o => { if (L === X) H.sure(o); }, fast: B => { if (L === X) H.fast(B); }, open: () => { if (L === X) { up = true; H.line(); H.change(); } }, shut: why => { if (L !== X) return; L = null; if (up) H.shut(why); else H.fail(why); H.change(); } });
     L = X; return X;
   }
-  function visitor(after) {   // M4-NET-09: a line to somebody who only watches; it carries what he is told and nothing that the match waits for
-    const X = newLine({ stuns: H.stuns, sure: o => { if (guests.has(X)) H.guest(X, o); }, fast() {}, open: () => { if (!L || !L.open) { X.close('left'); return; } guests.add(X); H.guest(X, null); callOut(); H.change(); }, shut: () => { after(); if (!guests.delete(X)) return; H.guest(X, false); callOut(); H.change(); } });
-    later(() => { if (!X.open) X.close('no way'); }, 25000); return X;
+  function welcome(after, ms = 25000) {   // a line for somebody who comes into the own game
+    const X = newLine({ stuns: H.stuns, sure: o => { if (guests.has(X)) H.guest(X, o); }, fast: B => { if (guests.has(X)) H.quick(X, B); }, open: () => { coming.delete(X); guests.add(X); H.guest(X, null); callOut(); H.change(); }, shut: () => { after(); coming.delete(X); if (guests.delete(X)) H.guest(X, false); callOut(); H.change(); } });
+    coming.add(X); if (ms) later(() => { if (!X.open) X.close('no way'); }, ms); return X;
   }
-  const limit = (X, ms) => later(() => { if (L === X && !X.open) X.close('no way'); }, ms);
-  async function knocked(o) {   // somebody wants to play the game that is open here
+  const limit = (X, ms) => later(() => { if (L === X && !X.open) X.close('no way'); }, ms), room = () => H.room(guests.size + coming.size);
+  async function knocked(o) {   // somebody wants to come into the game that is open here
     if (!mine || !plain(o, 'from', 12) || !plain(o, 'key', 120) || !plain(o, 'box', 2000)) return; const G = mine, old = G.said.get(o.from), forget = () => { G.said.delete(o.from); };
-    if (old) { if (old !== true) tell('to/' + o.from, old); return; } const watch = () => !!L && L.open && !!H.room && H.room(guests.size); if (L && !watch()) { tell('to/' + o.from, { t: 'no', from: me }); return; }
-    G.said.set(o.from, true); const S = await sealWith(G.keys.own, o.key, G.code), B = await S.unlock(o.box); if (!B || (L && !watch()) || mine !== G) { forget(); return; }
-    const guest = !!L, X = guest ? visitor(forget) : connect(true, forget, forget); if (!guest) { limit(X, 25000); callOut(); H.change(); } try { const A = { t: 'let', from: me, box: await S.lock(await X.answer(B)) }; if (!guest && L !== X) return; G.said.set(o.from, A); tell('to/' + o.from, A); } catch (e) { X.close('damaged'); }
+    if (old) { if (old !== true) tell('to/' + o.from, old); return; } if (!room()) { tell('to/' + o.from, { t: 'no', from: me }); return; }
+    G.said.set(o.from, true); const S = await sealWith(G.keys.own, o.key, G.code), B = await S.unlock(o.box); if (!B || !room() || mine !== G) { forget(); return; }
+    const X = welcome(forget); try { const A = { t: 'let', from: me, box: await S.lock(await X.answer(B)) }; if (mine !== G) return; G.said.set(o.from, A); tell('to/' + o.from, A); } catch (e) { X.close('damaged'); }
   }
   async function knock(g, code) {   // the way in: my addresses, sealed, again and again until the host answers
-    const X = connect(false), keys = await newKeys(), S = await sealWith(keys.own, g.key, code), box = await S.lock(await X.offer()); let left = 6; if (L !== X) return;
+    const X = connect(), keys = await newKeys(), S = await sealWith(keys.own, g.key, code), box = await S.lock(await X.offer()); let left = 6; if (L !== X) return;
     const c = seek = { id: g.id, full: () => X.close('full'), let: async o => { if (c.done) return; const B = await S.unlock(o.box); if (!B || L !== X) return; c.done = true; await X.accept(B); limit(X, 15000); } };
     const again = () => { if (L !== X || X.open || c.done) return; if (left-- > 0) { tell('to/' + g.id, { t: 'knock', from: me, key: keys.pub, box }); later(again, 3000); } else X.close('silent'); }; again();
   }
@@ -60,16 +60,16 @@ export function newHall(H) {
       this.unhost(); start(); const keys = await newKeys(), place = code ? await codePlace(code) : ''; if (gone) return; mine = { code, place, keys, said: new Map(), told: 0 }; post.read(HALL_AT + (code ? 'code/' + place : 'ask')); callOut(); H.change();
     },
     unhost() { if (!mine) return; post.stop(HALL_AT + (mine.code ? 'code/' + mine.place : 'ask')); if (!mine.code) tell('open', { id: me, gone: 1 }); mine = null; },
-    join(g) { if (L) return; start(); knock(g, '').catch(damaged); },
+    join(g) { if (L) return; start(); knock(g, '').catch(damaged); }, tell: callOut,   // tell(): the card has changed
     async enter(code) {   // a private game: ask where its code leads, for three minutes (the friend may still be in the app he sent the code with), then knock there
       if (L) return; start(); const c = seek = { card: g => knock(g, code).catch(damaged) }, place = await codePlace(code); let left = 72;
       const again = () => { if (seek !== c) return; if (left-- > 0) { tell('code/' + place, { from: me }); later(again, 2500); } else { seek = null; H.fail('silent'); } }; again();
     },
     // Without any office: two pieces of text that the players pass on to each other themselves.
-    async invite() { const X = connect(true); return 'SM1' + toText64(await X.offer()); },
-    async reply(text) { const B = letter(text, 'SM1'), X = connect(false); return 'SM2' + toText64(await X.answer(B)); },
-    async accept(text) { const B = letter(text, 'SM2'); if (L) await L.accept(B); },
-    stop(why = 'left') { seek = null; guests.forEach(X => X.close(why)); if (L) L.close(why); },   // no line, and none on its way
+    async invite() { const old = asked, X = asked = welcome(() => { if (asked === X) asked = null; }, 0); if (old) old.close('left'); return 'SM1' + toText64(await X.offer()); },   // a guest whose line is passed on by hand
+    async reply(text) { const B = letter(text, 'SM1'), X = connect(); return 'SM2' + toText64(await X.answer(B)); },
+    async accept(text) { const B = letter(text, 'SM2'), X = asked; if (X) { await X.accept(B); later(() => { if (!X.open) { X.close('no way'); H.fail('no way'); } }, 20000); } },
+    stop(why = 'left') { seek = null; [...guests, ...coming].forEach(X => X.close(why)); if (L) L.close(why); },   // no line, and none on its way
     close() { if (gone) return; this.unhost(); this.stop(); gone = true; timers.forEach(f => f()); if (post) post.close(); },
   };
 }

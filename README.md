@@ -100,11 +100,12 @@ The computer has nine levels and a tenth for those who want to lose. It never re
 
 **Tournament:** 3 to 32 entrants, people and computers, single or double elimination. Matches between computers can be watched or skipped. The bracket is still there after the page was closed.
 
-**Online:** two players. Press **Online**, then **Go online**, and you see the open games; join one, or open your own. For a friend, make a private game and send its five-letter code, or the link, which leads straight into it. In the same room the other phone can scan the QR code on the screen.
-- The match runs directly between your two devices. There is no server of ours in between, nothing to pay for and nothing that can be switched off. Free public relays only help two players find each other.
+**Online:** two to four players, everyone for himself or in teams. Press **Online**, then **Go online**, and you see the open games; join one, or open your own. For friends, make a private game and send its five-letter code, or the link, which leads straight into it. In the same room the other phones can scan the QR code on the screen.
+- The match runs directly between your devices. There is no server of ours in between, nothing to pay for and nothing that can be switched off. Free public relays only help you find each other.
+- With three or four, somebody may leave or lose his line: a CPU plays on in his place, and the match goes on. Whoever comes in the middle watches until the next one.
 - Your buttons answer at once and the other side is guessed for a moment (rollback). Up to about 100 ms of ping feels close to playing in one room.
 - Two networks that let nobody in from outside, mostly mobile ones, cannot meet. The game says so when that happens; one of you in a Wi-Fi network usually helps.
-- Others can watch: whoever enters the code when both places are taken sees the match a second later, can wind back and move the camera. A game in the open list shows "Watch" if whoever opened it allows it.
+- Others can watch: whoever enters the code when all places are taken sees the match a second later, can wind back and move the camera. A game in the open list shows "Watch" if whoever opened it allows it.
 - If none of the relays answers, two messages sent by hand (chat, mail) connect you all the same: **Online > By hand**.
 
 **Replays:** the game remembers your last ten matches and keeps the ones you save. They can be wound back and forth, watched frame by frame with a free camera, and sent to somebody as a small file or as a **link** that opens the fight itself. The last seconds of one can be saved as a **film with sound** (wide, tall or square) or as a GIF.

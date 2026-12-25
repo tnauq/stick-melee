@@ -1,3 +1,11 @@
+## 2026-12-24T23:30:00-06:00 [MANUAL] 1.2.0: up to four online, teams, a CPU for whoever is gone (Claude, at the owner's request)
+- M5-NET-02 four online: `newDuel` (src/net/rollback.js) plays with 2 to 4 sides; src/net/party.js holds the room (the host keeps the list, the others tell him what they want), src/net/crew.js the lines (the guests get their own to each other through the host, who passes everything on until then), src/net/play.js the match. src/ui/lounge.js has only the screens left. No server, as before.
+- Somebody gives up, loses his line or falls silent: with more than two in the match the others put his last presses together and a CPU of level 5 takes his seat after the same update in every game (`tapes.leave`, `handOver` in src/sim/match.js); the replay shows it too. Also when it is the host.
+- M5-NET-03 teams online: the host switches them on, with or without hits among mates; everybody picks his side.
+- Rooms for 2, 3 or 4; whoever comes in the middle has his place, watches, and plays the next one; the host can give a place to somebody else.
+- After a match that was given up, or whose line broke, both are in the room again instead of the list.
+- tools/names.js refuses a name that stands at the top level of two modules; tools/online-pages.js is the online part of the browser check, now with four real pages, two of which are closed in the middle. Section 526, and 496, 497, 511, 517 brought over.
+
 ## 2026-12-24T21:30:00-06:00 [MANUAL] 1.1.0: All-Star, replays as links, clips, simple controls (Claude, at the owner's request)
 - M5-MODE-03 All-Star: src/modes/star.js (rounds, camp, what is kept), src/ui/allstar.js (the wall, what leads from round to round), stage `camp` with its scene (src/render/scene-camp.js, camp.js) and music (tools/music/songs/camp.js, app/music/camp). `estimate` numbers measured with a level 9 CPU in the person's place. New hat "Campfire". Section 522.
 - M5-NET-04 replay links: src/ui/links.js. A predicting packer of our own, a fifth smaller than zip on these tapes: a minute of two people with pads takes about 5,000 characters of the 8,000 allowed. Checked field by field like a file. Section 523.
