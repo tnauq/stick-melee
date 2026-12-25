@@ -1,0 +1,87 @@
+export function hitSound(a, opts) {   // M3-AUD-01 (exact name): a held tool, an electric move, else the attacker's own way of hitting; a shot has none
+  if (opts.electric || opts.effect === 'electric') return 'zap'; if (!a.attackType || !a.s) return undefined; const m = ownMove(a), T = m && m.tool; return T ? { bat: 'slab', neon: 'zap', pan: 'bell' }[T] || 'snap' : voiceOf(a.fighter).hit;
+}
+// Shield health, rolls/spot dodge/air dodge, grabs + throws, landing lag + L-cancel,
+// techs + knockdown, ledge options, charged heavies. Everything that isn't an attack
+// runs as a timed "action" with optional intangibility frames.
+export function shieldLight(p) { const s = (p.input && p.input.shieldPress) || 1; return Math.max(0, Math.min(1, (1 - s) / 0.7)); }   // 0 = hard, 1 = lightest
+export function shieldRadius(p) { return 16 + 26 * Math.max(0, p.shieldHP / SHIELD_MAX) * (1 + shieldLight(p)); }   // M1-DEF-01a: light shield up to 2x the HP part (estimate, GDD deviations)
+export function shieldCentre(p) {   // M1-DEF-02a/b: sim bubble centre, tilted by the analog stick (keyboard: no tilt)
+  const inp = p.input || {};
+  let tx = inp.analog ? (inp.stickX || 0) / STICK.smash : 0, ty = inp.analog ? (inp.stickY || 0) / STICK.smash : 0;
+  const m = Math.hypot(tx, ty); if (m > 1) { tx /= m; ty /= m; }
+  const off = SHIELD_TILT * Math.max(0, 42 - shieldRadius(p));
+  return { x: p.x + tx * off, y: p.y - 18 + (p.leg ? p.leg.drop : 0) + ty * off };
+}
+export function shieldPoked(v, h) {   // M1-DEF-02a: the connecting hitbox circle misses the bubble = shield poke
+  if (!(v.shielding || v.shieldStun > 0) || !h) return false;
+  const c = sized(v, shieldCentre(v));
+  return Math.hypot(h.x - c.x, h.y - c.y) > h.r + shieldRadius(v) * ((v.s && v.s.scale) || 1);
+}
+export function chainGrab(p) {   // M2-FTR-HOOK (exact name): how far out the end of a thrown grab is in this update (0 = nothing to see)
+  const a = p.action, C = a && (a.type === 'grab' || a.type === 'dashgrab') ? actionData(p, a.type).chain : null; if (!C || a.t < C[0]) return a && a.type === 'hold' && p.grabInfo && p.grabInfo.far > 34 ? p.grabInfo.far : 0; const u = a.t - C[0] + 1, n = C[1] - C[0] + 1; return u <= n ? 40 + (C[2] - 40) * Math.min(1, u / 6) : Math.max(0, C[2] * (1 - (u - n) / 14));
+}
+export function isIntangible(p) {
+  if (p.intangible > 0) return true;
+  if (p.attackFrame > 0 && p.attackType) { const m = ownMove(p); if (m && m.inv && p.attackFrame >= m.inv[0] && p.attackFrame <= m.inv[1]) return true; }   // M2-FTR-ZIP: moves with intangible frames
+  const a = p.action, inv = a && (a.inv || actionData(p, a.type).inv);
+  return !!(inv && a.t >= inv[0] && a.t <= inv[1]);
+}
+export function struck(a, op) { return !!(a.hits && a.hits.includes(op.id)); }   // M3-ENG-01: a getup, slide or ledge attack hits everybody in reach, each once
+export function strike(a, op) { a.hit = true; (a.hits = a.hits || []).push(op.id); }
+export function ledgeSide(p) { const b = platforms[p.ledgeBody || 0] || platforms[0]; return p.x < b.x + b.w / 2 ? -1 : 1; }   // M2-STG-08c: the side of the body whose ledge p holds (main body: WORLD_W / 2 as before)
+export function throwData(p, kind) { return Object.assign({}, THROWS[kind], p.s && p.s.throws && p.s.throws[kind]); }
+export function releaseGrab(holder, launchVictim) {
+  const g = holder.grabInfo; holder.grabInfo = null;
+  if (!g) return;
+  const v = players[g.victim];
+  if (v.action && v.action.type === 'grabbed') v.action = null;
+  if (launchVictim) { v.vx = holder.facing * 5; v.vy = -5; v.onGround = false; holder.vx = -holder.facing * 2; }
+}
+export function shieldBreak(p) {
+  emit('sfx', 'shieldBreak');
+  startAction(p, 'shieldbreak', { dur: Math.max(0, 400 - Math.floor(p.hp)) + 90 });   // M0-DEF-01b: Melee (400 - %) + 90
+  p.shieldHP = 0; p.vy = -9; p.onGround = false;
+  emit('fx', 'ring', p.x, p.y - 20, { dur: 18, color: '#0ff', r: 20 });   // M4-DET-02b
+}
+// Called when a player touches down this frame.
+export function endHitstun(p) { p.hitstun = 0; p.tumble = false; }   // M1-ENG-02e: the hit family's exit (exact name)
+export function clankCheck() {
+  for (let i = 0; i < players.length; i++) {
+    for (let j = i + 1; j < players.length; j++) {
+      const a = players[i], b = players[j]; if (allied(i, j)) continue;
+      const getBoxes = (q) => {
+        if (!(q.stocks > 0 && q.hitstop === 0 && q.onGround && !q.attackAir && q.attackType)) return [];
+        const hbs = activeHitboxes(q), defs = moveBoxes(q);
+        return hbs.map(box => {
+          const data = atkData(q, defs[box.k]);
+          if (data.grab || defs[box.k].noHit) return null;
+          return Object.assign({}, box, { dmg: data.dmg || 0 });
+        }).filter(Boolean);
+      };
+      const boxesA = getBoxes(a), boxesB = getBoxes(b);
+      let da = -1, db = -1, overlapped = false;
+      for (const b1 of boxesA) for (const b2 of boxesB) {
+        if (Math.hypot(b1.x - b2.x, b1.y - b2.y) < b1.r + b2.r) {
+          overlapped = true;
+          da = Math.max(da, b1.dmg);
+          db = Math.max(db, b2.dmg);
+        }
+      }
+      if (!overlapped) continue;
+      const lag = hitlagFrames(Math.max(da, db));
+      if (da <= db + CLANK_RANGE) {
+        startAction(a, 'rebound', { dur: Math.ceil(0.559 * (da + 10)) });
+        a.hitstop = lag; a.vx = 0;
+      }
+      if (db <= da + CLANK_RANGE) {
+        startAction(b, 'rebound', { dur: Math.ceil(0.559 * (db + 10)) });
+        b.hitstop = lag; b.vx = 0;
+      }
+      emit('sfx', 'block');
+      emit('particles', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20, 6, 0, ['#fff', '#ffe066']);
+      emit('fx', 'clank', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20);   // M3-ART-02a
+    }
+  }
+}
+

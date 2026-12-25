@@ -49,4 +49,5 @@ export function standings(players, sideOf, r) {
   const cmp = (a, b) => { for (let i = 0; i < a.key.length; i++) if (a.key[i] !== b.key[i]) return b.key[i] - a.key[i]; return a.side - b.side; };
   return [...S].map(([side, L]) => ({ side, ids: L.map(p => p.id), key: key(L) })).sort(cmp);
 }
+export function newTally() { return { koOf: {}, peak: 0, combo: 0, comboDmg: 0, shield: 0 }; }   // next to p.stats: KOs by victim, highest percent, longest combo (hits, damage), updates behind a shield
 

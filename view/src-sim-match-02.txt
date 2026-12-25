@@ -1,0 +1,30 @@
+export function restartMatch() {
+  HOST.fresh(); matchFramesTo(0); projectilesTo([]); itemsTo([]); itemRngTo(mulberry32(3)); itemLastFTo(0);   // M2-ENG-03a M2-ITM-00a: the same item stream every match until M4-DET-03 makes the seed a match input; M2-ITM-00h
+  cpuRngTo(players.map(() => mulberry32(HOST.seed())));   // M4-DET-01a: new seeds each match (the one Math.random left in the sim; M4-DET-03 makes the seed a match input)
+  players.forEach((p, i) => { const f = p.fighter, alt = p.alt, hat = p.hat, set = p.trailSet, lead = p.lead; for (const k of Object.keys(p)) delete p[k]; Object.assign(p, freshBody(i)); if (lead !== undefined) p.lead = lead; if (alt) p.alt = alt; if (hat) p.hat = hat; if (set) p.trailSet = set; setFighter(p, f); });
+  players.forEach(p => { p.staleQueue = []; p.stocks = rules.mode === 'time' ? 1 : rules.stocks; p.attackType = null; p.helpless = false; p.pending = null; p.heavy = false; p.djCancel = null; p.jumpsquat = 0; p.hitstop = 0; p.shielding = false; p.facing = p.id === 0 ? 1 : -1; });
+  resetPositions(); if (lineup) players.forEach(p => { p.facing = p.x < platforms[0].x + platforms[0].w / 2 ? 1 : -1; }); if (mains !== players) placePartners();
+  slowmoTo(0);
+  players.forEach(p => { p.action = null; endLedge(p); p.grabInfo = null; p.shieldHP = SHIELD_MAX; p.trail = []; p.intangible = 0; p.twinkle = 0; });
+  players.forEach(p => { p.stats = { kos: 0, falls: 0, sds: 0, dealt: 0, taken: 0, lcTry: 0, lcOk: 0, techTry: 0, techOk: 0, moves: {} }; p.tally = newTally(); p.lastHitBy = -1; p.creditT = 0; p.groundT = 0; });   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
+  matchStateTo("playing");
+  suddenDeathOnTo(false); winSideTo(null);
+  suddenDeathMsgTTo(0);
+  players.forEach(specialStart);
+  if (solo) { solo.S = {}; solo.best = false; solo.M.start(solo.S, soloApi); if (mains !== players) placePartners(); }
+}
+export function setLineup(slots, ff) {   // M3-ENG-01 (exact name): makes the players of the next match; the first two objects stay the same ones
+  const n = slots ? slots.length : 2;
+  lineupTo(slots ? { slots, seats: seatsOf(slots), teams: teamsOn(slots), ff: ff === undefined ? settings.ff === true : !!ff } : null);
+  while (players.length < n) players.push(JSON.parse(PLAYER_INIT[players.length])); players.length = n; players.forEach(p => { delete p.lead; });
+  while (inState.length < n) inState.push(mkInState()); inState.length = n;
+  if (slots) slots.forEach((q, i) => { setFighter(players[i], q.f); players[i].alt = q.alt; });
+  else { setFighter(players[0], settings.p1); setFighter(players[1], settings.p2); const A = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0); players[0].alt = A[0]; players[1].alt = A[1]; }   // M2-COS-01
+  for (let i = 0; i < n; i++) if (players[i].s.partner || (slots && slots[i].pair)) {   // pair: this slot may become one of two bodies later
+    const q = freshBody(players.length); q.lead = i; q.alt = players[i].alt; setFighter(q, players[i].fighter); players.push(q); }   // M2-ENG-04
+  mainsTo(players.length > n ? players.slice(0, n) : players);
+}
+function placePartners() {   // M2-ENG-04 (exact name): at the start of a match the second bodies stand beside the first
+  players.forEach(q => { if (q.lead === undefined) return; const p = players[q.lead]; q.stocks = p.stocks > 0 && p.s.partner ? 1 : 0; q.facing = p.facing; q.x = p.x - 34 * p.facing; q.y = p.y; q.color = p.color; });
+}
+

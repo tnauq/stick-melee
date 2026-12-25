@@ -1,0 +1,254 @@
+// Bodies: where arms, legs, head and weapon are in every pose, and what of them hits and can be hit.
+import { Math } from './exact.js';
+import { SPECIAL_MOVES } from '../data/actions.js';
+import { ARM_POSES, ATTACK_ARMS, FOREARM, UPPER_ARM } from '../data/arms.js';
+import { attacks } from '../data/attacks.js';
+import { CHARGE_BONUS, SQUAT_FRAMES, STANDUP_FRAMES } from '../data/const.js';
+import { FIGHTERS } from '../data/fighters.js';
+import { HITBOXES } from '../data/hitboxes.js';
+import { AIR_LEGS, GROUND_STANCE, SHIN, THIGH } from '../data/legs.js';
+import { ballEnd, boxLive, ownMove, poseAt } from './kit.js';
+import { players } from './world.js';
+import { actionData } from './moves.js';
+
+for (const t in HITBOXES) attacks[t].hitboxes = HITBOXES[t];
+// World-space hitbox circles of p's current attack; empty outside its active frames.
+export function activeHitboxes(p) {
+  if (!p.attackFrame || !p.attackType || !attacks[p.attackType]) return [];
+  const atk = atkData(p);
+  if (p.attackFrame <= atk.startup || p.attackFrame > atk.startup + atk.active) return [];
+  const hand = handWorld(p), foot = footWorld(p);
+  const list = [], fr = p.attackFrame - heavyShift(p, atk);
+  moveBoxes(p).forEach((h, k) => {   // M2-ENG-02: k = the circle's index in moveBoxes(p); a circle with `frames` is live only on those
+    if (!boxLive(h, fr)) return;
+    const o = h.joint === 'hand' ? hand : h.joint === 'foot' ? foot : h.joint === 'foot2' ? feetWorld(p)[1] : h.joint === 'head' ? headWorld(p) : h.joint === 'weapon' ? weaponAt(p, h.at) : h.joint === 'tip' && p.sp && p.sp.x !== undefined ? { x: hand.x + (p.sp.x - hand.x) * (h.at || 1), y: hand.y + (p.sp.y - hand.y) * (h.at || 1) } : { x: p.x, y: p.y };   // tip = the end of a chain or line (p.sp.x, p.sp.y), at = how far out
+   
+    const z = (p.s && p.s.scale) || 1, at = z === 1 ? { x: o.x + (h.dx || 0) * p.facing, y: o.y + (h.dy || 0) } : h.joint === 'body' ? sized(p, { x: p.x + (h.dx || 0) * p.facing, y: p.y + (h.dy || 0) }) : { x: o.x + (h.dx || 0) * p.facing * z, y: o.y + (h.dy || 0) * z };
+    list.push({ x: at.x, y: at.y, r: h.r * z, k });
+  });
+  if (p.hbPrev && p.hbPrev.type === p.attackType && p.hbPrev.frame === p.attackFrame - 1 && p.hbPrev.list) {
+    list.forEach(h => { const q = p.hbPrev.list.find(o => o.k === h.k); if (q) { h.px = q.x; h.py = q.y; } });
+  }
+  return list;
+}
+export function moveBoxes(p) { const m = ownMove(p); return (m && m.hitboxes) || (attacks[p.attackType] && attacks[p.attackType].hitboxes) || []; }   // M2-ENG-02 (exact name): the circles of p's move, its kit's or the shared ones
+export function heavyShift(p, atk) { return p.heavy ? atk.startup - ((ownMove(p) || {}).startup ?? attacks[p.attackType].startup) : 0; }   // a heavy move's longer startup moves its frame windows back
+// Light vs heavy: tap the button = light, hold it HEAVY_HOLD frames = heavy.
+// On the ground, heavy A is a different move (smash). Aerials and specials get a heavy version:
+// slower and stronger.
+function heavyOf(a) {
+  return Object.assign({}, a, {
+    startup: a.startup + 3, recovery: a.recovery + 4,
+    dmg: Math.round(a.dmg * 1.4), bkb: a.bkb * 1.15, kbg: a.kbg * 1.1,
+    selfVel: a.selfVel && a.selfVel * 1.35, rise: a.rise && a.rise * 1.25, stomp: a.stomp && a.stomp * 1.2, autocancel: a.autocancel && a.autocancel + 7
+  });
+}
+function powerIn(p, own) { const k = (FIGHTERS[p.fighter] || {}).power || 1; return p.s.power === k ? own : own * p.s.power / k; }   // M2-FTR-MIMIC (exact name): a swallowed move keeps the power of the one who did it first (`power` in the move), times what his own size does to his
+export function atkData(p, hb) {
+  let a = attacks[p.attackType];
+  const ov = p.s && ownMove(p);   // per-fighter unique moves (FIGHTERS[key].moves), the picked variant and temporary overrides
+  if (ov) a = Object.assign({}, a, ov);
+  if (hb) {
+    if (hb.dmg != null) a = Object.assign({}, a, { dmg: hb.dmg });
+    if (hb.bkb != null) a = Object.assign({}, a, { bkb: hb.bkb });
+    if (hb.kbg != null) a = Object.assign({}, a, { kbg: hb.kbg });
+    if (hb.angle != null) a = Object.assign({}, a, { angle: hb.angle });
+    for (const k of ['setKB', 'electric', 'effect', 'shield']) if (hb[k] != null) a = Object.assign({}, a, { [k]: hb[k] });   // M2-ENG-02
+  }
+  if (p.heavy) a = heavyOf(a);
+  const mult = (p.chargeMult || 1) * (a.power ? powerIn(p, a.power) : p.s ? p.s.power : 1);
+  if (mult !== 1) a = Object.assign({}, a, { dmg: Math.round(a.dmg * mult) });
+  return p.sp && p.sp.dmg != null ? Object.assign({}, a, { dmg: p.sp.dmg }) : a;   // a counter's strike carries its own damage
+}
+// ---------- Articulated arms (shoulder -> elbow -> hand) ----------
+// Angles in degrees, facing-local, y down. S: 0 = hanging down, 90 = forward, 180 = up, <0 = behind.
+// E: elbow bend relative to the upper arm, 0 = straight, + bends forward/up. Clamped 0..150.
+const clampE = e => Math.max(0, Math.min(150, e));
+// Target arm angles for a player this frame: { nS, nE, fS, fE, snap }
+function armTarget(p) {
+  const t = poseClock(p);
+  const pose = (P) => ({ nS: P.near[0], nE: P.near[1], fS: P.far[0], fE: P.far[1] });
+  const ap = actionPose(p);
+  if (ap) return Object.assign({}, ap.arms, { snap: !!(p.action && /grab|throw|pummel|ledgeattack/.test(p.action.type)) });
+  if (p.ledge) return pose(ARM_POSES.ledge);
+  const kp = kitPose(p); if (kp && kp.arms) return { nS: kp.arms[0], nE: kp.arms[1], fS: kp.arms[2], fE: kp.arms[3], snap: true };   // M2-ENG-02
+  if (p.attackFrame > 0 && p.attackType && ATTACK_ARMS[p.attackType]) {
+    const atk = atkData(p), A = atk.arms || ATTACK_ARMS[p.attackType], f = p.attackFrame;
+    if (f <= atk.startup) return { nS: A.wind[0], nE: A.wind[1], fS: A.far[0], fE: A.far[1] };
+    if (f <= atk.startup + atk.active) { const fs = A.farStrike || A.far; return { nS: A.strike[0], nE: A.strike[1], fS: fs[0], fE: fs[1], snap: true }; }
+    // recovery: fall through to the movement pose and ease back
+  }
+  if (p.tumble) {
+    const ph = t * 0.35;
+    return { nS: Math.sin(ph) * 90, nE: 60 + Math.sin(ph * 1.3) * 30, fS: Math.sin(ph + Math.PI) * 90, fE: 60 + Math.sin(ph * 1.3 + Math.PI) * 30 };
+  }
+  if (p.hitstun > 0) return pose(ARM_POSES.hitstun);
+  if (p.shielding) return pose(ARM_POSES.shield);
+  if (p.teeter && p.onGround) return pose(ARM_POSES.teeter);
+  if (p.onGround && p.moonT > 0) return pose(ARM_POSES.moonwalk);   // M1-ART-01b
+  if (p.onGround && p.turnT > 0) return pose(ARM_POSES.turn);
+  if (!p.onGround) {
+    if (p.helpless) return pose(ARM_POSES.helpless);
+    if (p.fastFalling) return pose(ARM_POSES.fastfall);
+    return pose(p.vy < 0 ? ARM_POSES.jump : ARM_POSES.fall);
+  }
+  if (Math.abs(p.vx) > p.s.dash * 0.7) {
+    const ph = t * 0.185;
+    return { nS: 10 + Math.sin(ph + Math.PI) * 50, nE: 80, fS: 10 + Math.sin(ph) * 50, fE: 80 };
+  }
+  const bob = Math.sin(t * 0.075) * 4;   // idle, walking and crouching keep the guard up
+  if (p.s.guard) return { nS: p.s.guard[0] + bob, nE: p.s.guard[1], fS: p.s.guard[2] + bob, fE: p.s.guard[3] };   // M2-ENG-09: a kit's own guard (a sword held forward)
+  return { nS: ARM_POSES.idle.near[0] + bob, nE: ARM_POSES.idle.near[1], fS: ARM_POSES.idle.far[0] + bob, fE: ARM_POSES.idle.far[1] };
+}
+function kitPose(p) {   // M2-ENG-02 (exact name): the pose of p's move from its kit's keyframes, else null
+  const m = p.attackFrame > 0 && !p.action ? ownMove(p) : null;
+  return m && m.poses ? poseAt(m.poses, p.attackFrame - (p.heavy ? heavyShift(p, atkData(p)) : 0), p.s.snap) : null;
+}
+function poseClock(p) { const n = p.s && p.s.snap; return n ? p.animT - p.animT % n : p.animT; }   // M2-FTR-GLITCH (exact name): the clock of standing, walking and falling; a kit with `snap` moves on every so many updates only
+// Called once per sim frame (skipped during hitstop, so swings freeze on impact).
+export function updateArms(p) {
+  p.animT++;
+  const tg = armTarget(p);
+  const k = p.s && p.s.snap ? 1 : tg.snap ? 0.7 : 0.45; // ~3 frames to settle, strikes land faster
+  if (!p.arm) p.arm = { nS: tg.nS, nE: tg.nE, fS: tg.fS, fE: tg.fE };
+  for (const key of ['nS', 'nE', 'fS', 'fE']) p.arm[key] += (tg[key] - p.arm[key]) * k;
+  p.arm.nE = clampE(p.arm.nE); p.arm.fE = clampE(p.arm.fE);
+  if (p.s.look === 'shroom') { const o = capTarget(p); p.lid = p.lid === undefined ? o : p.lid + (o - p.lid) * 0.5; }   // M2-FTR-SHROOM
+  if (p.s.look === 'chest') { const o = lidTarget(p); p.lid = p.lid === undefined ? o : p.lid + (o - p.lid) * (p.attackFrame > 0 ? 0.6 : 0.35); if (!(p.attackFrame > 0)) for (const q of ['nS', 'fS']) p.arm[q] -= 360 * Math.round((p.arm[q] - tg[q]) / 360); }   // M2-FTR-MIMIC
+  if (p.s.weapon) { const q = kitPose(p) || (p.action && p.action.type === 'taunt' ? poseAt(p.action.poses || actionData(p, 'taunt').poses, p.action.t) : null), H = p.s.weapon.hold, w = q && q.w !== undefined ? q.w : (H && H[p.crouching ? 'crouch' : p.shielding ? 'shield' : p.onGround ? '' : 'air']) || p.s.weapon.rest || 0; if (p.s.weapon.slide) { const g = q && q.g !== undefined ? q.g : p.s.weapon.grip; p.wg = p.wg === undefined ? g : p.wg + (g - p.wg) * k; if (Math.abs(w - p.wa) > 180) p.wa += 360 * Math.round((w - p.wa) / 360); }   // M2-FTR-LANCER: a pole slides through the hands; whole turns of it are forgotten
+    p.wa = p.wa === undefined ? w : p.wa + (w - p.wa) * k; }   // M2-ENG-09: the weapon's angle off the forearm, eased like the arm
+}
+function capTarget(p) {   // M2-FTR-SHROOM (exact name): how far the cap is off his head: the pose's `o`, else the air under it
+  const q = kitPose(p); if (q && q.o !== undefined) return q.o; if (p.hitstun > 0 || p.tumble) return 0.5; return p.onGround ? (p.landT > 0 ? -0.18 : 0) : Math.max(-0.1, Math.min(0.5, p.vy * 0.04));
+}
+function lidTarget(p) {   // M2-FTR-MIMIC (exact name): how far the lid is open: the pose's `o`, else what he is doing; below 0 = shut tight, eyes and all
+  const q = kitPose(p) || (p.action && p.action.type === 'taunt' ? poseAt(p.action.poses || actionData(p, 'taunt').poses, p.action.t) : null); if (q && q.o !== undefined) return q.o; const t = p.animT;
+  if (p.shielding || p.action && /roll|spotdodge|airdodge|tech/.test(p.action.type)) return 0; if (p.hitstun > 0 || p.tumble) return 0.55 + 0.35 * Math.sin(t * 0.7); if (p.action && /hold|pummel/.test(p.action.type)) return 0.1 + 0.25 * Math.max(0, Math.sin(t * 0.4));
+  return p.onGround ? 0.22 + 0.06 * Math.sin(t * 0.075) + Math.min(0.14, Math.abs(p.vx) * 0.02) * Math.abs(Math.sin(t * 0.3)) : p.vy < 0 ? 0.12 : 0.42;
+}
+// Joint positions in facing-local space relative to the shoulder.
+export function armJoints(S, E) {
+  const s = S * Math.PI / 180, e = (S + clampE(E)) * Math.PI / 180;
+  const ex = UPPER_ARM * Math.sin(s), ey = UPPER_ARM * Math.cos(s);
+  return { ex, ey, hx: ex + FOREARM * Math.sin(e), hy: ey + FOREARM * Math.cos(e) };
+}
+// ---------- Articulated legs (hip -> knee -> foot) ----------
+// Angles in degrees, facing-local, y down. H: hip angle, 0 = straight down, + = forward.
+// K: knee bend, 0 = straight, + folds the shin BACK (knees only bend one way). Clamped 0..150.
+// On the ground, feet are planted with 2-bone IK; in the air, legs use fixed FK poses.
+const clampK = k => Math.max(0, Math.min(150, k));
+// Body tilt (degrees) and head height; shared by the sim (for foot planting) and the renderer.
+// Grounded crouch (hold down, standing still). Used by poses and by hitTest (crouching ducks high attacks).
+function isCrouched(p) {
+  return p.onGround && !p.attackFrame && !p.action && !p.shielding && !p.hitstun && !!(p.input && p.input.down) && Math.abs(p.vx) < 1.5;
+}
+function isCrawling(p) { return p.onGround && p.crouching && p.crouchT > SQUAT_FRAMES && !!p.s && p.s.crawl > 0 && Math.abs(p.vx) > 0.1 && !p.attackFrame && !p.action && !p.hitstun; }   // M2-MECH-01c (exact name): deriveState's 'crawl' condition, live within the update
+// Low profile: crouching or sliding. High attacks (the haymaker) pass over it.
+export function isLowProfile(p) {
+  return p.onGround && (p.crouching || isCrouched(p) || !!(p.action && p.action.type === 'slide'));
+}
+export function bodyPose(p) {
+  const t = poseClock(p);
+  let tilt = 0, headY = -50, pivot = 0;
+  const attacking = p.attackFrame > 0;
+  const ap = actionPose(p);
+  if (ap) {
+    if (ap.type === 'runbrake') return { tilt: 18 * p.facing, headY: -48, pivot: 0 };
+    return { tilt: ap.tilt || 0, headY: -50, pivot: ap.pivot || 0 };
+  }
+  if (p.ledge) return { tilt: -12, headY: -45 };
+  if (p.tumble) tilt = (t * 0.476 * 180 / Math.PI) % 360 * p.facing;
+  else if (attacking) {
+    const T = { jab: 4, ftilt: 8, utilt: 4, dtilt: 15, nair: 5, fair: 7, bair: -7, dair: 20, fsmash: 5, usmash: -18, uair: -15, dashatk: 10, dsmash: 10, nspecial: 8, sspecial: 6, uspecial: -10, dspecial: 18 };
+    tilt = (T[p.attackType] || 6) * p.facing;   // lean is relative to facing
+    const um = atkData(p);                      // per-fighter unique-move look (FIGHTERS[key].moves): lean / spin
+    if (um.lean !== undefined) tilt = um.lean * p.facing; if (um.pivot) pivot = um.pivot; if (um.headY) headY = um.headY;   // M2-FTR-GOLEM: what a spinning move turns around, and how far the head is pulled in
+    const kp = kitPose(p); if (kp && kp.lean !== undefined) tilt = kp.lean * p.facing;   // M2-ENG-02
+    if (um.spin && p.attackFrame > um.startup) tilt = Math.min(1, (p.attackFrame - um.startup) / (um.active + 6)) * 360 * um.spin * p.facing;
+    if (p.sp && p.sp.tilt !== undefined) tilt = p.sp.tilt;   // M2-ENG-02: a special may turn the whole body (world degrees)
+    if (p.attackType === 'dtilt') headY = -42;
+  } else if (p.hitstun > 0) tilt = 15 * p.facing;
+  else if (!p.onGround) tilt = (p.vy < -2 ? -8 : (p.vy > 2 ? 6 : 0)) * p.facing;
+  else if (isCrawling(p)) { tilt = 24 * p.facing; headY = -36; }   // M2-MECH-01c: the body leans low over the crawl
+  else if (isCrouched(p)) { tilt = 14 * p.facing; headY = -40; }
+  else if (Math.abs(p.vx) > 1.5) tilt = p.facing * 10;
+  else headY = -50 + Math.sin(t * 0.093) * 1.5;
+  return { tilt, headY, pivot };
+}
+// Solve a 2-bone leg so the foot lands on (tx, ty) in facing-local space. Returns [H, K] in degrees.
+function solveLeg(tx, ty) {
+  const d = Math.max(1, Math.min(THIGH + SHIN - 0.001, Math.hypot(tx, ty)));
+  const a = Math.atan2(tx, ty);
+  const A = Math.acos(Math.max(-1, Math.min(1, (d * d + THIGH * THIGH - SHIN * SHIN) / (2 * d * THIGH))));
+  const H = a + A; // knee forward
+  const kx = THIGH * Math.sin(H), ky = THIGH * Math.cos(H);
+  const shin = Math.atan2(tx - kx, ty - ky);
+  return [H * 180 / Math.PI, clampK((H - shin) * 180 / Math.PI)];
+}
+// Facing-local foot target for a world-relative offset (forward-positive fx, fy down), undoing body tilt.
+function plantFoot(p, tiltDeg, fx, fy) {
+  const th = tiltDeg * Math.PI / 180;
+  const wx = fx * p.facing, wy = fy;
+  const rx = wx * Math.cos(th) + wy * Math.sin(th);
+  const ry = -wx * Math.sin(th) + wy * Math.cos(th);
+  return solveLeg(rx * p.facing, ry);
+}
+function legTarget(p) {
+  const t = poseClock(p);
+  const bp = bodyPose(p);
+  const fk = L => ({ nH: L.near[0], nK: L.near[1], fH: L.far[0], fK: L.far[1], drop: 0 });
+  const ap = actionPose(p);
+  if (ap) {
+    if (ap.fk || !p.onGround) { const F = ap.fk || [25, 35, -10, 25]; return { nH: F[0], nK: F[1], fH: F[2], fK: F[3], drop: ap.drop || 0 }; }
+    const drop = ap.drop || 0, floor = 40 - drop;
+    const n = plantFoot(p, bp.tilt, ap.stance.near, floor), f = plantFoot(p, bp.tilt, ap.stance.far, floor);
+    return { nH: n[0], nK: n[1], fH: f[0], fK: f[1], drop, planted: true };
+  }
+  if (p.ledge) return fk(AIR_LEGS.ledge);
+  const kp = kitPose(p); if (kp && kp.legs) return { nH: kp.legs[0], nK: kp.legs[1], fH: kp.legs[2], fK: kp.legs[3], drop: kp.drop, snap: true };   // M2-ENG-02
+  if (!p.onGround) {
+    if (p.tumble) { const ph = t * 0.3; return { nH: Math.sin(ph) * 60, nK: 70 + Math.sin(ph * 1.4) * 30, fH: Math.sin(ph + 2) * 60, fK: 70 + Math.sin(ph * 1.4 + 2) * 30, drop: 0 }; }
+    if (p.attackFrame > 0 && AIR_LEGS[p.attackType]) {
+      const L = AIR_LEGS[p.attackType], atk = atkData(p);
+      if (L.strikeNear && p.attackFrame > atk.startup && p.attackFrame <= atk.startup + atk.active + 4)
+        return { nH: L.strikeNear[0], nK: L.strikeNear[1], fH: L.strikeFar[0], fK: L.strikeFar[1], drop: 0, snap: true };
+      return fk(L);
+    }
+    if (p.hitstun > 0) return fk(AIR_LEGS.hitstun);
+    if (p.helpless) return fk(AIR_LEGS.helpless);
+    if (p.fastFalling) return fk(AIR_LEGS.fastfall);
+    return fk(p.vy < 0 ? AIR_LEGS.jump : AIR_LEGS.fall);
+  }
+  // Grounded: plant both feet on the floor (y = 40 below the hip, raised by the hip drop).
+  let st = p.s.stand || GROUND_STANCE.idle, drop = st.drop, nearLift = 0, farLift = 0, nearX, farX;   // M2-FTR-OGRE: a kit's own way of standing (`stand`)
+  const atkStance = p.attackFrame > 0 && GROUND_STANCE[(ownMove(p) || {}).stance || p.attackType];   // M2-FTR-BRICK: a kit move may stand like another one
+  if (atkStance) {
+    st = atkStance; drop = st.drop;
+    if (st.windDrop && p.attackFrame <= atkData(p).startup) drop = st.windDrop;
+    if (st.sweep) {   // foot travels from sweep[0] to sweep[1] across the active frames
+      const atk = atkData(p), k = Math.max(0, Math.min(1, (p.attackFrame - atk.startup) / Math.max(1, atk.active)));
+      st = { near: st.sweep[0] + (st.sweep[1] - st.sweep[0]) * ease(k), far: st.far };
+    }
+  } else if (p.hitstun > 0) { st = GROUND_STANCE.hitstun; drop = st.drop; }
+  else if (p.jumpsquat > 0) { st = GROUND_STANCE.jumpsquat; drop = st.drop; }
+  else if (p.moonT > 0) { st = GROUND_STANCE.moonwalk; drop = st.drop; }   // M1-ART-01b
+  else if (p.turnT > 0) { st = GROUND_STANCE.turn; drop = st.drop; }
+  else if (p.landT > 0) { st = GROUND_STANCE.land; drop = st.drop * p.landT / 4; }
+  else if (p.shielding) { st = GROUND_STANCE.shield; drop = st.drop; }
+  else if (isCrouched(p)) { st = GROUND_STANCE.crouch; drop = st.drop * Math.min(1, (p.crouchT || SQUAT_FRAMES) / SQUAT_FRAMES); }   // M1-MOV-05a: squat lowers over 3 frames
+  else if (p.standT > 0 && Math.abs(p.vx) <= 0.5) { st = GROUND_STANCE.crouch; drop = st.drop * p.standT / (STANDUP_FRAMES + 1); }   // M1-MOV-05a: stand-up rises over 6 frames
+  nearX = st.near; farX = st.far;
+  if ((!p.attackFrame || (ownMove(p) || {}).walks) && Math.abs(p.vx) > 1.5 && p.jumpsquat === 0 && !(p.moonT > 0)) {   // M1-ART-01b: the moonwalk keeps its stance (it slides backward faster than 1.5)
+    // Run cycle: feet stride +/-22, the swinging foot lifts up to 12.
+    const ph = t * 0.185;
+    nearX = Math.sin(ph) * 22; farX = Math.sin(ph + Math.PI) * 22;
+    nearLift = Math.max(0, Math.cos(ph)) * 12; farLift = Math.max(0, Math.cos(ph + Math.PI)) * 12;
+    drop = 6; // hips low enough that a full stride still reaches the floor
+  }
+  if (isCrawling(p)) { const ph = t * 0.2; st = GROUND_STANCE.crawl; drop = st.drop; nearX = st.near + Math.sin(ph) * 10; farX = st.far - Math.sin(ph) * 10; nearLift = Math.max(0, Math.cos(ph)) * 4; farLift = Math.max(0, -Math.cos(ph)) * 4; }   // M2-MECH-01c: the crawl stance, feet shuffling +-10
+  const floor = 40 - drop;
+  const n = plantFoot(p, bp.tilt, nearX, floor - nearLift);
+  const f = plantFoot(p, bp.tilt, farX, floor - farLift);
+  return { nH: n[0], nK: n[1], fH: f[0], fK: f[1], drop, planted: true };
+}
+// Called once per sim frame, after hitstop (so legs freeze on impact too).

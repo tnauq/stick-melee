@@ -1,0 +1,122 @@
+export function onLand(p, was) {
+  hardLanding(currentStage, p, was.vy, livingApi);
+  p.djRise = false;
+  p.ledgeInvUsed = false;
+  if (p.action && /grabbed|hold|pummel|throw|ledge/.test(p.action.type)) return;
+  if (was.tumble && slotOf(p).idle) { p.hitstun = 0; p.vx *= 0.3; startAction(p, 'knockdown'); emit('shake', 3); return; }   // it never techs
+  if (was.tumble) {
+    const fastApproach = p.cpu && p.cpu.delay && p.cpu.delay.length && Math.abs((p.cpu.delay[0].x || 0) - p.x) < 80;
+    const cpuTech = isCpu(p) && cpuRand(p) < cpuLv(p).tech * (p.cpu && p.cpu.frames > (cpuLv(p).reactFrames || 20) ? 1 : 0.6) * (fastApproach ? 1.3 : 1);
+        const tt = gameMode === 'training' && isCpu(p) ? training.tech : 'cpu';   // M1-CPU-10a: the training Tech option replaces the roll
+        if (tt !== 'cpu') {
+          p.hitstun = 0; p.techT = 0;
+          if (tt === 'none') { p.vx *= 0.3; startAction(p, 'knockdown'); emit('shake', 3); return; }
+          const d = tt === 'left' ? -1 : tt === 'right' ? 1 : 0;
+          if (d) startAction(p, 'techroll', { dir: d }); else startAction(p, 'tech');
+          emit('sfx', 'tech'); emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });
+          return;
+        }
+        if (p.stats) p.stats.techTry++;   // M3-STAT-01d: a tumble landing (the training Tech option returned above)
+        if (p.techT > 0 || cpuTech) {
+          if (p.stats) p.stats.techOk++;   // M3-STAT-01d: teched (tech or tech roll)
+      const human = !isCpu(p);   // in 2-player versus P2 tech-rolls with its own stick
+      const dir = human ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(cpuRand(p) * 3)] : 0);
+      p.hitstun = 0; p.techT = 0;
+      if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
+      emit('sfx', 'tech');
+      emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });   // M4-DET-02b
+    } else {
+      p.hitstun = 0; p.vx *= 0.3;
+      startAction(p, 'knockdown');
+      emit('shake', 3);   // M4-DET-02a
+    }
+    return;
+  }
+  if (p.hitstun > 0 && was.kbSpeed > LAND_CANCEL_SPEED) endHitstun(p);   // M1-ENG-02e: a fast landing ends a non-tumble hitstun (Melee); slower, it carries over
+  if (p.attackFrame > 0) { const B = specialOf(p); if (B && B.onLand && B.onLand(p, atkData(p), simApi)) return; }   // M2-ENG-02
+  if (p.attackFrame > 0 && p.attackAir && AIR_LANDING_LAG[p.attackType] !== undefined) {
+    const acEarly = AC_EARLY[p.attackType], acLate = atkData(p).autocancel;   // M1-ATK-04: autocancel windows (aerials only)
+    if (acEarly && (p.attackFrame <= acEarly || (acLate && p.attackFrame >= acLate))) { startAction(p, 'landing', { dur: 4 }); emit('sfx', 'land'); return; }
+    let lag = (atkData(p).landingLag !== undefined ? atkData(p).landingLag : AIR_LANDING_LAG[p.attackType]) + (p.heavy ? 6 : 0);
+    const stomp = p.attackType === 'dspecial', shockR = stomp ? (atkData(p).shockR || 70) : 70;   // read before startAction clears attackType
+    const LH = atkData(p).landingHit;   // M2-MECH-03a (exact field name): the aerial's landing hitbox, read before startAction clears attackType
+    if (p.stats) p.stats.lcTry++;   // M3-STAT-01c: an aerial landing with landing lag
+    if (gameMode === 'training' && !isCpu(p)) training.lc.total++;
+    const noL = atkData(p).noLCancel;   // M2-FTR-GLITCH: an aerial that no button shortens
+    if (p.lcancelT > 0 && !noL) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; if (p.stats) p.stats.lcOk++; if (gameMode === 'training' && !isCpu(p)) training.lc.ok++; emit('sfx', 'lcancel'); }
+    else if (settings.autoLCancel && !noL && !isCpu(p)) lag = Math.ceil(lag / 2);   // M3-A11Y-04b: assisted, no flash / sound / count; Competitive turns it off (M3-RULE-01)
+    startAction(p, 'landing', { dur: lag });
+    if (stomp) emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: GLOW[p.fighter] || SPECIAL_COLOR, r: shockR });
+    if (LH) players.forEach(op => { if (op !== p && op.stocks > 0 && mayHit(p.id, op) && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && circleHitsCapsule(p.x, p.y + 30, LH.r, hurtCapsule(op))) queueHit(p, op, LH.dmg, LH.bkb, LH.angle, LH.kbg); });   // M2-MECH-03a: one hit on landing, applied in this update's hit pass
+    return;
+  }
+  if (was.airdodge) { startAction(p, 'landing', { dur: 10, slide: true }); return; } // wavedash
+  if (was.helpless) { startAction(p, 'landing', { dur: 10 }); return; }
+  if (!p.action && p.attackFrame === 0 && p.hitstun === 0) startAction(p, 'landing', { dur: 4 });   // M1-ENG-02e: no landing action under a carried-over hitstun
+  emit('sfx', 'land', p.fighter);
+}
+// Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
+// Melee rules: auto-drop after LEDGE_HANG_MAX frames; at 100%+ the getup/roll/attack take LEDGE_SLOW_EXTRA more frames (same intangibility).
+export function endLedge(p) { p.ledge = false; p.ledgeT = 0; }   // M1-ENG-02f: the ledge family's exit (exact name); keeps the ledge intangibility and ledgeGrabs
+export function ledgeOptions(p) {
+  const inp = p.input || {};
+  const side = ledgeSide(p), toward = -side;
+  let opt = null;
+  if (p.ledgeT >= LEDGE_HANG_MAX) opt = 'drop';
+  else if (p.ledgeT >= 6) {
+    if (inp.jumpPressed) opt = 'jump';
+    else if (inp.attackPressed || inp.specialPressed) opt = 'attack';
+    else if (inp.shieldPressed) opt = 'roll';
+    else if (inp.move * toward > 0.3) opt = 'getup';
+    else if (inp.move * side > 0.3 || inp.down) opt = 'drop';
+  }
+  if (!opt) return false;
+  const hang = p.ledgeT; endLedge(p); p.fastFalling = false;   // M1-ENG-02f
+  if (opt === 'jump') { startAction(p, 'ledgejump', { side, x0: p.x, y0: p.y, dur: p.hp >= 100 ? 20 : 15 }); p.facing = toward; }
+  else if (opt === 'drop') { p.vy = 2; p.jumps = p.s.airJumps; p.noLedgeT = hang >= LEDGE_HANG_MAX ? 30 : LEDGE_REGRAB_LOCK; }
+  else {
+    const type = opt === 'getup' ? 'ledgegetup' : opt === 'roll' ? 'ledgeroll' : 'ledgeattack';
+    const d = actionData(p, type), b = p.hp >= 100 && d.slow ? d.slow : d;
+    startAction(p, type, { side, x0: p.x, y0: p.y, dur: b.dur, inv: b.inv, hitWin: b.hitWin });
+    p.facing = toward;
+  }
+  return true;
+}
+// Inputs that matter during an action. Returns true if the action consumed the frame.
+export function actionInput(p, inp) {
+  const a = p.action;
+  if (a.type === 'runturn' && inp.jumpPressed && p.onGround) { p.facing = a.dir; p.action = null; p.jumpsquat = 2; return; }   // M1-MOV-11a: 2 = what a standing jump reaches on its press update
+  if (a.type === 'shieldrelease' && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 2; return; }
+  if ((a.type === 'runbrake' || a.type === 'slide') && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 2; return; }
+  if (a.type === 'taunt') { const H = actionData(p, 'taunt').hit; if (H && a.t === H.f) foesOf(p).forEach(q => { if (q.stocks > 0 && !isIntangible(q) && circleHitsCapsule(p.x + p.facing * H.dx, p.y + H.dy, H.r, hurtCapsule(q))) queueHit(p, q, H.dmg, H.bkb, H.angle, H.kbg, { move: 'taunt' }); }); }   // M2-FTR-SLICK: a taunt that touches (kit actions.taunt.hit)
+  if (a.type === 'runbrake' && p.onGround && inp.shieldPressed) { p.action = null; p.shielding = true; return; }   // M1-MOV-02: shield out of run brake
+  if (a.type === 'runbrake' && p.onGround && inp.grabPressed) { startAction(p, 'grab'); return; }   // M1-MOV-02: standing grab out of run brake
+  if (a.type === 'runbrake' && p.onGround && ((inp.attackPressed && inp.up) || (inp.cstick && inp.cstick.y < 0 && -inp.cstick.y > Math.abs(inp.cstick.x)))) { p.action = null; startAttack(p, 'usmash', false); return; }   // M1-MOV-02b: up-smash out of run brake (uncharged)
+  if (a.type === 'walltech' && inp.jumpPressed && p.s.wallJump && !p.wallJumped) { const m = platforms[0]; p.wallDir = a.dir || (p.x < m.x + m.w / 2 ? -1 : 1); p.action = null; p.intangible = 0; wallJump(p); return; }   // M2-STG-08e: away from the wall it teched on
+  if (a.type === 'shieldbreak' && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) a.dur -= 3;   // M0-DEF-01b: mash -3 frames per input
+  if (a.type === 'grabbed') {
+    const h = players[a.by];
+    if (h.grabInfo && !(h.grabInfo.hurt > 0) && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) { h.grabInfo.timer -= 6; p.struggleT = 6; }
+  } else if (a.type === 'hold' && a.t >= 6) {
+    if (inp.attackPressed) startAction(p, 'pummel');
+    else {
+      let kind = null;
+      if (inp.stickY < -0.5) kind = 'uthrow';
+      else if (inp.stickY > 0.5) kind = 'dthrow';
+      else if (Math.abs(inp.stickX) > 0.5) kind = Math.sign(inp.stickX) === p.facing ? 'fthrow' : 'bthrow';
+      if (kind) startAction(p, 'throw', { kind });
+    }
+  } else if (a.type === 'asleep' || a.type === 'stunned') {   // M1-HIT-04a/b: mashing wakes sooner (the same inputs as a grab struggle)
+    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;
+  } else if (a.type === 'frozen') {   // M1-HIT-04c: mashing breaks the ice sooner (the same inputs as a grab struggle)
+    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;
+  } else if (a.type === 'buried') {   // M1-HIT-04d: mashing digs out sooner
+    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;
+  } else if (a.type === 'knockdown' && a.t >= 10) {
+    if (Math.abs(inp.stickX || 0) >= 0.6) startAction(p, 'techroll', { dir: Math.sign(inp.stickX) });   // M1-DEF-06a: getup roll toward the held stick (estimate: tech-roll data, GDD deviations)
+    else if (inp.attackPressed || inp.specialPressed) startAction(p, 'getupattack');   // M1-DEF-06b
+    else if (inp.jumpPressed || inp.shieldPressed || inp.up) startAction(p, 'getup');
+  }
+  return true;
+}
+

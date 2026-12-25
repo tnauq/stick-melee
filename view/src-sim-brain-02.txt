@@ -1,0 +1,45 @@
+function cpuGround(c, t, M, inp) {   // M2-STG-14 (exact name): a CPU on a living stage: away from where it will hurt, over what comes along the ground, over a hole; true = this update is spent on it
+  if (!(STAGES[currentStage] || {}).lives || c.ledge || c.hitstun > 0 || c.hitstop > 0 || c.attackFrame > 0 || c.action || c.jumpsquat > 0 || c.stocks <= 0) return false; const m = platforms[0], lv = cpuLevelNum(), lo = m.x + 20, hi = m.x + m.w - 20;
+  if (c.wet && !c.onGround) { const P = platforms.filter(q => !q.gone && q.y < c.y + 30).sort((a, b) => Math.abs(a.x + a.w / 2 - c.x) - Math.abs(b.x + b.w / 2 - c.x))[0]; if (P) { cpuStick(inp, Math.sign(P.x + P.w / 2 - c.x), 0); if (M.frames % 20 === 0) { inp.jump = inp.jumpPressed = true; M.jumpHold = 14; } return true; } }   // out of the water
+  if (!c.onGround || lv < 2) return false; const wall = platforms.find(q => q.main && q !== m && !q.gone && c.onPlat === 0 && q.y < m.y - 20 && q.y + q.depth > m.y - 60 && Math.sign(q.x + q.w / 2 - c.x) === Math.sign(t.x - c.x) && Math.min(Math.abs(q.x - c.x), Math.abs(q.x + q.w - c.x)) < 60 && Math.abs(t.x - c.x) > 60); if (wall && !wall.wall && cpuRand(c) < 0.2) { inp.jump = inp.jumpPressed = true; M.jumpHold = c.s.jumpsquat + 12; cpuStick(inp, Math.sign(t.x - c.x), 0); return true; }   // something stands in the way
+  if (c.onPlat !== 0) return false; const L = badGround(currentStage, livingApi, 24 + lv * 5).filter(q => Math.abs(c.x - q.x) < q.r); if (!L.length) return false;
+  if (L.some(q => q.jump)) { if (L.some(q => q.now || !q.wide)) { inp.jump = inp.jumpPressed = true; M.jumpHold = c.s.jumpsquat + 14; } return true; } const a = Math.min(...L.map(q => q.x - q.r)), b = Math.max(...L.map(q => q.x + q.r)); if (a <= lo && b >= hi) return false; cpuStick(inp, a > lo && (b >= hi || c.x - a < b - c.x) ? -1 : 1, 0); return true;
+}
+function cpuLeaks(c, t, inp) {   // M3-BOSS-02 (exact name): a CPU steps out from under a joint that is about to burst, away from a cable and off a pool under current (off any pool, when nobody is near); true = this update is spent on it
+  const every = leakEvery(); if (!every || !c.onGround || c.ledge || c.hitstun > 0 || c.hitstop > 0 || c.attackFrame > 0 || c.action || c.jumpsquat > 0) return false;
+  const L = STAGES.mainframe.leaks, Q = leaksAt(matchFrames, L, every), m = platforms[0], x = c.x - m.x, low = c.onPlat === 0, bad = [], q = Q.pool; if (Q.pour && Q.pour.t > -56) bad.push([Q.pour.x, L.w / 2 + 30]); if (low && q && (q.live || q.soon || Math.abs(t.x - c.x) > 220)) bad.push([q.x, L.poolW / 2 + 18]); if (low && Q.wire && Q.wire.t > -50) bad.push([Q.wire.x, L.wireR + 34]);
+  const on = bad.filter(([a, r]) => Math.abs(x - a) < r); if (!on.length) return false; const lo = Math.min(...on.map(([a, r]) => a - r)), hi = Math.max(...on.map(([a, r]) => a + r)); cpuStick(inp, lo > 24 && (hi > m.w - 24 || x - lo < hi - x) ? -1 : 1, 0); return true;
+}
+function cpuLava(c, M, inp) {   // M2-STG-09 (exact name): a CPU goes up to a platform that stays dry before the lava arrives; true = this update is spent on it
+  if (lavaTop(matchFrames + 100) > 1e5 || c.ledge || c.hitstun > 0 || c.hitstop > 0 || c.attackFrame > 0) return false; const hot = Math.min(lavaTop(), lavaTop(matchFrames + 60), lavaTop(matchFrames + 100)), feet = c.y + 40, dry = platforms.filter(q => !q.gone && q.y < hot - 8);
+  if (c.onGround ? feet < hot - 6 : dry.some(q => q.y >= feet - 4 && c.x > q.x + 12 && c.x < q.x + q.w - 12)) return false;   // stands dry, or will land dry
+  const cost = q => Math.abs(q.x + q.w / 2 - c.x) + Math.max(0, feet - q.y) * 0.7, up = dry.sort((a, b) => cost(a) - cost(b))[0]; if (!up) return false;
+  const dx = up.x + up.w / 2 - c.x, over = Math.abs(dx) < up.w / 2 - 22; if (M.jumpHold > 0) { M.jumpHold--; inp.jump = true; } cpuStick(inp, over ? Math.sign(dx) * (c.onGround || Math.abs(dx) < 12 ? 0 : 0.4) : Math.sign(dx), 0);
+  if (c.onGround) { if (over && c.jumpsquat === 0 && !c.action) { inp.jump = inp.jumpPressed = true; M.jumpHold = c.s.jumpsquat + 14; } }
+  else if (feet > up.y - 6 && c.vy > -1.5) { if (c.jumps > 0) { inp.jump = inp.jumpPressed = true; } else if (!c.helpless && feet > hot - 70) { cpuStick(inp, Math.sign(dx) * (over ? 0.3 : 1), -1); inp.specialPressed = true; } }
+  return true;
+}
+function partnerCopy(q, p, late) {   // M2-ENG-04 (exact name): what she presses while she is near him: his buttons of 6 updates ago. A press that finds her busy (hurt, landing, held) waits for up to 20 updates: that is a desync. A grab is his alone
+  const inp = Object.assign({}, late), press = inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.cstick, stuck = q.hitstun > 0 || q.hitstop > 0 || q.shieldStun > 0 || !!q.action; inp.grabPressed = false;
+  if (q.late && --q.late.t <= 0) q.late = null; if (press && stuck) q.late = { inp: Object.assign({}, inp), t: 20 }; else if (q.late && !stuck && actionable(q)) { const o = q.late.inp; q.late = null; return o; }
+  if (!press && !q.late && q.onGround && p.onGround && actionable(q) && !inp.shield && !inp.down && Math.abs(p.y - q.y) < 60) {   // on her feet and nothing to do: with his stick at rest she closes up and turns with him, on the run she keeps step
+    if (p.grabInfo) { const back = (p.x - q.x) * p.facing; if (back > 20) cpuStick(inp, p.facing * (back > 60 ? 1 : 0.5), 0); else { cpuStick(inp, 0, 0); q.facing = p.facing; } return inp; }   // he holds somebody: she steps up beside him
+    const now = p.input || {}, d = p.x - 34 * p.facing - q.x, runs1 = Math.abs(now.stickX || 0) >= STICK.move; if (runs1 && Math.sign(d) === Math.sign(now.stickX) && Math.abs(d) > 12) cpuStick(inp, Math.sign(d), 0); else if (!runs1 || Math.abs(d) < 60) { if (Math.abs(d) > 16) cpuStick(inp, Math.sign(d) * (Math.abs(d) > 60 ? 1 : 0.5), 0); else { cpuStick(inp, 0, 0); if (q.facing !== p.facing && Math.abs(q.vx) < 1) q.facing = p.facing; } }
+  }
+  return inp;
+}
+function partnerAlone(q, p) {   // M2-ENG-04 (exact name): cut off from him: beside the stage, in trouble or with somebody near she thinks for herself, else she comes to him
+  const m = cpuMain(q), foe = foesOf(q).find(o => Math.abs(o.x - q.x) < 52 && Math.abs(o.y - q.y) < 60), off = !q.onGround && (q.x < m.x - 6 || q.x > m.x + m.w + 6 || q.y > m.y);
+  if (cpuEnabled && (q.ledge || off || foe || q.action || q.hitstun > 0)) { const was = thinking; thinkingTo(q); cpuThink(q, foe || cpuTarget(q)); thinkingTo(was); return q.input; }
+  const inp = cpuBlankInput(), dx = p.x - q.x, dy = p.y - q.y, dir = Math.sign(dx) || 1, x = q.x + dir * 46, edge = q.onGround && !platforms.some(b => x > b.x && x < b.x + b.w && b.y >= q.y + 30 && b.y < q.y + 240); if (Math.abs(dx) > 26 && !(edge && (p.x < m.x || p.x > m.x + m.w))) cpuStick(inp, dir, 0);
+  if (q.onGround) { if ((dy < -80 && Math.abs(dx) < 200) || (edge && inp.stickX)) inp.jump = inp.jumpPressed = true; else if (dy > 80 && q.onSoft && Math.abs(dx) < 160) { cpuStick(inp, 0, 1); inp.dropFlick = true; } } else { inp.jump = q.vy < 0; if (q.vy > 0 && q.jumps > 0 && dy < -50) inp.jump = inp.jumpPressed = true; }
+  return inp;
+}
+export function stepPartners() {   // M2-ENG-04 (exact name): after everybody else has acted
+  for (let i = mains.length; i < players.length; i++) {
+    const q = players[i], p = players[q.lead]; if (q.stocks <= 0) continue; const T = q.tape || (q.tape = []); T.push(Object.assign({}, p.input)); const late = T.length > PARTNER_DELAY ? T.shift() : cpuBlankInput(), dx = Math.abs(p.x - q.x), dy = Math.abs(p.y - q.y);
+    if (p.cpu && p.cpu.swing) { q.late = { inp: Object.assign(cpuBlankInput(), { cstick: { x: p.cpu.swing, y: 0 } }), t: 20 }; p.cpu.swing = 0; }
+    q.apart = q.apart ? dx > PARTNER_NEAR[0] || dy > PARTNER_NEAR[1] : dx > PARTNER_FAR[0] || dy > PARTNER_FAR[1]; q.input = q.apart ? partnerAlone(q, p) : partnerCopy(q, p, late); controlPlayer(q, q.input);
+  }
+}
+
