@@ -1,3 +1,8 @@
+## 2026-12-25T10:39:29-06:00 [MANUAL] Link preview and the itch.io text (Claude, at the owner's request)
+- index.html: og: and twitter: lines in the head, so that a shared link shows a title, a line and a picture (`app/share.jpg`, 1200 x 630: the start screen without the secret fighters), and the canonical address. The game itself is unchanged.
+- release/itch.md: 2 to 4 online (it said 2), the six languages, where the finished zip is, no secrets on the pictures.
+- Section 453.
+
 ## 2026-12-25T09:10:05-06:00 [MANUAL] No secrets in the public pictures (Claude, at the owner's request)
 - The pictures of the README and those for itch.io showed Echo, Glitch, Shroom and the Secret Forest: start, cover, fight-3, characters, stages and the page of a fighter. The game itself is untouched.
 - `tools/page-pictures.js` no longer opens everything (`openAll`) but every unlock except the secrets, which it reads from the game's tables (`secret` in a kit; a stage that only Adventure+ opens). The start screen leaves the three out by itself, the headlines say "3 more hide somewhere". A fight in the list that names a secret stops the script (tried with the old fight-3).
