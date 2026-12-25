@@ -27,7 +27,7 @@ export const DASH_ATK_SPEED = 6.5;
 export const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20, LEDGE_INV = 37, LEDGE_REGRAB_LOCK = 29;
 export const CLANK_RANGE = 9;   // M1-ATK-09: Melee priority range (damage difference)
 export const SNAP_RING = 16;   // M4-DET-03b (exact): rollback snapshots kept
-export const MAX_STEPS_PER_FRAME = 4;
+export const MAX_STEPS_PER_FRAME = 6;   // M5-ENG-01: 100 ms, the longest stall the clock counts (src/main.js), is made up for in full
 export const WORLD_W = 1600;
 export const WORLD_H = 900;
 export const BLAST_TOP = -120;
@@ -45,7 +45,7 @@ export const airMax = 5.0;
 export const airAccel = 0.6;
 export const PARTNER_DELAY = 6, PARTNER_FAR = [170, 190], PARTNER_NEAR = [64, 90];   // M2-ENG-04: how many updates the second body is behind the first one's buttons (Melee: 6); how far off (dx, dy) it stops copying, how near it starts again
 export const START_STOCKS = 4;
-export const VERSION = '1.5.1';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
+export const VERSION = '1.5.2';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
 export const BUILD = 'local';   // M3-UI-07: the deploy writes the commit here (guard-and-deploy.yml, only in the copy that goes to the site)
 export const SOURCE = '';   // M4-NET-06: the deploy writes the fingerprint of src/ here, in the same way: two games can only play the same match when it is the same one
 export const TIME_LIMIT = 8 * 60 * 60;

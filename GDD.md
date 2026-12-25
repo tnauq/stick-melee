@@ -21,7 +21,7 @@ Last updated: 2026-12-06, build `2cebb50` (2969 lines; M1 batch at review 2cebb5
 | `src/modes/` | Rules of the modes: Classic, Adventure, events, targets, tournaments, lessons, sets |
 | `src/render/` | Drawing: `frame.js` (one picture), `figure.js` (a fighter), `effects.js` (`presentEvents`), `hud.js`, `view.js` (camera, 3D stage), the scenes and models |
 | `src/audio/` | `sound.js` (synthesizer, sounds, announcer), `disc.js` (the recorded pieces) |
-| `src/input/` | `hands.js` (keyboard, pads, touch become `p.input`), `pads.js`, `touch.js`, `board.js` |
+| `src/input/` | `hands.js` (keyboard, pads, touch become `p.input`), `pads.js`, `touch.js`, `board.js`, `moments.js` (every press of a key or a finger waits with its own time until the update it belongs to, M5-ENG-01: `momentsTo` before each update in `loopStep`; the last update of a picture gets everything; gamepads have no times) |
 | `src/net/` | Online: rollback, finding each other, `play.js` (the running match) |
 | `src/ui/` | Screens: markup and lists as before, and what drives them: `flow.js` (a match begins, pauses, ends), `rooms.js` (screens), `menu.js`, `saves.js`, `ending.js`, `cinema.js` (replays), `lounge.js` (online), `cups.js`, `journeys.js` (Classic, Adventure), ... |
 
@@ -42,7 +42,7 @@ Everything `update()` touches (directly or through `controlPlayer`, `applyHit`, 
 | `updateTrail(p)` (end of `updateLegs`) | `p.trail`, `p.trailKind`, `p.trailHeavy` | Presentation | Only `p.hand = handWorld(p)` in it is sim-relevant; split it off when the trail moves to the renderer. |
 | `Math.random()` in the CPU block (`// CPU writes its own input`), `cpuWallTech`, `onLand` (`cpuTech`, tech-roll direction), `ledgeOptions` (CPU option), `p.cpuLedgeWait` | CPU decisions | **Sim** | 15 calls. Need a seeded per-match RNG in the sim state (M4-DET-01). |
 | `Math.random()` in `spawnParticles`, `spawnBlood`, `updateBlood` (decal size), `drawStick` (charge shake), `drawHudPanel`, `render` (screen shake) | particle / blood / shake jitter | Presentation | Today they draw from the **same** global `Math.random` as the CPU, so a cosmetic change (more particles, blood off) changes CPU decisions. They must use a separate unseeded RNG. |
-| `koEffects(p)` sets `slowmo = 40` | KO slow motion | **Sim** | Fixed (`5684ad4`, M0-SIM-02 DONE): `loop()` runs one `update()` per 16.7 ms; `update()` freezes the game on alternate frames while `slowmo > 0` (input is still sampled every frame). `slowmo` is part of the snapshot. `loop()` runs at most `MAX_STEPS_PER_FRAME` (4) updates per rAF and drops the backlog (`a54d7b7`). |
+| `koEffects(p)` sets `slowmo = 40` | KO slow motion | **Sim** | Fixed (`5684ad4`, M0-SIM-02 DONE): `loop()` runs one `update()` per 16.7 ms; `update()` freezes the game on alternate frames while `slowmo > 0` (input is still sampled every frame). `slowmo` is part of the snapshot. `loop()` runs at most `MAX_STEPS_PER_FRAME` (6 since 1.5.2, 4 before) updates per rAF and drops the backlog (`a54d7b7`); six are the 100 ms that a picture counts for at most. |
 | `countdown` (`if (countdown > 0) { countdown--; ...return; }`) | 3-2-1 start | **Sim** | Gates the whole sim; part of the snapshot. Its `SFX.count` is presentation. |
 | `matchState = "gameOver"; showOver();` (KO branch) | game end + DOM overlay | Sim + UI | `matchState` is sim; `showOver()` (DOM) must become an event. |
 | `training.combo`, `training.lastMove` (`applyHit`), `training.lc` (`onLand`), `p.lcancels` | training / stats counters | Presentation (stats) | Not read by the sim. |

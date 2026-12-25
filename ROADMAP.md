@@ -507,7 +507,7 @@ spec: Slow motion must be a presentation effect: the sim keeps running at full s
 done when: a test shows the frames until both players are actionable after a KO are identical with presentation on or off.
 
 ### M0-SIM-03 Fixed timestep under load
-status: DONE a54d7b7 (MAX_STEPS_PER_FRAME 4, backlog dropped; check in section 73)
+status: DONE a54d7b7 (MAX_STEPS_PER_FRAME 4, backlog dropped; check in section 73; 6 since 1.5.2, with M5-ENG-01, the owner's yes of 2026-12-25)
 area: eng   deps: -   size: S
 why: When a frame takes longer than 16.7 ms, the accumulator loop may run several `update()` calls in one rAF ("spiral of death" if uncapped) or drop time.
 spec: Cap at 4 sim steps per rAF. If the cap is hit, the game slows down instead of skipping. Record the policy in the GDD. Online (M4) will need a different policy.
