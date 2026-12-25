@@ -1,3 +1,10 @@
+## 2026-12-25T11:08:44-06:00 [MANUAL] 1.5.2: every press keeps its time (Claude, at the owner's request)
+- M5-ENG-01, in a smaller way than a worker: when several updates are played for one picture (30 pictures a second, a stall), each gets the keys and touches of its own moment (`moment`, `momentsTo`, `momentsOver` in the new src/input/moments.js; hooks in src/input/board.js, src/input/touch.js, src/main.js, src/ui/drill.js). The last update of a picture gets everything, so nothing shows a picture later. A tap that began and ended in between is held for one update. Gamepads have no times and are as before.
+- `MAX_STEPS_PER_FRAME` 6 instead of 4: a stall of up to 100 ms is made up for in full. With 4 the rest was dropped, and wavedashes around stalls of 84 to 100 ms came out less often with the new timing than without.
+- Measured before and after with the same attempts (simulation; taps of 20 ms lost): 30 pictures a second 19 % to 0, a weak phone 29 % to 0; short hops at 30 61 % to 81 %; steady 60 and 120 unchanged. In Chromium 82 of 150 quick taps were lost before, none after (with 4). Known cost: at 30 pictures a second some presses count one update later than before, because they counted too early.
+- app/lang/ja.json: three long names of music may break between their two words (a space of no width), so they fit into their buttons on a narrow phone (`words-check.js ja --size=390x844`).
+- Section 531, a block in tools/browser-check.js; section 73 and the golden of section 381 follow the new number.
+
 ## 2026-12-25T10:39:29-06:00 [MANUAL] Link preview and the itch.io text (Claude, at the owner's request)
 - index.html: og: and twitter: lines in the head, so that a shared link shows a title, a line and a picture (`app/share.jpg`, 1200 x 630: the start screen without the secret fighters), and the canonical address. The game itself is unchanged.
 - release/itch.md: 2 to 4 online (it said 2), the six languages, where the finished zip is, no secrets on the pictures.

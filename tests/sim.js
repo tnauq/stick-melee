@@ -2669,9 +2669,9 @@ function gestureAudio() {
     `${rec.ctxs} contexts, ${rec.nodes.length} sources (music ${rec.nodes.filter(n => n.ctx === 0).length}, sfx ${rec.nodes.filter(n => n.ctx === 1).length}), never stopped ${unstopped}, playing at once avg ${h1.toFixed(1)} / ${h2.toFixed(1)}, peak ${peak}`);
 }
 
-// ---------- 73. ROADMAP M0-SIM-03: at most 4 sim steps per animation frame, then slow down (VERIFIED a54d7b7) ----------
+// ---------- 73. ROADMAP M0-SIM-03: at most 6 sim steps per animation frame (4 until 1.5.2, M5-ENG-01), then slow down (VERIFIED a54d7b7) ----------
 // loop() caps a frame's delta at 100 ms, so a slow frame runs up to 6 update() calls in one rAF and keeps the backlog.
-// Target: at most MAX_STEPS_PER_FRAME (4) updates per rAF; when the cap is hit the rest of the backlog is dropped (the game slows
+// Target: at most MAX_STEPS_PER_FRAME (6) updates per rAF; when the cap is hit the rest of the backlog is dropped (the game slows
 // down instead of catching up), and normal 16.7 ms frames still run exactly one update.
 {
   const g = boot(); ground(g); const loop = g.opt('loop'), fr = () => g.opt('frame');
@@ -2679,8 +2679,8 @@ function gestureAudio() {
   const run = ms => { const f0 = fr(); t += ms; loop(t); return fr() - f0; };
   const normal = []; for (let i = 0; i < 10; i++) normal.push(run(1000 / 60));
   const slow = run(100), after = run(1000 / 60), slow2 = run(250);
-  check('M0-SIM-03: a 100 ms frame runs at most 4 updates and the next 16.7 ms frame runs 1 (backlog dropped); a 250 ms frame also at most 4; MAX_STEPS_PER_FRAME is 4',
-    slow <= 4 && slow >= 3 && after === 1 && slow2 <= 4 && g.opt('MAX_STEPS_PER_FRAME') === 4, `100 ms -> ${slow}, next -> ${after}, 250 ms -> ${slow2}, const ${g.opt('MAX_STEPS_PER_FRAME')}`);
+  check('M0-SIM-03: a 100 ms frame runs at most 6 updates and the next 16.7 ms frame runs 1 (backlog dropped); a 250 ms frame also at most 6; MAX_STEPS_PER_FRAME is 6',
+    slow <= 6 && slow >= 5 && after === 1 && slow2 <= 6 && slow2 >= 5 && g.opt('MAX_STEPS_PER_FRAME') === 6, `100 ms -> ${slow}, next -> ${after}, 250 ms -> ${slow2}, const ${g.opt('MAX_STEPS_PER_FRAME')}`);
   check('M0-SIM-03 (guard): ten 16.7 ms frames run one update each (9-11 total)', normal.reduce((s, x) => s + x, 0) >= 9 && normal.reduce((s, x) => s + x, 0) <= 11, JSON.stringify(normal));
 }
 
@@ -10115,10 +10115,10 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
 // line) and SAVESTATE_KEYS to src/data/training.js (a second import line from it); am appends VIEW to src/data/stages.js (its own import line).
 // Goldens = dataHash at 1cd0d30.
 {
-  const C = dataMoveL('src/data/const.js', ['SNAP_RING', 'MAX_STEPS_PER_FRAME'], '229fd8fcdf114dd5'), T = dataMoveL('src/data/training.js', ['SAVESTATE_KEYS'], '5940debe70f2ab46');
+  const C = dataMoveL('src/data/const.js', ['SNAP_RING', 'MAX_STEPS_PER_FRAME'], '66e743136e59a2a9'), T = dataMoveL('src/data/training.js', ['SAVESTATE_KEYS'], '5940debe70f2ab46');
   const keep = constKeep(CONST_V.concat(CONST_W, CONST_X, CONST_Y, CONST_AD)) && tryVal(() => /^export const TRAINING_TECH = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/training.js'), 'utf8')));
   const stay = /^const snapRing = /m.test(html) && /^let snapHead = 0;/m.test(html) && /^function snapshotRing\(/m.test(html) && /^function saveState\(/m.test(html) && /^function loadState\(/m.test(html);
-  check('M2-ENG-01al: SNAP_RING and MAX_STEPS_PER_FRAME are appended to src/data/const.js (imported on their own line) and SAVESTATE_KEYS to src/data/training.js (a second import line from it), declared nowhere in index.html (snapRing, snapHead, snapshotRing, saveState, loadState stay); the data is unchanged (goldens 229fd8fcdf114dd5 / 5940debe70f2ab46); a 600-update CPU match stays finite',
+  check('M2-ENG-01al: SNAP_RING and MAX_STEPS_PER_FRAME are appended to src/data/const.js (imported on their own line) and SAVESTATE_KEYS to src/data/training.js (a second import line from it), declared nowhere in index.html (snapRing, snapHead, snapshotRing, saveState, loadState stay); the data is unchanged (goldens 66e743136e59a2a9, 229fd8fcdf114dd5 until MAX_STEPS_PER_FRAME became 6 in 1.5.2, / 5940debe70f2ab46); a 600-update CPU match stays finite',
     dataMoveOk(C) && dataMoveOk(T) && keep === true && stay, JSON.stringify({ C, T, keep, stay }));
 }
 {
@@ -12578,6 +12578,33 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
     const [st, t] = names(dir); o.mistakes = [st, /a\.js:1 the simulation knows nothing of the page/.test(t), /a\.js exports no own/.test(t), (t.match(/writes to n, which belongs to src\/sim\/a\.js: call its nTo/g) || []).length, (t.match(/far is neither declared nor imported \(it lives in src\/sim\/a\.js\)/g) || []).length, t.trim().split('\n').length].join(); fs.rmSync(dir, { recursive: true }); return o; });
   check('M2-ENG-01: index.html only starts the game (one import, one call); a four-player match with items and hazards runs in plain Node from src/sim/match.js alone and is the same as in the page to the last digit; tools/names.js passes the game and finds a missing import, a missing export, a write to a variable of another module and a page behind the simulation',
     !!R && R.script.join(' | ') === "import { runGame } from './src/main.js'; | runGame();" && R.page === 'undefinedundefined' && R.same && R.moved && R.game === 0 && R.mistakes === '1,true,true,3,1,6', JSON.stringify(R));
+}
+
+// ---------- 531. ROADMAP M5-ENG-01: every press keeps its time (src/input/moments.js; owner session 2026-12-25) ----------
+// The page's clock is set by hand here, for the pictures, for the events and for performance.now: a press counts in the update of its own moment, also when several updates are played for one picture.
+{
+  const o = tryVal(() => { const o = {}, was = Object.getOwnPropertyDescriptor(globalThis, 'performance'); let clock = 1000; Object.defineProperty(globalThis, 'performance', { value: { now: () => clock }, configurable: true, writable: true });
+    try {
+      const V = 1000 / 60, g = boot(1280, 720, { noStart: true, realKeys: true }), S = q => g.opt(q), H = S('HOST'), press = H.press; let log = [], pic = 0;
+      g.startMatch({ countdown: 0, rules: { stocks: 99, time: 0 }, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false);
+      H.press = (q, i, seat) => { press(q, i, seat); if (q === p(g, 0)) log.push({ pic, end: clock - S('accumulator') + V, j: !!q.input.jump, jp: !!q.input.jumpPressed, l: !!q.input.shield, up: q.onGround ? 0 : -q.vy }); };
+      const key = (code, down, t) => g.fireDoc(down ? 'keydown' : 'keyup', { code, timeStamp: t, repeat: false, preventDefault() {} }), finger = (down, t) => (g.el('jbtn')._L[down ? 'touchstart' : 'touchend']).forEach(f => f({ timeStamp: t, changedTouches: [], preventDefault() {} }));
+      // E = [what, down, when] with times from now on: everything of the next ms milliseconds is handed over when they are over, as after a stall, and then the picture is drawn
+      const picture = (ms, E = [], hit = key) => { const c = clock; clock += ms; pic++; E.forEach(([code, down, t]) => (hit === key ? key(code, down, c + t) : hit(down, c + t))); S('loop')(clock); }, rest = () => { for (let i = 0; i < 70; i++) picture(V); log = []; }, at = f => log.findIndex(f); S('loop')(clock);
+      // 30 pictures a second: taps of 8 to 29 ms, begun at every moment between two pictures
+      const taps = hit => { let seen = 0, early = 0; for (let i = 0; i < 22; i++) { rest(); const a = 1 + i * 1.5, b = a + 8 + i, c = clock, T = 2 * V; picture(T, b <= T ? [['KeyI', true, a], ['KeyI', false, b]] : [['KeyI', true, a]], hit); picture(T, b > T ? [['KeyI', false, b - T]] : [], hit); picture(T); const L = log.filter(q => q.jp); if (L.length === 1) seen++; if (L.length && c + a - L[0].end > V + 0.001) early++; } return [seen, early].join(); };
+      o.keys = taps(key); o.touch = taps(finger);
+      // a page that stands still for 100 ms: two presses 65 ms apart stay four updates apart; a tap is a short hop; the same button twice is two presses
+      rest(); picture(100, [['KeyI', true, 10], ['KeyL', true, 75]]); o.gap = [log.length, at(q => q.j), at(q => q.l)].join(); picture(V, [['KeyI', false, 1], ['KeyL', false, 1]]);
+      rest(); picture(100, [['KeyI', true, 20], ['KeyI', false, 50]]); for (let i = 0; i < 3; i++) picture(V); const top = Math.max(...log.map(q => q.up)); o.hop = Math.abs(top - Math.abs(p(g, 0).s.short)) < Math.abs(top - Math.abs(p(g, 0).s.full));
+      rest(); picture(100, [['KeyI', true, 5], ['KeyI', false, 20], ['KeyI', true, 45], ['KeyI', false, 70]]); o.twice = log.filter(q => q.jp).length;
+      // 60 pictures a second: whatever has been pressed counts in the next picture, however late it came
+      let late = 0; for (let i = 0; i < 16; i++) { rest(); const n = pic + 1; key('KeyI', true, clock + 0.5 + i); picture(V); if (!log.some(q => q.jp && q.pic === n)) late++; key('KeyI', false, clock); } o.late = late;
+      // without a time it counts at once; when the window loses the keys, nothing that was waiting comes back
+      rest(); key('KeyI', true, undefined); o.now = !!g.rawKeys.KeyI; key('KeyI', false, 0); o.off = !g.rawKeys.KeyI; key('KeyI', true, clock + 1); g.fire('blur'); picture(V); o.blur = !g.rawKeys.KeyI && !log.some(q => q.j);
+    } finally { if (was) Object.defineProperty(globalThis, 'performance', was); else delete globalThis.performance; } return o; });
+  check('M5-ENG-01: every press keeps its time: at 30 pictures a second no tap of 8 to 29 ms is lost and none counts more than an update early, on keys and on the touch button; in a stall of 100 ms six updates are played, two presses 65 ms apart stay four updates apart, a tap of 30 ms is a short hop and two taps are two presses; at 60 pictures a second every press counts in the next picture; an event without a time counts at once, and what was waiting when the window lost the keys is gone',
+    !!o && o.keys === '22,0' && o.touch === '22,0' && /^6,(\d),(\d)$/.test(o.gap) && +o.gap.split(',')[2] - +o.gap.split(',')[1] === 4 && o.hop && o.twice === 2 && o.late === 0 && o.now && o.off && o.blur, JSON.stringify(o));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
