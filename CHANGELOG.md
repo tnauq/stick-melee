@@ -1,3 +1,10 @@
+## 2026-12-24T19:01:00-06:00 [MANUAL] Two trailers of the 1.0 game (Claude, at the owner's request)
+- tools/trailer: both scripts are new. trailer1.js (55 s, no words): famous tournament moments restaged, the last boss, who waits in the Secret Forest only as a pair of eyes. trailer2.js (59 s): what is in 1.0, every number counted in the game's own data. Both are filmed from the real game, picture by picture.
+- film.js: every shot is a file of its own with the list of the sounds it asked for; `--part 1/2` for two at once, `--preview`, `--stills`; one shot can be filmed again without the rest. director.js knows the 1.0 game (34 fighters, two bodies, items, hazards, the 3D stages, real matches with a chosen seed); `calm: true` films a shot with the game's own reduced flashes.
+- sound.js, score1.js, score2.js, arrange.js, cues.js: music on the hardstyle desk of tools/music/hard, effects from its samples, both laid on the frames the pictures logged. music.py is gone. A listening model gave 8.8 (first trailer) and 8.6 (second); its last notes are worked in.
+- join.js joins without encoding again and looks for flashes: no second of either film has more than three (WCAG 2.3.1).
+- The finished films are with the owner, not in the repo. The game itself is unchanged.
+
 ## 2026-12-24T16:45:00-06:00 [MANUAL] The internet check tells a strict network and a finished match from a fault (Claude, at the owner's request)
 - tools/online-check.js: a match that both sides have played to its end counts; a machine behind a symmetric NAT says so, and that nothing can be done about it without a relay. Six runs on 2026-12-24: five pairs of machines connected, one of them with version 1.0.3; checksums the same on both sides every time.
 

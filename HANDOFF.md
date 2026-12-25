@@ -35,6 +35,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **An app:** the game can be installed on phones and computers, fills the screen and plays without a network.
 - **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes. Every stage, the menus, training, the results and the solo modes have a recorded one in a style of their own (`tools/music`, `src/audio/disc.js`; the list is in GDD.md under "Recorded music"); the match leads them. A model that listens has heard them all; what the owner thinks of them is still to come. All of it can be heard in the game: Settings, Sound, "Hear the music".
 - **Sounds:** a voice per fighter, and blades, fists, electricity and kicks hit differently.
+- **Trailers:** two films of the 1.0 game (55 and 59 seconds), made from the real game with `tools/trailer` (film.js, then sound.js, then join.js; the first lines of each say how). The finished files are with the owner.
 - **Announcer:** the browser's own voice names fighters, counts down and calls the winner; Keys screen > Announcer switches it off.
 - **Bug fixed:** holding down + B while the countdown ended froze the game with Volt and Puff.
 
