@@ -1,15 +1,20 @@
-// A tiny local web server for the reviewer's browser tools (ROADMAP M2-ENG-01 step 1). Module scripts cannot import over file://,
-// and a module's top-level names are not globals, so the browser tools load the page from here: it serves the repo folder (or the
-// folder of the index.html given), and when it serves that index.html it appends one line to the end of the inline <script>:
+// A tiny local web server for the browser tools (ROADMAP M2-ENG-01). Module scripts cannot import over file://, and a module's top-level names are not globals, so the tools load the page from here.
+// It serves the repo folder (or the folder of the index.html given). The game is spread over many modules, and no place in it knows all of their names; so the index.html it sends carries the whole game as ONE script,
+// put together by tools/game-source.js exactly as the tests run it, and at its end one more line:
 //   window.__sm = s => eval(s);
-// a direct eval inside the game's own scope, so a tool can run game code by name in either form: pg.evaluate(() => __sm('startMatch({})')).
-// The game files on disk are never changed; only the copy sent to the browser carries the line.
-const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
+// a direct eval in the scope where every name of the game is, so that a tool can run game code by name: pg.evaluate(() => __sm('startMatch({})')).
+// { native: true } sends the page as the players get it, module by module and without that line: whoever wants to know whether the real thing starts asks for this.
+// The files on disk are never changed.
+const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), { gameSource } = require('./game-source.js');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const HOOK = '\n;window.__sm = s => eval(s);   // tools/page-server.js (reviewer tools only)\n';
-function inject(html) { const i = html.lastIndexOf('</script>'); return i < 0 ? html : html.slice(0, i) + HOOK + html.slice(i); }
-// startPageServer(indexPath) -> Promise<{ url, close, sent }>; url points at the index.html. { zip: true } = compressed like a real host sends it (M4-PERF-02); sent = [path, bytes] of everything that has gone out.
-function startPageServer(indexPath, { zip = false } = {}) {
+// html = the text of an index.html, dir = its folder: its script (the one that says type="module") becomes the whole game with HOOK at the end
+function inject(html, dir) {
+  const i = html.search(/<script type="module">/), j = html.indexOf('</script>', i); if (i < 0 || j < 0) return html; const G = gameSource(dir, html.slice(i, j + 9)); if (G.errors.length) throw new Error(G.errors.join('; '));
+  return html.slice(0, i) + '<script type="module">\n' + G.code.replace(/<\/script/gi, '<\\/script') + HOOK + html.slice(j);
+}
+// startPageServer(indexPath) -> Promise<{ url, close, sent }>; url points at the index.html. { native: true }: see above. { zip: true } = compressed like a real host sends it (M4-PERF-02); sent = [path, bytes] of everything that has gone out.
+function startPageServer(indexPath, { zip = false, native = false } = {}) {
   const file = path.resolve(indexPath), dir = path.dirname(file), base = path.basename(file);
   const sent = [], srv = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || base;
@@ -17,7 +22,7 @@ function startPageServer(indexPath, { zip = false } = {}) {
     if (p !== dir && !p.startsWith(dir + path.sep)) { res.writeHead(403); return res.end(); }
     fs.readFile(p, (err, buf) => {
       if (err) { res.writeHead(404); return res.end('not found'); }
-      const body = p === file ? Buffer.from(inject(buf.toString('utf8'))) : buf, small = zip && /\.(html|js|json|css|svg|webmanifest)$/.test(p) ? zlib.gzipSync(body) : null; sent.push([rel, (small || body).length]);
+      const body = p === file && !native ? Buffer.from(inject(buf.toString('utf8'), dir)) : buf, small = zip && /\.(html|js|json|css|svg|webmanifest)$/.test(p) ? zlib.gzipSync(body) : null; sent.push([rel, (small || body).length]);
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store', ...(small ? { 'Content-Encoding': 'gzip' } : {}) });
       res.end(small || body);
     });

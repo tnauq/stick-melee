@@ -7,13 +7,14 @@ const ROOT = path.join(__dirname, '..'), A = '<!-- generated: fighters (node too
 const MOVES = [['jab', 'Jab', 'A'], ['jab2', 'Jab 2', 'A, A'], ['ftilt', 'Forward tilt', 'forward + A'], ['utilt', 'Up tilt', 'up + A'], ['dtilt', 'Down tilt', 'down + A'], ['dashatk', 'Dash attack', 'A while dashing'], ['fsmash', 'Forward smash', 'hold A / flick forward + A'], ['usmash', 'Up smash', 'up, hold A'], ['dsmash', 'Down smash', 'down, hold A'],
   ['nair', 'Neutral air', 'A in the air'], ['fair', 'Forward air', 'forward + A'], ['bair', 'Back air', 'back + A'], ['uair', 'Up air', 'up + A'], ['dair', 'Down air', 'down + A'], ['nspecial', 'Neutral B', 'B'], ['sspecial', 'Side B', 'side + B'], ['uspecial', 'Up B', 'up + B'], ['dspecial', 'Down B', 'down + B']];
 
-// The data the game runs on: the bundle's modules, without index.html's own code.
+// The data the game runs on: only the modules with the kits and what they stand on, nothing that wants a page.
+const WANT = { 'sim/exact': 'Math', 'data/fighters': 'FIGHTERS', 'data/attacks': 'attacks', 'data/moves': 'AIR_LANDING_LAG, THROWS', 'data/hitboxes': 'HITBOXES', 'sim/kit': 'resolveKit' };
 function data(root = ROOT) {
-  const src = gameSource(root).code.split('// ---- index.html ----')[0];
+  const src = gameSource(root, '<script type="module">\n' + Object.entries(WANT).map(([f, n]) => `import { ${n} } from './src/${f}.js';`).join('\n') + '\n</script>').code;
   return new Function(src + '\nreturn { FIGHTERS, attacks, THROWS, AIR_LANDING_LAG, HITBOXES, resolveKit };')();
 }
 function tables(D) {
-  for (const t in D.HITBOXES) if (D.attacks[t] && !D.attacks[t].hitboxes) D.attacks[t].hitboxes = D.HITBOXES[t];   // index.html does this at boot
+  for (const t in D.HITBOXES) if (D.attacks[t] && !D.attacks[t].hitboxes) D.attacks[t].hitboxes = D.HITBOXES[t];   // src/sim/body.js does this at boot
   const K = Object.values(D.FIGHTERS).filter(s => !s.secret), times = v => (Math.round(v * 100) / 100) + 'x', weight = w => `${w}${w >= 110 ? ' (hard to launch)' : w <= 80 ? ' (easy to launch)' : ''}`;
   const row = c => '| ' + c.join(' | ') + ' |', table = (head, rows) => [row(head), row(head.map(() => '---')), ...rows.map(row)].join('\n');
   const readme = table(['Fighter', 'Weight', 'Speed', 'Power', 'Look'], K.map(s => [s.name, weight(s.weight), s.info.speed, times(s.power), s.info.look])) + '\n\n**Specials**\n\n' +

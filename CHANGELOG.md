@@ -1,3 +1,11 @@
+## 2026-12-24T20:30:00-06:00 [MANUAL] The cleanup: index.html taken apart, the match runs without a page (Claude, at the owner's request)
+- M2-ENG-01 closed. The one script of 5800 lines is 46 modules now; `index.html` went from 763 KB to 100 KB: markup, styles, `runGame()`. Nothing about the game has changed: 48 matches (every stage, the solo modes, Mimic, Twins, items, hazards) give the same state to the last digit before and after, 54 tables are equal.
+- The match knows nothing of the page any more: `src/sim/match.js` with what it imports plays a whole match in plain Node. What it asks (presses, a seed) goes through `HOST` in `src/sim/world.js`. That was missing for a simulation in a worker (M5-ENG-01) and makes every measurement faster.
+- tools/names.js (new, part of check.sh): names a module uses and neither declares nor imports, imports that do not exist, writes to a variable of another module, page code in the simulation. The tests run everything in one scope and could not see any of these; a browser would have stopped at each.
+- tools/page-server.js serves the game as one source for the tools (`__sm('...')`), or as players get it (`native: true`).
+- DEV_RULES "Modules", GDD "Architecture", edits/README, REVIEW and HANDOFF say where things are now.
+- Owner decisions 48 (the music passes for now; the second look compares it with popular references instead of asking for marks: M5-AUD-01) and 49 (M5 is open).
+
 ## 2026-12-24T19:01:00-06:00 [MANUAL] Two trailers of the 1.0 game (Claude, at the owner's request)
 - tools/trailer: both scripts are new. trailer1.js (55 s, no words): famous tournament moments restaged, the last boss, who waits in the Secret Forest only as a pair of eyes. trailer2.js (59 s): what is in 1.0, every number counted in the game's own data. Both are filmed from the real game, picture by picture.
 - film.js: every shot is a file of its own with the list of the sounds it asked for; `--part 1/2` for two at once, `--preview`, `--stills`; one shot can be filmed again without the rest. director.js knows the 1.0 game (34 fighters, two bodies, items, hazards, the 3D stages, real matches with a chosen seed); `calm: true` films a shot with the game's own reduced flashes.

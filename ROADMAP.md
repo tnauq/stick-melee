@@ -110,6 +110,10 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 ## Owner decisions (2026-12-24, binding; given by the owner in an owner session)
 47. **1.0 has more than Melee: 34 fighters, 36 stages, 34 kinds of items.** The owner asked for 32 of each, had a model that can judge choose among 40 drafts of each kind, and then added the best of those that had missed (two fighters, four stages, two items). The list, the reasons and what was changed about each draft are in `docs/concepts-1.0.md`. Decision 42 holds for them: new fighters and stages start closed and are won in Adventure. Every stage gets a scene and recorded music of its own (decision 45). Supersedes M5-FTR-01. Items M2-ITM-19, M2-STG-14, M2-FTR-MORE.
 
+## Owner decisions (2026-12-24 evening, binding; given by the owner in an owner session)
+48. **The music passes for now** (M3-AUD-07), to be taken up again later, and then judged in another way: not "is this good?", which a model cannot say (the owner put proven, popular pieces into such a loop before, and they scored below what models had made: it can only compare with what it knows), but "is this similar enough to the references?", with a stack of references in which the popular ones weigh most. Item M5-AUD-01.
+49. **M5 is open**: first the rest of the module split (M2-ENG-01), then the items of M5.
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
@@ -1492,7 +1496,7 @@ done when: browser-check shows the overlay with a simulated network.
 ## M2 engineering prerequisites
 
 ### M2-ENG-01 Module split (owner decision 2)
-status: TODO (parts ak ar as at au av aw am u DONE 5765ddb; left: the rest of the simulation, src/main.js: after 1.0, nothing in the game waits for it)
+status: DONE ([MANUAL] owner session 2026-12-24 evening, owner decision 49: src/main.js and 45 modules out of the one script; the match runs in plain Node, section 521; 48 matches on every stage and in the solo modes the same to the last digit before and after; tools/names.js finds a missing import. Not done: one CONST object, the constants stay in src/data/const.js by name)
 area: eng   deps: M1-ENG-02, M1-ENG-03   size: XL
 why: At 16 fighters the single file will pass 10,000 lines. Edits by unique-snippet search will collide, and the blanking risk grows with file size. The owner ruled: split before the roster passes 6 and before online work, with a harness update by the reviewer in the same cycle.
 spec: Native ES modules with no build step: `index.html` loads `src/main.js` via `<script type="module">`. Suggested layout: `src/sim/` (physics, states, hit, grab, ledge, cpu), `src/data/` (fighters/*.js, stages/*.js, items/*.js, attacks.js), `src/render/`, `src/audio/`, `src/input/`, `src/ui/`. The sim modules import nothing from render, audio or ui. The harness imports `src/sim/` directly in Node (ESM) instead of evaluating `index.html`. `tools/check.sh` is rewritten for the new layout: each module parses, no module is empty, the total line count doesn't shrink > 10%, and every core export exists. The guard workflow restores the whole `src/` tree, not only `index.html`. The Pages deploy includes `src/`. DEV_RULES rule zero extends to every file under `src/`.
@@ -3075,6 +3079,19 @@ area: replay   deps: M3-REP-02   size: M
 spec: From a replay, export a clip as WebM (MediaRecorder on the canvas) or GIF (a small encoder written in JS, since there are no dependencies) at 30 fps, up to 15 s.
 done when: an exported clip of a scripted replay has the right frame count and plays.
 
+### M5-AUD-01 The music, judged against references
+status: TODO (later, when the owner says so)
+area: audio   deps: M3-AUD-07   size: L
+why: Owner decision 48. Marks out of ten from a model say little: a judge that ranks known hits below its own kind's work measures something else than what people like. What it can do is hear whether two things are alike.
+spec:
+1. **A stack of references for every style** (about ten pieces), the popular ones weighing most (plays, charts, how long they have lasted), so that its middle is what many people have liked for a long time. The owner names or confirms them. The files serve the judging only: they are never committed, never shipped.
+2. **The question** is "does this belong to these?": tempo and groove, the sound of the instruments, how dense and in how many layers, how it builds over time, the colour of the harmony, the mix (loudness, low end, width, brightness). Never the tune: one that comes near a reference is a fault, nothing is copied.
+3. **The odd one out:** the judge hears some references and ours, without names and in random order, and has to say which does not belong and by what it noticed. Ours passes when it is picked no more often than chance over enough rounds; what gave it away is the next thing to work on. Two versions of ours: which one is nearer to the stack.
+4. **Controls come first:** a reference left out of its stack has to pass as one of them; a hit of another style and a spoiled copy (flat mix, wrong notes) have to be found out. A judge who fails a control is not listened to in that round, whatever he says about ours.
+5. **Numbers beside it,** which need no judge: spectrum, loudness and its range, beats and onsets per second, width; ours between the outer references of its stack.
+6. The owner's ears have the last word; what he likes joins the stack.
+done when: every style has its stack with controls that hold, every piece has passed as one of them, and the owner has agreed.
+
 ### M5-ENG-01 Sim in a Web Worker
 status: TODO
 area: perf   deps: M4-DET-02   size: L
@@ -3228,7 +3245,7 @@ spec: `tools/music/` renders a score into parts (intro, groove, break ...), mast
 done when: tests: parts follow each other on the beat, the end of a match pulls the climax in, a missing file falls back to the old track; the first load of the page is not larger.
 
 ### M3-AUD-07 Music of its own for every stage
-status: ASSIGNED [MANUAL] owner session 2026-12-24 (all 36 stages, the menus, training, the results and the solo modes have their piece, heard twice by a model that listens; left: the owner listens (Settings, Sound, Hear the music) and agrees or says what to change; not for the lanes, not for drafts)
+status: DONE, tentative ([MANUAL] owner session 2026-12-24: all 36 stages, the menus, training, the results and the solo modes have their piece; the owner let them pass for now, owner decision 48; the second look is M5-AUD-01)
 area: audio   deps: M3-AUD-06   size: XL
 why: Owner decision 45.
 spec: One piece per stage, in a style that fits its theme, no two in the same style. Each is played to a model that can listen (a GitHub workflow on a side branch with the owner's key), corrected by what it says and by measurements (tempo, loudness, balance), and shown to the owner.

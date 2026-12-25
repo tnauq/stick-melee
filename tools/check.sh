@@ -117,6 +117,7 @@ fi
 mods=$(node tools/game-source.js /tmp/stick-melee-check.js) || fail "could not build the game script (tools/game-source.js, errors above): index.html needs one inline <script>; every import must be one line 'import { a, b } from './src/x.js';' of a src/ module that exists and exports something."
 node --check /tmp/stick-melee-check.js || fail "the game script does not parse."
 for mod in $mods; do cp "$mod" /tmp/stick-melee-mod.mjs; node --check /tmp/stick-melee-mod.mjs || fail "$mod does not parse as a module."; done
+node --expose-internals tools/names.js || fail "a module uses a name it does not know (see above): every test passes, because the tests run all modules in one scope, but the page would break. Import it; a variable that belongs to another module is changed with its <name>To(value) (DEV_RULES 'Modules')."
 if [ -d src ]; then
   for s in $(find src -type f -name '*.js' | LC_ALL=C sort); do
     printf '%s\n' "$mods" | grep -qxF "$s" || fail "$s is not imported by the game (index.html's script and its imports). A module nobody imports is dead code or a second game: import it or delete it."
@@ -126,8 +127,8 @@ fi
 # M4-DET-05 (DEV_RULES "The same match everywhere"): whatever plays a match rolls no dice of its own, reads no clock and counts only with functions that give the same digits in every browser. Comments do not count.
 dice=$(for s in $(find src/sim src/modes src/fighters -type f -name '*.js' 2>/dev/null | LC_ALL=C sort); do
   [ "$s" = src/sim/exact.js ] && continue
-  sed -E 's#(^|[^:])//.*$#\1#' "$s" | grep -nE 'Math\.(random|cbrt|log2|log1p|asin|acos|asinh|acosh|atanh|sinh|cosh|tanh|expm1|fround)|\bDate\b|performance\.now|\bcrypto\b|\*\*' | cut -c1-140 | sed "s#^#$s:#"
-  if sed -E 's#(^|[^:])//.*$#\1#' "$s" | grep -qE 'Math\.(sin|cos|tan|atan|atan2|pow|exp|log|hypot)\(' && ! grep -qE "^import \{ Math \} from '\.\.?/(sim/)?exact\.js';" "$s"; then echo "$s: counts with the browser's own Math (import { Math } from exact.js)"; fi
+  sed -E 's#(^|[^:])//.*$#\1#' "$s" | grep -nE 'Math\.(random|cbrt|log2|log1p|asin|asinh|acosh|atanh|sinh|cosh|tanh|expm1|fround)|\bDate\b|performance\.now|\bcrypto\b|\*\*' | cut -c1-140 | sed "s#^#$s:#"
+  if sed -E 's#(^|[^:])//.*$#\1#' "$s" | grep -qE 'Math\.(sin|cos|tan|atan|atan2|acos|pow|exp|log|hypot)\(' && ! grep -qE "^import \{ Math \} from '\.\.?/(sim/)?exact\.js';" "$s"; then echo "$s: counts with the browser's own Math (import { Math } from exact.js)"; fi
 done)
 [ -z "$dice" ] || fail "the simulation would differ from device to device (an online match or a replay would fall apart). Dice: cpuRand, itemRng, roll(p, n) or S.roll; time: matchFrames, frame; numbers: src/sim/exact.js. Found: $dice"
 

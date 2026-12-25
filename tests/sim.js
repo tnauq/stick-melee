@@ -9,11 +9,16 @@ const fs = require('fs');
 let seed = 12345; Math.random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 const path = require('path');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-// ROADMAP M2-ENG-01 step 1 (spec run 2026-12-18 14:30): the game script comes from tools/game-source.js, which reads the inline
-// <script> (classic, or type="module" importing src/ modules) and bundles it into one source, in strict mode for the module form.
-// m[1] stays the name the harness and older tests use for that source. `html` is still index.html's text (markup checks).
-const GS = require(path.join(__dirname, '..', 'tools', 'game-source.js')).gameSource(path.join(__dirname, '..'), html);
+const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+// ROADMAP M2-ENG-01: the game script comes from tools/game-source.js, which bundles index.html's one <script type="module"> and every module it reaches into one source, in strict mode, in the order in which a
+// browser runs them. m[1] stays the name the harness and older tests use for that source.
+const GS = require(path.join(__dirname, '..', 'tools', 'game-source.js')).gameSource(path.join(__dirname, '..'), page), moduleText = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+// Until 2026-12-24 that script held most of the game. The modules it was taken apart into are FROM_PAGE; `html` is the page with their code where the script was (without import lines and `export `), for the
+// checks that read the markup or the text of a function.
+const FROM_PAGE = 'main sim/tables sim/world sim/body sim/blows sim/shots sim/things sim/moves sim/control sim/ground sim/brain sim/match sim/snapshot input/hands input/pads input/touch input/board audio/sound render/figure render/effects render/view render/hud render/frame net/play ui/page ui/now ui/saves ui/opening ui/menu ui/flow ui/drill ui/ending ui/keys ui/cinema ui/photo ui/aids ui/lounge ui/names ui/cups ui/sets ui/journeys ui/rooms ui/extras ui/jukeroom ui/pictures ui/app'.split(' ').map(f => 'src/' + f + '.js');
+const html = page.replace(/(<script type="module">\n)[\s\S]*?(<\/script>)/, (_, a, b) => a + FROM_PAGE.map(f => moduleText(f).replace(/^import .*\n/gm, '').replace(/^export /gm, '')).join('\n') + b);
+// the names are used from `file` (that a module imports every name it uses is what tools/names.js looks after)
+const imports = (names, file) => names.some(n => GS.files.some(f => new RegExp('^import \\{ (?:.*, )?' + n + '(?:,.*)? \\} from \'[./a-z0-9_-]*/' + path.basename(file).replace('.', '\\.') + "';$", 'm').test(moduleText(f))));
 const m = [null, GS.code];
 let failures = 0, passes = 0;
 function check(name, cond, detail) {
@@ -131,7 +136,7 @@ function pinnedDamage(type, dx = 40) {
 // ---------- 0. File integrity (index.html has been blanked 7 times; see DEV_RULES.md) ----------
 if (require(require('path').join(__dirname, 'parts.js')).run(__filename)) return;   // several sections at once (ROADMAP P-01); `node tests/sim.js 457` runs one section, `--one` everything in this process
 {
-  const lines = html.split('\n').length + GS.files.reduce((n, f) => n + fs.readFileSync(path.join(__dirname, '..', f), 'utf8').split('\n').length, 0);   // M2-ENG-01: index.html plus the src/ modules it imports
+  const lines = page.split('\n').length + GS.files.reduce((n, f) => n + fs.readFileSync(path.join(__dirname, '..', f), 'utf8').split('\n').length, 0);   // M2-ENG-01: index.html plus the src/ modules it imports
   const REQUIRED = ['function sampleP1Input', 'function update', 'function render', 'function startMatch', 'function hitTest', 'function meleeKB', 'function startAttack'];
   const missing = REQUIRED.filter(s => !m[1].includes(s));
   check('index.html is a full game file (>= 1500 lines, its src/ modules included)', lines >= 1500, `${lines} lines`);
@@ -9198,7 +9203,7 @@ function dataMove(file, names, golden, expr) {
   return tryVal(() => {
     const full = path.join(__dirname, '..', file), text = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
     const g = boot(1280, 720, { noStart: true }), hash = dataHash(g.opt(expr));
-    const imp = `import { ${names.join(', ')} } from './${file}';`, under = html.includes('<script type="module">\n') && html.split('\n').some(l => l === imp);
+    const under = imports(names, file);
     const exported = names.every(n => new RegExp('^export const ' + n + ' = ', 'm').test(text)), stillHere = names.filter(n => new RegExp('^(const|let) ' + n + ' = ', 'm').test(html));
     const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'fountain' } }); h.setCpu(true); let bad = 0;
     for (let i = 0; i < 600; i++) { h.update(); if (h.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; }
@@ -9291,7 +9296,7 @@ function dataMoveL(file, names, golden, hashExpr) {   // hashExpr: what to hash 
   return tryVal(() => {
     const full = path.join(__dirname, '..', file), text = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
     const g = boot(1280, 720, { noStart: true }), hash = dataHash(g.opt(hashExpr || '[' + names.join(', ') + ']'));
-    const imp = `import { ${names.join(', ')} } from './${file}';`, imported = html.includes('<script type="module">\n') && html.split('\n').some(l => l === imp);
+    const imported = imports(names, file);
     const decl = n => new RegExp('^(export )?(const|let) (.*[,\\s])?' + n + ' = ', 'm');
     const exported = names.every(n => decl(n).test(text) && new RegExp('^export const (.*[,\\s])?' + n + ' = ', 'm').test(text)), stillHere = names.filter(n => decl(n).test(html));
     const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'fountain', cpuLevel: 9 } }); h.setCpu(true); let bad = 0;
@@ -9462,7 +9467,7 @@ function dataMoveL(file, names, golden, hashExpr) {   // hashExpr: what to hash 
 {
   const R = dataMoveL('src/data/actions.js', ['RUNTURN_FRAMES', 'TURN_FRAMES', 'PIVOT_FRAMES', 'ACTIONS'], '4216432242e755aa');
   check('M2-ENG-01q: RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES and ACTIONS live in src/data/actions.js, imported on one line, declared nowhere in index.html (GROUND_ONLY_ACTIONS and actionData stay); the data is unchanged (golden 4216432242e755aa); a 600-update CPU match stays finite',
-    dataMoveOk(R) && (/^const GROUND_ONLY_ACTIONS = /m.test(html) || /^\/\/ M2-ENG-01ar: GROUND_ONLY_ACTIONS lives in src\/data\/actions\.js$/m.test(html)) && /^function actionData\(/m.test(html), JSON.stringify(R));
+    dataMoveOk(R) && /^function actionData\(/m.test(html), JSON.stringify(R));
 }
 {
   const N = ['ITEM_CATCH_R', 'ITEM_PICK_R', 'ITEM_THROW', 'ITEM_LIFE', 'ITEM_BLINK', 'ITEM_MAX', 'ITEM_GRAV', 'ITEM_FALL'];
@@ -9479,7 +9484,7 @@ function dataMoveL(file, names, golden, hashExpr) {   // hashExpr: what to hash 
 {
   const R = dataMoveL('src/data/menus.js', ['MENU_ITEMS', 'VOL_STEPS'], '3887fd5547e4be74', "[Object.assign({}, MENU_ITEMS, { menu: MENU_ITEMS.menu.filter(id => !['m-online', 'm-learn'].includes(id)), paused: MENU_ITEMS.paused.filter(id => !['p-save', 'p-load', 'p-step', 'p-boxes', 'p-show', 'p-play', 'p-fresh', 'p-help', 'p-photo'].includes(id)) }), VOL_STEPS]");   // the golden ignores the buttons that came later: M3-REP-05b / c / f (spec run a3ef1e4), Online (M4-NET-06), How to play (M3-UI-06), the repeating partner (M3-REP-04), Help and Photo; measured again on 2026-12-24, when training's pause menu got its three groups (M3-UI-04: another order, the same buttons); new with the main menu of 2026-12-22 (M3-UI-03)
   check('M2-ENG-01t: MENU_ITEMS and VOL_STEPS live in src/data/menus.js, imported on one line, declared nowhere in index.html (menuSel and the m-sound bindTap stay); the data is unchanged (golden 3887fd5547e4be74); a 600-update CPU match stays finite',
-    dataMoveOk(R) && /^let menuSel = 0/m.test(html) && /^bindTap\('m-sound'/m.test(html), JSON.stringify(R));
+    dataMoveOk(R) && /^let menuSel = 0/m.test(html) && /^ *bindTap\('m-sound'/m.test(html), JSON.stringify(R));
 }
 {
   const R = dataMoveL('src/data/stages.js', ['RESPAWN_POINTS'], 'e9bd25d9c2eb51aa');
@@ -9511,7 +9516,7 @@ const constKeep = (names) => tryVal(() => { const t = fs.readFileSync(path.join(
 }
 {
   const R = dataMoveL('src/data/const.js', CONST_X, 'eee2b4c384aa9b10'), keep = constKeep(CONST_V.concat(CONST_W));
-  const fns = ['shieldLight', 'shieldRadius', 'shieldCentre', 'shieldPoked'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && (/^const GROUND_ONLY_ACTIONS = /m.test(html) || /^\/\/ M2-ENG-01ar: GROUND_ONLY_ACTIONS lives in src\/data\/actions\.js$/m.test(html)) && (/^const SLIDE_HIT = /m.test(html) || /^\/\/ M2-ENG-01af: SLIDE_HIT lives in src\/data\/moves\.js$/m.test(html));
+  const fns = ['shieldLight', 'shieldRadius', 'shieldCentre', 'shieldPoked'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html));
   check('M2-ENG-01x: the shield / defence constants SHIELD_MAX .. ROLL_DIST (19 names on 7 lines) are appended to src/data/const.js, imported on a third import line from it, declared nowhere in index.html (shieldLight .. shieldPoked, GROUND_ONLY_ACTIONS, SLIDE_HIT stay (SPECIAL_COLOR moves to src/data/fx.js in M2-ENG-01aq)); the data is unchanged (golden eee2b4c384aa9b10); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && fns, JSON.stringify(Object.assign({ keep, fns }, R)));
 }
@@ -9551,7 +9556,7 @@ const hitGrid = F => { const out = [];
       iso = hitGrid(new Function(src)());
     } catch (e) { isoErr = String(e).slice(0, 160); } }
     const exported = HIT_FNS.every(n => new RegExp('^export function ' + n + '\\(', 'm').test(text)), stillHere = HIT_FNS.filter(n => new RegExp('^function ' + n + '\\(', 'm').test(html));
-    const imported = html.split('\n').some(l => l === `import { ${HIT_FNS.join(', ')} } from './src/sim/hit.js';`);
+    const imported = imports(HIT_FNS, 'src/sim/hit.js');
     const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'fountain', cpuLevel: 9 } }); h.setCpu(true); let bad = 0;
     for (let i = 0; i < 600; i++) { h.update(); if (h.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; }
     return { inBundle: GS.files.includes(file), errors: GS.errors.length, imported, exported, stillHere, onlyData, game, iso, isoErr, golden, bad, pushStale: /^function pushStale\(/m.test(html) };
@@ -9568,7 +9573,7 @@ const hitGrid = F => { const out = [];
   const R = dataMoveL('src/data/input.js', ['BIND_ACTIONS', 'BIND_SETS', 'BIND_SET_NAMES', 'PAD_BIND_ACTIONS'], '643fdf7349dcd4eb');
   const keep = tryVal(() => /^export const KEYMAP_1P = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/input.js'), 'utf8')));
   const state = /^let bindSet = '1p', bindCapture = null, controlsOpen = false;/m.test(html) && /^function refreshControls\(/m.test(html) && /^function activeKeymap\(/m.test(html);
-  const first = html.split('\n').some(l => l === "import { KEYMAP_1P, KEYMAPS_2P, PAD_LAYOUTS } from './src/data/input.js';");
+  const first = imports(['KEYMAP_1P', 'KEYMAPS_2P', 'PAD_LAYOUTS'], 'src/data/input.js');
   check('M2-ENG-01aa: BIND_ACTIONS, BIND_SETS, BIND_SET_NAMES and PAD_BIND_ACTIONS are appended to src/data/input.js (KEYMAP_1P .. PAD_LAYOUTS stay there), imported on a second import line from it, declared nowhere in index.html (`let bindSet = \'1p\', bindCapture = null, controlsOpen = false;` starts its own line, activeKeymap / refreshControls stay); the data is unchanged (golden 643fdf7349dcd4eb); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && state && first, JSON.stringify(Object.assign({ keep, state, first }, R)));
 }
@@ -9778,7 +9783,7 @@ const dropAt = (q, x, y) => Object.assign(q, { x, y, prevX: x, prevY: y, vx: 0, 
 const CONST_AD = ['WORLD_W', 'WORLD_H', 'BLAST_TOP', 'gravity', 'maxFall', 'fastFall', 'groundFriction', 'airFriction', 'walkSpeed', 'dashSpeed', 'fullJump', 'shortHop', 'doubleJump', 'airMax', 'airAccel'];
 {
   const R = dataMoveL('src/data/const.js', CONST_AD, '4405be3936d4b641'), keep = constKeep(CONST_V.concat(CONST_W, CONST_X, CONST_Y));
-  const stay = /^const MOONWALK_ACCEL = |^\/\/ M2-ENG-01ab: MOONWALK_ACCEL/m.test(html) && /^\/\/ M2-ENG-01c: the fighter data/m.test(html);
+  const stay = !/^const MOONWALK_ACCEL = /m.test(html);
   check('M2-ENG-01ad: WORLD_W, WORLD_H, BLAST_TOP and the 12 base physics constants gravity .. airAccel (15 lines of view/index-01.txt) are appended to src/data/const.js, imported on their own line, declared nowhere in index.html (the moonwalk line between groundFriction and airFriction is not part of this item); the data is unchanged (golden 4405be3936d4b641); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
 }
@@ -9797,7 +9802,7 @@ const CONST_AD = ['WORLD_W', 'WORLD_H', 'BLAST_TOP', 'gravity', 'maxFall', 'fast
 
 {
   const R = dataMoveL('src/data/const.js', ['START_STOCKS', 'TIME_LIMIT'], 'c21057f68849d2f5'), keep = constKeep(CONST_V.concat(CONST_W, CONST_X, CONST_Y, CONST_AD));
-  const stay = (/^const VERSION = /m.test(html) || /^\/\/ M2-ENG-01as: VERSION lives in src\/data\/const\.js$/m.test(html)) && /^let matchFrames = /m.test(html) && /^let goFlash = /m.test(html);
+  const stay = /^let matchFrames = /m.test(html) && /^let goFlash = /m.test(html);
   check('M2-ENG-01ag: START_STOCKS and TIME_LIMIT (the match rules: 4 stocks, 8:00) are appended to src/data/const.js after part ad\'s lines, imported on their own line, declared nowhere in index.html (VERSION, `let goFlash`, `let matchFrames` stay); the data is unchanged (golden c21057f68849d2f5); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
 }
@@ -9831,7 +9836,7 @@ function simModuleIso(file, fns, grid) {   // loads a src/sim/ module alone: its
   const golden = '47b625d0640aeaf9';
   const R = tryVal(() => {
     const file = 'src/sim/stage.js', g = boot(1280, 720, { noStart: true }), game = stageGrid(Object.fromEntries(STAGE_FNS.map(n => [n, g.opt(n)])));
-    const M = simModuleIso(file, STAGE_FNS, stageGrid), imported = html.split('\n').some(l => l === `import { ${STAGE_FNS.join(', ')} } from './src/sim/stage.js';`);
+    const M = simModuleIso(file, STAGE_FNS, stageGrid), imported = imports(STAGE_FNS, 'src/sim/stage.js');
     const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'arena', cpuLevel: 9, hazards: true } }); h.setCpu(true); let bad = 0;
     for (let i = 0; i < 600; i++) { h.update(); if (h.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; }
     const stay = ['getPlatforms', 'blastZone', 'stageView', 'getCamera'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^let stageForm = /m.test(html);
@@ -9848,7 +9853,7 @@ function simModuleIso(file, fns, grid) {   // loads a src/sim/ module alone: its
 {
   const R = dataMoveL('src/data/input.js', ['TOUCH_BUFFER', 'GAME_KEYS'], '1a16b44ab3de9922', '[TOUCH_BUFFER, [...GAME_KEYS]]');
   const keep = tryVal(() => { const t = fs.readFileSync(path.join(__dirname, '..', 'src/data/input.js'), 'utf8'); return /^export const KEYMAP_1P = /m.test(t) && /^export const PAD_BIND_ACTIONS = /m.test(t); });
-  const stay = /^const touch = \{ shield: false/m.test(html) && /^document\.addEventListener\('keydown', e => \{$/m.test(html) && /^  if \(GAME_KEYS\.has\(e\.code\)\) e\.preventDefault\(\);$/m.test(html);
+  const stay = /^const touch = \{ shield: false/m.test(html) && /^ *document\.addEventListener\('keydown', e => \{$/m.test(html) && /^ *if \(GAME_KEYS\.has\(e\.code\)\) e\.preventDefault\(\);$/m.test(html);
   check('M2-ENG-01ah: TOUCH_BUFFER and GAME_KEYS are appended to src/data/input.js (KEYMAP_1P .. PAD_BIND_ACTIONS stay there), imported on a third import line from it, declared nowhere in index.html (`const touch`, the keydown handler and its GAME_KEYS.has line stay); the data is unchanged (golden 1a16b44ab3de9922: 3 and the 25 key codes in order); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
 }
@@ -9866,7 +9871,7 @@ function simModuleIso(file, fns, grid) {   // loads a src/sim/ module alone: its
 {
   const R = dataMoveL('src/data/actions.js', ['STATES', 'SPECIAL_MOVES'], 'e19b53813e2a775e', '[STATES, [...SPECIAL_MOVES]]');
   const keep = tryVal(() => /^export const ACTIONS = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/actions.js'), 'utf8')));
-  const stay = /^function deriveState\(/m.test(html) && /^const ease = /m.test(html) && (/^const GROUND_ONLY_ACTIONS = /m.test(html) || /^\/\/ M2-ENG-01ar: GROUND_ONLY_ACTIONS lives in src\/data\/actions\.js$/m.test(html));
+  const stay = /^function deriveState\(/m.test(html) && /^const ease = /m.test(html);
   check('M2-ENG-01aj: STATES and SPECIAL_MOVES are appended to src/data/actions.js (RUNTURN_FRAMES .. ACTIONS stay there), imported on a second import line from it, declared nowhere in index.html (deriveState, `const ease`, GROUND_ONLY_ACTIONS stay); the data is unchanged (golden e19b53813e2a775e); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
 }
@@ -11067,9 +11072,9 @@ function hitsOf(f, mv, o = {}) {
     o.odd = [X.sin(0), X.cos(0), 1 / X.sin(-0), X.sin(Infinity), X.atan2(0, -1), X.atan2(-0, -1), X.atan2(0, 1), 1 / X.atan2(-0, 1), X.atan2(5, 0), X.atan2(-5, 0), X.hypot(), X.hypot(3, 4), X.hypot(1e300, 1e300) > 1e300, X.hypot(NaN, 1), X.pow(0, 0), X.pow(-2, 3), X.pow(2, -2), X.pow(9, 0.5), X.pow(-1, 0.5), X.exp(0), X.log(1), X.log(0), X.log(-1)].join();
     // chance stays the built-in one, also when a test replaces it
     { const was = V.random; V.random = () => 0.25; o.chance = X.random() === 0.25; V.random = was; }
-    // the whole simulation uses it: every module outside picture, menu and sound that needs one of these functions imports it, index.html first of all; nobody uses the functions it does not cover
+    // the whole simulation uses it: every module outside picture, menu and sound that needs one of these functions imports it, and it is the first to run; nobody uses the functions it does not cover
     const inexact = /\bMath\.(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|exp|expm1|log|log2|log10|log1p|pow|cbrt|hypot)\b/, never = /\bMath\.(asin|sinh|cosh|tanh|asinh|acosh|atanh|expm1|log2|log10|log1p|cbrt)\b|[\w)\]] \*\* /, code = t => t.replace(/\/\/.*$/gm, ''), L = ['sim', 'modes', 'fighters', 'data'].flatMap(d => fs.readdirSync(path.join(dir, 'src', d)).filter(f => /\.js$/.test(f) && f !== 'exact.js').map(f => 'src/' + d + '/' + f));
-    o.miss = L.filter(f => { const t = code(read(f)); return (inexact.test(t) && !/^import \{ Math \} from '[./]+(sim\/)?exact\.js';$/m.test(t)) || never.test(t); }); const page = code(html.slice(html.indexOf('<script type="module">') + 22)); o.page = /^\s*(?:\/\/.*\n\s*)*import \{ Math \} from '\.\/src\/sim\/exact\.js';\s*\nimport/.test(page) && !never.test(page);
+    o.miss = L.filter(f => { const t = code(read(f)); return (inexact.test(t) && !/^import \{ Math \} from '[./]+(sim\/)?exact\.js';$/m.test(t)) || never.test(t); }); o.page = FROM_PAGE.every(f => { const t = code(read(f)); return !never.test(t) && (!inexact.test(t) || /^import \{ Math \} from '[./]+(sim\/)?exact\.js';$/m.test(t)); }) && GS.files[0] === 'src/sim/exact.js';
     // the same seeds give the same match, to the last digit: 4 CPUs, 1800 updates
     { const run = () => { const was = V.random, q = (r => () => { r = (r * 1664525 + 1013904223) >>> 0; return r / 4294967296; })(99), k = boot(1280, 720, { noStart: true }); V.random = q; k.startMatch({ countdown: 0, slots: ['blade', 'puff', 'volt', 'brick'].map(f => ({ f, cpu: true, lv: 9 })), settings: { stage: 'fd', items: 'high' } }); steps(k, 1800); V.random = was; return k.opt('matchPrint()'); }; o.twice = run() === run(); }
     return o; });
@@ -12126,7 +12131,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
     o.exported = /^export function stagePlatforms\(key, mf[^)]*\) \{/m.test(text) && /^export function stageFormAt\(key, mf\) \{/m.test(text) && /^export function isleTo\(q\) \{/m.test(text);
     o.pure = !/\b(currentStage|matchFrames|stageForm)\b/.test(text.replace(/\/\/.*$/gm, ''));
     o.oneLine = html.split('\n').some(l => l.startsWith('function getPlatforms() {') && l.includes('stageForm = stageFormAt(currentStage, mf)') && l.includes('return stagePlatforms(currentStage, mf') && l.trimEnd().replace(/\/\/.*$/, '').trimEnd().endsWith('}')) && !/^function isleTo\(/m.test(html);
-    o.imported = html.split('\n').includes("import { stagePlatforms, stageFormAt } from './src/sim/stage.js';");
+    o.imported = imports(['stagePlatforms', 'stageFormAt'], 'src/sim/stage.js');
     o.errors = GS.errors.length;
     { const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'arena', cpuLevel: 9 } }); h.setCpu(true); h.opt('(matchFrames = 14390, 0)'); let bad = 0, forms = new Set();
       for (let i = 0; i < 600; i++) { h.update(); forms.add(h.opt('stageForm')); if (h.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y))) bad++; } o.arena = { bad, forms: [...forms].join() }; }
@@ -12187,7 +12192,7 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
 // its members at 7f302bd (a Set hashes as {}, so the test hashes [...GROUND_ONLY_ACTIONS]).
 {
   const R = dataMoveL('src/data/actions.js', ['GROUND_ONLY_ACTIONS'], 'aa98d99d13e57fa5', '[...GROUND_ONLY_ACTIONS]');
-  const keep = tryVal(() => /^export const ACTIONS = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/actions.js'), 'utf8')) && /^\/\/ M2-ENG-01x: ROLL_DIST lives in src\/data\/const\.js$/m.test(html));
+  const keep = tryVal(() => /^export const ACTIONS = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/actions.js'), 'utf8')));
   check('M2-ENG-01ar: GROUND_ONLY_ACTIONS (still a Set) is in src/data/actions.js (ACTIONS stays), imported on its own line from it, declared nowhere in index.html (the ROLL_DIST comment under it stays); its members are unchanged (golden aa98d99d13e57fa5); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && tryVal(() => boot().opt('GROUND_ONLY_ACTIONS instanceof Set')) === true, JSON.stringify(Object.assign({ keep }, R)));
 }
@@ -12539,6 +12544,29 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
 {
   const R = tryVal(() => { const g = boot(1280, 720, { noStart: true }); g.key('KeyP'); const a = [g.opt('debugTools'), g.opt('editing')].join(); g.startMatch({ countdown: 0 }); g.key('KeyP'); g.opt('startEditor()'); return a + ' ' + [g.opt('editing'), g.state()].join(); });
   check('M2-ENG-07: without ?debug in the address the key P does nothing, in the menu or in a match', R === 'false,false false,playing', JSON.stringify(R));
+}
+
+// ---------- 521. ROADMAP M2-ENG-01 (closed): the game is made of modules, and the match among them needs no page (owner session 2026-12-24) ----------
+// index.html keeps the markup and three lines of script. src/sim/match.js plays a whole match in plain Node, imported as it is: no window, no document, nobody at the controls; what comes out is, to the last digit,
+// what the same match comes to in the page. tools/names.js finds what a test cannot see: in here all modules share one scope, in a browser each knows only what it declares or imports.
+{
+  const R = tryVal(() => { const cp = require('child_process'), os = require('os'), root = path.join(__dirname, '..'), o = {}, url = f => JSON.stringify(require('url').pathToFileURL(path.join(root, f)).href);
+    o.script = ((page.match(/<script type="module">\n([\s\S]*?)<\/script>/) || [])[1] || '').split('\n').filter(l => l && !l.startsWith('//'));
+    const core = "JSON.stringify([players.map(p => [p.x, p.y, p.vx, p.vy, p.hp, p.stocks, p.state, p.arm, p.leg]), projectiles, items, platforms, cpuRng.map(r => r.s), itemRng.s])", F = "['zip', 'golem', 'twins', 'orbit'].map((f, i) => ({ f, cpu: true, lv: 7 + i % 3 }))";
+    const alone = `import { HOST, currentStageTo, rulesTo, settings, countdownTo, players, projectiles, items, platforms, cpuRng, itemRng, simEventsTo } from ${url('src/sim/world.js')};
+      import { freshWorld, setLineup, restartMatch, simStep } from ${url('src/sim/match.js')}; import { cleanRules, RULES } from ${url('src/sim/rules.js')}; import { cleanSlots } from ${url('src/sim/lineup.js')}; import { FIGHTER_KEYS } from ${url('src/sim/tables.js')}; import { ITEM_FREQ } from ${url('src/data/items.js')};
+      freshWorld(); let s = 5; HOST.seed = () => s++; settings.hazards = true; settings.items = 'high'; rulesTo(cleanRules(Object.assign({}, RULES, { stocks: 3, items: 'high', hazards: true }), Object.keys(ITEM_FREQ)));
+      setLineup(cleanSlots(${F}, FIGHTER_KEYS), false); currentStageTo('market'); restartMatch(); countdownTo(0); for (let i = 0; i < 1800; i++) { simStep(); simEventsTo([]); } console.log(typeof window + typeof document + ' ' + ${core});`;
+    const said = cp.execFileSync(process.execPath, ['--input-type=module', '--no-warnings', '-e', alone], { encoding: 'utf8', maxBuffer: 1 << 26 }).trim(); o.page = said.slice(0, said.indexOf(' '));
+    const g = boot(1280, 720, { noStart: true, quiet: true }), was = Math.random; let s = 5; Math.random = () => s++ / 4294967296; g.startMatch({ countdown: 0, stage: 'market', slots: ['zip', 'golem', 'twins', 'orbit'].map((f, i) => ({ f, cpu: true, lv: 7 + i % 3 })), settings: { items: 'high', hazards: true }, rules: { stocks: 3, items: 'high', hazards: true }, ff: false }); Math.random = was; steps(g, 1800);
+    o.same = said.slice(said.indexOf(' ') + 1) === g.opt(core); o.moved = g.players.some(p => p.hp > 20);
+    // the finder of names: the game as it is, and a small one with every kind of mistake
+    const names = dir => { const r = cp.spawnSync(process.execPath, ['--no-warnings', '--expose-internals', path.join(root, 'tools/names.js'), dir], { encoding: 'utf8' }); return [r.status, r.stdout]; }; o.game = names(root)[0];
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sm-names-')), put = (f, t) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), t); };
+    put('src/sim/a.js', "import { b } from '../ui/b.js';\nexport let n = 0;\nexport function nTo(v) { return (n = v); }\nexport const far = () => b;\nconst own = 1;\n"); put('src/ui/b.js', "import { n, own, nTo } from '../sim/a.js';\nexport const b = 1;\nexport function f(far) { n = 2; n++; [n] = [1]; { let n = 0; n = 1; } return far + own; }\nexport function g() { return far() + nTo(1) + document.title.length + { far: 1 }.far; }\n");
+    const [st, t] = names(dir); o.mistakes = [st, /a\.js:1 the simulation knows nothing of the page/.test(t), /a\.js exports no own/.test(t), (t.match(/writes to n, which belongs to src\/sim\/a\.js: call its nTo/g) || []).length, (t.match(/far is neither declared nor imported \(it lives in src\/sim\/a\.js\)/g) || []).length, t.trim().split('\n').length].join(); fs.rmSync(dir, { recursive: true }); return o; });
+  check('M2-ENG-01: index.html only starts the game (one import, one call); a four-player match with items and hazards runs in plain Node from src/sim/match.js alone and is the same as in the page to the last digit; tools/names.js passes the game and finds a missing import, a missing export, a write to a variable of another module and a page behind the simulation',
+    !!R && R.script.join(' | ') === "import { runGame } from './src/main.js'; | runGame();" && R.page === 'undefinedundefined' && R.same && R.moved && R.game === 0 && R.mistakes === '1,true,true,3,1,6', JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

@@ -1,6 +1,6 @@
 import { points } from '../sim/rules.js';
+import { newTally } from '../sim/rules.js';
 // The results screen (ROADMAP M3-UI-05, M3-STAT-02): placings and the table, as pure functions on the players of a finished match.
-export function newTally() { return { koOf: {}, peak: 0, combo: 0, comboDmg: 0, shield: 0 }; }   // next to p.stats: KOs by victim, highest percent, longest combo (hits, damage), updates behind a shield
 // Everybody's place: the winners share the 1st; the others by points (time mode), or whoever stayed in longer, then the stocks, then the lower percent. Equal = the same place.
 export function placings(players, won, r) {
   const key = p => (r.mode === 'time' ? [won(p) ? 1 : 0, points(p, r)] : [won(p) ? 1 : 0, p.stocks > 0 ? 1e9 : p.outAt || 0, Math.max(0, p.stocks), -Math.floor(p.hp)]), K = new Map(players.map(p => [p.id, key(p)]));

@@ -4,8 +4,8 @@ You never write `index.html`, `CHANGELOG.md` or any other existing file. For eac
 - `edits/done/<file>` + a commit `<ITEM-ID>: ...` = accepted (live after the guard deploys it).
 - `edits/rejected/<time>-<file>` = nothing applied; the reason is at the bottom of that file.
 
-## Reading index.html
-Don't read the whole 168 KB `index.html`: your tool cuts it off. Open `view/MAP.md`, find the function you need, and read only that chunk (`view/index-NN.txt`, ~15 KB each). Each chunk is an exact copy of those lines of index.html, regenerated after every change, so copy SEARCH text from it.
+## Reading the game
+Since 2026-12-24 nearly all of the game is in modules under `src/` (GDD.md "Architecture" says what is where); `index.html` has the markup and the styles. Don't read whole files: your tool cuts them off. Open `view/MAP.md`, find the function you need, and read only that chunk (`view/src-<path>-NN.txt` or `view/index-NN.txt`, ~15 KB each). Each chunk is an exact copy of those lines, regenerated after every change, so copy SEARCH text from it. Your blocks then need a `FILE: src/...` line (below). A module knows only what it imports: a new name used in a file goes into its import line too, and a variable of another file is changed with its `<name>To(value)` (DEV_RULES "Modules", rule 6); `tools/check.sh` refuses the edit otherwise.
 
 ## Format (exactly)
 ```
@@ -28,5 +28,5 @@ the same lines with your change
 - Never edit files in `edits/done/` or `edits/rejected/`.
 - Independent items (`After: none` in REVIEW.md) may be submitted in any order; an item with `After: <ID>` is rejected while that item is still open, so submit it after, and write its SEARCH text against the code as it will be once that item is applied.
 
-## Files other than index.html (owner decision 37; only when a REVIEW.md item says so)
+## Files under src/ (owner decision 37)
 From M2-ENG-01 on, an item may change or create a module under `src/`. Put a line `FILE: src/<dirs>/<name>.js` before its blocks: every following block applies to that file until the next `FILE:` line (`FILE: index.html` switches back; with no `FILE:` line everything goes to index.html, as before). To create a new module, use one block with an empty SEARCH (nothing between `<<<<<<< SEARCH` and `=======`); the REPLACE text becomes the whole file. Paths: lower-case letters, digits, `_` and `-` only, ending in `.js`. Read modules through `view/MAP.md` too (chunks `view/src-<path>-NN.txt`).
