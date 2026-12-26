@@ -1,3 +1,7 @@
+## 2026-12-25T18:35:37-06:00 [MANUAL] The trailers and the shop text name the itch.io page (Claude, at the owner's request)
+- tools/trailer: the closing cards, the browser window and the chat message show tnauq.itch.io/stick-melee. Both films were made anew with 1.5.2; they are with the owner, not in the repo. film.js needs the font Anton on the machine: without it the big words come out in a serif.
+- release/itch.md: the text for the page, written anew after the owner's style rules.
+
 ## 2026-12-25T11:08:44-06:00 [MANUAL] 1.5.2: every press keeps its time (Claude, at the owner's request)
 - M5-ENG-01, in a smaller way than a worker: when several updates are played for one picture (30 pictures a second, a stall), each gets the keys and touches of its own moment (`moment`, `momentsTo`, `momentsOver` in the new src/input/moments.js; hooks in src/input/board.js, src/input/touch.js, src/main.js, src/ui/drill.js). The last update of a picture gets everything, so nothing shows a picture later. A tap that began and ended in between is held for one update. Gamepads have no times and are as before.
 - `MAX_STEPS_PER_FRAME` 6 instead of 4: a stall of up to 100 ms is made up for in full. With 4 the rest was dropped, and wavedashes around stalls of 84 to 100 ms came out less often with the new timing than without.
