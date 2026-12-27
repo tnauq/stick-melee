@@ -114,11 +114,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-data-hud-01.txt` | 1-3 | HUD_FACE:2 |
 
-## `src/data/input.js` (19 lines; edit it with a `FILE: src/data/input.js` line, edits/README.md)
+## `src/data/input.js` (51 lines; edit it with a `FILE: src/data/input.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-data-input-01.txt` | 1-19 | KEYMAP_1P:1, KEYMAPS_2P:4, PAD_LAYOUTS:9, BIND_ACTIONS:13, BIND_SETS:14, PAD_BIND_ACTIONS:15, NO_KEYS:16, TOUCH_BUFFER:17, GAME_KEYS:18 |
+| `src-data-input-01.txt` | 1-51 | KEYMAP_BRAWLHALLA:1, KEYMAP_MELEE:18, KEYMAP_1P:35, KEYMAPS_2P:36, PAD_LAYOUTS:41, BIND_ACTIONS:45, BIND_SETS:46, PAD_BIND_ACTIONS:47, NO_KEYS:48, TOUCH_BUFFER:49, GAME_KEYS:50 |
 
 ## `src/data/item-kinds.js` (63 lines; edit it with a `FILE: src/data/item-kinds.js` line, edits/README.md)
 
@@ -1257,11 +1257,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-ui-jukeroom-01.txt` | 1-34 | roomTrack:15, roomTrackTo:16, showRoom:17, roomNow:21, playRoom:24, leaveRoom:25, wireJukeroom:26 |
 
-## `src/ui/keys.js` (60 lines; edit it with a `FILE: src/ui/keys.js` line, edits/README.md)
+## `src/ui/keys.js` (62 lines; edit it with a `FILE: src/ui/keys.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-keys-01.txt` | 1-60 | refreshControls:14, showKeyTest:28, keysFrom:29, closeKeys:30, loadSaveText:31, wireKeys:37 |
+| `src-ui-keys-01.txt` | 1-62 | refreshControls:14, showKeyTest:29, keysFrom:30, closeKeys:31, loadSaveText:32, wireKeys:38 |
 
 ## `src/ui/learn.js` (30 lines; edit it with a `FILE: src/ui/learn.js` line, edits/README.md)
 
@@ -1372,11 +1372,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 | `src-ui-rooms-01.txt` | 1-257 | seatSel:66, seatSelTo:67, shown:68, DROPS:69, wipe:70, soloMarks:73, openScreen:74, backFrom:78, leaveSeries:79, closeScreen:80, saveNow:81, ruleWords:82, ruleName:83, setRules:84, refreshScreen:87, redrawScreen:88, setWithout:131, wireRooms:132 |
 | `src-ui-rooms-02.txt` | 258-294 | fillScreens:258 |
 
-## `src/ui/saves.js` (199 lines; edit it with a `FILE: src/ui/saves.js` line, edits/README.md)
+## `src/ui/saves.js` (200 lines; edit it with a `FILE: src/ui/saves.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-ui-saves-01.txt` | 1-199 | sanitizeSettings:30, applyUiScale:102, autoQ:103, lowQuality:104, qualityTick:105, flashMode:112, saveSettings:113, exportSave:114, importSave:120, sanitizeSave:139, isOpen:152, openStages:153, wonIt:154, wearer:155, wearerTo:156, hatFor:157, trailFor:158, openKeys:159, challenger:160, openNews:161, startDare:162, saveData:163, writeSave:164, tagNumbers:165, sanitizeProfiles:166, profiles:177, profilesTo:178, tagsOn:179, setTags:180, writeProfiles:183, matchRules:184, readSaves:185 |
+| `src-ui-saves-01.txt` | 1-200 | sanitizeSettings:30, applyUiScale:103, autoQ:104, lowQuality:105, qualityTick:106, flashMode:113, saveSettings:114, exportSave:115, importSave:121, sanitizeSave:140, isOpen:153, openStages:154, wonIt:155, wearer:156, wearerTo:157, hatFor:158, trailFor:159, openKeys:160, challenger:161, openNews:162, startDare:163, saveData:164, writeSave:165, tagNumbers:166, sanitizeProfiles:167, profiles:178, profilesTo:179, tagsOn:180, setTags:181, writeProfiles:184, matchRules:185, readSaves:186 |
 
 ## `src/ui/screens.js` (90 lines; edit it with a `FILE: src/ui/screens.js` line, edits/README.md)
 

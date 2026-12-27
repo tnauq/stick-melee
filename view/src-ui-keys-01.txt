@@ -13,6 +13,7 @@ import { closeScreen, openScreen } from './rooms.js';
 
 export function refreshControls() {
   $('c-set').textContent = 'Set: ' + BIND_SET_NAMES[bindSet];
+  if ($('c-scheme')) $('c-scheme').textContent = 'Scheme: ' + (settings.keyboardScheme === 'melee' ? 'Melee' : 'Brawlhalla');
   for (const a of BIND_ACTIONS) {
     const el = $('c-' + a);
     const pad = bindSet === 'pad', use = !pad || PAD_BIND_ACTIONS.includes(a);   // M1-INP-02e: the Pad set shows only the pad-bindable rows
@@ -38,6 +39,7 @@ export function wireKeys() {   // once, when the page is there: its buttons and 
   bindTap('m-controls', () => { keysFrom = screen; closeScreen(); controlsOpenTo(true); bindCaptureTo(null); show('menu', false); show('controls', true); refreshControls(); });
   BIND_ACTIONS.forEach(a => bindTap('c-' + a, () => { bindCaptureTo(a); refreshControls(); }));
   bindTap('c-set', () => { bindSetTo(cycle(BIND_SETS, bindSet)); bindCaptureTo(null); refreshControls(); });
+  bindTap('c-scheme', () => { settings.keyboardScheme = settings.keyboardScheme === 'melee' ? 'brawlhalla' : 'melee'; if (settings.bindings) delete settings.bindings['1p']; bindCaptureTo(null); refreshControls(); });
   bindTap('c-reset', () => { if (settings.bindings) delete settings.bindings[bindSet]; bindCaptureTo(null); refreshControls(); });
   bindTap('c-shieldT', () => { settings.shieldToggle = !settings.shieldToggle; refreshControls(); });   // M3-A11Y-04d
   bindTap('c-chargeT', () => { settings.chargeToggle = !settings.chargeToggle; refreshControls(); });
