@@ -90,6 +90,7 @@ function boot(viewW = 1280, viewH = 720, opts = {}) {
   if (!opts.discs) g.opt('(Object.keys(DISCS).forEach(k => { delete DISCS[k]; }), 0)');   // M3-AUD-06: a recording needs a network; here every stage plays its old track. opts.discs leaves the recordings in
   g.doc = doc; g.fireDoc = (type, ev = {}) => (docL[type] || []).forEach(f => f(ev));   // spec run 74448ec: document events (visibilitychange, M1-EDGE-06)
   if (!opts.noStart) {   // opts.noStart: leave the game as the page load left it (title screen)
+    g.opt("settings.keyboardScheme = 'melee'");   // tests assume Melee keymap; player default is Brawlhalla
     g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: true } });
     g.setCpu(false);
   }
