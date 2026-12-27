@@ -1,3 +1,8 @@
+## 1.5.3
+**Changed**
+- **Keyboard defaults to Brawlhalla** for first-time PC players: A/D to move, Space to jump, J to attack, K for special, L to dodge, H to grab.
+- Melee layout remains available. Switch schemes in Controls, or rebind individual keys.
+
 # What is new
 
 For players. The long list, for people who build it, is [CHANGELOG.md](CHANGELOG.md).

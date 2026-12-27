@@ -1,3 +1,8 @@
+## 2026-12-27T00:35:00-06:00 [MANUAL] 1.5.3: Brawlhalla keyboard as default for PC players
+- Default keyboard scheme is now Brawlhalla (A/D move, Space jump, J attack, K special, L dodge, H grab). Most first-time PC players were struggling with the previous pad-style mapping.
+- Melee scheme remains available as an alternative. Switch in Controls (scheme button) or by rebinding.
+- On-screen hint updated. Existing custom bindings are preserved; new sessions use the Brawlhalla defaults.
+
 ## 2026-12-25T18:35:37-06:00 [MANUAL] The trailers and the shop text name the itch.io page (Claude, at the owner's request)
 - tools/trailer: the closing cards, the browser window and the chat message show tnauq.itch.io/stick-melee. Both films were made anew with 1.5.2; they are with the owner, not in the repo. film.js needs the font Anton on the machine: without it the big words come out in a serif.
 - release/itch.md: the text for the page, written anew after the owner's style rules.

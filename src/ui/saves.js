@@ -75,6 +75,7 @@ export function sanitizeSettings(raw) {
   if (['clean', 'anime', 'vhs'].includes(raw.look)) out.look = raw.look;   // picture filter (default absent = anime)
   if (typeof raw.fixedCam === 'boolean') out.fixedCam = raw.fixedCam;   // the old fixed camera (default absent = follow)
   out.quality = ['high', 'low', 'auto'].includes(raw.quality) ? raw.quality : 'high';   // M3-ART-04a
+  out.keyboardScheme = ['brawlhalla', 'melee'].includes(raw.keyboardScheme) ? raw.keyboardScheme : 'brawlhalla';
   out.flashes = ['normal', 'reduced', 'off'].includes(raw.flashes) ? raw.flashes : raw.reduceFlash === true ? 'off' : 'normal';   // M3-A11Y-02a
   if (Number.isFinite(raw.shake)) out.shake = Math.max(0, Math.min(100, Math.round(raw.shake)));   // percent
   if (raw.bindings && typeof raw.bindings === 'object') {
