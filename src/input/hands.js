@@ -1,7 +1,7 @@
 // Keyboard, pads and touch become one picture of the controls (p.input).
 import { Math } from '../sim/exact.js';
 import { SHIELD_LIGHT_PRESS } from '../data/const.js';
-import { BIND_ACTIONS, KEYMAP_1P, KEYMAPS_2P, NO_KEYS, PAD_BIND_ACTIONS, PAD_LAYOUTS } from '../data/input.js';
+import { BIND_ACTIONS, KEYMAP_1P, KEYMAP_MELEE, KEYMAPS_2P, NO_KEYS, PAD_BIND_ACTIONS, PAD_LAYOUTS } from '../data/input.js';
 import { STICK } from '../data/thresholds.js';
 import { tapes } from '../sim/tape.js';
 import { gameMode, inState, isTwoP, settings, touch } from '../sim/world.js';
@@ -21,7 +21,7 @@ export let joyDx = 0, joyDy = 0;
 export function joyDxTo(v) { return (joyDx = v); }
 export function joyDyTo(v) { return (joyDy = v); }
 export function activeKeymap(set, P = null) {   // P = the name tag of whoever plays there: his keys (M3-UI-10); null = the first person's, which are in the settings
-  const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
+  const base = (set === '1p' || set === '2p0') && settings.keyboardScheme === 'melee' ? KEYMAP_MELEE : (set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1]);
   const out = Object.assign({}, base);
   const from = P ? P.bindings : settings.bindings, binds = from && from[set];
   if (binds) for (const a of BIND_ACTIONS) if (Array.isArray(binds[a])) out[a] = binds[a];
